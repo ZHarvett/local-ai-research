@@ -1,5 +1,5 @@
 {
-  "checksum": "d942b00f471ced8f6a742f53b18003cd14a6927b54acaeaa5a26382cae496aa8",
+  "checksum": "8939a04f8ba4ba18a7a14ac1699758abeec043c3734103abb8b99e8fbe9b7778",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -3888,6 +3888,27 @@
       "seq": 538,
       "task": "T-104",
       "ts": "2026-11-23T22:32:23Z"
+    },
+    {
+      "detail": "lane 1, pid 33925",
+      "event": "claimed",
+      "seq": 539,
+      "task": "T-103",
+      "ts": "2026-11-23T22:33:18Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 540,
+      "task": "T-103",
+      "ts": "2026-11-23T22:33:18Z"
+    },
+    {
+      "detail": "Install Docker Engine once (it needs sudo, which Claude Code may not use). Being in the docker group is equivalent to root access on this PC. First check what is already there: run `command -v docker; ls -l /etc/docker/daemon.json; findmnt -no SOURCE /mnt/data`. If docker is already installed or /etc/docker/daemon.json already exists, run nothing below and tell the planning chat what those commands printed: an existing Docker must not be reconfigured or restarted without a plan. If findmnt does not print the SK hynix NVMe partition that docs/recon/T-101.md records for A30, stop and tell the planning chat. Otherwise, in a terminal, run these commands one at a time: `sudo pacman -S --needed docker docker-compose` then `sudo mkdir -p /mnt/data/docker /etc/docker` then `printf '{\\n  \"data-root\": \"/mnt/data/docker\"\\n}\\n' | sudo tee /etc/docker/daemon.json` then `sudo systemctl enable docker.service` then `sudo systemctl restart docker.service` then `sudo usermod -aG docker \"$USER\"`. Log out and back in (or reboot) so the group applies, check that `docker info --format '{{.DockerRootDir}}'` prints /mnt/data/docker and that `docker run --rm hello-world` prints \"Hello from Docker!\", and reply go. If pacman reports a 404 or asks for a full system upgrade, stop and tell the planning chat instead; never run pacman -Syu during Step 1 (R13).",
+      "event": "gate-wait",
+      "seq": 541,
+      "task": "T-103",
+      "ts": "2026-11-23T22:33:54Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4060,6 +4081,7 @@
     },
     "T-103": {
       "card_sha256": "f968e5e5510e52d420dbbdd26d5016926e74a391429fc8f7fa22360b621efd27",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-101"
       ],
@@ -4067,12 +4089,14 @@
         "docs/recon/docker.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Install Docker Engine once (it needs sudo, which Claude Code may not use). Being in the docker group is equivalent to root access on this PC. First check what is already there: run `command -v docker; ls -l /etc/docker/daemon.json; findmnt -no SOURCE /mnt/data`. If docker is already installed or /etc/docker/daemon.json already exists, run nothing below and tell the planning chat what those commands printed: an existing Docker must not be reconfigured or restarted without a plan. If findmnt does not print the SK hynix NVMe partition that docs/recon/T-101.md records for A30, stop and tell the planning chat. Otherwise, in a terminal, run these commands one at a time: `sudo pacman -S --needed docker docker-compose` then `sudo mkdir -p /mnt/data/docker /etc/docker` then `printf '{\\n  \"data-root\": \"/mnt/data/docker\"\\n}\\n' | sudo tee /etc/docker/daemon.json` then `sudo systemctl enable docker.service` then `sudo systemctl restart docker.service` then `sudo usermod -aG docker \"$USER\"`. Log out and back in (or reboot) so the group applies, check that `docker info --format '{{.DockerRootDir}}'` prints /mnt/data/docker and that `docker run --rm hello-world` prints \"Hello from Docker!\", and reply go. If pacman reports a 404 or asks for a full system upgrade, stop and tell the planning chat instead; never run pacman -Syu during Step 1 (R13).",
       "lane": 1,
       "phase": "P0",
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [],
       "title": "Docker Engine (Zack installs, this card verifies)"
     },
     "T-104": {
