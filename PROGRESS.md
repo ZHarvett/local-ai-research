@@ -12,7 +12,7 @@ files; change them through the scripts only.
 |---|---|---|---|---|
 | T-101 | Recon (read-only) | done | 1 | none |
 | T-102 | Kit fixes for unattended running | ready | 2 | post |
-| T-103 | Docker Engine (Zack installs, this card verifies) | awaiting-gate | 1 | none |
+| T-103 | Docker Engine (Zack installs, this card verifies) | blocked-decision | 1 | none |
 | T-104 | Tier A source inventory | ready | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | todo | 1 | none |
@@ -37,7 +37,7 @@ files; change them through the scripts only.
 
 ## Escalation queue
 
-_(none)_
+- **E-017** (decision, task T-103) — open
 
 ## Review queue
 
@@ -51,8 +51,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-23T22:32:23Z ready T-103 — dependencies satisfied
-- 2026-11-23T22:32:23Z ready T-104 — dependencies satisfied
-- 2026-11-23T22:33:18Z claimed T-103 — lane 1, pid 33925
-- 2026-11-23T22:33:18Z started T-103 — lane 1
-- 2026-11-23T22:33:54Z gate-wait T-103 — Install Docker Engine once (it needs sudo, which Claude Code may not use). Being in the docker group is equivalent to root access on this PC. First check what is already there: run `command -v docker; ls -l /etc/docker/daemon.json; findmnt -no SOURCE /mnt/data`. If docker is already installed or /etc/docker/daemon.json already exists, run nothing below and tell the planning chat what those commands printed: an existing Docker must not be reconfigured or restarted without a plan. If findmnt does not print the SK hynix NVMe partition that docs/recon/T-101.md records for A30, stop and tell the planning chat. Otherwise, in a terminal, run these commands one at a time: `sudo pacman -S --needed docker docker-compose` then `sudo mkdir -p /mnt/data/docker /etc/docker` then `printf '{\n  "data-root": "/mnt/data/docker"\n}\n' | sudo tee /etc/docker/daemon.json` then `sudo systemctl enable docker.service` then `sudo systemctl restart docker.service` then `sudo usermod -aG docker "$USER"`. Log out and back in (or reboot) so the group applies, check that `docker info --format '{{.DockerRootDir}}'` prints /mnt/data/docker and that `docker run --rm hello-world` prints "Hello from Docker!", and reply go. If pacman reports a 404 or asks for a full system upgrade, stop and tell the planning chat instead; never run pacman -Syu during Step 1 (R13).
+- 2026-11-23T23:10:29Z gate-release T-103 — Zack said go
+- 2026-11-23T23:12:18Z resumed T-103 — from S1
+- 2026-11-23T23:12:50Z step-done T-103 — S1
+- 2026-11-23T23:16:44Z step-done T-103 — S2
+- 2026-11-23T23:17:10Z escalated T-103 — E-017 (decision)

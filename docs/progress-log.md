@@ -785,3 +785,15 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **Acceptance:** run 1 at `f5533f3`, **0 failures** (.workflow/acceptance/T-101.json): A1 file exists, A2 19 result rows, A3 env file sources with all variables set, A4 Result line, A5 scoped tree clean and no llama-server. Evidence: docs/recon/T-101.md `01c8488fb138…`, docs/recon/bench-commands.env `1b47cc8c2894…`. tools/check_doc_numbers.py on the recon doc exit 0 (16 numbers, 35 sources). The whole-log number check still exits 2 on T-017's folded lane source (pre-existing, recorded in the T-019 entry); this entry alone verifies clean (5 numbers, 4 sources).
 - executor model: Qwen4 Max Preview
 - **Open issues for the step lead:** `wf.sh open-escalations` does not exist yet and the state's plan title is stale — both are kit items for T-102 (~/wfhandoff.sh already falls back to its old reader). Nothing blocks T-103 (Docker install gate) or T-104.
+
+---
+
+## 2026-11-24 — T-103: Docker Engine — install verified; quiet-check NOT QUIET from open IDE apps (E-017, blocked-decision)
+
+<!-- sources: docs/recon/docker.md, escalations/E-017.md -->
+
+- **Status:** blocked-decision (lane 1, light, review: none). S1 and S2 done; S3 wrote `Result: docker FAIL quiet-check` and escalated E-017 (type decision). No sudo, no system change, no GPU job; the only container started was the card's own `docker run --rm hello-world`. Writes: docs/recon/docker.md and this entry (the card's files_write), plus the kit's escalation file.
+- **Verified (docs/recon/docker.md):** fresh install (A29: docker/podman/daemon.json absent at recon); DockerRootDir /mnt/data/docker; user in the docker group; server 29.10.0, storage overlayfs, cgroup driver systemd, Compose 5.8.0; hello-world prints "Hello from Docker!" without sudo; kernel 7.3.6-1-cachyos, driver 620.73.04, CUDA UMD 13.5 — all unchanged vs A25. tools/check_doc_numbers.py on docker.md exit 0 (3 numbers, 3 sources).
+- **The one failure:** with the daemon idle (`docker ps -q` empty), scripts/check-quiet.sh exited 1: antigravity-ide x14 and kilo x1 — Zack's open IDE apps, both in the configs/quiet-check.toml blocklist; no Docker process blocklisted; CPU busy 0.0% over 10 s. The card's must_escalate names this exact case. E-017 recommends option A: Zack closes the two apps, the resumed session re-runs the check once (decision-authorised) and records PASS if it exits 0.
+- executor model: Qwen4 Max Preview
+- **Open issues for the step lead:** T-103 blocked-decision on E-017; T-106 (runner spike) depends on it. T-102 (lane 2) and T-104 (lane 1) are ready and unaffected. Acceptance not run while blocked (A1 expects the PASS line).
