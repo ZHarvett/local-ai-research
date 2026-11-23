@@ -1,0 +1,45 @@
+[
+  {
+    "task": "T-103",
+    "started_utc": "2026-11-23T23:23:09Z",
+    "git_commit": "7f53ebafd24e0de6411e5a7c47cf07ea10ebfa95",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "tail -n 1 docs/recon/docker.md | grep -qx 'Result: docker PASS'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "docker info --format '{{.DockerRootDir}}'",
+        "exit_code": 0,
+        "output_sha256": "fb28fe5dbfb6967dd6f727b04513629365bbcbf864afce914d5dc062442f4198",
+        "output_bytes": 17,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "docker run --rm hello-world | grep -q 'Hello from Docker!'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/docker.md": {
+        "exists": true,
+        "sha256": "20541f46aa1452c8c10eebd9f31037c981504c0f50a11d96b5b6081a89f2f31c",
+        "bytes": 3731
+      }
+    },
+    "finished_utc": "2026-11-23T23:23:09Z",
+    "failures": 0
+  }
+]

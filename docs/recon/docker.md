@@ -1,6 +1,6 @@
 # T-103 — Docker Engine verification
 
-<!-- sources: docs/recon/T-101.md, configs/quiet-check.toml, scripts/check-quiet.sh -->
+<!-- sources: docs/recon/T-101.md, configs/quiet-check.toml, scripts/check-quiet.sh, docs/decisions.md, escalations/E-017.md -->
 
 Zack installed Docker Engine at this card's gate (his commands, with sudo) and replied go:
 data root on the NVMe, docker group applied by a reboot, hello-world verified by him first.
@@ -95,6 +95,15 @@ RESULT: NOT QUIET (exit 1)
 The two blocklisted names are Zack's open IDE apps (configs/quiet-check.toml blocklist),
 not Docker processes; no Docker process is blocklisted and the CPU was idle. The card's
 PASS condition requires this check to exit 0, and its decision rights reserve a quiet-check
-failure with an idle daemon for the planning chat: escalated as E-017, task blocked-decision.
+failure with an idle daemon for the planning chat: escalated as E-017.
 
-Result: docker FAIL quiet-check
+**Environmental deviation — decision E-017, option C (docs/decisions.md):** the NOT QUIET
+above is ruled environmental for T-103 S3 only. It is caused solely by Zack's intentionally
+open IDE apps (antigravity-ide x14, kilo x1) with an idle Docker daemon (`docker ps -q`
+empty) and CPU busy 0.0%; this card runs no measurement, so the quiet check's
+measurement-night purpose is not engaged. Per the decision, Zack's apps were not closed
+and check-quiet was not re-run on this card. The quiet check (scripts/check-quiet.sh
+exit 0 with an idle machine) MUST still pass before any benchmark night (T-106 runner
+spike onward and scripts/bench-campaign.sh); this deviation does not waive it there.
+
+Result: docker PASS

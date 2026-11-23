@@ -797,3 +797,17 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **The one failure:** with the daemon idle (`docker ps -q` empty), scripts/check-quiet.sh exited 1: antigravity-ide x14 and kilo x1 — Zack's open IDE apps, both in the configs/quiet-check.toml blocklist; no Docker process blocklisted; CPU busy 0.0% over 10 s. The card's must_escalate names this exact case. E-017 recommends option A: Zack closes the two apps, the resumed session re-runs the check once (decision-authorised) and records PASS if it exits 0.
 - executor model: Qwen4 Max Preview
 - **Open issues for the step lead:** T-103 blocked-decision on E-017; T-106 (runner spike) depends on it. T-102 (lane 2) and T-104 (lane 1) are ready and unaffected. Acceptance not run while blocked (A1 expects the PASS line).
+
+---
+
+## 2026-11-24 — T-103: Docker Engine — docker PASS per decision E-017 (quiet-check NOT QUIET ruled environmental)
+
+<!-- sources: docs/recon/docker.md, docs/decisions.md, escalations/E-017.md, .workflow/acceptance/T-103.json -->
+
+- **Status:** done (lane 1, light, review: none). Resumed at S3 after DECISION E-017 (option C, recorded 2026-11-23T23:21:12Z); S1 and S2 were already done and committed. No sudo, no system change, no GPU job; Zack's apps were not closed and check-quiet was not re-run, per the decision. The only container started was the card's own `docker run --rm hello-world` (acceptance A3). Writes: docs/recon/docker.md and this entry (the card's files_write).
+- **Commits:** one commit carrying the S3 rewrite, this entry and the acceptance record; the kit's bookkeeping commits carry the state changes.
+- **S3 (decision applied):** docs/recon/docker.md now ends `Result: docker PASS`. The check-quiet NOT QUIET output (antigravity-ide x14, kilo x1; CPU busy 0.0%; idle Docker daemon, `docker ps -q` empty) is recorded there as an environmental deviation citing E-017: caused solely by Zack's intentionally open IDE apps, not Docker, on a card that runs no measurement. All other S3 PASS conditions were verified in the blocked-session entry above (data root /mnt/data/docker, hello-world without sudo, kernel/driver/CUDA unchanged vs A25). The doc's sources line was extended with docs/decisions.md and escalations/E-017.md.
+- **Not waived:** the quiet check (scripts/check-quiet.sh exit 0 with an idle machine) MUST still pass before any benchmark night (T-106 runner spike onward and scripts/bench-campaign.sh); E-017's scope is T-103 S3 only.
+- **Acceptance:** run 1 (2026-11-23T23:23:09Z at `7f53eba`), **0 failures** (.workflow/acceptance/T-103.json): A1 last line `Result: docker PASS`, A2 DockerRootDir /mnt/data/docker, A3 hello-world prints "Hello from Docker!". Evidence: docs/recon/docker.md `20541f46aa14…`. tools/check_doc_numbers.py on docker.md exit 0 (4 numbers, 5 sources).
+- executor model: Qwen4 Max Preview
+- **Open issues for the step lead:** none for T-103. T-106 (runner spike) still waits on T-105; T-102 (lane 2) and T-104 (lane 1) are ready.
