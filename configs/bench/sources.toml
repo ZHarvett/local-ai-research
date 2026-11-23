@@ -1,0 +1,60 @@
+# configs/bench/sources.toml — T-104 S2: decision D11 applied to the S1 inventory.
+# Every count is copied from data/bench/sources/inventory.json (read 2026-11-23 UTC).
+# Recon evidence and method: docs/recon/tier-a-source.md.
+
+date_filter = "created_at >= 2026-08-20"
+candidate_rule = "Python task created on/after 2026-08-20, naming a pre-built public Docker image (D11)"
+threshold = 150
+
+[result]
+source = "FALLBACK"   # D11 line 4: no source alone and no union reaches 150; escalation required
+candidate_count = 0
+swe_rebench_count = 0
+swe_bench_live_count = 0
+union_count = 0
+
+[swe_rebench]
+name = "SWE-rebench"
+dataset_ids = [
+  "nebius/SWE-rebench-leaderboard",            # Hugging Face
+  "swe-rebench/swe-rebench-leaderboard",       # Harbor Hub mirror, v1.0.1 (same 860 tasks)
+  "ibragim-badertdinov/swe-rebench-07-2026",   # Harbor Hub, July 2026 evaluation split (111 tasks)
+]
+site = "https://swe-rebench.com/"   # leaderboard pool: 970 tasks, latest window June-July 2026
+hf_splits = { test = 860, 2025_01 = 109, 2025_02 = 76, 2025_03 = 62, 2025_04 = 40, 2025_05 = 40, 2025_06 = 40, 2025_07 = 30, 2025_08 = 52, 2025_09 = 50, 2025_10 = 51, 2025_11 = 47, 2025_12 = 48, 2026_01 = 48, 2026_02 = 57, 2026_03 = 110 }
+fresh_python_with_image = 0
+
+[swe_bench_live]
+name = "SWE-bench-Live"
+organisation = "SWE-bench-Live"   # Hugging Face; 6 public datasets
+
+[[swe_bench_live.dataset]]
+id = "SWE-bench-Live/SWE-bench-Live"
+splits = { test = 1000, lite = 300, verified = 500, full = 1888 }
+fresh_python_with_image = 0
+
+[[swe_bench_live.dataset]]
+id = "SWE-bench-Live/MultiLang"
+splits = { c = 111, cpp = 142, go = 138, js = 108, rust = 171, java = 160, ts = 111, cs = 136 }
+fresh_python_with_image = 0
+
+[[swe_bench_live.dataset]]
+id = "SWE-bench-Live/Windows"
+splits = { test = 66 }
+fresh_python_with_image = 0
+
+[[swe_bench_live.dataset]]
+id = "SWE-bench-Live/OS-bench"
+splits = { windows2linux = 91, linux2windows = 49 }
+fresh_python_with_image = 0
+
+[[swe_bench_live.dataset]]
+id = "SWE-bench-Live/repo-build-test-benchmark"
+splits = { test = 152 }
+fresh_python_with_image = 0
+
+[[swe_bench_live.dataset]]
+id = "SWE-bench-Live/ORACLE-SWE"
+splits = { SWE_bench__Verified = 2, SWE_bench_Live__Verified = 2, SWE_bench_Pro__Python = 2, SWE_bench_Pro__Golang = 2 }
+fresh_python_with_image = 0
+

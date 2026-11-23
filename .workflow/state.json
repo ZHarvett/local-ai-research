@@ -1,5 +1,5 @@
 {
-  "checksum": "b627ade302921efdb66b4b651ec684753f3a830ea67ab1d23f7080b5b0c730d8",
+  "checksum": "905ae8d4d58b335f42e48ec0ffff6dd20faf06470fd8f1a7b079a0f255206e28",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -120,6 +120,12 @@
       "status": "decided",
       "task": "T-103",
       "type": "decision"
+    },
+    "E-018": {
+      "created_utc": "2026-11-23T23:48:52Z",
+      "status": "open",
+      "task": "T-104",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -3986,6 +3992,41 @@
       "seq": 551,
       "task": "T-103",
       "ts": "2026-11-23T23:24:34Z"
+    },
+    {
+      "detail": "lane 1, pid 9295",
+      "event": "claimed",
+      "seq": 552,
+      "task": "T-104",
+      "ts": "2026-11-23T23:26:10Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 553,
+      "task": "T-104",
+      "ts": "2026-11-23T23:26:11Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 554,
+      "task": "T-104",
+      "ts": "2026-11-23T23:42:32Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 555,
+      "task": "T-104",
+      "ts": "2026-11-23T23:46:55Z"
+    },
+    {
+      "detail": "E-018 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 556,
+      "task": "T-104",
+      "ts": "2026-11-23T23:48:52Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4183,7 +4224,10 @@
       "title": "Docker Engine (Zack installs, this card verifies)"
     },
     "T-104": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-018",
       "card_sha256": "cc769ce5c78fd4468663f3b6e0f0351d78a87f0a9f62ccd30236c3cd1d505ee8",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-101"
       ],
@@ -4198,7 +4242,11 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Tier A source inventory"
     },
     "T-105": {

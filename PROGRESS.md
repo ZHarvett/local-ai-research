@@ -13,7 +13,7 @@ files; change them through the scripts only.
 | T-101 | Recon (read-only) | done | 1 | none |
 | T-102 | Kit fixes for unattended running | ready | 2 | post |
 | T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
-| T-104 | Tier A source inventory | ready | 1 | none |
+| T-104 | Tier A source inventory | blocked-decision | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | todo | 1 | none |
 | T-107 | Tasks, image manager and admission validator | todo | 1 | post |
@@ -32,12 +32,11 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-104** Tier A source inventory
 - lane 2: **T-102** Kit fixes for unattended running
 
 ## Escalation queue
 
-_(none)_
+- **E-018** (assumption-mismatch, task T-104) — open
 
 ## Review queue
 
@@ -47,12 +46,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 9295 | - | - |
 
 ## Last events
 
-- 2026-11-23T23:21:12Z unblocked T-103 — restored to in-progress
-- 2026-11-23T23:21:12Z note T-103 — decision E-017 recorded
-- 2026-11-23T23:21:42Z resumed T-103 — from S3
-- 2026-11-23T23:23:04Z step-done T-103 — S3
-- 2026-11-23T23:24:34Z done T-103 — accept run at 2026-11-23T23:23:09Z
+- 2026-11-23T23:26:10Z claimed T-104 — lane 1, pid 9295
+- 2026-11-23T23:26:11Z started T-104 — lane 1
+- 2026-11-23T23:42:32Z step-done T-104 — S1
+- 2026-11-23T23:46:55Z step-done T-104 — S2
+- 2026-11-23T23:48:52Z escalated T-104 — E-018 (assumption-mismatch)

@@ -1,0 +1,534 @@
+{
+ "task": "T-104",
+ "step": "S1",
+ "reading_date_utc": "2026-11-23",
+ "reading_window_utc": [
+  "2026-11-23T23:28Z",
+  "2026-11-23T23:42Z"
+ ],
+ "cutoff": "2026-08-20",
+ "candidate_definition": "D11: Python tasks created on or after 2026-08-20, each naming a pre-built public Docker image",
+ "method": {
+  "access": "read-only HTTPS GET; Python 3.14 stdlib urllib + curl; no login, no image pull, no new dependency",
+  "hf_row_endpoint": "https://datasets-server.huggingface.co/rows (paged offset/length=100; column selection and /filter where-clauses unavailable on this deployment: /filter returns 422 for every clause, /rows ignores 'columns')",
+  "hf_size_endpoint": "https://datasets-server.huggingface.co/size",
+  "hf_statistics_endpoint": "https://datasets-server.huggingface.co/statistics (used for frozen splits and cross-checks)",
+  "harbor_api": "https://hub.harborframework.com/api/datasets/{org}/{name}/latest/tasks (cursor-paged, 100/page)",
+  "site_data": "swe-rebench.com leaderboard task pool embedded in the page's Next.js payload (problem/link/date/repository/language per task)",
+  "registry_api": "https://hub.docker.com/v2/repositories/{repo}/tags/{tag} and https://registry-1.docker.io/v2/{repo}/manifests/{tag} with an anonymous token from https://auth.docker.io/token",
+  "fetch_jobs": [
+   "data/logs/jobs/t104-fetch-20261123T233809Z \u2014 detached stdlib fetch; killed by the session at the MultiLang step (page_size=1 caused unintended full paging); by then nebius test, SWE-bench-Live full/Windows/repo-build-test/ORACLE-SWE and the frozen-split statistics were saved",
+   "remainder run in-session (foreground, same stdlib helpers): MultiLang 1-row samples, Harbor Hub task lists, Docker Hub probes; request log continued in the same scratch fetch-log"
+  ],
+  "payload_requests": 74,
+  "decompressed_bytes_total": 592858187,
+  "note": "gzip honoured; wire transfer was lower than the decompressed total; within D19's 1 GB dataset-metadata approval",
+  "date_field_semantics": "created_at is the pull-request creation date in every source that has it; compared as its first 10 characters (UTC date)"
+ },
+ "sources": {
+  "swe-rebench": {
+   "licence": "cc-by-4.0",
+   "licence_source": "nebius/SWE-rebench-leaderboard README and HF tags",
+   "attribution": "CC-BY-4.0: cite the paper (Badertdinov et al., arXiv:2505.20411, bibtex in the README), link the dataset, indicate changes; README also asks users to respect each task repository's own licence",
+   "creation_date_field": "created_at (string 'YYYY-MM-DD HH:MM:SS', PR creation date)",
+   "repo_licence_field": "NONE in the data: the README schema table lists license_name, but the actual schema (HF cardData and every fetched row) has no licence field; per-repo licences must be obtained elsewhere (e.g. GitHub at admission, R15)",
+   "image_registry": "Docker Hub, namespace swerebench (8127 public repositories in the namespace per hub.docker.com/v2/repositories/swerebench/?page_size=5 count)",
+   "image_naming": "swerebench/sweb.eval.x86_64.<owner-lowercase>_1776_<repo-name>-<pr-number>:latest (docker_image and image_name fields identical; all 860 rows non-empty)",
+   "hf_dataset": {
+    "id": "nebius/SWE-rebench-leaderboard",
+    "last_modified": "2026-07-28T09:59:05.000Z",
+    "splits": [
+     {
+      "config": "default",
+      "split": "test",
+      "num_rows": 860
+     },
+     {
+      "config": "default",
+      "split": "2025_01",
+      "num_rows": 109
+     },
+     {
+      "config": "default",
+      "split": "2025_02",
+      "num_rows": 76
+     },
+     {
+      "config": "default",
+      "split": "2025_03",
+      "num_rows": 62
+     },
+     {
+      "config": "default",
+      "split": "2025_04",
+      "num_rows": 40
+     },
+     {
+      "config": "default",
+      "split": "2025_05",
+      "num_rows": 40
+     },
+     {
+      "config": "default",
+      "split": "2025_06",
+      "num_rows": 40
+     },
+     {
+      "config": "default",
+      "split": "2025_07",
+      "num_rows": 30
+     },
+     {
+      "config": "default",
+      "split": "2025_08",
+      "num_rows": 52
+     },
+     {
+      "config": "default",
+      "split": "2025_09",
+      "num_rows": 50
+     },
+     {
+      "config": "default",
+      "split": "2025_10",
+      "num_rows": 51
+     },
+     {
+      "config": "default",
+      "split": "2025_11",
+      "num_rows": 47
+     },
+     {
+      "config": "default",
+      "split": "2025_12",
+      "num_rows": 48
+     },
+     {
+      "config": "default",
+      "split": "2026_01",
+      "num_rows": 48
+     },
+     {
+      "config": "default",
+      "split": "2026_02",
+      "num_rows": 57
+     },
+     {
+      "config": "default",
+      "split": "2026_03",
+      "num_rows": 110
+     }
+    ],
+    "split_semantics": "test (860) is the full leaderboard pool; the 15 YYYY_MM splits are release batches summing to 860, NOT strict created_at-month partitions: the batch named 2026_03 (110 rows) holds tasks created 2026-03 through 2026-05 (46+43+21 in the test-split month histogram)",
+    "test_split": {
+     "rows": 860,
+     "python_rows": 860,
+     "python_basis": "README: '860 curated Python tasks'; 859 of 860 ids carry language=python in the swe-rebench.com pool; the 1 id absent from the site pool is openai__openai-agents-python-1782 (a Python repo)",
+     "created_min": "2025-01-03",
+     "created_max": "2026-05-12",
+     "created_month_hist": {
+      "2025-01": 109,
+      "2025-02": 76,
+      "2025-03": 62,
+      "2025-04": 40,
+      "2025-05": 40,
+      "2025-06": 40,
+      "2025-07": 30,
+      "2025-08": 52,
+      "2025-09": 50,
+      "2025-10": 51,
+      "2025-11": 47,
+      "2025-12": 48,
+      "2026-01": 48,
+      "2026-02": 57,
+      "2026-03": 46,
+      "2026-04": 43,
+      "2026-05": 21
+     },
+     "rows_with_image": 860,
+     "fresh_python_with_image": 0
+    }
+   },
+   "harbor_mirror": {
+    "id": "swe-rebench/swe-rebench-leaderboard",
+    "url": "https://hub.harborframework.com/datasets/swe-rebench/swe-rebench-leaderboard",
+    "version": "1.0.1 (revision 2, tag latest)",
+    "tasks_total": 860,
+    "task_names_equal_hf_instance_ids": true,
+    "licence": "not stated on the Harbor Hub page; upstream dataset is cc-by-4.0",
+    "note": "README table lists only split test (860, Python); description says monthly splits are added continuously, but the public task list holds exactly the HF 860"
+   },
+   "site_leaderboard": {
+    "url": "https://swe-rebench.com/ (/leaderboard redirects to /)",
+    "evaluation_windows": [
+     {
+      "id": "jul_2026",
+      "title": "June-July 2026"
+     },
+     {
+      "id": "may_2026",
+      "title": "April-May 2026"
+     },
+     {
+      "id": "feb_2026",
+      "title": "February 2026"
+     },
+     {
+      "id": "jan_2026",
+      "title": "January 2026"
+     },
+     {
+      "id": "dec_2025",
+      "title": "December 2025"
+     },
+     {
+      "id": "nov_2025",
+      "title": "November 2025"
+     },
+     {
+      "id": "oct_2025",
+      "title": "October 2025"
+     },
+     {
+      "id": "sep_2025",
+      "title": "September 2025"
+     },
+     {
+      "id": "aug_2025",
+      "title": "August 2025"
+     }
+    ],
+    "latest_window": "June-July 2026 (id jul_2026); no window after July 2026 exists on the site at this reading",
+    "task_pool": {
+     "unique_tasks": 970,
+     "languages": {
+      "python": 879,
+      "go": 21,
+      "java": 21,
+      "rust": 25,
+      "typescript": 24
+     },
+     "created_min": "2025-01-03",
+     "created_max": "2026-06-15",
+     "python_date_max": "2026-06-11",
+     "fresh_tasks_any_language": 0,
+     "composition": "859 of the HF 860 (openai__openai-agents-python-1782 absent) + all 111 tasks of the July 2026 snapshot"
+    },
+    "july_2026_evaluation_split": {
+     "id": "ibragim-badertdinov/swe-rebench-07-2026 (Harbor Hub; linked from the nebius README as the July 2026 evaluation split)",
+     "tasks_total": 111,
+     "languages": {
+      "python": 20,
+      "java": 21,
+      "go": 21,
+      "typescript": 24,
+      "rust": 25
+     },
+     "created_min": "2026-05-15",
+     "created_max": "2026-06-15",
+     "python_tasks": 20,
+     "fresh_python_with_image": 0,
+     "date_source": "swe-rebench.com embedded per-task date/language (all 111 names matched); Harbor task list gives the names"
+    }
+   },
+   "adjacent_corpus_not_in_card_scope": {
+    "id": "ibragim-badertdinov/swe-rebench-v2 (Harbor Hub)",
+    "org_page_description": "21,272 verified SWE-rebench V2.1 tasks for RL training of coding agents across 20 languages, with public prebuilt Docker images",
+    "public_tasks_api_total": 0,
+    "note": "task list is not publicly readable without login (API returns 0 items); a gated RL-training corpus, not one of the three locations the card names; recorded for the escalation brief only"
+   },
+   "fresh_python_with_image_total": 0
+  },
+  "swe-bench-live": {
+   "organisation": "SWE-bench-Live (Hugging Face); 6 public datasets, confirmed on the org page and the org collection; the collection also lists cross-platform-bench, which returns HTTP 401 (gated, not publicly inventoriable)",
+   "licence": "mit (main dataset README); per-dataset licences below",
+   "attribution": "MIT: keep the copyright/licence notice; README cites arXiv:2505.23419 and github.com/microsoft/SWE-bench-Live; leaderboard submissions must include rollout trajectories (submission policy, Aug 2026 news) \u2014 a submission requirement, not a restriction on publishing ids or per-task results",
+   "creation_date_field": "created_at (timestamp[s], PR creation date) in SWE-bench-Live, MultiLang, Windows, repo-build-test-benchmark; OS-bench and ORACLE-SWE have NO created_at field",
+   "repo_licence_field": "NONE: no licence field in any of the 6 public schemas; per-repo licences must be obtained elsewhere (e.g. GitHub at admission, R15)",
+   "image_registry": "Docker Hub, namespace starryzhang",
+   "image_naming": "starryzhang/sweb.eval.x86_64.<owner>_1776_<repo-name>-<pr-number> (Linux; no tag in the field, defaults to latest); Windows: starryzhang/sweb.eval.win.<owner>_1776_<repo-name>-<pr-number>; 51 of 1888 full-split rows use an immutable digest (@sha256:) per the README's issue-#100 environment corrections",
+   "datasets": {
+    "SWE-bench-Live": {
+     "licence": "mit",
+     "splits": [
+      {
+       "config": "default",
+       "split": "test",
+       "num_rows": 1000
+      },
+      {
+       "config": "default",
+       "split": "lite",
+       "num_rows": 300
+      },
+      {
+       "config": "default",
+       "split": "verified",
+       "num_rows": 500
+      },
+      {
+       "config": "default",
+       "split": "full",
+       "num_rows": 1888
+      }
+     ],
+     "python_basis": "leaderboard site: 'Lite, Full and Verified splits are still for Python tasks only'; all 1888 full rows have log_parser=pytest",
+     "full": {
+      "rows": 1888,
+      "created_min": "2021-07-22",
+      "created_max": "2025-09-02",
+      "created_month_hist": {
+       "2021-07": 1,
+       "2022-09": 1,
+       "2023-04": 1,
+       "2023-12": 1,
+       "2024-01": 87,
+       "2024-02": 57,
+       "2024-03": 83,
+       "2024-04": 85,
+       "2024-05": 68,
+       "2024-06": 111,
+       "2024-07": 93,
+       "2024-08": 85,
+       "2024-09": 83,
+       "2024-10": 80,
+       "2024-11": 71,
+       "2024-12": 72,
+       "2025-01": 108,
+       "2025-02": 101,
+       "2025-03": 105,
+       "2025-04": 112,
+       "2025-05": 119,
+       "2025-06": 109,
+       "2025-07": 115,
+       "2025-08": 137,
+       "2025-09": 3
+      },
+      "rows_with_image": 1888,
+      "digest_pinned_rows": 51,
+      "fresh_python_with_image": 0,
+      "verification": "all 1888 rows paged row-by-row; max created_at 2025-09-02 matches the /statistics endpoint exactly",
+      "unique_tasks": 1887,
+      "duplicate_rows": "conan-io__conan-18153 appears twice (identical row); 1888 rows = 1887 unique tasks"
+     },
+     "frozen_splits_created_max": {
+      "test": "2025-08-30 07:39:31",
+      "lite": "2025-03-30 11:39:48",
+      "verified": "2025-04-30 20:00:24"
+     },
+     "update_history": "README news: monthly +50 verified issues announced 2025-09-17; row evidence shows collection stopped at 2025-09-02 (1888 rows); lastModified 2026-11-03 matches the README's issue-#100 environment corrections (51 instances, digest-pinned images + rebuild_cmds), not new tasks; leaderboard reports show no 'full' submission after the 1319-row era and recent Python submissions (Aug-Oct 2026) all on frozen lite (300)",
+     "fresh_python_with_image": 0,
+     "frozen_splits_fresh_python_with_image": 0
+    },
+    "MultiLang": {
+     "licence": "mit",
+     "splits": [
+      {
+       "config": "default",
+       "split": "c",
+       "num_rows": 111
+      },
+      {
+       "config": "default",
+       "split": "cpp",
+       "num_rows": 142
+      },
+      {
+       "config": "default",
+       "split": "go",
+       "num_rows": 138
+      },
+      {
+       "config": "default",
+       "split": "js",
+       "num_rows": 108
+      },
+      {
+       "config": "default",
+       "split": "rust",
+       "num_rows": 171
+      },
+      {
+       "config": "default",
+       "split": "java",
+       "num_rows": 160
+      },
+      {
+       "config": "default",
+       "split": "ts",
+       "num_rows": 111
+      },
+      {
+       "config": "default",
+       "split": "cs",
+       "num_rows": 136
+      }
+     ],
+     "python_tasks": 0,
+     "basis": "splits are 8 non-Python languages (c, cpp, go, js, rust, java, ts, cs); 1-row samples per split confirm non-Python repos; no Python split exists",
+     "created_max_seen": {
+      "cs": "2026-07-30 00:03:31",
+      "ts": "2026-04-20 15:23:45"
+     },
+     "fresh_python_with_image": 0
+    },
+    "Windows": {
+     "licence": "mit",
+     "splits": [
+      {
+       "config": "default",
+       "split": "test",
+       "num_rows": 66
+      }
+     ],
+     "languages": {
+      "C": 4,
+      "C++": 3,
+      "Go": 31,
+      "Python": 3,
+      "TypeScript": 12,
+      "Rust": 3,
+      "C#": 7,
+      "Java": 1,
+      "JavaScript": 2
+     },
+     "python_rows": 3,
+     "python_created_max": "2025-06-27",
+     "dataset_created_max": "2026-07-14",
+     "fresh_python_with_image": 0
+    },
+    "OS-bench": {
+     "licence": "cc-by-4.0",
+     "splits": [
+      {
+       "config": "default",
+       "split": "windows2linux",
+       "num_rows": 91
+      },
+      {
+       "config": "default",
+       "split": "linux2windows",
+       "num_rows": 49
+      }
+     ],
+     "languages": {
+      "windows2linux": {
+       "go": 20,
+       "c": 1,
+       "cs": 24,
+       "rust": 40,
+       "cpp": 6
+      },
+      "linux2windows": {
+       "go": 18,
+       "c": 1,
+       "cpp": 1,
+       "cs": 10,
+       "rust": 19
+      }
+     },
+     "python_tasks": 0,
+     "created_at_field": "absent",
+     "fresh_python_with_image": 0
+    },
+    "repo-build-test-benchmark": {
+     "licence": "cc-by-4.0",
+     "splits": [
+      {
+       "config": "default",
+       "split": "test",
+       "num_rows": 152
+      }
+     ],
+     "languages": {
+      "Python": 42,
+      "Java": 15,
+      "Rust": 20,
+      "JavaScript": 29,
+      "Go": 27,
+      "C++": 4,
+      "C": 12,
+      "TypeScript": 3
+     },
+     "python_rows": 42,
+     "python_created_max": "2023-08-07",
+     "docker_image_field": "absent (schema: repo, instance_id, base_commit, patch, test_patch, problem_statement, hints_text, created_at, version, FAIL_TO_PASS, PASS_TO_PASS, language)",
+     "fresh_python_with_image": 0
+    },
+    "ORACLE-SWE": {
+     "licence": "cc-by-4.0",
+     "splits": [
+      {
+       "config": "default",
+       "split": "SWE_bench__Verified",
+       "num_rows": 2
+      },
+      {
+       "config": "default",
+       "split": "SWE_bench_Live__Verified",
+       "num_rows": 2
+      },
+      {
+       "config": "default",
+       "split": "SWE_bench_Pro__Python",
+       "num_rows": 2
+      },
+      {
+       "config": "default",
+       "split": "SWE_bench_Pro__Golang",
+       "num_rows": 2
+      }
+     ],
+     "rows": 8,
+     "note": "2 oracle/debug records per benchmark subset (SWE_bench__Verified, SWE_bench_Live__Verified, SWE_bench_Pro__Python, SWE_bench_Pro__Golang); no created_at field; not a task source",
+     "fresh_python_with_image": 0
+    }
+   },
+   "fresh_python_with_image_total": 0
+  }
+ },
+ "registry_public_api": {
+  "anonymous_access": true,
+  "endpoints": "hub.docker.com tag API (size field) and registry-1.docker.io manifest API with an anonymous auth.docker.io pull token; both work without login",
+  "size_semantics": "hub tag images[].size equals the registry manifest's sum of compressed layer sizes exactly (config blob excluded); verified on both examples below",
+  "examples": {
+   "swerebench/sweb.eval.x86_64.pennylaneai_1776_pennylane-7671": {
+    "hub_tag_size_bytes": 1604711272,
+    "registry_compressed_layer_sum_bytes": 1604711272,
+    "config_blob_bytes": 10822,
+    "n_layers": 9,
+    "hub_size_equals_layer_sum": true,
+    "tag_last_pushed": "2026-04-20T15:51:20.002101611Z"
+   },
+   "starryzhang/sweb.eval.x86_64.python-babel_1776_babel-1120": {
+    "hub_tag_size_bytes": 500790404,
+    "registry_compressed_layer_sum_bytes": 500790404,
+    "config_blob_bytes": 7239,
+    "n_layers": 9,
+    "hub_size_equals_layer_sum": true,
+    "tag_last_pushed": "2025-04-30T16:55:41.307940875Z"
+   }
+  }
+ },
+ "image_size_sample_d12": {
+  "status": "not_applicable",
+  "reason": "the D11 candidate pool (fresh Python tasks naming an image) is empty in every named source, so the D12 shuffle has no candidates to order and there are no 'those images' to sample; the registry API capability is recorded above instead",
+  "sample_size": 0,
+  "mean_compressed_bytes": null
+ },
+ "d11_application": {
+  "swe_rebench_alone": 0,
+  "swe_bench_live_alone": 0,
+  "union": 0,
+  "threshold": 150,
+  "line_applied": 4,
+  "result": "FALLBACK",
+  "escalation_required": true,
+  "union_note": "both sources contribute 0 fresh candidates; for reference the pre-release union is 2708 unique tasks (860 + 1887 - 39 cross-source duplicates)"
+ },
+ "d12_shuffle_record": {
+  "seed": 20261116,
+  "method": "canonical identity (repo lower-case owner/name, PR number); duplicates across sources keep the SWE-rebench row; sort by (source name, instance id); random.Random(20261116).shuffle; candidates = fresh Python tasks with an image",
+  "candidate_count": 0
+ }
+}
