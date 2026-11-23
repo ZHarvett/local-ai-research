@@ -4,38 +4,36 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 0, remaining work: Stage 4, release v0.1.0, completion report  
-**Phase:** -
+**Phase:** P0
 
 ## Tasks
 
 | id | title | status | lane | review |
 |---|---|---|---|---|
-| T-001 | Smoke test and recon (read-only) | done ⚠ re-acknowledge | 1 | none |
-| T-002 | Record Stage 3 decisions and merge CLAUDE.md | done | 1 | none |
-| T-003 | Reviewer calibration | done | 1 | none |
-| T-004 | README draft | done | 1 | none |
-| T-005 | Baseline report draft and number checker | accepted (judgement) | 2 | post |
-| T-006 | Write-up draft | done | 1 | none |
-| T-007 | Stage 4 session | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-008 | S2 check and Stage 4 analysis | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-009 | Post-Stage-4 code fixes | done ⚠ re-acknowledge | 1 | none |
-| T-010 | Final README, report, write-up and changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-011 | Plan v1.9, upstream drafts, methodology | done ⚠ re-acknowledge | 2 | none |
-| T-012 | README walkthrough from a clean shell | done | 1 | none |
-| T-013 | Scrub and release checks | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-014 | Completion report and planning-chat review | done | 1 | none |
-| T-015 | Private repo, CI and tag v0.1.0 | done | 1 | none |
-| T-016 | Publish v0.1.0 | done | 1 | none |
-| T-017 | Unattended loop (wf-loop.sh) | accepted (judgement) | 3 | post |
-| T-018 | Kit repair: leave blocked-decision after a review verdict | accepted (judgement) | 2 | post |
-| T-019 | Stage 4 pre-flight (no GPU) | accepted (judgement) | 1 | post |
-| T-020 | Restore and verify the PCIe Gen4 link (hands-on) | done (judgement) | 1 | none |
-| T-021 | Stage 4 session, run 2 | accepted (judgement) | 1 | post |
-| T-022 | Kit fixes: lane merge status and state riders | accepted (judgement) | 2 | post |
+| T-101 | Recon (read-only) | ready | 1 | none |
+| T-102 | Kit fixes for unattended running | ready | 2 | post |
+| T-103 | Docker Engine (Zack installs, this card verifies) | todo | 1 | none |
+| T-104 | Tier A source inventory | todo | 1 | none |
+| T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
+| T-106 | Runner spike: images, isolation, dsh in a container | todo | 1 | none |
+| T-107 | Tasks, image manager and admission validator | todo | 1 | post |
+| T-108 | Run executor, dsh agent and smoke runs | todo | 1 | post |
+| T-109 | Any OpenAI-compatible endpoint | todo | 1 | none |
+| T-110 | Statistics, pilot analysis, reports and criteria | todo | 2 | post |
+| T-111 | Campaign and the night script | todo | 1 | post |
+| T-112 | Start the admission job | todo | 1 | none |
+| T-113 | Admission result and the campaign plan | todo | 1 | none |
+| T-114 | Pilot nights and the scope decision | todo | 1 | post |
+| T-115 | Measured nights, report and criteria | todo | 1 | post |
+| T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
+| T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
+| T-118 | Completion report and planning-chat review | todo | 1 | none |
+| T-119 | Release v0.2.0 | todo | 1 | none |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-101** Recon (read-only)
+- lane 2: **T-102** Kit fixes for unattended running
 
 ## Escalation queue
 
@@ -53,8 +51,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-16T19:46:11Z gate-release T-016 — Zack said go
-- 2026-11-16T19:47:08Z resumed T-016 — from S1
-- 2026-11-16T19:49:49Z step-done T-016 — S1
-- 2026-11-16T19:52:21Z step-done T-016 — S2
-- 2026-11-16T19:52:21Z done T-016 — accept run at 2026-11-16T19:52:12Z
+- 2026-11-23T22:13:42Z plan-removed T-016 — card no longer in plan
+- 2026-11-23T22:13:42Z plan-removed T-020 — card no longer in plan
+- 2026-11-23T22:13:42Z plan-amended — sha256 ebd44c3e8af7…
+- 2026-11-23T22:13:42Z ready T-101 — dependencies satisfied
+- 2026-11-23T22:13:42Z ready T-102 — dependencies satisfied
