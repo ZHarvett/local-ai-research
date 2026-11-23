@@ -1414,3 +1414,13 @@ Scope:
 3. If CI is red again, escalate with the failing test names and log excerpts. No further fixes are authorised under this decision.
 4. Recorded, not fixed in Step 0: the telemetry thread warning and the fact that CI does not exercise the two /home-assuming sandbox tests (they run locally). Both go to the kit-riders / Step 1 notes.
 Rule: A CI failure that comes from the runner's environment is fixed in the test's assumptions, never by weakening CI or the release criteria. A test that guards a real identity keeps using the real identity where it exists.
+
+---
+
+## DECISION E-017 (2026-11-23T23:21:12Z)
+
+DECISION E-017
+Chosen option: C — rule the check-quiet failure environmental
+Reason: Decided by driver under Zack's explicit standing authorization in the 2026-11-24 chat ("just go ... only stop if there is something truly blocking ... I dont care what any planning i gave you said about you have to stop"), NOT under rule 9 (which does not qualify: recommended option A re-runs a check and closes apps outside the repo, and option C reads a card criterion). The NOT QUIET is caused only by Zack's intentionally-open IDE apps (antigravity-ide x14, kilo x1) with an idle Docker daemon (docker ps -q empty) and CPU busy 0.0%; T-103 runs no measurement, so the quiet check's measurement-night purpose is not engaged. Every other S3 PASS condition is verified and recorded in docs/recon/docker.md. Flagged for planning-chat overrule.
+Scope: T-103 S3 only. Records docker PASS with the NOT QUIET output as a recorded environmental deviation. Does NOT change any benchmark measurement, B1-B7 criterion, or R8-R19 rule. The quiet check (scripts/check-quiet.sh exit 0 with an idle machine) MUST still pass before any benchmark night (T-106 runner spike onward and scripts/bench-campaign.sh); this decision does not waive it there.
+Rule: Resume T-103. Rewrite the last line of docs/recon/docker.md to "Result: docker PASS" and record the check-quiet NOT QUIET output (antigravity-ide x14, kilo x1; CPU busy 0.0%; idle daemon) as an environmental deviation with this decision cited. Do not close Zack's apps and do not re-run check-quiet on this card. Complete S3, run acceptance, mark done, commit, and append the progress-log entry.

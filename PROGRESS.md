@@ -12,7 +12,7 @@ files; change them through the scripts only.
 |---|---|---|---|---|
 | T-101 | Recon (read-only) | done | 1 | none |
 | T-102 | Kit fixes for unattended running | ready | 2 | post |
-| T-103 | Docker Engine (Zack installs, this card verifies) | blocked-decision | 1 | none |
+| T-103 | Docker Engine (Zack installs, this card verifies) | in-progress | 1 | none |
 | T-104 | Tier A source inventory | ready | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | todo | 1 | none |
@@ -37,7 +37,7 @@ files; change them through the scripts only.
 
 ## Escalation queue
 
-- **E-017** (decision, task T-103) — open
+_(none)_
 
 ## Review queue
 
@@ -51,8 +51,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-23T23:10:29Z gate-release T-103 — Zack said go
-- 2026-11-23T23:12:18Z resumed T-103 — from S1
 - 2026-11-23T23:12:50Z step-done T-103 — S1
 - 2026-11-23T23:16:44Z step-done T-103 — S2
 - 2026-11-23T23:17:10Z escalated T-103 — E-017 (decision)
+- 2026-11-23T23:21:12Z unblocked T-103 — restored to in-progress
+- 2026-11-23T23:21:12Z note T-103 — decision E-017 recorded
