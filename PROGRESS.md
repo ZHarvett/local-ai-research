@@ -10,10 +10,10 @@ files; change them through the scripts only.
 
 | id | title | status | lane | review |
 |---|---|---|---|---|
-| T-101 | Recon (read-only) | ready | 1 | none |
+| T-101 | Recon (read-only) | done | 1 | none |
 | T-102 | Kit fixes for unattended running | ready | 2 | post |
-| T-103 | Docker Engine (Zack installs, this card verifies) | todo | 1 | none |
-| T-104 | Tier A source inventory | todo | 1 | none |
+| T-103 | Docker Engine (Zack installs, this card verifies) | ready | 1 | none |
+| T-104 | Tier A source inventory | ready | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | todo | 1 | none |
 | T-107 | Tasks, image manager and admission validator | todo | 1 | post |
@@ -32,7 +32,8 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-101** Recon (read-only)
+- lane 1: **T-103** Docker Engine (Zack installs, this card verifies)
+- lane 1: **T-104** Tier A source inventory
 - lane 2: **T-102** Kit fixes for unattended running
 
 ## Escalation queue
@@ -51,8 +52,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-23T22:13:42Z plan-removed T-016 — card no longer in plan
-- 2026-11-23T22:13:42Z plan-removed T-020 — card no longer in plan
-- 2026-11-23T22:13:42Z plan-amended — sha256 ebd44c3e8af7…
-- 2026-11-23T22:13:42Z ready T-101 — dependencies satisfied
-- 2026-11-23T22:13:42Z ready T-102 — dependencies satisfied
+- 2026-11-23T22:31:42Z step-done T-101 — S3
+- 2026-11-23T22:32:23Z step-done T-101 — S4
+- 2026-11-23T22:32:23Z done T-101 — accept run at 2026-11-23T22:31:51Z
+- 2026-11-23T22:32:23Z ready T-103 — dependencies satisfied
+- 2026-11-23T22:32:23Z ready T-104 — dependencies satisfied

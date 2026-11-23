@@ -1,5 +1,5 @@
 {
-  "checksum": "bb1f465a1209763d3c1998abae75af9a6d9a2fec3987dc82bdaab1c6c8ea3d5f",
+  "checksum": "d942b00f471ced8f6a742f53b18003cd14a6927b54acaeaa5a26382cae496aa8",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -3825,6 +3825,69 @@
       "seq": 529,
       "task": "T-102",
       "ts": "2026-11-23T22:13:42Z"
+    },
+    {
+      "detail": "lane 1, pid 6148",
+      "event": "claimed",
+      "seq": 530,
+      "task": "T-101",
+      "ts": "2026-11-23T22:23:17Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 531,
+      "task": "T-101",
+      "ts": "2026-11-23T22:23:17Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 532,
+      "task": "T-101",
+      "ts": "2026-11-23T22:31:42Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 533,
+      "task": "T-101",
+      "ts": "2026-11-23T22:31:42Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 534,
+      "task": "T-101",
+      "ts": "2026-11-23T22:31:42Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 535,
+      "task": "T-101",
+      "ts": "2026-11-23T22:32:23Z"
+    },
+    {
+      "detail": "accept run at 2026-11-23T22:31:51Z",
+      "event": "done",
+      "seq": 536,
+      "task": "T-101",
+      "ts": "2026-11-23T22:32:23Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 537,
+      "task": "T-103",
+      "ts": "2026-11-23T22:32:23Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 538,
+      "task": "T-104",
+      "ts": "2026-11-23T22:32:23Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -3951,6 +4014,7 @@
   "tasks": {
     "T-101": {
       "card_sha256": "7c34dbf30a8f63e49ae74c14a97efeaf3284b02fd40ecead937433c65cbc1d6e",
+      "claimed_by_lane": 1,
       "depends_on": [],
       "files_write": [
         "docs/recon/T-101.md",
@@ -3962,7 +4026,13 @@
       "resources": "cpu-heavy",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "Recon (read-only)"
     },
     "T-102": {
@@ -4002,7 +4072,7 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Docker Engine (Zack installs, this card verifies)"
     },
     "T-104": {
@@ -4021,7 +4091,7 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Tier A source inventory"
     },
     "T-105": {

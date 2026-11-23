@@ -1,0 +1,65 @@
+[
+  {
+    "task": "T-101",
+    "started_utc": "2026-11-23T22:31:51Z",
+    "git_commit": "f5533f3b537c8d82391c1343e5ff147a4aaae266",
+    "items": [
+      {
+        "id": "A1",
+        "verdict": "pass",
+        "path": "/mnt/data/local-ai-research/docs/recon/T-101.md",
+        "sha256": "01c8488fb1386ed6d17a9fb3abb81f64dfeb75ad769d6ba9548f9b3f39d34394"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -cE '^\\| A(2[1-9]|3[0-9]) \\| (PASS|FAIL|INFO) \\|' docs/recon/T-101.md",
+        "exit_code": 0,
+        "output_sha256": "a9742eb8ee320e006666aef25ae9aeed948247f3125c9cafa7cf97b7e7467dd5",
+        "output_bytes": 3,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "bash -n docs/recon/bench-commands.env && source docs/recon/bench-commands.env && for v in BENCH_CI_CMD DSH_CMD HARNESS_RENDER_CMD SERVER_LOG_GLOB STOCK_SLOTS STOCK_PER_SLOT_CTX PARALLEL_FIELD; do [ -n \"${!v}\" ] || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "grep -qE '^Result: all assumptions PASS|^Resolved by decision E-[0-9]+' docs/recon/T-101.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "test -z \"$(git status --porcelain -- src configs scripts data tests)\" && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/T-101.md": {
+        "exists": true,
+        "sha256": "01c8488fb1386ed6d17a9fb3abb81f64dfeb75ad769d6ba9548f9b3f39d34394",
+        "bytes": 22296
+      },
+      "docs/recon/bench-commands.env": {
+        "exists": true,
+        "sha256": "1b47cc8c289476eaaf675caa7f636137e7b92ff542f9de9df0ba5bc6c5938b5c",
+        "bytes": 1466
+      }
+    },
+    "finished_utc": "2026-11-23T22:31:51Z",
+    "failures": 0
+  }
+]
