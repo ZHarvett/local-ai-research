@@ -1,5 +1,5 @@
 {
-  "checksum": "f6920bd074454b2a5ef21d8bd860f3d806b9671d914327e913f1f85701e18125",
+  "checksum": "bf41d6e133918d6d3b3aa3e628b6974efad163a0c8a82c964e02d788662fd0cd",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4168,6 +4168,34 @@
       "seq": 576,
       "task": "T-105",
       "ts": "2026-11-24T07:19:45Z"
+    },
+    {
+      "detail": "lane 1, pid 257282",
+      "event": "claimed",
+      "seq": 577,
+      "task": "T-105",
+      "ts": "2026-11-24T07:21:16Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 578,
+      "task": "T-105",
+      "ts": "2026-11-24T07:21:16Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 579,
+      "task": "T-105",
+      "ts": "2026-11-24T07:24:07Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 580,
+      "task": "T-105",
+      "ts": "2026-11-24T07:25:14Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4394,6 +4422,7 @@
     },
     "T-105": {
       "card_sha256": "224a5b24da5637a731d9468cf39753a1a1b1a0713c438634f299ce56ced44caa",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-104"
       ],
@@ -4420,7 +4449,11 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Package skeleton, configs, ledger and CI"
     },
     "T-106": {

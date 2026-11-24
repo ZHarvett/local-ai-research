@@ -14,7 +14,7 @@ files; change them through the scripts only.
 | T-102 | Kit fixes for unattended running | accepted (judgement) | 2 | post |
 | T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
 | T-104 | Tier A source inventory | done | 1 | none |
-| T-105 | Package skeleton, configs, ledger and CI | ready | 1 | none |
+| T-105 | Package skeleton, configs, ledger and CI | in-progress | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | todo | 1 | none |
 | T-107 | Tasks, image manager and admission validator | todo | 1 | post |
 | T-108 | Run executor, dsh agent and smoke runs | todo | 1 | post |
@@ -32,7 +32,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-105** Package skeleton, configs, ledger and CI
+_(none)_
 
 ## Escalation queue
 
@@ -46,12 +46,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 257282 | - | - |
 
 ## Last events
 
-- 2026-11-24T07:07:45Z note T-104 — decision E-018 recorded
-- 2026-11-24T07:09:07Z resumed T-104 — from S3
-- 2026-11-24T07:19:34Z step-done T-104 — S3
-- 2026-11-24T07:19:45Z done T-104 — accept run at 2026-11-24T07:19:40Z
 - 2026-11-24T07:19:45Z ready T-105 — dependencies satisfied
+- 2026-11-24T07:21:16Z claimed T-105 — lane 1, pid 257282
+- 2026-11-24T07:21:16Z started T-105 — lane 1
+- 2026-11-24T07:24:07Z step-done T-105 — S1
+- 2026-11-24T07:25:14Z step-done T-105 — S2
