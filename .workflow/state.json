@@ -1,5 +1,5 @@
 {
-  "checksum": "d81914a71cebba94dbf17af5456d5a82fc1332aa114eda64bf38a487dd71ae93",
+  "checksum": "f8f82c5079165a438b4b4c45c0ad54785ec32b59ba7154ec3eb208a6befecdcf",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4623,6 +4623,34 @@
       "seq": 639,
       "task": "T-112",
       "ts": "2026-11-24T14:02:49Z"
+    },
+    {
+      "detail": "lane 1, pid 157009",
+      "event": "claimed",
+      "seq": 640,
+      "task": "T-112",
+      "ts": "2026-11-24T14:07:01Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 641,
+      "task": "T-112",
+      "ts": "2026-11-24T14:07:01Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 642,
+      "task": "T-112",
+      "ts": "2026-11-24T14:08:56Z"
+    },
+    {
+      "detail": "accept run at 2026-11-24T14:28:50Z",
+      "event": "done",
+      "seq": 643,
+      "task": "T-112",
+      "ts": "2026-11-24T14:29:17Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5119,6 +5147,7 @@
     },
     "T-112": {
       "card_sha256": "a9a718fcfc46997953de213cb351429b95e31f4c2d45ac5a1c253aced3594718",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-109"
       ],
@@ -5133,7 +5162,10 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Start the admission job"
     },
     "T-113": {

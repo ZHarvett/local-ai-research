@@ -1,0 +1,36 @@
+[
+  {
+    "task": "T-112",
+    "started_utc": "2026-11-24T14:28:50Z",
+    "git_commit": "3c55e6b9978316ccaa630af434bb473400f87216",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "test -s docs/recon/admission-job.txt",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench admit status | grep -qE '^ADMISSION (RUNNING|COMPLETE|STOPPED) '",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/admission-job.txt": {
+        "exists": true,
+        "sha256": "cefd6a97aecfadb9c951bee41ff675eac852c520f233c5a5449003d157e1e3a5",
+        "bytes": 1707
+      }
+    },
+    "finished_utc": "2026-11-24T14:28:50Z",
+    "failures": 0
+  }
+]

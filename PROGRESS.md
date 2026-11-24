@@ -21,7 +21,7 @@ files; change them through the scripts only.
 | T-109 | Any OpenAI-compatible endpoint | done | 1 | none |
 | T-110 | Statistics, pilot analysis, reports and criteria | ready | 2 | post |
 | T-111 | Campaign and the night script | todo | 1 | post |
-| T-112 | Start the admission job | ready | 1 | none |
+| T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | todo | 1 | none |
 | T-114 | Pilot nights and the scope decision | todo | 1 | post |
 | T-115 | Measured nights, report and criteria | todo | 1 | post |
@@ -32,7 +32,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-112** Start the admission job
 - lane 2: **T-110** Statistics, pilot analysis, reports and criteria
 
 ## Escalation queue
@@ -51,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T13:56:06Z note T-109 — decision E-020 recorded
-- 2026-11-24T13:56:31Z resumed T-109 — from S3
-- 2026-11-24T14:02:15Z step-done T-109 — S3
-- 2026-11-24T14:02:49Z done T-109 — accept run at 2026-11-24T14:02:20Z
 - 2026-11-24T14:02:49Z ready T-112 — dependencies satisfied
+- 2026-11-24T14:07:01Z claimed T-112 — lane 1, pid 157009
+- 2026-11-24T14:07:01Z started T-112 — lane 1
+- 2026-11-24T14:08:56Z step-done T-112 — S1
+- 2026-11-24T14:29:17Z done T-112 — accept run at 2026-11-24T14:28:50Z
