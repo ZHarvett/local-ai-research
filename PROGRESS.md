@@ -17,8 +17,8 @@ files; change them through the scripts only.
 | T-105 | Package skeleton, configs, ledger and CI | done | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | done | 1 | none |
 | T-107 | Tasks, image manager and admission validator | accepted (judgement) | 1 | post |
-| T-108 | Run executor, dsh agent and smoke runs | done (judgement) | 1 | post |
-| T-109 | Any OpenAI-compatible endpoint | todo | 1 | none |
+| T-108 | Run executor, dsh agent and smoke runs | accepted (judgement) | 1 | post |
+| T-109 | Any OpenAI-compatible endpoint | in-progress | 1 | none |
 | T-110 | Statistics, pilot analysis, reports and criteria | ready | 2 | post |
 | T-111 | Campaign and the night script | todo | 1 | post |
 | T-112 | Start the admission job | todo | 1 | none |
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T12:21:40Z started T-108 — lane 1
-- 2026-11-24T12:34:24Z step-done T-108 — S1
-- 2026-11-24T12:35:41Z step-done T-108 — S2
-- 2026-11-24T12:38:54Z step-done T-108 — S3
-- 2026-11-24T13:14:47Z done T-108 — accept run at 2026-11-24T13:14:18Z
+- 2026-11-24T13:46:46Z step-done T-109 — S1
+- 2026-11-24T13:46:46Z step-done T-109 — S2
+- 2026-11-24T13:53:06Z escalated T-109 — E-020 (decision)
+- 2026-11-24T13:56:06Z unblocked T-109 — restored to in-progress
+- 2026-11-24T13:56:06Z note T-109 — decision E-020 recorded

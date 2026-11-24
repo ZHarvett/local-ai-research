@@ -83,5 +83,90 @@
     },
     "finished_utc": "2026-11-24T13:14:19Z",
     "failures": 0
+  },
+  {
+    "task": "T-108",
+    "started_utc": "2026-11-24T13:20:35Z",
+    "git_commit": "2aab0f1cf33c9c8ba4354284e6c1c3de0fab0a7f",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_run.py tests/bench/test_dsh_agent.py -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "3a5c9e5c38b66ac50e18acb792faadc64e10152fac412c57e596b29e1866e3b3",
+        "output_bytes": 99,
+        "elapsed_s": 1.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "test \"$(find data/bench/runs/smoke -name '*__[ST]__0__a1.json' | wc -l)\" -eq 2 && uv run python -m smallbench run check-record data/bench/runs/smoke",
+        "exit_code": 0,
+        "output_sha256": "70c077aaba414d872c533eaa69e4829d2ddc0bc0a117098ba1e428bb9bfeb805",
+        "output_bytes": 56,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "python3 -c \"import json; d=json.load(open('data/bench/env/baseline.json')); assert all(k in json.dumps(d) for k in ('kernel','driver','llama'))\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "python3 -c \"import tomllib; l=tomllib.load(open('configs/bench/limits.toml','rb')); assert isinstance(l['overhead_minutes'], int) and l['overhead_minutes'] >= 5\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench",
+        "exit_code": 0,
+        "output_sha256": "f63e6c4d2361553eeaa610cd347061625231482c4967f50df631e7af3254a879",
+        "output_bytes": 46,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "cmd": "! pgrep -x llama-server && test -z \"$(git status --porcelain -- src/smallpc configs scripts)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A7",
+        "verdict": "judgement",
+        "description": "A fresh server is started and stopped for every attempt through scripts/launch-server.sh; the cap limits agent time only and the watchdog limits the server's lifetime to cap + O; every attempt has its own record file; the container reaches only the endpoint and gets only the allowlisted environment and mounts; outcomes follow R8 and R17; per-request timings come from the server log; every run writes the ledger; no Step 0 file changed."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/run-record.md": {
+        "exists": true,
+        "sha256": "b0b8f5ee2da1a3a7a4aa9326e745cbde42281d4d43747ce6e022bf8cc51b4020",
+        "bytes": 11641
+      },
+      "docs/bench/dsh-agent.md": {
+        "exists": true,
+        "sha256": "90ba41ee992b5286904cb3c6db8c5cb674bee288530beb0e64b2ae91b900ea60",
+        "bytes": 4843
+      },
+      "tests/bench/test_run.py": {
+        "exists": true,
+        "sha256": "e6a767d98c5f19ad59037718d449277918ecf90b89b19440b033896ee6223195",
+        "bytes": 23850
+      }
+    },
+    "finished_utc": "2026-11-24T13:20:37Z",
+    "failures": 0
   }
 ]

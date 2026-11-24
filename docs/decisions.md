@@ -1476,3 +1476,13 @@ Rule:
 4. Environment freeze: kernel 7.3.6-1-cachyos, NVIDIA driver 620.73.04, and the CUDA runtime as recorded now. The session records all three in the environment snapshot and in docs/recon/pcie-link.md. A GPU session whose snapshot differs from the recorded values is not started and sets ESCALATE. Zack runs no system updates until v0.2.0 is released.
 5. The completion report states that Step 1 ran on a newer kernel and driver than Step 0 (with both version pairs), and that Step 1's results are compared within Step 1 only.
 6. The S6 probe fixes (verifier timeout of at least the keep-alive time; probe memory of at least the task's 8 G) are approved as spike setup, not as a Harbor defect. GPU time for the failed S6 attempt (included in the 0.33 h already closed) and for the re-run counts against the 60-hour budget as normal.
+
+---
+
+## DECISION E-020 (2026-11-24T13:56:06Z)
+
+DECISION E-020
+Chosen option: A — fix check_record's timestamp ordering comparison to whole-second precision
+Reason: Decided by driver under Zack's explicit standing authorization in the 2026-11-24 chat ("just go ... only stop if there is something truly blocking"), NOT under rule 9 (which excludes source-code changes and anything about data/R11). This is the unambiguous root-cause fix: check_record compares mixed-precision R11 timestamps as strings, so '.' (0x2E) sorts after '+' (0x2B) within one second and falsely rejects a correctly-ordered record. Comparing at the whole-second precision the schema documents (s[:19]) matches the true order, touches no measurement data, needs no re-run, is one line plus a regression test, is reversible, and removes the latent same-second false-rejection risk for T-108's campaign nights. Flagged for planning-chat overrule.
+Scope: T-109 may modify src/smallbench/run/record.py (T-108's checker) for this one ordering fix plus a regression test; this cross-card change is authorized here. No measurement data is edited, moved or deleted; the first stub record stays in place and passes once the comparison is corrected. R11's six timestamps and their sources are unchanged.
+Rule: Resume T-109. In src/smallbench/run/record.py change the ordering comparison to whole-second precision (sorted(present, key=lambda s: s[:19])) and add a regression test covering the mixed-precision same-second case. Re-run check-record on data/bench/runs/stub (both records pass), complete S3 acceptance (criterion 3), mark done, commit all T-109 work, and append the progress-log entry. Do not move, edit or delete any run record.
