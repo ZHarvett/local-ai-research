@@ -1,5 +1,5 @@
 {
-  "checksum": "4e1052f99f5c8ed3d0cce272c006496d057f8ebc5708d49b87203acdff1c9a46",
+  "checksum": "512671650304091a64127310be343d68fb135d68b3eb6040fbfdb5b6088cc5db",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4462,6 +4462,62 @@
       "seq": 617,
       "task": "T-107",
       "ts": "2026-11-24T12:11:44Z"
+    },
+    {
+      "detail": "accepted (cycle 2, 1 findings)",
+      "event": "review-verdict",
+      "seq": 618,
+      "task": "T-107",
+      "ts": "2026-11-24T12:21:12Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 619,
+      "task": "T-108",
+      "ts": "2026-11-24T12:21:12Z"
+    },
+    {
+      "detail": "lane 1, pid 69709",
+      "event": "claimed",
+      "seq": 620,
+      "task": "T-108",
+      "ts": "2026-11-24T12:21:40Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 621,
+      "task": "T-108",
+      "ts": "2026-11-24T12:21:40Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 622,
+      "task": "T-108",
+      "ts": "2026-11-24T12:34:24Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 623,
+      "task": "T-108",
+      "ts": "2026-11-24T12:35:41Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 624,
+      "task": "T-108",
+      "ts": "2026-11-24T12:38:54Z"
+    },
+    {
+      "detail": "accept run at 2026-11-24T13:14:18Z",
+      "event": "done",
+      "seq": 625,
+      "task": "T-108",
+      "ts": "2026-11-24T13:14:47Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4826,7 +4882,7 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "in-review",
+      "status": "accepted",
       "steps_done": [
         "S1",
         "S2",
@@ -4838,6 +4894,7 @@
     },
     "T-108": {
       "card_sha256": "0e8f6ff02915a12c034cb2f514933dc2c55d164bdbcd8603a875c06264b6fd73",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-107"
       ],
@@ -4861,7 +4918,12 @@
       "resources": "gpu",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3"
+      ],
       "title": "Run executor, dsh agent and smoke runs"
     },
     "T-109": {
