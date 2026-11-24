@@ -179,3 +179,144 @@ $ source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"
 (The 2 deselected are the known sandbox tests CI skips when the repo is not under /home.)
 
 S1 result: Harbor pinned and usable at the 7-day rule. Runner decision deferred to S3/S7.
+
+## S2 — First candidate: image pull, archive round-trip
+
+<!-- sources: data/bench/sources/spike-task.json, configs/bench/pool-2026.txt -->
+
+First line of configs/bench/pool-2026.txt (D12 order, seed 20261116, E-018 pool):
+`pandas-dev__pandas-64104`. Full record with evidence pointers:
+data/bench/sources/spike-task.json. Registry digest and licence fetched 2026-11-24:
+
+```
+$ curl -sI -H "Authorization: Bearer $TOKEN" \
+    -H "Accept: application/vnd.oci.image.manifest.v1+json, ..." \
+    https://registry-1.docker.io/v2/swerebench/sweb.eval.x86_64.pandas-dev_1776_pandas-64104/manifests/latest
+docker-content-digest: sha256:110bbda171eb6c55aaef461855aef47470ad9dd37df17dcf07fb8c308e0e32e0
+manifest layers: 7, compressed total 1699026592 bytes
+$ curl -s https://api.github.com/repos/pandas-dev/pandas/license
+license.spdx_id: BSD-3-Clause
+```
+
+Pull (detached, scripts/run-detached.sh; job data/logs/jobs/spike-pull-20261124T074506Z):
+
+```
+start 2026-11-24T07:45:06Z  end 2026-11-24T07:47:43Z  exit 0   (157 s)
+Digest: sha256:110bbda171eb6c55aaef461855aef47470ad9dd37df17dcf07fb8c308e0e32e0  (matches registry)
+$ docker image inspect ... --format '{{.Id}} {{.Size}}'
+sha256:110bbda171eb6c55aaef461855aef47470ad9dd37df17dcf07fb8c308e0e32e0 5600604017
+```
+
+Uncompressed 5600604017 bytes (5.6 GB) <= 10 GB (D19/R15f). <!-- derived: 5600604017 / 1e9 --> Download speed
+1699026592 / 157 / 1e6 = 10.8 MB/s. <!-- derived: manifest bytes / pull seconds -->
+
+Save / rmi / load (detached job data/logs/jobs/spike-save-load-20261124T074822Z;
+mountpoint -q /mnt/hdd succeeded; archive dir created by this task):
+
+```
+$ docker save IMAGE | zstd -3 -T0 -o /mnt/hdd/local-ai-docker-archive/sha256:110bbda1...e0e32e0.tar.zst
+SAVE_SECONDS=11
+file bytes: 1678061800
+sha256: fada497d67714b6f0efb44cab67b838097ce3f227ac25fa931e965e632d67e56
+$ docker rmi IMAGE            # Untagged + Deleted
+$ zstd -dc FILE | docker load
+LOAD_SECONDS=14
+Loaded image: swerebench/sweb.eval.x86_64.pandas-dev_1776_pandas-64104:latest
+LOADED_ID=sha256:110bbda171eb6c55aaef461855aef47470ad9dd37df17dcf07fb8c308e0e32e0
+ID_MATCH=yes
+```
+
+S2 result: PASS.
+
+## S3 — Task twice without a model (Harbor)
+
+Harbor Hub has the task in native format, so no conversion was needed:
+
+```
+$ HOME=/tmp/local-ai-research-harbor-home uv run harbor download \
+    swe-rebench/pandas-dev__pandas-64104 -o data/bench/cache/spike/hub
+Successfully downloaded 1 task(s)
+```
+
+(HOME is redirected to /tmp so Harbor's hardcoded ~/.cache/harbor stays in scratch.)
+Task layout: instruction.md, task.toml, environment/Dockerfile
+(`FROM swerebench/sweb.eval.x86_64.pandas-dev_1776_pandas-64104:latest`, plus a uv
+install layer), solution/solve.sh (applies the reference patch), tests/test.sh +
+parser.py + config.json. The parser's resolved rule is exactly R8: every FAIL_TO_PASS
+and every PASS_TO_PASS test must pass (7 and 1008 tests; tests/config.json). test.sh
+restores the test files to the base commit, applies the test patch, runs pytest, restores
+again; evaluation runs after the agent exits.
+
+Two runs, no model (detached job data/logs/jobs/spike-s3-20261124T075011Z):
+
+```
+$ uv run harbor run --path data/bench/cache/spike/hub/pandas-dev__pandas-64104 \
+    --agent oracle --env docker --jobs-dir data/bench/cache/spike/jobs \
+    --job-name spike-oracle --n-concurrent 1 --yes
+ORACLE_EXIT=0   Total runtime: 22s   Reward 1.0
+$ uv run harbor run ... --agent nop ... --job-name spike-nop ...
+NOP_EXIT=0      Total runtime: 14s   Reward 0.0
+
+verifier/report.json (jobs/spike-oracle/*/verifier/):
+  fail_to_pass_ok=True  pass_to_pass_ok=True  resolved=True
+  fail_to_pass: 7 PASSED      pass_to_pass: 1008 PASSED
+verifier/report.json (jobs/spike-nop/*/verifier/):
+  fail_to_pass_ok=False pass_to_pass_ok=True  resolved=False
+  fail_to_pass: 7 FAILED      pass_to_pass: 1008 PASSED
+```
+
+R15(g) checked in the image via a minimal probe task (data/bench/cache/spike/probe-task,
+nop agent, verifier records git state; job spike-s4-probe2):
+
+```
+PWD=/testbed
+REPO_HEAD=939cca6a9004681c160af0d15d7f83b29393fce7   (= base_commit, tests/config.json)
+REPO_DIRTY=                                          (clean)
+```
+
+S3 result: PASS, runner HARBOR (oracle resolved, no-change unresolved, R15(g) holds).
+
+## S4 — Node.js runtime and dsh in the container
+
+```
+$ curl -O https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-x64.tar.xz
+$ curl -O https://nodejs.org/dist/v26.13.0/SHASUMS256.txt
+$ grep 'node-v26.13.0-linux-x64.tar.xz$' SHASUMS256.txt | sha256sum -c -
+node-v26.13.0-linux-x64.tar.xz: OK
+archive bytes: 34083252
+archive sha256: d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997
+$ tar -xJf node-v26.13.0-linux-x64.tar.xz -C third_party/node-runtime --strip-components=1
+$ third_party/node-runtime/bin/node --version
+v26.13.0
+$ node third_party/node/node_modules/@deepseek-ai/dsh/lib/bin.js --version   (DSH_CMD, host)
+0.2.1-rc.5
+```
+
+third_party/node-runtime/ is gitignored (T-105). In-container proof (Harbor nop probe
+trial spike-s4-probe2, mounts via --mounts bind entries, both read-only):
+
+```
+--mounts '[{"type":"bind","source":"<repo>/third_party/node-runtime","target":"/opt/node-runtime","read_only":true},
+           {"type":"bind","source":"<repo>/third_party/node","target":"/opt/dsh","read_only":true}]'
+$ docker exec probe-task__6ajgcue__env-main-1 \
+    /opt/node-runtime/bin/node /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js --version
+0.2.1-rc.5
+$ docker exec ... ldd /opt/node-runtime/bin/node | grep atomic
+libatomic.so.1 => /lib/x86_64-linux-gnu/libatomic.so.1 (0x00007fc2bffb2000)
+```
+
+Mechanism: the runtime and the dsh install are bind-mounted read-only at /opt/node-runtime
+and /opt/dsh; dsh runs as `/opt/node-runtime/bin/node /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js`.
+No libatomic copy was needed: this image ships libatomic.so.1. What an image must provide
+for the mounted runtime: glibc compatible with the official Node 26 linux-x64 build and
+libatomic.so.1 (else the S4 lib-extra copy with LD_LIBRARY_PATH applies); bash and git for
+the task scripts; a python3 for the netbridge listener (S5). /proc/mounts in the probe
+container showed, besides the overlay root and docker's /etc/{hostname,hosts,resolv.conf},
+exactly the two read-only binds:
+
+```
+/dev/nvme0n1p1 /opt/dsh btrfs ro,...
+/dev/nvme0n1p1 /opt/node-runtime btrfs ro,...
+```
+
+S4 result: PASS.
