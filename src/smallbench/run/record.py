@@ -101,7 +101,7 @@ def check_record(rec: dict) -> list[str]:
         present = [ts[k] for k in TIMESTAMPS if ts.get(k)]
         if len(present) != len(TIMESTAMPS):
             errors.append("a valid outcome needs all six R11 timestamps")
-        elif present != sorted(present):
+        elif present != sorted(present, key=lambda s: s[:19]):  # E-020: StartedAt has nanoseconds
             errors.append("timestamps out of order")
         if rec["agent_seconds"] is None or rec["agent_seconds"] < 0:
             errors.append("a valid outcome needs agent_seconds >= 0")

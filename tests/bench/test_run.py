@@ -578,6 +578,22 @@ def test_check_record_rejects_schema_violations():
     assert record.check_record(ok_infra) == []
 
 
+def test_check_record_orders_mixed_precision_timestamps_by_whole_seconds():
+    """E-020: container_ready is docker StartedAt (nanoseconds, Z); the other five R11
+    fields are whole seconds. Within one second . sorts after +, so string order was wrong."""
+    rec = good_record()
+    ts = rec["timestamps"]
+    ts["server_start"] = "2026-11-24T13:46:51+00:00"
+    ts["server_ready"] = "2026-11-24T13:46:51+00:00"
+    ts["container_ready"] = "2026-11-24T13:46:52.188761185Z"
+    ts["agent_start"] = "2026-11-24T13:46:52+00:00"
+    ts["agent_end"] = "2026-11-24T13:46:53+00:00"
+    ts["evaluation_end"] = "2026-11-24T13:47:06+00:00"
+    assert record.check_record(rec) == []
+    ts["container_ready"] = "2026-11-24T13:46:54.188761185Z"
+    assert any("order" in e for e in record.check_record(rec))
+
+
 def test_write_record_never_overwrites_and_check_dir(bench_root, tmp_path):
     d = tmp_path / "recs"
     rec = good_record()
