@@ -13,7 +13,7 @@ files; change them through the scripts only.
 | T-101 | Recon (read-only) | done | 1 | none |
 | T-102 | Kit fixes for unattended running | accepted (judgement) | 2 | post |
 | T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
-| T-104 | Tier A source inventory | blocked-decision | 1 | none |
+| T-104 | Tier A source inventory | in-progress | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | todo | 1 | none |
 | T-107 | Tasks, image manager and admission validator | todo | 1 | post |
@@ -36,7 +36,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-018** (assumption-mismatch, task T-104) — open
+_(none)_
 
 ## Review queue
 
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T00:21:27Z step-done T-102 — S7
-- 2026-11-24T00:26:36Z done T-102 — accept run at 2026-11-24T00:21:35Z
 - 2026-11-24T00:27:51Z lane-merged — lane 2
 - 2026-11-24T00:42:13Z review-opened T-102 — cycle 1
 - 2026-11-24T00:42:17Z review-verdict T-102 — accepted (cycle 1, 1 findings)
+- 2026-11-24T07:07:45Z unblocked T-104 — restored to in-progress
+- 2026-11-24T07:07:45Z note T-104 — decision E-018 recorded
