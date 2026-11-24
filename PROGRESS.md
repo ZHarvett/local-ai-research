@@ -20,7 +20,7 @@ files; change them through the scripts only.
 | T-108 | Run executor, dsh agent and smoke runs | accepted (judgement) | 1 | post |
 | T-109 | Any OpenAI-compatible endpoint | done | 1 | none |
 | T-110 | Statistics, pilot analysis, reports and criteria | accepted (judgement) | 2 | post |
-| T-111 | Campaign and the night script | ready | 1 | post |
+| T-111 | Campaign and the night script | done (judgement) | 1 | post |
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | todo | 1 | none |
 | T-114 | Pilot nights and the scope decision | todo | 1 | post |
@@ -32,7 +32,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-111** Campaign and the night script
+_(none)_
 
 ## Escalation queue
 
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T15:20:50Z done T-110 — accept run at 2026-11-24T15:20:41Z
-- 2026-11-24T15:40:04Z review-opened T-110 — cycle 1
-- 2026-11-24T15:40:07Z review-verdict T-110 — accepted (cycle 1, 0 findings)
-- 2026-11-24T15:41:26Z lane-merged — lane 2
-- 2026-11-24T15:41:26Z ready T-111 — dependencies satisfied
+- 2026-11-24T15:52:07Z step-done T-111 — S1
+- 2026-11-24T15:55:19Z step-done T-111 — S2
+- 2026-11-24T15:57:20Z step-done T-111 — S3
+- 2026-11-24T16:01:00Z step-done T-111 — S4
+- 2026-11-24T16:03:49Z done T-111 — accept run at 2026-11-24T16:02:59Z
