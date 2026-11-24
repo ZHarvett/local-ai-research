@@ -1,5 +1,5 @@
 {
-  "checksum": "d78939d1bfa2d11f4746cb537631bd227cda808e090188e52df40310a85f6c29",
+  "checksum": "b57bf9a479141c02520a22ab1ea149ff3b7110a49a4464eaa2f1ef1d501835f0",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -148,6 +148,12 @@
       "status": "decided",
       "task": "T-110",
       "type": "decision"
+    },
+    "E-022": {
+      "created_utc": "2026-11-24T22:17:07Z",
+      "status": "open",
+      "task": "T-113",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -4847,6 +4853,34 @@
       "seq": 670,
       "task": "T-113",
       "ts": "2026-11-24T16:11:17Z"
+    },
+    {
+      "detail": "lane 1, pid 420728",
+      "event": "claimed",
+      "seq": 671,
+      "task": "T-113",
+      "ts": "2026-11-24T22:10:58Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 672,
+      "task": "T-113",
+      "ts": "2026-11-24T22:10:58Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 673,
+      "task": "T-113",
+      "ts": "2026-11-24T22:11:23Z"
+    },
+    {
+      "detail": "E-022 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 674,
+      "task": "T-113",
+      "ts": "2026-11-24T22:17:07Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5376,7 +5410,10 @@
       "title": "Start the admission job"
     },
     "T-113": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-022",
       "card_sha256": "cc76ee714d3c86222f46d50dec84d1e85431843a6c27fe040cd7140b13f30e02",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-110",
         "T-111",
@@ -5397,7 +5434,10 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Admission result and the campaign plan"
     },
     "T-114": {
