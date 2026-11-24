@@ -180,3 +180,4 @@ any). The task is blocked-decision until the planning chat decides; after the DE
 a `Resolved by decision E-NNN` line is appended here.
 
 Result: source FALLBACK
+Resolved by decision E-018 (SWE-rebench 2026 subset, 215 tasks)
