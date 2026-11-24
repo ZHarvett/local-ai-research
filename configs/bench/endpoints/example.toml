@@ -1,0 +1,20 @@
+# A generic OpenAI-compatible chat-completions endpoint (decision D20, T-109).
+# Run one task against it:
+#   EXAMPLE_API_KEY=... uv run python -m smallbench run unit \
+#     --campaign stub --task <instance-id> --arm S --index 0 \
+#     --endpoint configs/bench/endpoints/example.toml
+# The key is read from api_key_env at run time: it is never written to this file, to the run
+# record or to the container (the bridge injects it host-side; the container sees only the
+# dummy DSH_LOCAL_API_KEY of the unchanged Step 0 dsh template).
+
+base_url = "https://api.example.com/v1"   # the OpenAI-compatible base, usually ending in /v1
+model = "example-model"                   # the model id dsh is told to use
+api_key_env = "EXAMPLE_API_KEY"           # the name of the environment variable holding the key
+context_tokens = 65536                    # the harness contextWindow (no /props is read)
+
+# Optional. With this table smallbench starts and stops this llama-server config itself and
+# the attempt is a T-108 run: GPU lock, ledger, /props per-slot 65,536, server-log timings.
+# The four keys above are then not used. Without it no server is started, no ledger entry is
+# written and the token counts come from the responses' usage fields.
+# [llama_server]
+# config = "configs/bench/server/tuned-64k.toml"

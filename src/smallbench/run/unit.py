@@ -315,8 +315,12 @@ def run_unit(
     cap_minutes: float | None = None,
     block_position: int | None = None,
     deps: Deps | None = None,
+    server_config: Path | None = None,
 ) -> int:
-    """One attempt; exit 0 valid outcome, 4 infrastructure error, 3 ESCALATE, 75 lock busy."""
+    """One attempt; exit 0 valid outcome, 4 infrastructure error, 3 ESCALATE, 75 lock busy.
+
+    server_config overrides the arm's config: the D20 endpoint TOML's [llama_server] table.
+    """
     deps = deps or Deps()
     limits = deps.limits
     cap = (
@@ -339,7 +343,7 @@ def run_unit(
 
     task = load_run_task(task_id, campaign, deps.root)
     arms = tomllib.loads((deps.root / "configs/bench/arms.toml").read_text())["arms"]
-    server_config = deps.root / arms[arm]["server_config"]
+    server_config = server_config or deps.root / arms[arm]["server_config"]
     runs_dir = deps.runs_dir / campaign
     try:
         attempt = record.next_attempt(runs_dir, task_id, arm, index)

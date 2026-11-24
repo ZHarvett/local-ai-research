@@ -1,4 +1,4 @@
-"""``smallbench run unit | check-record | baseline`` (T-108)."""
+"""``smallbench run unit | check-record | baseline`` (T-108, T-109's --endpoint)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from ..endpoint.config import load_endpoint
+from ..endpoint.run import run_endpoint_unit
 from ..run import env, record, unit
 
 
@@ -20,6 +22,11 @@ def register(subparsers) -> None:
     p.add_argument("--index", type=int, required=True)
     p.add_argument("--cap-minutes", type=float)
     p.add_argument("--block-position", type=int)
+    p.add_argument(
+        "--endpoint",
+        type=Path,
+        help="D20: an OpenAI-compatible endpoint TOML; never with --campaign milestone",
+    )
     p.set_defaults(func=_unit)
 
     p = sub.add_parser("check-record", help="exit 0 only if every record in DIR matches the schema")
@@ -32,8 +39,20 @@ def register(subparsers) -> None:
 
 
 def _unit(args: argparse.Namespace) -> int:
+    endpoint = None
+    if args.endpoint is not None:
+        if args.campaign == "milestone":
+            print("run unit: --endpoint cannot run campaign milestone (D20)", file=sys.stderr)
+            return 2
+        try:
+            endpoint = load_endpoint(args.endpoint, unit.REPO_ROOT)
+        except (ValueError, OSError) as e:
+            print(f"run unit: --endpoint {args.endpoint}: {e}", file=sys.stderr)
+            return 2
     try:
-        deps = unit.Deps(baseline=env.load_baseline())
+        # an endpoint run without [llama_server] starts no server: no R13 baseline is needed
+        baseline = env.load_baseline() if endpoint is None or endpoint.starts_server else {}
+        deps = unit.Deps(baseline=baseline)
     except OSError as e:
         print(
             f"run unit: no R13 baseline ({e}); write it with `smallbench run baseline`",
@@ -41,6 +60,17 @@ def _unit(args: argparse.Namespace) -> int:
         )
         return 2
     try:
+        if endpoint is not None and not endpoint.starts_server:
+            return run_endpoint_unit(
+                args.campaign,
+                args.task,
+                args.arm,
+                args.index,
+                endpoint,
+                cap_minutes=args.cap_minutes,
+                block_position=args.block_position,
+                deps=deps,
+            )
         return unit.run_unit(
             args.campaign,
             args.task,
@@ -49,6 +79,7 @@ def _unit(args: argparse.Namespace) -> int:
             cap_minutes=args.cap_minutes,
             block_position=args.block_position,
             deps=deps,
+            server_config=endpoint.server_config if endpoint else None,
         )
     except (ValueError, RuntimeError, FileNotFoundError) as e:
         print(f"run unit: {e}", file=sys.stderr)

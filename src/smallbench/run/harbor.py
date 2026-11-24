@@ -71,6 +71,7 @@ class HarborTrial:
         hub_env: dict,
         port: int,
         job_name: str,
+        bridge=None,
     ) -> str:
         self.attempt_dir = attempt_dir
         self.keep_alive_s = cap_s + 600
@@ -84,7 +85,13 @@ class HarborTrial:
 
         self.sock = Path(dsh.BRIDGE_SOCK_DIR) / f"{job_name}.sock"
         self.sock.parent.mkdir(parents=True, exist_ok=True)
-        self.srv = netbridge.serve_unix_to_tcp(self.sock, "127.0.0.1", port)
+        # bridge(sock) -> a listener with .close(): the D20 endpoint bridge replaces the byte
+        # forward to llama-server; without it the T-108 path is unchanged
+        self.srv = (
+            bridge(self.sock)
+            if bridge
+            else netbridge.serve_unix_to_tcp(self.sock, "127.0.0.1", port)
+        )
 
         mounts = json.dumps(
             [
