@@ -435,3 +435,129 @@ stop-status in `/tmp/local-ai-research-t020/logs/t020-link-check/`.
   kernel/driver confound note above carried into its conditions log.
 
 Result: link PASS
+## 2026-11-24 — E-019 re-verification after the Gen3 boot-training repair (T-106 S6 re-run)
+
+DECISION E-019 (docs/decisions.md, option A): the boot of 2026-11-24 01:05:53 SAST trained the
+GPU link at Gen3 x8 (escalations/E-019.md; every under-load sample of the first S6 attempt read
+"3, 8"). Zack performed the repair: full power-off with the mains lead out 30 s, GPU reseat
+(card fully in the slot, retention latch closed, power connector fully home), BIOS GPU-slot
+PCIe speed set to Gen4. His post-boot idle check read "4, 8" (rule 1(d)). This section records
+the session's own idle check (rule 3), the environment freeze (rule 4) and the two under-load
+checks (rule 2) that gate the S6 re-run.
+
+<!-- sources: data/bench/gpu-ledger.jsonl, docs/decisions.md, escalations/E-019.md, configs/workloads/manifest.json, configs/model.toml, data/microbench/pcie.json -->
+
+### Rule 3 idle check and rule 4 environment snapshot (before any server start)
+
+```
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-11-24T10:51:14Z
+$ nvidia-smi --query-gpu=pcie.link.gen.max,pcie.link.width.max --format=csv,noheader
+4, 8
+$ nvidia-smi --query-gpu=pcie.link.gen.current,pcie.link.width.current --format=csv,noheader
+1, 8
+$ uname -r
+7.3.6-1-cachyos
+$ nvidia-smi --query-gpu=driver_version --format=csv,noheader
+620.73.04
+```
+
+Idle check PASS: "4, 8" (the current link 1, 8 is the idle downshift documented in S1/S2;
+the negotiated maximum is what rule 1(d) checks). Environment snapshot (E-019 rule 4 freeze;
+kernel and driver match the frozen values exactly):
+
+```json
+{
+  "captured_utc": "2026-11-24T10:51:14Z",
+  "kernel": "7.3.6-1-cachyos",
+  "nvidia_driver": "620.73.04",
+  "cuda_runtime": "libcudart.so.13 -> /opt/cuda/targets/x86_64-linux/lib/libcudart.so.13.5.37",
+  "libcudart_sha256": "be114eaabb3f3251cf30b6e334be5e8c3cf1b12c0a11c17295a810dd83cc141a",
+  "libcudart_bytes": 806720,
+  "idle_link_gen_max": 4,
+  "idle_link_width_max": 8
+}
+```
+
+The CUDA runtime is the libcudart that llama-server loads: llama-server's ELF DT_NEEDED lists
+`libggml-cuda.so.0`, whose DT_NEEDED lists `libcudart.so.13` (parsed with a struct-only ELF
+reader, no execution); `libcudart.so.13` resolves to
+`/opt/cuda/targets/x86_64-linux/lib/libcudart.so.13.5.37` (CUDA 13.5.37). The loaded path is
+confirmed against `/proc/<server pid>/maps` in the under-load check below.
+<!-- derived: ELF DT_NEEDED parse of third_party/llama.cpp/build/bin/llama-server and libggml-cuda.so.0; os.path.realpath and sha256 of the resolved libcudart, 2026-11-24 -->
+
+### Rule 2(a) — ten R12 samples during confirmed generation (2026-11-24 ~10:57Z)
+
+Ledger start id 64e39c9251224a1a846b0e502b7e12a1 (`ledger start --what spike --reserve-minutes 15`,
+written and flushed before the server started). Tuned server through scripts/launch-server.sh
+(configs/bench/server/tuned-64k.toml, explicit port 8080, GPU lock held by the launcher,
+SMALLPC_LOG_ROOT=/tmp/local-ai-research-logs): job spike-e019-server-20261124T105604Z,
+start 2026-11-24T10:56:04Z, healthy 2026-11-24T10:56:18Z (pid 6768). /props: n_ctx 65536,
+total_slots 1. The server's `/proc/6768/maps` loads exactly
+`/opt/cuda/targets/x86_64-linux/lib/libcudart.so.13.5.37`, SHA-256
+`be114eaabb3f3251cf30b6e334be5e8c3cf1b12c0a11c17295a810dd83cc141a` — identical to the rule 4
+snapshot above (environment freeze confirmed under load).
+
+Load request (the T-020 S3 protocol): POST /completion with the cached prompt
+`data/cache/workloads/A-v0-49152-r0.u32`, verified against `configs/workloads/manifest.json`
+before use (token_count 49152, tokens_sha256
+`3c54f62eab7c824ef8c73ba65fd0c3c190cfb8eae45f07e9c4c48634d16781a7`, text_sha256
+`66ffe5fda5c6bebfcfa7e912005f0377b632e18a3d57197727d975ee10eed94a` — both equal to the
+manifest); n_predict 400, seed 1045909815 (the manifest's seed), temperature 0.6 / top_p 0.95 /
+top_k 20 (configs/model.toml [sampling.general]), cache_prompt false (fresh prefill).
+Request start 2026-11-24T10:56:59Z; sampling started 3 s later, inside the 33-second prefill,
+one sample per second, the card's exact query
+`nvidia-smi --query-gpu=pcie.link.gen.current,pcie.link.width.current,power.draw,pstate --format=csv,noheader`:
+
+```
+10:57:02 4, 8, 68.80 W, P1
+10:57:03 4, 8, 73.19 W, P1
+10:57:04 4, 8, 80.17 W, P1
+10:57:05 4, 8, 77.86 W, P1
+10:57:06 4, 8, 82.29 W, P1
+mid-window load: 98 %, 81.67 W
+10:57:07 4, 8, 77.73 W, P1
+10:57:08 4, 8, 74.21 W, P1
+10:57:09 4, 8, 74.25 W, P1
+10:57:10 4, 8, 73.41 W, P1
+10:57:11 4, 8, 87.13 W, P1
+```
+
+Mid-window load check (after sample 5): utilization.gpu 98 %, power.draw 81.67 W <!-- derived: nvidia-smi mid-window query, /tmp/local-ai-research-e019/link-samples.txt --> — the server
+was generating while the samples were taken. Response (`timings`): prompt_n 49152,
+prompt_ms 33075.347, predicted_n 400, predicted_ms 5049.637, cache_n 0, <!-- derived: /completion response, /tmp/local-ai-research-e019/response.json -->
+draft_n_accepted 188 of 210.
+**All ten samples read "4, 8"** (all counted under R12: pstate P1, all >= 50 W).
+
+Stop: `bash scripts/stop-server.sh --timeout 30 /tmp/local-ai-research-logs/spike-e019-verify`
+— stopped_utc 2026-11-24T10:57:49Z, sigint, exit 0. `ledger end 64e39c92...`: 132.689183 s.
+
+### Rule 2(b) — Stage 1 pcie_bw tool, 15 pinned host-to-device reps (2026-11-24 ~10:58Z)
+
+`build/tools/pcie_bw` (built 2026-11-08 from `tools/pcie_bw.cu`, unchanged; no rebuild), run
+under `scripts/with-gpu-lock.sh` after the server stopped: per size, one discarded warm-up
+invocation then 5 measured repetitions of `pcie_bw --dir h2d --mem pinned --bytes N`, sizes
+1,904,640 / 16,777,216 / 268,435,456 B — the Stage 1 protocol (src/smallpc/microbench.py,
+data/microbench/pcie.json). Decimal GB/s, CUDA events — the tool's own output (`gb_per_s` per rep):
+
+```
+bytes 1904640  (expert):  14.2875  14.2876  14.2889  14.2887  14.2875
+bytes 16777216 (16 MiB):  14.3709  14.3718  14.3705  14.3706  14.3721
+bytes 268435456 (256 MiB): 14.3815  14.3809  14.3822  14.3812  14.3813
+```
+
+Median of the 15 reps: **14.3709 GB/s >= 13 GB/s** (min 14.2875, max 14.3822). <!-- derived: median/min/max of the pcie_bw reps recorded above -->
+Every rep within 1% of the Stage 1 reference 14.3 GB/s (data/microbench/pcie.json: 14.29 /
+14.38 / 14.39). Link samples at 2 Hz during the whole 22.1 s block (44 samples): 43 read
+"4, 8"; the 1 "1, 8" is the first sample, taken before the first transfer started (the same
+idle-before-load state as T-020 S3). The block's GPU use is recorded in the ledger
+(`ledger add --what spike --seconds 22.1`). Raw outputs:
+`/tmp/local-ai-research-e019/{pcie-bw-h2d.jsonl,bw-link-samples.txt,link-samples.txt,response.json}`;
+server log, argv and stop-status in `/tmp/local-ai-research-logs/spike-e019-verify/`.
+
+### E-019 gate result
+
+Both rule 2 checks PASS on kernel 7.3.6-1-cachyos / driver 620.73.04 / CUDA runtime
+libcudart.so.13.5.37 (the rule 4 freeze). The link is Gen4 x8 under load again after Zack's
+repair; the S6 re-run with the fixed probe parameters (rule 6) may proceed. GPU lock free
+after the bandwidth block (flock probe via fcntl succeeded).

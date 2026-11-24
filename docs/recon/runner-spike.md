@@ -490,3 +490,139 @@ removed.
 
 S6 result: FAIL (link samples "3, 8" under load; evaluation not captured). Escalated;
 S7 and the runner decision wait for the decision.
+
+## S6 re-run — end-to-end dsh trial (15-minute cap) under DECISION E-019: PASS
+
+<!-- sources: docs/recon/pcie-link.md, data/bench/gpu-ledger.jsonl, docs/decisions.md -->
+
+Gate (DECISION E-019, option A; docs/recon/pcie-link.md, heading "2026-11-24 — E-019
+re-verification"): rule 3 idle check "4, 8" before each server start; rule 2(a) ten samples
+during confirmed generation all "4, 8"; rule 2(b) pcie_bw 15 pinned H2D reps median
+14.3709 GB/s >= 13 GB/s; rule 4 environment freeze (kernel 7.3.6-1-cachyos, driver 620.73.04,
+libcudart.so.13.5.37 SHA-256 be114eaa…) confirmed against the running server's /proc maps.
+
+Probe fixes (E-019 rule 6, approved spike setup, not a Harbor defect):
+data/bench/cache/spike/probe-task/task.toml verifier timeout_sec 900 -> 3000 (>= the 2400 s
+keep-alive; the task's own verifier timeout is 3000) and memory 4G -> 8G (the task's own value).
+
+Ledger and server (R16): start line id 0488b3cd89eb438f929982ceadd0fcb1
+(`ledger start --what spike --reserve-minutes 60`, 2026-11-24T11:00:03Z, written and flushed
+before the server started). Tuned server through scripts/launch-server.sh
+(configs/bench/server/tuned-64k.toml, explicit port 8080, GPU lock held by the launcher,
+SMALLPC_LOG_ROOT=/tmp/local-ai-research-logs — server logs in /tmp per the card): job
+spike-s6b-server-20261124T110008Z, start 2026-11-24T11:00:08Z, healthy 2026-11-24T11:00:10Z
+(pid 7697). /props: n_ctx 65536, total_slots 1. Config rendered by HARNESS_RENDER_CMD
+(PORT=8080): data/bench/cache/spike/s6b/dsh.cordis.patch.yml, byte-identical to the first
+attempt's rendered config.
+
+Bridge: the first host-listener job (spike-s6b-bridge) failed with FileNotFoundError on bind —
+/tmp/local-ai-research-bridge/ had been removed in the first attempt's cleanup. The directory
+was recreated and the listener restarted (job spike-s6b-bridge2-20261124T110048Z):
+`uv run python -m smallpc.netbridge host --sock /tmp/local-ai-research-bridge/spike.sock
+--target 127.0.0.1:8080`. Container side as in S5: src/smallpc/netbridge.py docker-cp'd to
+/tmp/netbridge.py and run unmodified (`run --bridge 8080:/bridge/spike.sock -- sleep infinity`).
+Health via the bridge from inside the container: the /health JSON body reported status ok;
+/proc/net/dev lists only lo (data/bench/cache/spike/s6b/proc-net-dev.txt).
+
+Trial container: Harbor nop trial of the probe task (job spike-s6b-probe-20261124T110102Z,
+start 2026-11-24T11:01:02Z, end 2026-11-24T11:12:02Z, exit 0; 1 completed trial, 0 errors) with
+the S5 overlay (network_mode none, NET_ADMIN, R11 allowlist env) and the S5 mounts
+(node-runtime, dsh read-only, bridge socket). Container 792ba2ee2cdf, StartedAt
+2026-11-24T11:01:08.245576448Z. <!-- derived: docker inspect StartedAt, s6b/container-ready.txt --> The trial script (/tmp/spike-s6b-trial.sh, detached job
+spike-s6b-trial-20261124T110143Z, start 11:01:43Z end 11:11:50Z exit 0) ran dsh with the Step 0
+invocation in /testbed with the container's allowlist env:
+`timeout --signal=INT --kill-after=30 900 /opt/node-runtime/bin/node
+/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js --profile headless
+--patch /tmp/dsh.cordis.patch.yml --json "<problem statement>"`. The prompt was the problem
+statement only (3719 chars, verified equal to tests/config.json problem_statement; no patch,
+test patch or hints — R15d).
+
+Captures (data/bench/cache/spike/s6b/):
+
+```
+transcript:            events.jsonl, 185837 bytes (405 dsh events, 71 steps)          CAPTURED
+final patch:           final.patch, 3326 bytes (git diff HEAD; 3 files:               CAPTURED
+                       doc/source/whatsnew/v3.1.0.rst, pandas/core/internals/construction.py,
+                       pandas/tests/frame/constructors/test_from_records.py)
+R8 evaluation:         report.json, resolved=False: fail_to_pass 7 FAILED,            CAPTURED
+                       pass_to_pass 1008 PASSED (pytest 0.77 s: 7 failed, 1009 passed,
+                       63 skipped, 1 xfailed); eval exit 1
+R11 timestamps:        server start 2026-11-24T11:00:08Z (launch job start)
+                       server ready 2026-11-24T11:00:10Z (launch job end, /health ok)
+                       container ready 2026-11-24T11:01:08.245576448Z (docker inspect StartedAt)
+                       agent start 2026-11-24T11:01:45Z, agent end 2026-11-24T11:11:48Z
+                       evaluation end 2026-11-24T11:11:50Z                            CAPTURED
+per-request timings:   smallpc.requests on the /tmp server log (--harness dsh
+                       --main-steps 71): requests.json, 72 requests with prompt_n,
+                       predicted_n, prompt_ms, predicted_ms (cache_n not reported
+                       in these log lines)                                            CAPTURED
+```
+
+dsh ran 603 s and exited 1: turn 1 ended at the context limit (turn_end reason max-tokens,
+totalTokens 62753 of 65536) after applying a partial fix. The task is unresolved; whether the
+task is solved does not matter for S6 — the endpoint, generation, transcript, patch and
+evaluation paths all worked.
+
+Evaluation mechanism: the task's own tests/test.sh (hub copy) docker-cp'd to /tmp/eval-test.sh,
+with tests/parser.py and tests/config.json docker-cp'd to /tests in the probe container; run
+via docker exec after the agent exited (eval start 11:11:48Z, end 11:11:50Z). test.sh restored
+the test files to the base commit, applied the test patch, ran pytest, restored again, and the
+parser wrote /logs/verifier/report.json (copied to s6b/report.json). All 1015 configured test
+names matched. The probe's keep-alive `sleep 2400` was then sent SIGTERM (exact /proc cmdline
+match) so the probe verifier completed and Harbor tore the container down cleanly; Harbor's
+reward 1.0 is the probe scaffolding's own reward — the R8 result is report.json above.
+
+Link samples (ten, one second apart, 45 s after agent start, during confirmed generation;
+the card's exact nvidia-smi query):
+
+```
+4, 8, 77.99 W, P1
+4, 8, 67.81 W, P1
+4, 8, 43.34 W, P1
+4, 8, 82.17 W, P1
+4, 8, 92.82 W, P1
+4, 8, 90.71 W, P1
+4, 8, 89.24 W, P1
+4, 8, 78.94 W, P1
+4, 8, 82.46 W, P1
+4, 8, 90.45 W, P1
+```
+
+All ten counted under R12 (pstate P1; nine also >= 50 W) and all read "4, 8". Post-window load
+check: utilization.gpu 86 %, power.draw 79.76 W. <!-- derived: nvidia-smi, s6b/link-samples-util.txt -->
+
+Cleanup: server stopped (stop-status.json stopped_utc 2026-11-24T11:13:49Z, sigint, exit 0),
+`ledger end 0488b3cd…` (831.605406 s), `ledger total` GPU_HOURS 0.61. <!-- derived: ledger end lines, data/bench/gpu-ledger.jsonl --> Non-agent server times:
+server start to agent start 97 s (11:00:08 -> 11:01:45); agent end to server stop 121 s
+(11:11:48 -> 11:13:49). <!-- derived: timestamps recorded above --> GPU lock free (fcntl flock probe), no llama-server process,
+bridge socket removed, listeners stopped. Note: the bridge2 job's runner was killed before it
+could rewrite its status.json, so that file still reads "running"; the processes are confirmed
+gone (pgrep -af netbridge empty) and job.log is empty.
+
+S6 re-run result: PASS (all five captures present; link "4, 8" under load; the first attempt's
+FAIL was the Gen3 hardware link state plus the probe-setup error, neither a Harbor defect).
+
+## S7 — Runner decision and result
+
+Runner kept: **HARBOR**. S3 and S5 passed with Harbor; the first S6 attempt failed on the
+Gen3 PCIe link state (hardware, E-019) and a probe-setup error (verifier timeout below the
+keep-alive, memory below the task's 8 G) — neither is a Harbor defect, and the S6 re-run under
+DECISION E-019 with the fixed probe parameters passed with Harbor. S7's switch condition
+("S3, S5 or S6 failed because of Harbor") is not met, so the thin runner was not needed and
+no steps were repeated with it.
+
+docs/recon/bench-commands.env gains (this card): RUNNER='HARBOR', RUNNER_CMD (the Harbor trial
+command with $TASK / $OUT placeholders, including the no-network overlay and the R11 mounts),
+ENDPOINT_MODE='bridge', NODE_RUNTIME_DIR='/mnt/data/local-ai-research/third_party/node-runtime'.
+
+Runner table (Harbor, the runner kept):
+
+| Step | Result | Evidence |
+|------|--------|----------|
+| S2 | PASS | image pull 157 s, 10.8 MB/s; save/rmi/load round-trip, image id match (data/bench/sources/spike-task.json; S2 section; jobs spike-pull-20261124T074506Z, spike-save-load-20261124T074822Z) |
+| S3 | PASS | oracle resolved=True (7 F2P + 1008 P2P PASSED), nop resolved=False under R8; R15(g) base commit 939cca6a… clean (S3 section; jobs spike-oracle, spike-nop, spike-s4-probe2) |
+| S4 | PASS | Node v26.13.0 (SHASUMS256 OK) + dsh 0.2.1-rc.5 printed inside the container, read-only mounts, libatomic present in the image (S4 section) | <!-- derived: S4 section, node --version and SHASUMS256 check -->
+| S5 | PASS | --network none container: only lo; endpoint-only reachability via the unix-socket bridge; every external target blocked; mounts and env within R11 (S5 section; job spike-s5-probe) |
+| S6 | PASS | re-run under E-019: transcript 185837 B, patch 3326 B, R8 report.json (resolved=False), all six R11 timestamps, 72 per-request timings; ten link samples "4, 8" under load (S6 re-run section; jobs spike-s6b-server/probe/trial). First attempt FAIL: Gen3 link (E-019, hardware) + probe setup, not Harbor |
+
+Result: runner HARBOR
