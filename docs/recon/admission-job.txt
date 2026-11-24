@@ -1,0 +1,33 @@
+<!-- sources: data/logs/jobs/t112-admit-full-20261124T140803Z/status.json, data/logs/jobs/t112-admit-full-20261124T140803Z/job.log -->
+T-112 admission job record
+
+S1 — started 2026-11-24 (detached, scripts/run-detached.sh, no --gpu: container CPU work)
+
+job id:     t112-admit-full-20261124T140803Z
+job dir:    data/logs/jobs/t112-admit-full-20261124T140803Z
+log path:   data/logs/jobs/t112-admit-full-20261124T140803Z/job.log
+start time: 2026-11-24T14:08:03Z (status.json "start")
+command:    uv run python -m smallbench admit run
+launch:     bash scripts/run-detached.sh t112-admit-full -- uv run python -m smallbench admit run
+
+Status before start (verbatim):
+ADMISSION STOPPED processed=3 admitted=2 dev=2 milestone=0 rejected=1 reason=end-of-list
+
+The job resumes the D12 order after the 3 candidates T-107 S5 processed
+(pandas-dev__pandas-64104, oemof__tespy-921 admitted dev; keras-team__keras-22642
+rejected, image over the 10 GB cap). Preconditions passed: /mnt/data 142G free
+(>= 60 required), /mnt/hdd mounted (432G free). No admit job, no llama-server,
+no campaign running at start.
+
+S2 — checked once at 2026-11-24T14:28:15Z (20 minutes after start): PASS
+
+Status (verbatim):
+ADMISSION RUNNING processed=17 admitted=8 dev=8 milestone=0 rejected=9 reason=running
+
+Last heartbeat (verbatim, job.log):
+HEARTBEAT 2026-11-24T14:28:03+00:00 op=admit niconoe__pyinaturalist-643
+
+Heartbeat age at the check: 12 s (<= 3 min required). Job state in status.json:
+running. The job is RUNNING with a fresh heartbeat, so S2 passes; it keeps
+working through the D12 order (14 candidates processed in the first 20 minutes).
+T-112 does not wait for it to finish: T-113 waits and applies the restart policy.

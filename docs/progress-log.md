@@ -907,3 +907,14 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **Acceptance:** run 1 (2026-11-24, .workflow/acceptance/T-109.json), **0 failures**: A1 30 passed (4.4 s), A2 docker test passed (15.0 s), A3 check-record + ! pgrep -x llama-server exit 0, A4 ruff check + format exit 0.
 - executor model: Qwen4 Max Preview
 - **Open issues for the step lead:** none blocking. Next ready: lane 1 T-112 (start the admission job), lane 2 T-110 (statistics, pilot analysis, reports and criteria). T-111's campaign inherits the corrected checker.
+
+## 2026-11-24 — T-112: Start the admission job — full-list validator running detached; S2 check PASS
+
+<!-- sources: docs/recon/admission-job.txt, data/logs/jobs/t112-admit-full-20261124T140803Z/status.json, data/logs/jobs/t112-admit-full-20261124T140803Z/job.log, data/bench/admission/records.jsonl, data/bench/images/index.json, .workflow/acceptance/T-112.json -->
+
+- **Status:** done (lane 1, light, review: none). No sudo, no system change, no GPU use and no ledger line: admission is container CPU work (the job itself sleeps while a benchmark night or llama-server runs). Downloads are the job's own D19-approved image pulls.
+- **S1:** started `uv run python -m smallbench admit run` detached: `bash scripts/run-detached.sh t112-admit-full -- uv run python -m smallbench admit run` → job t112-admit-full-20261124T140803Z, start 2026-11-24T14:08:03Z (status.json). Preconditions passed: status STOPPED processed=3 (T-107's first three, skipped on resume), /mnt/data 142G free (>= 60), /mnt/hdd mounted; no admit job, llama-server or campaign running. Job id, log path and start time recorded in docs/recon/admission-job.txt.
+- **S2:** checked once at 2026-11-24T14:28:15Z (20 minutes after start): `ADMISSION RUNNING processed=17 admitted=8 dev=8 milestone=0 rejected=9 reason=running`; last heartbeat `HEARTBEAT 2026-11-24T14:28:03+00:00 op=admit niconoe__pyinaturalist-643` — 12 s old (<= 3 min). PASS: RUNNING with a fresh heartbeat. The check is recorded in docs/recon/admission-job.txt; the job keeps running (T-113 waits for it and applies the restart policy). The 17 records so far and the image index are committed as the job's append-only output at commit time; later records are T-113's.
+- **Acceptance:** run 1 (2026-11-24, .workflow/acceptance/T-112.json), **0 failures**: A1 test -s docs/recon/admission-job.txt exit 0, A2 admit status grep RUNNING|COMPLETE|STOPPED exit 0.
+- executor model: Qwen4 Max Preview
+- **Open issues for the step lead:** none. The admission job runs detached beyond this task; T-113 (admission result and the campaign plan) waits for it. Lane 2's T-110 is ready in parallel.
