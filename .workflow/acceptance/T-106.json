@@ -1,0 +1,116 @@
+[
+  {
+    "task": "T-106",
+    "started_utc": "2026-11-24T11:17:28Z",
+    "git_commit": "940b5a8b235b13d81681ba54ca33845dd64eb2b3",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "grep -qE '^Result: runner (HARBOR|THIN)$|^Resolved by decision E-[0-9]+' docs/recon/runner-spike.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "source docs/recon/bench-commands.env && [ -n \"$RUNNER\" ] && [ -n \"$RUNNER_CMD\" ] && [ -n \"$ENDPOINT_MODE\" ] && test -x \"$NODE_RUNTIME_DIR/bin/node\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench ledger total | grep -qvx 'GPU_HOURS 0.00' && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -z \"$(git status --porcelain -- pyproject.toml uv.lock src/smallpc configs scripts)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/runner-spike.md": {
+        "exists": true,
+        "sha256": "54207ef8500a597c5e5de5ee87bdecf70cdcf8076147e580d32e6e4749bb7552",
+        "bytes": 36280
+      },
+      "data/bench/sources/spike-task.json": {
+        "exists": true,
+        "sha256": "cca0e8639006a434d47774bb07db152f11d39c3260e036b125b1d93d5b45c9cb",
+        "bytes": 1851
+      }
+    },
+    "finished_utc": "2026-11-24T11:17:28Z",
+    "failures": 0
+  },
+  {
+    "task": "T-106",
+    "started_utc": "2026-11-24T11:18:43Z",
+    "git_commit": "940b5a8b235b13d81681ba54ca33845dd64eb2b3",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "grep -qE '^Result: runner (HARBOR|THIN)$|^Resolved by decision E-[0-9]+' docs/recon/runner-spike.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "source docs/recon/bench-commands.env && [ -n \"$RUNNER\" ] && [ -n \"$RUNNER_CMD\" ] && [ -n \"$ENDPOINT_MODE\" ] && test -x \"$NODE_RUNTIME_DIR/bin/node\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench ledger total | grep -qvx 'GPU_HOURS 0.00' && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -z \"$(git status --porcelain -- pyproject.toml uv.lock src/smallpc configs scripts)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/runner-spike.md": {
+        "exists": true,
+        "sha256": "28e736f3968c583542a4aefc806bcfe0285c955953ade8876df5ca0d27a743e3",
+        "bytes": 36470
+      },
+      "data/bench/sources/spike-task.json": {
+        "exists": true,
+        "sha256": "cca0e8639006a434d47774bb07db152f11d39c3260e036b125b1d93d5b45c9cb",
+        "bytes": 1851
+      }
+    },
+    "finished_utc": "2026-11-24T11:18:43Z",
+    "failures": 0
+  }
+]

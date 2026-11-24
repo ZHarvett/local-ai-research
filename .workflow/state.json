@@ -1,5 +1,5 @@
 {
-  "checksum": "89ace1970c6b5f557c8f221e4d38ded562073131c5c338ea14e4c4c820f8d8ed",
+  "checksum": "f58c75861e138bd9ff0049c9ac9e0bced735c16999cc9ab4797b51bd308b227a",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4315,6 +4315,41 @@
       "seq": 596,
       "task": "T-106",
       "ts": "2026-11-24T09:52:51Z"
+    },
+    {
+      "detail": "from S6",
+      "event": "resumed",
+      "seq": 597,
+      "task": "T-106",
+      "ts": "2026-11-24T10:48:21Z"
+    },
+    {
+      "detail": "S6",
+      "event": "step-done",
+      "seq": 598,
+      "task": "T-106",
+      "ts": "2026-11-24T11:16:28Z"
+    },
+    {
+      "detail": "S7",
+      "event": "step-done",
+      "seq": 599,
+      "task": "T-106",
+      "ts": "2026-11-24T11:17:24Z"
+    },
+    {
+      "detail": "accept run at 2026-11-24T11:18:43Z",
+      "event": "done",
+      "seq": 600,
+      "task": "T-106",
+      "ts": "2026-11-24T11:18:48Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 601,
+      "task": "T-107",
+      "ts": "2026-11-24T11:18:48Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4602,13 +4637,15 @@
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "in-progress",
+      "status": "done",
       "steps_done": [
         "S1",
         "S2",
         "S3",
         "S4",
-        "S5"
+        "S5",
+        "S6",
+        "S7"
       ],
       "title": "Runner spike: images, isolation, dsh in a container"
     },
@@ -4638,7 +4675,7 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Tasks, image manager and admission validator"
     },
     "T-108": {
