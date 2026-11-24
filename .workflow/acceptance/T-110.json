@@ -65,5 +65,139 @@
     },
     "finished_utc": "2026-11-24T15:20:44Z",
     "failures": 0
+  },
+  {
+    "task": "T-110",
+    "started_utc": "2026-11-24T15:24:21Z",
+    "git_commit": "e10a1f796a8b6ec33b15cc9265aefb3aec761e97",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_stats.py tests/bench/test_sets.py tests/bench/test_pilot.py tests/bench/test_report.py",
+        "exit_code": 0,
+        "output_sha256": "79d330a546a80bb859fccab6101fc5a73f035b0fd34f51436d8eebb2859360ac",
+        "output_bytes": 99,
+        "elapsed_s": 2.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench",
+        "exit_code": 0,
+        "output_sha256": "e071f942898679e7ec7fbcaf7f28e6f65259b95025dde517f2c4615aa33cd222",
+        "output_bytes": 46,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench criteria check --help | grep -q 'B4' && uv run python -m smallbench pilot analyze --help | grep -qi 'campaign'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -z \"$(git status --porcelain -- src/smallpc)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "R9's formulas, the bootstrap and the variance decomposition are implemented word for word, with known-answer tests that recover planted variance components; R18's re-scoring is exact; D13's projection, recommendation rule and blinding are implemented word for word; only \u0394 and the time ratio are labelled results."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/statistics.md": {
+        "exists": true,
+        "sha256": "81b49ce4c9b243fc75a2745636ebc3f9669df171a657a8778986ff919fb2bbb4",
+        "bytes": 7983
+      },
+      "tests/bench/test_stats.py": {
+        "exists": true,
+        "sha256": "120c70f9069e899a4f5bd64d0052bd341a8e05ec75270c456d5f4ccdd51ebd2c",
+        "bytes": 15461
+      },
+      "tests/bench/test_pilot.py": {
+        "exists": true,
+        "sha256": "23c7a558768c82b997619dbb6481587324b7bf88bd72201074d1521479e4e413",
+        "bytes": 7402
+      }
+    },
+    "finished_utc": "2026-11-24T15:24:24Z",
+    "failures": 0
+  },
+  {
+    "task": "T-110",
+    "started_utc": "2026-11-24T15:33:39Z",
+    "git_commit": "e10a1f796a8b6ec33b15cc9265aefb3aec761e97",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_stats.py tests/bench/test_sets.py tests/bench/test_pilot.py tests/bench/test_report.py",
+        "exit_code": 0,
+        "output_sha256": "58c7839e47f03d6af6f3c6891e6c62375696b63e24f50a782a4a590f56dd9d0c",
+        "output_bytes": 99,
+        "elapsed_s": 2.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench",
+        "exit_code": 0,
+        "output_sha256": "e071f942898679e7ec7fbcaf7f28e6f65259b95025dde517f2c4615aa33cd222",
+        "output_bytes": 46,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench criteria check --help | grep -q 'B4' && uv run python -m smallbench pilot analyze --help | grep -qi 'campaign'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -z \"$(git status --porcelain -- src/smallpc)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "R9's formulas, the bootstrap and the variance decomposition are implemented word for word, with known-answer tests that recover planted variance components; R18's re-scoring is exact; D13's projection, recommendation rule and blinding are implemented word for word; only \u0394 and the time ratio are labelled results."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/statistics.md": {
+        "exists": true,
+        "sha256": "81b49ce4c9b243fc75a2745636ebc3f9669df171a657a8778986ff919fb2bbb4",
+        "bytes": 7983
+      },
+      "tests/bench/test_stats.py": {
+        "exists": true,
+        "sha256": "120c70f9069e899a4f5bd64d0052bd341a8e05ec75270c456d5f4ccdd51ebd2c",
+        "bytes": 15461
+      },
+      "tests/bench/test_pilot.py": {
+        "exists": true,
+        "sha256": "23c7a558768c82b997619dbb6481587324b7bf88bd72201074d1521479e4e413",
+        "bytes": 7402
+      }
+    },
+    "finished_utc": "2026-11-24T15:33:41Z",
+    "failures": 0
   }
 ]
