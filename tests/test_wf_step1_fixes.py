@@ -408,8 +408,8 @@ def test_amend_reset_flag_resets_named_task(tmp_path):
     proc = run_wf(repo, "plan-import", "PLAN.md", "--amend", "--reset", "T-001")
     assert proc.returncode == 0, proc.stderr
     t = read_state(repo)["tasks"]["T-001"]
-    assert t["status"] == "todo"
-    assert t["steps_done"] == []
+    assert t["status"] in ("todo", "ready")  # reset, then readiness re-derived
+    assert t.get("steps_done", []) == []
     assert t.get("plan_changed") is True
     events = read_state(repo)["events"]
     assert any(e["event"] == "plan-changed" and e["task"] == "T-001" for e in events)
