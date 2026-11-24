@@ -29,7 +29,7 @@ jobs:
         run: uv run ruff format --check
 
       - name: Tests (no GPU)
-        run: uv run pytest -m "not gpu"
+        run: uv run pytest -m "not gpu and not docker"
 
       - name: ShellCheck
         run: shellcheck scripts/*.sh
