@@ -320,3 +320,80 @@ exactly the two read-only binds:
 ```
 
 S4 result: PASS.
+
+## S5 — Endpoint-only reachability from a --network none container (Harbor)
+
+Ledger and server (R16): start line id 3eb7f3c6db0d4e2f9843bc4cd3d3e0d5
+(`ledger start --what spike --reserve-minutes 60`, written and flushed before the server
+started). Tuned server through scripts/launch-server.sh (configs/bench/server/tuned-64k.toml,
+explicit port 8080 from configs/machine.toml; the script takes the GPU lock on fd 9 and the
+server inherits it):
+
+```
+job data/logs/jobs/spike-s5-server-20261124T080042Z: start 2026-11-24T08:00:42Z
+server healthy: pid=326089 http://127.0.0.1:8080        (job end 2026-11-24T08:00:57Z)
+$ curl -s http://127.0.0.1:8080/props
+default_generation_settings.n_ctx = 65536, total_slots = 1   (D10: 65536 per slot)
+$ bash scripts/stop-server.sh spike-s5
+stopped: method=sigint exit_code=0, stopped_utc 2026-11-24T08:03:03Z
+$ uv run python -m smallbench ledger end 3eb7f3c6db0d4e2f9843bc4cd3d3e0d5
+$ uv run python -m smallbench ledger total
+GPU_HOURS 0.04
+GPU lock free afterwards (flock -n probe succeeded).
+```
+
+Bridge (src/smallpc/netbridge.py imported and used unmodified, not changed):
+
+```
+host side (detached job data/logs/jobs/spike-bridge-host-20261124T080054Z):
+  uv run python -m smallpc.netbridge host \
+      --sock /tmp/local-ai-research-bridge/spike.sock --target 127.0.0.1:8080
+container side: src/smallpc/netbridge.py copied with docker cp into the container's
+writable layer at /tmp/netbridge.py (no mount), then executed unmodified:
+  docker exec -d <ctr> /opt/conda/bin/python /tmp/netbridge.py \
+      run --bridge 8080:/bridge/spike.sock -- sleep infinity
+```
+
+The container is a Harbor nop trial of the probe task (job spike-s5-probe) with the
+compose overlay data/bench/cache/spike/probe-nonet.yaml: `network_mode: none`,
+`cap_add: [NET_ADMIN]` (only to bring lo up; netbridge.loopback_up needs it), and the R11
+environment allowlist. Mounts: node-runtime and dsh read-only (S4) plus the bridge socket
+bind `/tmp/local-ai-research-bridge/spike.sock -> /bridge/spike.sock`. The socket is created
+per attempt and removed afterwards (the host listener unlinks/rebinds it on start).
+
+Proofs, each command run with docker exec inside the container
+(proof script /tmp/spike-s5-proofs.py, output /tmp/spike-s5-proofs.out):
+
+```
+$ cat /proc/net/dev
+    lo: ...   (the only interface)
+$ python -c "urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=10)"
+{"status":"ok"}
+1.1.1.1:443 -> blocked (OSError: [Errno 101] Network is unreachable)
+[2606:4700:4700::1111]:443 -> blocked (OSError: [Errno 101] Network is unreachable)
+DNS example.com -> blocked (gaierror: [Errno -3] Temporary failure in name resolution)
+172.17.0.1:22/80/443/2375/9931 -> all blocked (Errno 101)      (docker0 gateway, host ip addr)
+192.168.3.216:22/80/443/2375/9931 -> all blocked (Errno 101)  (host LAN src, ip route get 1.1.1.1)
+169.254.169.254:80 -> blocked (Errno 101)
+```
+
+/proc/mounts showed, besides the overlay root and docker's standard pseudo-filesystems
+(proc, sysfs, devpts, mqueue, shm, cgroup) and /etc/{hostname,hosts,resolv.conf}: exactly
+the socket bind (/bridge/spike.sock) and the two read-only binds /opt/dsh, /opt/node-runtime.
+No Docker socket, no home directory, no ~/.ssh, ~/.config or other host configuration.
+The task working tree is /testbed inside the image's own overlay.
+
+env showed exactly: the allowlist set by the overlay (PATH starting /opt/node-runtime/bin,
+HOME=/root, LANG=C.UTF-8, DSH_HOME=/opt/dsh-home, DSH_LOCAL_API_KEY=sk-local-dummy,
+DSH_TELEMETRY_MODE=DISABLED, DSH_PERMISSION_MODE=workspace-write — the last two are the
+unchanged Step 0 dsh environment, D10), plus the image's own baked variables
+(CONDA_DEFAULT_ENV=testbed, JAVA_HOME=/lib/jvm/java-17-openjdk-amd64, LC_ALL=C.UTF-8,
+image PATH replaced by the overlay) and docker's HOSTNAME=<container id>. Reading of the
+allowlist recorded here: no host environment variable is present (the host env has ~100
+variables; none appears); the extra variables are baked into the pinned task image or set
+by docker itself, identical for both arms, and cannot be removed by any runner without
+modifying the image. The endpoint URL reaches dsh through the rendered config file
+(HARNESS_RENDER_CMD), not an environment variable.
+
+S5 result: PASS (Harbor runs a --network none container with the bridge; every external
+target unreachable; only the endpoint reachable).
