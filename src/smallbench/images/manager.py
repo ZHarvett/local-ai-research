@@ -249,6 +249,15 @@ class ImageManager:
                         entry["last_used"] = _now()
                         index[entry["image_id"]] = entry
                         self._save_index(index)
+                        # D16/S2: a load puts the image on the SSD, so enforce the
+                        # cap here too, exactly as on the pull path below.
+                        try:
+                            self._enforce_ssd_cap()
+                        except SsdCapError:
+                            with contextlib.suppress(DockerError):
+                                self.docker.rmi(loaded_id)
+                            # keep the index entry: the archive is still valid.
+                            raise
                         return entry
                 # D16: corrupt file or wrong id -> delete, re-pull, must match.
                 f.unlink(missing_ok=True)
@@ -323,7 +332,10 @@ class ImageManager:
                 self.docker.rmi(e["image_id"])
             except DockerError:
                 continue  # in use by a running container: not evictable
-            index.pop(e["image_id"], None)
+            # An evicted archived image keeps its index entry (the archive on the
+            # HDD is still valid and re-loadable); only unarchived images are dropped.
+            if not e.get("archive"):
+                index.pop(e["image_id"], None)
             self._save_index(index)
             if self.docker.system_df_bytes() + incoming <= cap:
                 return

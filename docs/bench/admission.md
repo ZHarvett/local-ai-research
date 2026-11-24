@@ -22,7 +22,10 @@ Recorded 2026-11-24. Executor: see docs/recon/executor-model.txt (D18).
   `IMAGES ssd_gb=<x.x> archive_gb=<x.x> archived=<n>`.
 - Sets (D12): admitted tasks fill dev first (at most 2 per repository, 10 total), then
   milestone (at most 3 per repository, 60 total); a task that would break a repository
-  limit is offered to the next set. The milestone order is the campaign order.
+  limit is offered to the next set. The milestone order is the campaign order. An
+  admitted task that fits neither set (dev full and the milestone repository cap blocks
+  it) is recorded `admitted` with `set=null`: it consumes a processed slot and an archive
+  save but joins no set.
 
 ## The R15 checks
 
@@ -75,7 +78,10 @@ Every operation holds `.locks/docker-images.lock`.
   the uncompressed size (an upper bound on the compressed file), so it can never overshoot.
 - A load from the archive verifies the file's SHA-256 and the loaded image id; on any
   mismatch the file is deleted and the image is pulled again, and the pull must match the
-  recorded image id.
+  recorded image id. A successful load puts the image on the SSD, so it enforces the SSD
+  cap too (evict LRU / `ssd-cap`), exactly as on the pull path. An evicted archived image
+  keeps its index entry (the archive stays valid and re-loadable); only unarchived images
+  are dropped from the index.
 - The registry digest comes from `docker image inspect` RepoDigests after a pull, falling
   back to the registry manifest API with an anonymous token (the T-106 S2 method).
 
@@ -96,6 +102,11 @@ and line numbers; e the printed version; f the id, digest, size and archive entr
 observed and expected commit. Full per-test reports stay in the gitignored cache
 (`data/bench/cache/admission/<task>/run-<k>.json`).
 
+Schema note: the first two records (pandas, tespy) were written before the D17 fix and
+carry `d: {pass, leaked_lines: []}` (empty — no leak). The `leak_count` /
+`leak_line_numbers` format described above applies from the D17 fix onward. Append-only
+was respected: those two records were not rewritten.
+
 ## Measured run: the first three candidates (S5)
 
 Detached job `data/logs/jobs/t107-admit-first3b-20261124T114313Z` (the first attempt
@@ -103,6 +114,8 @@ Detached job `data/logs/jobs/t107-admit-first3b-20261124T114313Z` (the first att
 records store leak line numbers, not patch text; the resume skipped the two processed
 tasks). The candidates are the first three lines of the D12 order; they become the first
 records of the admission job. T-112 resumes the full list.
+
+Pre-release tasks, contamination not excluded (E-018 rule 1).
 
 | Task | Verdict | Set | Minutes | a | b | c | d | e | f | g |
 |---|---|---|---|---|---|---|---|---|---|---|

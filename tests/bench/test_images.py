@@ -244,6 +244,46 @@ def test_wrong_loaded_id_deleted_and_repulled(mgr):
     assert entry["image_id"] == ID  # the pull must match the recorded id
 
 
+def test_load_from_archive_enforces_ssd_cap(mgr):
+    # F-1: a load puts the image on the SSD, so it must enforce the cap too.
+    mgr.limits["docker_ssd_cap_gb"] = 1.5
+    _archived(mgr)  # IMG archived, no local images
+    old = image_info("old:latest", "sha256:old", 1e9)
+    mgr.docker.images["old:latest"] = old
+    mgr._save_index(
+        {
+            **mgr.index,
+            "sha256:old": {
+                "name": "old:latest",
+                "image_id": "sha256:old",
+                "size_bytes": 1e9,
+                "registry_digest": DIGEST,
+                "last_used": "2026-01-01T00:00:00+00:00",
+                "archive": {"file": "sha256:old.tar.zst", "sha256": "x", "bytes": 1},
+            },
+        }
+    )
+    entry = mgr.ensure(IMG, expected_id=ID)  # load IMG -> 2 GB > 1.5 GB -> evict LRU old
+    assert entry["image_id"] == ID
+    assert mgr.docker.pulled == []  # loaded, not pulled
+    assert "sha256:old" in mgr.docker.removed  # the LRU image is evicted
+    assert ID not in mgr.docker.removed  # the loaded image stays
+    assert "sha256:old" in mgr.index  # evicted archived entry preserved, not orphaned
+    assert mgr.index["sha256:old"]["archive"] is not None
+
+
+def test_load_from_archive_ssd_cap_stop(mgr):
+    # F-1: if the cap cannot be kept, the load stops with ssd-cap and rolls back.
+    mgr.limits["docker_ssd_cap_gb"] = 1
+    _archived(mgr)
+    mgr.docker.images = {"untracked:latest": image_info("untracked:latest", "sha256:u", 5e9)}
+    with pytest.raises(SsdCapError, match="ssd-cap"):
+        mgr.ensure(IMG, expected_id=ID)
+    assert "sha256:u" not in mgr.docker.removed  # unlabelled never touched
+    assert ID in mgr.docker.removed  # the loaded image is rolled back
+    assert mgr.index[ID]["archive"] is not None  # the archive record survives
+
+
 def test_pull_id_mismatch_rejected(mgr):
     # no archive entry: the pull path must match the recorded id
     with pytest.raises(DockerError, match="recorded"):
