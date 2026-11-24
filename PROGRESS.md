@@ -11,7 +11,7 @@ files; change them through the scripts only.
 | id | title | status | lane | review |
 |---|---|---|---|---|
 | T-101 | Recon (read-only) | done | 1 | none |
-| T-102 | Kit fixes for unattended running | done (judgement) | 2 | post |
+| T-102 | Kit fixes for unattended running | accepted (judgement) | 2 | post |
 | T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
 | T-104 | Tier A source inventory | blocked-decision | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T00:11:41Z step-done T-102 — S5
-- 2026-11-24T00:12:54Z step-done T-102 — S6
 - 2026-11-24T00:21:27Z step-done T-102 — S7
 - 2026-11-24T00:26:36Z done T-102 — accept run at 2026-11-24T00:21:35Z
 - 2026-11-24T00:27:51Z lane-merged — lane 2
+- 2026-11-24T00:42:13Z review-opened T-102 — cycle 1
+- 2026-11-24T00:42:17Z review-verdict T-102 — accepted (cycle 1, 1 findings)
