@@ -6,7 +6,11 @@ max_requests = 200
 runs_per_arm = 2
 # D14: T-108 sets overhead_minutes before any benchmark night to the larger of 5 and
 # 1.5 x the longest non-agent server time measured in the spike and smoke runs (rounded up).
-overhead_minutes = 5
+# T-108 S4 (2026-11-24): longest non-agent server time = the spike S6 re-run's 218 s
+# (97 s start->agent + 121 s agent_end->stop, docs/recon/runner-spike.md); the smoke runs
+# measured 17 s (T a2) and 19 s (S a1). 1.5 x 218 s = 327 s = 5.45 min, rounded up = 6;
+# max(5, 6) = 6. Evidence: docs/bench/run-record.md S4 section.
+overhead_minutes = 6
 docker_ssd_cap_gb = 40
 archive_cap_gb = 400
 archive_free_margin_gb = 20
