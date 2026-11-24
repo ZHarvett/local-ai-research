@@ -1,113 +1,109 @@
-# Review T-102 (cycle 1)
+# Review report — T-107 (Tasks, image manager and admission validator)
 
-## Model
-
-Running as: qwen4-max-preview (config notes a single model for executor and
-reviewer; this review is adversarial and re-derives every claim independently).
-
-## Acceptance verdicts
-
-Re-ran `bash scripts/wf.sh accept T-102` myself (record run 2, at HEAD 9022ef8,
-started 2026-11-24T00:33:28Z): **A1-A6 PASS, 0 failures**, evidence hashes
-identical to run 1 (d699d8577884..., fedad88eca87...). No gpu/exclusive-machine
-task in progress (T-104 is blocked-decision); no items are marked heavy;
-nothing deferred.
-
-| item | verdict | note |
-|---|---|---|
-| A1 | PASS | Re-run exit 0 (31.1 s). Also ran the commands directly: `tests/test_wf_step1_fixes.py tests/test_wf_unblock.py tests/test_wf_lane_merge.py` -> **73 passed** (28 new + 45 expanded); `workflow-kit/tests` -> **116 passed**. Recon claims cross-checked: wf_loop **37/37**, kit plan_import **25/25**, "82/82" = 37 + 45, "116/116", "28/28" all match. |
-| A2 | PASS | Re-run exit 0 (259.9 s vs 257.5 s original). CI_CMD = `uv sync --frozen && uv run ruff check && uv run ruff format --check && uv run pytest -m "not gpu" && shellcheck scripts/*.sh` (docs/recon/commands.env:43). Output 5657 B vs 5684 B original - timing/uv-sync text only. |
-| A3 | PASS | Re-run exit 0: shellcheck on wf.sh, wf-loop.sh, wf-escalate.sh, wf-decision.sh; ruff check + format --check on the test file. |
-| A4 | PASS | Re-run exit 0. Kit copies identical at start (wf.sh, wf-escalate.sh, wf-decision.sh) stay byte-identical; wf-loop.sh has no kit copy. The _wf.py copies already differed at start (T-018/T-022 repairs): the S7 +/- payloads are **line-identical** between `scripts/_wf.py` and `workflow-kit/scripts/_wf.py` (direct diff of the two diffs: zero difference). Divergence unchanged: 154 changed lines (git-diff convention) at start AND now; 159 (plain-diff convention) now, matching the recon doc's "159 before AND after". |
-| A5 | PASS | Re-run exit 0; prints exactly `E-018 T-104 assumption-mismatch` (32 B, same as run 1). Read-only confirmed in code: `cmd_open_escalations` only loads state + lane mirrors and prints (scripts/_wf.py:2286-2302); `load_state` is a pure JSON read (scripts/_wf.py:343-344). |
-| A6 | PASS | Re-run exit 0: `--help` contains resume-in-progress; `plan-changed-kept` present in scripts/_wf.py; recon doc non-empty (15711 B). |
-| A7 | PASS | Judgement, verified sub-claim by sub-claim - see below. |
-
-### A7 evidence
-
-- **Fixes 1-5 present, each with a test that failed before the fix; test of (8)
-  passes.** Re-derived the pre-fix run myself: extracted commit 480744b (S1:
-  old code + the new tests) via `git archive` into a tempfile scratch dir and
-  ran `uv run pytest -q tests/test_wf_step1_fixes.py` there -> **19 failed,
-  9 passed in 3.49 s**, exactly the claimed 19/9. The 19 failures map 1:1 to
-  problems 1-7 (2+2+2+6+4+2+1); the 9 passes are the 8 regression guards plus
-  the problem-8 round trip (passes unfixed, as claimed). Scratch dir removed
-  afterwards. (Shell-level scratch creation in /tmp and .git was
-  permission-gated in this session; the extraction ran process-internally via
-  tempfile, the same mechanism pytest's own fixtures use. No repo file was
-  written.)
-- **Fixes 6 and 7 present, not deferred.** Fix 6: dead-pid removal +
-  `machine-lock-stale` event in `machine_lock_free` (scripts/_wf.py:802-815,
-  ~14 lines) and `release_machine_lock` in `cmd_gate_wait`
-  (scripts/_wf.py:1672, 1 line). Fix 7: gate blocks only its own lane
-  (scripts/wf-loop.sh:359-368, ~6 changed lines). Both far under the ~60-line
-  deferral threshold; deferral reason not needed.
-- **Only files_write changed.** Implementation diff (8799ffd..2646f45) touches
-  exactly scripts/_wf.py, scripts/wf-loop.sh, workflow-kit/scripts/_wf.py,
-  tests/test_wf_step1_fixes.py, docs/WORKFLOW.md, docs/recon/T-102-start.txt,
-  docs/recon/T-102-kit-fixes.md. wf-escalate.sh / wf-decision.sh unchanged
-  (problem 8 needed no fix - confirmed by the pre-fix pass). The remaining
-  diff (.workflow/state.json, .workflow/lanes/2.json,
-  .workflow/acceptance/T-102.json, PROGRESS.md) is kit-command bookkeeping for
-  T-102 itself: the state diff contains only T-102 events (claimed,
-  migrated-to-lane, started, step-done S1-S7, done, lane-merged) and T-102
-  status ready->done; PROGRESS.md is rendered output; docs/progress-log.md
-  untouched (rule 6 lane-2 exception honoured). No Step 0 frozen file touched.
-- **No existing state transition became illegal.** TRANSITIONS untouched by
-  the diff. `gate-wait`'s new `release_machine_lock(repo, task)` is a no-op
-  when the lock is absent or held by another task (scripts/_wf.py:833-840),
-  so light-task gate-wait cannot fail. Amend keeps statuses that were already
-  legal; active/in-review/changes-requested cards still refuse amend. The
-  loop's resume pre-filter is backed by the authoritative redo-safe re-check
-  in `cmd_resume` (scripts/_wf.py:1616-1622), which refuses without --confirm.
-- **Live .workflow/ not touched by the task's work.** All 28 tests read:
-  every one builds tmp_path fixtures (WF_REPO / WF_LOOP_* overrides, fake
-  claude, tmp machine-lock paths); none references the live state. The S5
-  live run of open-escalations is read-only (code above).
-- **Commit hygiene (H1).** All 11 commits `T-xxx: <summary>` /
-  `workflow: ...`, no Co-Authored-By or AI attribution. Acceptance run 1
-  started 8 s after the S7 commit (00:21:27Z -> 00:21:35Z) on a committed
-  tree; elapsed times internally consistent (30.9 + 257.5 + 0.2 s ~ the
-  00:21:35->00:26:24 window).
-- **Doc accuracy.** WORKFLOW.md's new claims match the code: resume-in-progress
-  conditions, open-escalations format/overlay, machine-lock stale behaviour,
-  `machine-release` refusal while holder alive (scripts/_wf.py:2495-2500),
-  amend --reset semantics. No personal paths in the new files (grep clean).
-
-## Findings
-
-| id | severity | action | evidence | required action |
-|---|---|---|---|---|
-| F-1 | MINOR | DECIDE | docs/recon/T-102-kit-fixes.md:248-258; `git diff --numstat 8799ffd..2646f45` | Changed-line budget: card must_escalate is "more than about 350 changed lines in total". Re-derived numstat: implementation + mandated WORKFLOW.md = 358 ins / 40 del = **398**; scripts/-only unique implementation = 263/29 = **292**. The executor recorded its reading (S7-mandated byte-identical mirror and doc update are duplication, not new design; tests/recon are evidence) instead of escalating. The reading is defensible - counting the mandated mirror makes the card unsatisfiable for any _wf.py fix over ~150 lines - and there is no scope creep: every changed file is in files_write. Options: **(a) ratify the recorded reading** (recommended; no change needed; fits driver rule 9 - reversible, bookkeeping-only, high confidence); (b) require a retrospective escalation brief for the record. Does not gate acceptance. |
-| F-2 | NOTE | - (pre-existing) | scripts/_wf.py:2452-2453 (`merged.pop("steps_done", None)`); merged T-102 record in .workflow/state.json | `merge-lanes` deliberately drops steps_done (and claimed_by_lane) from merged records; code unchanged by T-102 (0 diff hits). The merged T-102 record therefore has no steps_done; the step-done events survive in the log. Interaction with fix 4: amend's "keeps steps_done" preserves what the owning state holds - for lane-merged done tasks that is []. Functionally harmless (done tasks never resume; --reset rebuilds from the card). No T-102 action; if the planning chat wants steps_done kept across merges, that is a new kit card. |
-| F-3 | NOTE | - (optional hardening) | scripts/wf-loop.sh `first_pending_redo_safe` (step_re requires indented items) vs scripts/_wf.py:1006 (`stripped.startswith("- ")`) | The loop's self-contained step extractor requires indented step items; the kit parser also accepts column-0 dashes. A mixed-indentation plan could make the pre-filter judge the wrong step. Worst case is one wasted executor session: `wf.sh resume` re-checks redo-safety with the authoritative parser and refuses without --confirm, so no unsafe resume is possible. The card explicitly chose a self-contained extractor; optional one-character hardening in a future kit card. |
-
-No BLOCKER or MAJOR findings. Executor report and re-run agree on every
-mechanical item; the two test-expectation corrections after S1
-(tests/test_wf_step1_fixes.py:411-412) match the OLD reset behaviour the card
-preserves (recompute_ready re-promotion; absent steps_done key) - verified
-against the diff, not weakened assertions.
+- Running as: qwen4-max-preview (single model for executor and reviewer; adversarial re-derivation)
+- Date: 2026-11-24
+- Cycle: 1 (max_review_cycles = 2)
+- Commit reviewed: `7a506bb` (work) + `065ac77` (bookkeeping)
 
 ## Task verdict
 
-accepted
+changes-requested (cycle 1, 5 findings)
+
+One MAJOR FIX-CODE finding against card S2 / decision D16; all six acceptance items PASS.
+
+## Acceptance items (re-run myself, `wf.sh accept T-107` run 2)
+
+| Item | Check | Verdict | Evidence |
+|---|---|---|---|
+| A1 | pytest tasks/images/admit `-m "not gpu and not docker"` | PASS | re-ran: `53 passed, 2 deselected in 0.13s`, exit 0; matches run 1 |
+| A2 | `admit status` one-line format (grep count 1) | PASS | live line `ADMISSION STOPPED processed=3 admitted=2 dev=2 milestone=0 rejected=1 reason=end-of-list` |
+| A3 | `images status` one-line format (grep count 1) | PASS | live line `IMAGES ssd_gb=7.6 archive_gb=3.3 archived=2` |
+| A4 | ruff check + format --check | PASS | accept run 2 exit 0 |
+| A5 | candidates.json >= 150 | PASS | 215 rows; keys exactly `created_at,id,licence,repository` |
+| A6 | manual judgement (7 sub-claims) | PASS | each sub-claim independently re-derived below |
+
+Run 2 output hashes match run 1 for A1–A5; evidence-file hashes identical
+(admission.md `472b95e5…`, candidates.json `f1ee644f…`, test_admit.py `982302f8…`).
+
+### A6 sub-claims, independently verified
+
+- **Agent text = problem statement only.** `loader.make_task` sets `agent_text=row["problem_statement"]`
+  (loader.py:104); patch kept separately for validation. `test_agent_text_is_problem_statement_only`
+  asserts patch/hints excluded. `check_agent_text` (checks.py:116) records line numbers only.
+- **Every R15 check has a built-to-fail test.** a: test_admit.py:207; b: :213; c (flaky): :219;
+  d: :180; e: :227; f (digest): :232 + size at manager level test_images.py:113; g: :238.
+- **All image ops through one locked manager.** Independent grep of `src/smallbench` + `scripts`:
+  no `pull/save/load/rmi` outside `images/manager.py` (the 4 ops are defined there). Every public
+  op (`ensure`, `save_archive`, `remove`, `status`) holds `.locks/docker-images.lock` via `_lock`.
+- **Nothing written to /mnt/hdd unless a mountpoint.** `save_archive` raises `not-mounted` first
+  (manager.py:337); `test_no_archive_write_when_not_mounted`. `mountpoint -q /mnt/hdd` = mounted now.
+- **Records append-only.** `append_record` opens `"a"` + fsync (job.py:57). The first two records
+  retain their pre-fix schema and original timestamps (not rewritten); resume skipped them
+  (job log heartbeats + `test_resume_skips_processed_tasks` asserts the prefix is untouched).
+- **Containers have no network.** `--network none` (checks.py:52); `test_container_start_flags`;
+  docker-marked `test_real_container_priority_and_no_network` asserts no eth0 on the real image.
+- **No dataset text committed.** `git grep` for problem_statement/patch/test_patch/hints/FAIL_TO_PASS
+  in the three committed data files: none. candidates.json carries only ids/repos/dates/licences;
+  records carry counts, line numbers and hashes; `data/bench/cache/` is gitignored and uncommitted.
+
+## Evidence I re-derived (not trusted from the executor's report)
+
+- **Download sizes** (`data/bench/cache/sources/image-sizes-first100.json`, 100 sizes, 0 errors):
+  sum **183.1 GB**, mean **1.83 GB**, max **7.53 GB**, keras **4.33 GB** — all match admission.md.
+- **Archive integrity:** `sha256sum` of both `/mnt/hdd/local-ai-docker-archive/*.tar.zst` files
+  equals index.json exactly (pandas `fada497d…`, tespy `61307e9d…`); file sizes 1678061800 /
+  1612100832 B match index.json. Files are real, not hand-written.
+- **Live Docker:** pandas/tespy `Id`, `Size` (5600604017 / 5729222780) and `RepoDigests` match the
+  records and index.json; keras image is gone (removed after rejection); `docker system df` Images
+  = 7.638 GB → `ssd_gb=7.6`.
+- **D12 order:** candidates.json ids == `configs/bench/pool-2026.txt` (215) exactly; pool file
+  predates T-107 (committed in T-104 `7b0cfe8`, decision E-018). Loader raises on any mismatch.
+- **R15b correctness:** the source parser (`cache/hub/pandas…/tests/parser.py:515–519`) computes
+  `resolved = fail_ok and pass_ok`, requiring every F2P **and** P2P to be PASSED/XFAIL — matches
+  R8/R15b and the doc claim; `check_abc`'s b-check relying on `resolved` is therefore correct.
+- **S5 run mechanism:** job status.json shows `job.run(candidates_path=/tmp/local-ai-research-t107/first3.json)`
+  via run-detached (gpu:false, exit 0) — a scratch 3-candidate file; the committed 215-list was never
+  truncated. Heartbeats exactly 60 s apart. `admit verify` exits 1 (STOPPED, not COMPLETE), as documented.
+- **Step 0 freeze:** T-107 commit touches only files in `files_write`; no frozen path changed.
+- **Pre-release dates:** all 215 candidates pre-date 2026-08-20 — a **decided** deviation (E-018
+  replaces D11's fresh-candidate rule for Step 1), faithfully inherited by the loader, not a T-107 defect.
+
+## Findings
+
+| ID | Severity | Action | Finding | Evidence pointer |
+|---|---|---|---|---|
+| F-1 | MAJOR | FIX-CODE | SSD cap not enforced on the archive-load path. `ensure()` returns a successfully loaded image without calling `_enforce_ssd_cap()`; only the pull path enforces the cap. Card S2 and D16 require Docker's total SSD use kept under `docker_ssd_cap_gb` (40). Archive loads are the common path in T-112's full admission and the campaign (after eviction), so SSD use can grow past 40 GB unchecked. No test covers cap-on-load. Fix: enforce the cap after a successful archive load (evict LRU / `ssd-cap` as on the pull path) + one test. Not exercised by the current 3-candidate data (pandas local, tespy pulled), so no re-measure. | src/smallbench/images/manager.py:244–252 (load returns) vs :270 (pull enforces); configs/bench/limits.toml:10; card S2 / D16 |
+| F-2 | MINOR | FIX-DOC | Record schema drift vs the documented format. Records 1–2 carry `d:{pass, leaked_lines:[]}` (pre-D17-fix); the current code emits `leak_count`/`leak_line_numbers` and admission.md says "d keeps the leak count and line numbers". Append-only was correctly respected (old records not rewritten), but the doc does not note the evolution. Fix: note that the first two records use the pre-fix `leaked_lines` field (empty, no leak); the format description applies from the D17 fix onward. | data/bench/admission/records.jsonl:1–2 vs src/smallbench/admit/checks.py:128 and docs/bench/admission.md:93–95 |
+| F-3 | MINOR | FIX-DOC | E-018 contamination label absent from the admission table. E-018 rule 1 requires "pre-release tasks, contamination not excluded" on every table showing Step 1 task results; admission.md's per-task verdict table has no label. Scope is debatable (admission verdicts vs benchmark pass rates; the progress log defers the label to results tables). Fix: add the label (or a one-line note); Zack may rule it out of scope for admission. | docs/bench/admission.md:107–111 vs docs/decisions.md E-018 rule 1 |
+| F-4 | NOTE | FIX-CODE | Error-path record discards already-run check results. For keras, check d ran and passed (admit_one computes d first) but the catch-all handler replaces all checks with `{pass:false, detail:<size error>}`, so the record shows d.pass=false. Documented honestly; verdict (rejected) is correct. Card S3 says "every check's result". Optional fix: preserve already-computed checks on the error path; not required for correctness. | src/smallbench/admit/job.py:202–204; records.jsonl:3; docs/bench/admission.md:117–119 |
+| F-5 | NOTE | FIX-DOC | Admitted-but-unassigned tasks (set=null). When dev is full and the milestone repo cap blocks a task, it is recorded admitted/set=null (tested). D12 is ambiguous here; the reading is defensible and tested, but such a task consumes a processed slot and an archive save while joining no set. Fix: document the unassigned case in admission.md; planning chat may clarify D12 if desired. | src/smallbench/admit/job.py:206–213; tests/bench/test_admit.py:332–347 |
+
+Informational note (no action): `registry_digest` equals `image_id` for both admitted images —
+unusual, but confirmed against live Docker `RepoDigests` and T-106's accepted spike evidence
+(named registry-API URL). Faithful recording, not a defect (records.jsonl:1–2;
+spike-task.json:10,17; live `docker image inspect`).
+
+## Why changes-requested
+
+All six acceptance items pass and the measured evidence is sound. F-1 is a genuine, narrow
+unimplemented requirement (card S2 / decision D16) on a code path later tasks will exercise
+heavily; the fix is small and local. It is reported as MAJOR FIX-CODE rather than waved through,
+so the gap is closed before T-112's full admission run and the campaign rely on archive loads.
+F-2/F-3 are cheap doc fixes; F-4/F-5 are notes. No RE-MEASURE is needed (raw data valid).
 
 ## What I did not verify
 
-- Real unattended behaviour with a real claude session: all loop evidence is
-  via the fake-claude fixture harness; I did not run wf-loop.sh against the
-  live state (read-only review).
-- The lane>1 resume prompt path end-to-end (no test covers it; the worktree
-  path in the prompt matches the kit convention at scripts/_wf.py:32,234).
-- Cross-repo machine-lock contention with a real second repo (tests use tmp
-  lock paths); pid-reuse races on the dead-pid check (conservative direction:
-  a reused pid reads as alive -> manual stop).
-- The concurrent-claim race in `machine_lock_free` (two claims unlinking the
-  same stale lock; second unlink would raise FileNotFoundError) - not
-  exercised; single-session kit usage makes it unlikely, and it fails closed
-  (claim error, not silent double-take).
-- Executor's chat reasoning (not available to the reviewer, per protocol).
-- Full read of every repo test file beyond the kit suites named by the card;
-  the CI re-run (A2) executes them.
-- GPU/heavy paths - not applicable (light task, no heavy acceptance items).
-- Repo-wide privacy scrub - only the new/changed files were grepped.
+- The two `docker`-marked tests were **not re-run** (excluded from acceptance A1; they need the real
+  spike image and containers). I verified their assertions statically and confirmed the live image
+  state they depend on, but did not execute them. The executor reports them passing.
+- The full `BENCH_CI_CMD` suite (claimed 1198 passed) was not re-run; I re-ran only the three T-107
+  test files (A1) and ruff (A4).
+- I did not re-fetch the HF source rows or re-query the GitHub/Docker Hub APIs; I verified the cached
+  sizes file and the committed pool/candidates against each other and against live Docker, not against
+  the upstream services.
+- I did not audit `src/smallbench` modules outside T-107's diff (cli, ledger, etc.) beyond confirming
+  no image ops leak outside the manager.
+- The `/tmp/local-ai-research-t107/first3.json` scratch file was not inspected (its content is implied
+  by the job log processing exactly the pool's first three ids); /tmp scratch is allowed and ephemeral.
+- F1's operational impact is reasoned from the code path, not observed: no archive load has yet pushed
+  SSD use past the cap (current use 7.6 GB).
