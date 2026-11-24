@@ -1,5 +1,5 @@
 {
-  "checksum": "2d9cc352e938e4bd2b42d605f67ad622383db30ffb5192da1e76c5e0d9d641dd",
+  "checksum": "92e532e61245411f34ca14fbca8b96b619763c664dacee79977cb29e606713d9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4660,11 +4660,123 @@
       "ts": "2026-11-24T14:29:17Z"
     },
     {
+      "detail": "lane 2, pid 191229",
+      "event": "claimed",
+      "seq": 0,
+      "task": "T-110",
+      "ts": "2026-11-24T14:30:01Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "started",
+      "seq": 1,
+      "task": "T-110",
+      "ts": "2026-11-24T14:30:01Z"
+    },
+    {
       "detail": "lane 2",
       "event": "migrated-to-lane",
       "seq": 644,
       "task": "T-110",
       "ts": "2026-11-24T14:30:01Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 2,
+      "task": "T-110",
+      "ts": "2026-11-24T14:41:16Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 3,
+      "task": "T-110",
+      "ts": "2026-11-24T14:42:41Z"
+    },
+    {
+      "detail": "E-021 (decision)",
+      "event": "escalated",
+      "seq": 4,
+      "task": "T-110",
+      "ts": "2026-11-24T14:50:37Z"
+    },
+    {
+      "detail": "restored to in-progress",
+      "event": "unblocked",
+      "seq": 5,
+      "task": "T-110",
+      "ts": "2026-11-24T14:53:45Z"
+    },
+    {
+      "detail": "decision E-021 recorded",
+      "event": "note",
+      "seq": 6,
+      "task": "T-110",
+      "ts": "2026-11-24T14:53:45Z"
+    },
+    {
+      "detail": "from S3",
+      "event": "resumed",
+      "seq": 7,
+      "task": "T-110",
+      "ts": "2026-11-24T14:55:27Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 8,
+      "task": "T-110",
+      "ts": "2026-11-24T15:09:17Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 9,
+      "task": "T-110",
+      "ts": "2026-11-24T15:20:36Z"
+    },
+    {
+      "detail": "S5",
+      "event": "step-done",
+      "seq": 10,
+      "task": "T-110",
+      "ts": "2026-11-24T15:20:36Z"
+    },
+    {
+      "detail": "accept run at 2026-11-24T15:20:41Z",
+      "event": "done",
+      "seq": 11,
+      "task": "T-110",
+      "ts": "2026-11-24T15:20:50Z"
+    },
+    {
+      "detail": "cycle 1",
+      "event": "review-opened",
+      "seq": 12,
+      "task": "T-110",
+      "ts": "2026-11-24T15:40:04Z"
+    },
+    {
+      "detail": "accepted (cycle 1, 0 findings)",
+      "event": "review-verdict",
+      "seq": 13,
+      "task": "T-110",
+      "ts": "2026-11-24T15:40:07Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "lane-merged",
+      "seq": 659,
+      "task": null,
+      "ts": "2026-11-24T15:41:26Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 660,
+      "task": "T-111",
+      "ts": "2026-11-24T15:41:26Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4690,7 +4802,8 @@
     "T-022": 1,
     "T-102": 1,
     "T-107": 2,
-    "T-108": 1
+    "T-108": 1,
+    "T-110": 1
   },
   "review_dispositions": {
     "T-017": [
@@ -5108,6 +5221,8 @@
       "title": "Any OpenAI-compatible endpoint"
     },
     "T-110": {
+      "blocked_from": null,
+      "blocked_reason": null,
       "card_sha256": "6271063f0d00eedd27b265947e4cfcbad31a7521c2e1ca9db368019c7c2218f0",
       "depends_on": [
         "T-102",
@@ -5134,7 +5249,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "accepted",
       "title": "Statistics, pilot analysis, reports and criteria"
     },
     "T-111": {
@@ -5156,7 +5271,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Campaign and the night script"
     },
     "T-112": {

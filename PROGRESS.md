@@ -19,8 +19,8 @@ files; change them through the scripts only.
 | T-107 | Tasks, image manager and admission validator | accepted (judgement) | 1 | post |
 | T-108 | Run executor, dsh agent and smoke runs | accepted (judgement) | 1 | post |
 | T-109 | Any OpenAI-compatible endpoint | done | 1 | none |
-| T-110 | Statistics, pilot analysis, reports and criteria | in-progress | 2 | post |
-| T-111 | Campaign and the night script | todo | 1 | post |
+| T-110 | Statistics, pilot analysis, reports and criteria | accepted (judgement) | 2 | post |
+| T-111 | Campaign and the night script | ready | 1 | post |
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | todo | 1 | none |
 | T-114 | Pilot nights and the scope decision | todo | 1 | post |
@@ -32,7 +32,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-111** Campaign and the night script
 
 ## Escalation queue
 
@@ -47,12 +47,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
-| 2 | - | yes | T-110 |
 
 ## Last events
 
-- 2026-11-24T14:41:16Z step-done T-110 — S1
-- 2026-11-24T14:42:41Z step-done T-110 — S2
-- 2026-11-24T14:50:37Z escalated T-110 — E-021 (decision)
-- 2026-11-24T14:53:45Z unblocked T-110 — restored to in-progress
-- 2026-11-24T14:53:45Z note T-110 — decision E-021 recorded
+- 2026-11-24T15:20:50Z done T-110 — accept run at 2026-11-24T15:20:41Z
+- 2026-11-24T15:40:04Z review-opened T-110 — cycle 1
+- 2026-11-24T15:40:07Z review-verdict T-110 — accepted (cycle 1, 0 findings)
+- 2026-11-24T15:41:26Z lane-merged — lane 2
+- 2026-11-24T15:41:26Z ready T-111 — dependencies satisfied
