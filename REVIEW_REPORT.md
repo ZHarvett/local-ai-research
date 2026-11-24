@@ -1,144 +1,76 @@
-# Review T-107 (cycle 2)
+# Review T-108 (cycle 1)
 
 ## Model
 
-Running as: qwen4-max-preview (single model for executor and reviewer; adversarial
-re-derivation — nothing trusted that I could not re-derive).
-
-Cycle 2 was already open (event seq 617, opened 2026-11-24T12:11:44Z by the
-address-review bookkeeping); `wf.sh review-open` was correctly skipped — it requires
-`done`/`changes-requested` and would have refused. This verdict closes the open cycle
-(max_review_cycles = 2).
-
-Commits reviewed: `db60b42` (F-1 code fix + F-2/F-3/F-5 doc fixes) and `4156b0a`
-(index `last_used` churn from re-running the docker-marked tests), on top of the
-cycle-1 work commit `7a506bb`.
+Running as: qwen4-max-preview (the config's single executor/reviewer model;
+docs/recon/executor-model.txt reads "Qwen4 Max Preview").
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-107` myself (run 4, at HEAD `4156b0a`, 0 failures).
+Re-ran `bash scripts/wf.sh accept T-108` myself (run 2, 0 failures). Heavy items: none
+deferred — no gpu/exclusive-machine task was in progress (no llama-server, no containers,
+GPU lock free), and the acceptance items are all cheap. I also re-ran the full
+`BENCH_CI_CMD` and re-derived the evidence from raw artifacts.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | re-ran: `55 passed, 2 deselected in 0.13s`, exit 0 — 53 from cycle 1 + the 2 new F-1 tests. The 2 deselected are exactly the docker-marked tests, which I ran separately (below). |
-| A2 | PASS | live line `ADMISSION STOPPED processed=3 admitted=2 dev=2 milestone=0 rejected=1 reason=end-of-list`; grep count 1; output hash identical to runs 2–3. |
-| A3 | PASS | live line `IMAGES ssd_gb=7.6 archive_gb=3.3 archived=2`; grep count 1; hash identical to runs 2–3. |
-| A4 | PASS | ruff check + format --check, exit 0; hash identical to runs 1–3. |
-| A5 | PASS | candidates.json: 215 rows (>= 150); keys exactly `created_at,id,licence,repository`; id order equals `configs/bench/pool-2026.txt` (the E-018 pool) exactly. |
-| A6 | PASS | all 7 sub-claims re-derived (below). |
+| A1 | PASS | `uv run pytest -q tests/bench/test_run.py tests/bench/test_dsh_agent.py -m "not gpu and not docker"` → **32 passed in 1.13s**. The tests are substantive fakes (FakeServer/FakeTrial/FakeEvalRunner/FakeMgr/FakeSampler), not stubs: every R8/R17 case, both limits, props<65536, ledger-start-before-launch, timestamp order, schema, never-healthy server, server-always-stopped/ledger-always-ended, watchdog at cap+O, health wait O−2, second-attempt own file, allowlist-only env, plus the two smoke-run regression tests. |
+| A2 | PASS | `find … '*__[ST]__0__a1.json'` → exactly 2 (S a1, T a1); `run check-record data/bench/runs/smoke` → `CHECK-RECORD … records=3 problems=0`, exit 0. Note: the card's `a1` pattern matches the **infrastructure-error** T a1, not the effective T a2; I verified S4's stronger checks directly on the effective records: sum predicted_n 32246 (T a2) and 28586 (S a1), both > 0; per-slot 65536; 17 and 16 counted link samples, all "4, 8". |
+| A3 | PASS | Keys present. Stronger: I re-ran `env.collect_baseline()` against the live machine — **every R13 hash matches** the stored baseline (kernel, driver, CUDA, libcudart, llama-server, model, dsh lockfile, dsh tree, Node runtime, bench-commands.env); `idle_link_check()` → (True, '4, 8'); `check_env(stored)` → []. |
+| A4 | PASS | `overhead_minutes = 6` (int ≥ 5). Re-derived D14: spike S6 re-run 97 s + 121 s = 218 s (runner-spike.md:596); smoke T a2 4+13 = 17 s, S a1 6+13 = 19 s (from the records' timestamps/server_seconds/agent_seconds). 1.5×218/60 = 5.45 → ceil 6 → max(5,6) = 6. See F-1 for the inclusion-rule ambiguity. |
+| A5 | PASS | ruff check + `ruff format --check` clean. Full `BENCH_CI_CMD` re-run: uv sync --frozen, ruff (All checks passed, 350 files formatted), **1232 passed, 4 deselected in 271.60s**, shellcheck — exit 0. Matches the progress-log claim exactly. |
+| A6 | PASS | `! pgrep -x llama-server` true; `git status --porcelain -- src/smallpc configs scripts` empty. The committed diff 561583f..41c22ef touches **no** Step 0 frozen file (src/smallpc, configs/server|sweeps|harness|workloads|model, data/raw, data/analysis, reports, scripts, CLAUDE.md, pyproject.toml, uv.lock, ci.yml). |
+| A7 | PASS (judgement) | Clause by clause: (1) fresh server per attempt through launch-server.sh/stop-server.sh — 3 ledger start/end pairs (402/514/493 s), each with its own data/logs/bench-… run dir, argv.txt (explicit port 8080, absolute paths) and stop-status.json; (2) cap limits agent time only (`timeout --signal=INT --kill-after=30 cap_s`), watchdog armed at (cap+O)×60 from server start (unit.py:468, tested); (3) every attempt its own record via O_EXCL (record.py:160, tested); (4) container overlay byte-equivalent to the spike's probe-nonet.yaml (network none, NET_ADMIN, R11 allowlist; only the DSH_LOCAL_API_KEY line order differs), mounts = node-runtime + dsh read-only + per-attempt bridge socket, no Docker socket/home; (5) outcomes follow R8/R17 (T a1 infra container, T a2 unresolved empty patch, S a1 unresolved resolved=False; 32 tests); (6) per-request timings re-derived from server.log with smallpc.requests + dsh.classify/attach_usage — **byte-for-byte equal** to both records' `requests` and `request_totals`; (7) ledger start fsynced before launch (ledger.py:32-33), end after stop, also on failure (tested); (8) no Step 0 file changed. |
 
-Evidence-file hashes in run 4 match run 3 exactly (admission.md `1a86acbd…`,
-candidates.json `f1ee644f…`, test_admit.py `982302f8…`). `tools/check_doc_numbers.py
-docs/bench/admission.md`: 4 numbers verified, 7 sources.
-
-**Heavy item run, not deferred:** no gpu or exclusive-machine task was in progress
-(status: T-107 in-review, nothing running; no campaign, no llama-server). I re-ran the
-two docker-marked tests myself: `uv run pytest -q tests/bench/test_admit.py -m docker`
-→ **2 passed in 19.57 s** on the real pandas image — `test_real_spike_task_passes_r15`
-(all R15 checks pass, digest/size/archive match spike-task.json) and
-`test_real_container_priority_and_no_network` (cpu.weight < 100, cpu.max quota 200000,
-nice 10, io.weight 100, no eth0). These tests advance `index.json` `last_used`; I
-restored that file to HEAD afterwards (`git restore`, hash `d2a21078…` before = after)
-so the tree is clean; no containers were left behind (`docker ps -aq --filter
-label=smallbench` = 0). This is the same legitimate churn the executor committed in
-`4156b0a`.
-
-### A6 sub-claims, independently re-derived
-
-- **Agent text = problem statement only.** `loader.py:104` `agent_text=row["problem_statement"]`;
-  patch kept separately for validation; `test_agent_text_is_problem_statement_only`.
-- **Every R15 check has a built-to-fail test.** Confirmed in test_admit.py (a/b/c-flaky/d/e/f-digest/g)
-  plus size at manager level; unchanged since cycle 1 (test_admit.py hash identical).
-- **All image ops through one locked manager.** Grep of `src/smallbench`: the only
-  `pull/save/load/rmi` definitions are in `images/manager.py`; the hits in job.py /
-  loader.py / `__init__.py` are a comment, a docstring and re-exports. Every public op
-  holds `.locks/docker-images.lock` via `_lock`.
-- **Nothing written to /mnt/hdd unless a mountpoint.** `save_archive` raises
-  `not-mounted` first (manager.py:349); `test_no_archive_write_when_not_mounted`.
-- **Records append-only.** `git diff 7a506bb..HEAD -- records.jsonl` is empty — the 3
-  records are byte-identical to the work commit; records 1–2 keep the pre-fix
-  `leaked_lines: []` schema (verified empty). `append_record` opens `"a"` + fsync.
-- **Containers have no network.** `--network none` (checks.py:52); re-proven on the
-  real image by the docker-marked test I ran (no eth0).
-- **No dataset text committed.** candidates.json carries only ids/repos/dates/licences;
-  records carry counts, statuses, line numbers and commit hashes (inspected record 1:
-  a = per-run test-status counts, d = empty leak list, g = commit hashes);
-  `data/bench/cache/` is gitignored (`git check-ignore` confirms).
-
-### Numbers re-derived from raw evidence (not from the executor's report)
-
-- image-sizes-first100.json: 100 sizes, sum **183.1 GB**, mean **1.83 GB**, max
-  **7.53 GB** — all match admission.md. The rejected keras-22642 entry is
-  4329866252 B = **4.33 GB** compressed (the doc's derived number picks the right
-  keras entry; there are 3 keras candidates in the first 100).
-- Archive: `sha256sum` of both `/mnt/hdd/local-ai-docker-archive/*.tar.zst` files
-  equals index.json (pandas `fada497d…`, tespy `61307e9d…`); sizes 1678061800 /
-  1612100832 B match index.json and spike-task.json. Real files, not hand-written.
-- Records: minutes 0.13 / 1.46 / 3.12 match the doc table; keras reason
-  `uncompressed 14115176463 B > image_max_gb` (14.1 GB derived correctly); all 7
-  checks in the keras record carry the size error as detail (the doc says so, and
-  cycle-1 F-4's rejection covers it).
-- Job logs: both detached job dirs exist; the resume job's 3 HEARTBEAT lines are
-  exactly 60 s apart (11:44:13 / 11:45:13 / 11:46:13) with `op=admit keras-team__keras-22642`.
-- limits.toml: 40 / 10 / 400 / 20 GB and max_parallel_containers 2 — all match the doc.
-- `admit verify` exits 1 (STOPPED, 3 of 215 processed, not COMPLETE) — correct per S3.
-- Progress-log entry present with `executor model: Qwen4 Max Preview`, matching
-  docs/recon/executor-model.txt (D18).
-- Step 0 freeze: the task's full diff (`7a506bb^..4156b0a`) touches only files_write
-  paths plus kit bookkeeping (.workflow/, PROGRESS.md, reviews/, REVIEW_REPORT.md).
-  No frozen path changed.
-
-## Cycle-1 findings: disposition verification
-
-| r1 finding | disposition | verified |
-|---|---|---|
-| F-1 MAJOR FIX-CODE (cap on archive load) | accept → fixed in `db60b42` | **Verified.** `ensure()` now calls `_enforce_ssd_cap()` after a successful load (manager.py:252–260), with `ssd-cap` rollback that keeps the index entry. Eviction keeps evicted archived entries (manager.py:335–338). I proved the 2 new tests fail without the fix (monkeypatched `_enforce_ssd_cap` to a no-op in memory: eviction test → AssertionError, stop test → DID NOT RAISE) and pass with it. |
-| F-2 MINOR FIX-DOC (schema drift note) | accept → fixed | **Verified.** admission.md:105–108 notes records 1–2 carry pre-fix `d:{pass,leaked_lines:[]}` (empty); confirmed against the actual records. |
-| F-3 MINOR FIX-DOC (E-018 label) | accept → fixed | **Verified.** "Pre-release tasks, contamination not excluded (E-018 rule 1)" above the verdict table (admission.md:118). E-018 exists in docs/decisions.md and authorizes the 215-id pool. |
-| F-4 NOTE (error-path discards partial checks) | reject | **Rejection accepted.** Optional by the finding's own wording; the keras verdict (rejected) is correct, the behavior is documented (admission.md:130–132), and append-only means the existing record could not be altered anyway. |
-| F-5 NOTE FIX-DOC (set=null case) | accept → fixed | **Verified.** admission.md:25–28 documents the admitted/set=null case; matches job.py and test_admit.py:332–347. |
+Additional re-derivations (all match the records): patch SHA-256/bytes vs the gitignored
+transcript `.patch`; `usage_totals` and `max_context_tokens` from `.events.jsonl`;
+`telemetry` summary from `telemetry.csv` (976/1023 rows; min_free uses the real
+memory.total 16311 MiB, confirmed via nvidia-smi); ledger total **GPU_HOURS 1.00**
+(3588.87 s of end+add lines); detached job status.json for t108-smoke-T/T2/S
+(gpu:true, with-gpu-lock.sh, exit 4/0/0, timestamps equal to the ledger); stock and tuned
+bench server configs byte-identical to the Step 0 files; no username/home path in any
+committed record or doc. The S agent patch is a genuine partial fix (construction.py +
+an added test), consistent with the eval's 7 FAIL_TO_PASS FAILED / 1008 PASS_TO_PASS PASSED.
+The ~2 s evaluation is real, not a stale report: the spike records pytest 0.77 s for these
+two files (runner-spike.md:548), and T-107's admission passed R15(a)/(b)/(c) with the same
+mechanism.
 
 ## Findings
 
-One new finding (numbering continues the task's sequence). The cycle-1 fixes
-themselves are sound; this is an edge case the fix faithfully mirrored from the
-pull path, where it pre-existed cycle 1.
-
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-6 | MINOR | FIX-CODE | src/smallbench/images/manager.py:320–342 (`_enforce_ssd_cap`), call sites :255 and :279 | Self-eviction edge: when fixed unlabelled SSD use is under the cap but the incoming image pushes over it, and no other evictable image exists, the LRU loop evicts the just-loaded/pulled image itself (it is index-listed and local), `system_df` drops under the cap, and the function returns success — so `ensure()` returns an entry whose image no longer exists. Proven in-memory with the test FakeDocker on **both** paths (cap 1.5 GB, unlabelled 1.2 GB, incoming 1 GB: ensure returned `sha256:aaaa`, image removed). Pre-existing on the pull path; the F-1 fix mirrored it onto the load path. Consequence: a downstream container-start failure (task rejected / infra error) instead of a clean `ssd-cap` stop; the cap itself is never breached and no data is lost. Trigger is narrow: unlabelled use within one image-size of 40 GB (currently ~2 GB of spike-era images). Cheapest fix: pass the incoming image id into `_enforce_ssd_cap` from both call sites and skip it as an eviction candidate, so the loop ends in `SsdCapError` and the existing rollback runs; +1 test. Disposition before T-112's full admission relies on the manager (a follow-up card or riding along with the next manager-touching card is fine — it does not block T-107's acceptance). |
+| F-1 | MINOR | FIX-DOC | docs/bench/run-record.md:134-148; configs/bench/limits.toml:9-13; docs/recon/runner-spike.md:426-430,486 | The O=6 derivation uses only the **passing** spike trial (S6 re-run, 218 s) and the two effective smoke attempts, without stating that failed attempts are excluded. The first S6 attempt's recorded timestamps give 40 s + 354 s = **394 s** non-agent (runner-spike.md:426-430,486), and smoke T a1 has no agent_start (402 s server lifetime). Under a strict reading of D14 ("the longest … measured in the spike and smoke runs") O would be ceil(1.5×394/60) = **10**. The card S4's pointer ("the non-agent server times of the spike (docs/recon/runner-spike.md)") resolves to that doc's single "Non-agent server times:" passage (218 s), so the executor's value follows the card, and O=6 leaves a 4-minute health window against ≤9 s observed startup — safe. Add one sentence to §S4 stating the inclusion rule (valid trials only; failed attempts excluded because their teardown includes a killed eval / escalation work) and the O=10 sensitivity, so the planning chat can overrule cheaply before any night. No re-measurement. |
+| F-2 | NOTE | FIX-DOC | docs/bench/run-record.md:58-59 vs src/smallbench/run/record.py:35-67 | The doc says "Every field is written by unit.py and checked by record.py", but `REQUIRED` omits `infra_detail`, `usage_totals`, `turn_end_reason`, `patch_bytes` (and `transcript`). Soften the sentence to "the required fields", or add those keys to REQUIRED. The schema check covers every field R8/R11/D14/B3 depend on. |
+| F-3 | NOTE | FIX-DOC | docs/bench/run-record.md:118; docs/progress-log.md T-108 S4; data/bench/cache/runs/smoke/…T__0__a2/dsh.cordis.patch.yml (maxTokens 16384); events last step_end totalTokens 62683 | "context limit" is loose: T a2's turn_end reason is `max-tokens` at 62683/65536 context with a rendered per-turn maxTokens of 16384 — the run did not reach the context window. Smoke is never reported (R10), but say "turn ended max-tokens at 62683/65536 context" so later analysis is not misled. |
+| F-4 | NOTE | (Zack's cleanup; no repo change) | /tmp/local-ai-research-bridge/pandas-dev__pandas-64104__T__0__a1.sock (root:root empty directory, created 12:48:12Z); docs/progress-log.md T-108 open issue 1 | The orphaned T a1 trial left a root-owned empty directory where the per-attempt socket was (Docker recreated the unlinked bind source). Already disclosed in the progress log. R11's "removed afterwards" holds for the socket file; the directory needs Zack: `sudo rmdir /tmp/local-ai-research-bridge/pandas-dev__pandas-64104__T__0__a1.sock`. Harmless to later attempts (different socket names). |
+| F-5 | NOTE | (informational) | data/bench/runs/smoke/*.json `commit` = 561583f; git diff 561583f..41c22ef -- data/bench/images/index.json | The smoke records carry the HEAD from **before** the T-108 code commit (41c22ef), because S4 commits after the runs — correct per the card, but they do not identify the code that produced them; the campaign's first night must record its own commit (R14). `data/bench/images/index.json` `last_used` advanced (12:11:35→12:58:55), outside files_write — an unavoidable side effect of the card-required ImageManager.ensure, the same pattern T-107 accepted. |
+
+No BLOCKER or MAJOR. The executor's report and my re-run agree on every acceptance item
+and every number I re-derived.
 
 ## Task verdict
 
-accepted (cycle 2, 1 finding)
-
-All six acceptance items pass on my own re-run, the real-docker tests pass on my own
-re-run, every r1 disposition is verified (F-1's fix provably catches the bug), every
-doc number re-derives from raw evidence, and the freeze/append-only/privacy rules hold.
-F-6 is a narrow, pre-existing edge case with a cheap fix and no cap-breach or data-loss
-consequence; with the review-cycle budget exhausted (2 of 2), blocking acceptance over
-it would force an escalation disproportionate to the finding. It is recorded for
-disposition before T-112.
+accepted
 
 ## What I did not verify
 
-- The full CI suite was not re-run; only the three T-107 test files (A1), the two
-  docker-marked tests, and ruff (A4).
-- The S5 detached job was not re-run end to end. Its records, both job logs,
-  heartbeats, status.json and the live image/archive state were re-derived, and
-  `admit_one` on pandas was re-run for real via the docker-marked spike test; tespy's
-  R15 run was verified statically (record + archive hash + live Docker), not re-run.
-- Upstream services were not re-queried (HF source rows, GitHub/Docker Hub APIs, the
-  registry manifest API). The cached sizes file, the committed pool/candidates and
-  live Docker were verified against each other. The `registry_digest == image_id`
-  oddity was confirmed against live Docker in cycle 1; I did not re-check it.
-- F-6 was proven on the FakeDocker, not on real Docker near the cap (that would need
-  ~38 GB of unlabelled images; I did not manufacture that state).
-- `src/smallbench` modules outside the task diff (cli, ledger, etc.) were not audited
-  beyond the image-op grep.
-- The `/tmp/local-ai-research-t107/first3.json` scratch file was not inspected (its
-  content is implied by the job log processing exactly the pool's first three ids).
-- My in-memory probes used /tmp scratch dirs (`t107-review-*`); the only repo writes
-  this review made are REVIEW_REPORT.md, the kit's own acceptance run-4 record
-  (`.workflow/acceptance/T-107.json`, written by `wf.sh accept`), and the
-  restored-to-HEAD index.json after the docker tests.
+- **No GPU or container work was re-run.** I did not start a server, a container, an image
+  pull/load or a new smoke run. The smoke records were verified against their existing raw
+  artifacts (server.log, telemetry.csv, events.jsonl, .patch, job status.json, ledger), not
+  re-measured. A re-measurement was neither needed nor ordered.
+- The real container's environment and network isolation were not re-probed in T-108; I
+  relied on the spike S5 recorded proofs (runner-spike.md:340-388), the byte-equivalent
+  overlay and the static allowlist test. The T-108 smoke containers themselves were not
+  inspected (they are removed).
+- The evaluation container's pytest output was not read directly (the container is gone);
+  I cross-checked the ~2 s eval duration against the spike's recorded pytest 0.77 s and the
+  report's 1015 test names, and T-107's R15 admission with the same mechanism.
+- The orphaned Harbor trial's internal failure (harbor.log ends with DownloadVerifierDirError)
+  was not re-derived; I accepted the doc's mixed-case-filter root cause, which the regression
+  test (test_run.py:611) covers.
+- The campaign path (block_position, 4-run blocks, R16 budget/deadline checks across a night,
+  R12 night sampler, R14 frozen-code gate) is T-111's; only the standalone `run unit` contract
+  was exercised here.
+- I did not read PLAN.md whole, the executor's chat reasoning, or the T-109/T-110 cards.
+- check_doc_numbers.py verified 6 numbers in run-record.md and 4 in dsh-agent.md; I did not
+  independently re-derive every prose claim in those docs beyond the ones named above.
