@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T07:59:46Z step-done T-106 — S2
 - 2026-11-24T07:59:46Z step-done T-106 — S3
 - 2026-11-24T07:59:46Z step-done T-106 — S4
 - 2026-11-24T08:03:23Z step-done T-106 — S5
 - 2026-11-24T08:24:30Z escalated T-106 — E-019 (problem)
+- 2026-11-24T08:25:56Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
