@@ -1,5 +1,5 @@
 {
-  "checksum": "f58c75861e138bd9ff0049c9ac9e0bced735c16999cc9ab4797b51bd308b227a",
+  "checksum": "728e4f303f4a7b8a0bc0a6bcbce1ec9599910a22307f68aa0bbadf69c74fb49c",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4350,6 +4350,62 @@
       "seq": 601,
       "task": "T-107",
       "ts": "2026-11-24T11:18:48Z"
+    },
+    {
+      "detail": "lane 1, pid 13725",
+      "event": "claimed",
+      "seq": 602,
+      "task": "T-107",
+      "ts": "2026-11-24T11:20:18Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 603,
+      "task": "T-107",
+      "ts": "2026-11-24T11:20:18Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 604,
+      "task": "T-107",
+      "ts": "2026-11-24T11:29:34Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 605,
+      "task": "T-107",
+      "ts": "2026-11-24T11:31:59Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 606,
+      "task": "T-107",
+      "ts": "2026-11-24T11:33:23Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 607,
+      "task": "T-107",
+      "ts": "2026-11-24T11:38:49Z"
+    },
+    {
+      "detail": "S5",
+      "event": "step-done",
+      "seq": 608,
+      "task": "T-107",
+      "ts": "2026-11-24T11:47:12Z"
+    },
+    {
+      "detail": "accept run at 2026-11-24T11:48:55Z",
+      "event": "done",
+      "seq": 609,
+      "task": "T-107",
+      "ts": "2026-11-24T11:49:01Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4651,6 +4707,7 @@
     },
     "T-107": {
       "card_sha256": "885117f1d3cd1f5a04de819fafa7e0f417885afeee970cf6bb9102cd1937c1f1",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-106"
       ],
@@ -4675,7 +4732,14 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
       "title": "Tasks, image manager and admission validator"
     },
     "T-108": {

@@ -16,7 +16,7 @@ files; change them through the scripts only.
 | T-104 | Tier A source inventory | done | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | done | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | done | 1 | none |
-| T-107 | Tasks, image manager and admission validator | ready | 1 | post |
+| T-107 | Tasks, image manager and admission validator | done (judgement) | 1 | post |
 | T-108 | Run executor, dsh agent and smoke runs | todo | 1 | post |
 | T-109 | Any OpenAI-compatible endpoint | todo | 1 | none |
 | T-110 | Statistics, pilot analysis, reports and criteria | ready | 2 | post |
@@ -32,7 +32,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-107** Tasks, image manager and admission validator
 - lane 2: **T-110** Statistics, pilot analysis, reports and criteria
 
 ## Escalation queue
@@ -51,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T10:48:21Z resumed T-106 — from S6
-- 2026-11-24T11:16:28Z step-done T-106 — S6
-- 2026-11-24T11:17:24Z step-done T-106 — S7
-- 2026-11-24T11:18:48Z done T-106 — accept run at 2026-11-24T11:18:43Z
-- 2026-11-24T11:18:48Z ready T-107 — dependencies satisfied
+- 2026-11-24T11:31:59Z step-done T-107 — S2
+- 2026-11-24T11:33:23Z step-done T-107 — S3
+- 2026-11-24T11:38:49Z step-done T-107 — S4
+- 2026-11-24T11:47:12Z step-done T-107 — S5
+- 2026-11-24T11:49:01Z done T-107 — accept run at 2026-11-24T11:48:55Z
