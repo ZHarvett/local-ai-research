@@ -1,0 +1,59 @@
+[
+  {
+    "task": "T-109",
+    "started_utc": "2026-11-24T14:02:20Z",
+    "git_commit": "e0854e2aac063f038a91d12f5931c6e798d55754",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_endpoint.py -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "8f4c6202d2da20cb154af4329bb105bb655764f62a9b089f341dcd36b7aa5366",
+        "output_bytes": 113,
+        "elapsed_s": 4.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run pytest -q tests/bench/test_endpoint.py -m docker",
+        "exit_code": 0,
+        "output_sha256": "615b026a37ebb8b46278f2260fb0a7193dc5a9e7dd39597045b7c4c58cb0e8af",
+        "output_bytes": 114,
+        "elapsed_s": 15.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench run check-record data/bench/runs/stub && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "85b7511bddeb21a4dfa3d139d47402064f5aac0a089741383bc4518b5dd54875",
+        "output_bytes": 55,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench",
+        "exit_code": 0,
+        "output_sha256": "29ed1efc1cdaece0254a2c3634de142223ca40217e76ed1e69c88c4fd0b2d284",
+        "output_bytes": 46,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/endpoints.md": {
+        "exists": true,
+        "sha256": "330e08f2596aff1e20daf3a87999792c661d7b395754012178681d6113f78084",
+        "bytes": 8241
+      },
+      "tests/bench/test_endpoint.py": {
+        "exists": true,
+        "sha256": "72e0abda1c927f033d7bd807e2cd717b79decd806afe5b41ca9b03244713e0a2",
+        "bytes": 22897
+      }
+    },
+    "finished_utc": "2026-11-24T14:02:40Z",
+    "failures": 0
+  }
+]
