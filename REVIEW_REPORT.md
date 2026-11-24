@@ -1,52 +1,41 @@
-# Review T-108 (cycle 1)
+# Review T-110 (cycle 1)
 
 ## Model
 
-Running as: qwen4-max-preview (the config's single executor/reviewer model;
-docs/recon/executor-model.txt reads "Qwen4 Max Preview").
+Running as: qwen4-max-preview (the config's single executor/reviewer model).
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-108` myself (run 2, 0 failures). Heavy items: none
-deferred — no gpu/exclusive-machine task was in progress (no llama-server, no containers,
-GPU lock free), and the acceptance items are all cheap. I also re-ran the full
-`BENCH_CI_CMD` and re-derived the evidence from raw artifacts.
+Re-ran `bash scripts/wf.sh accept T-110` myself (run 3, 0 failures; matches the
+executor's runs 1 and 2 in .workflow/acceptance/T-110.json). All items are light
+(resources: light, no GPU/container); nothing deferred despite the admission job
+running in the main checkout — this review only read data/bench/admission/ and
+never wrote it. A5 was re-derived from scratch: the prior review pass left no
+T-110 report (the worktree root held a stale T-108 report, archived under
+reviews/T-108/), so every clause below was checked against docs/bench/design.md
+and the code, not taken on trust.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `uv run pytest -q tests/bench/test_run.py tests/bench/test_dsh_agent.py -m "not gpu and not docker"` → **32 passed in 1.13s**. The tests are substantive fakes (FakeServer/FakeTrial/FakeEvalRunner/FakeMgr/FakeSampler), not stubs: every R8/R17 case, both limits, props<65536, ledger-start-before-launch, timestamp order, schema, never-healthy server, server-always-stopped/ledger-always-ended, watchdog at cap+O, health wait O−2, second-attempt own file, allowlist-only env, plus the two smoke-run regression tests. |
-| A2 | PASS | `find … '*__[ST]__0__a1.json'` → exactly 2 (S a1, T a1); `run check-record data/bench/runs/smoke` → `CHECK-RECORD … records=3 problems=0`, exit 0. Note: the card's `a1` pattern matches the **infrastructure-error** T a1, not the effective T a2; I verified S4's stronger checks directly on the effective records: sum predicted_n 32246 (T a2) and 28586 (S a1), both > 0; per-slot 65536; 17 and 16 counted link samples, all "4, 8". |
-| A3 | PASS | Keys present. Stronger: I re-ran `env.collect_baseline()` against the live machine — **every R13 hash matches** the stored baseline (kernel, driver, CUDA, libcudart, llama-server, model, dsh lockfile, dsh tree, Node runtime, bench-commands.env); `idle_link_check()` → (True, '4, 8'); `check_env(stored)` → []. |
-| A4 | PASS | `overhead_minutes = 6` (int ≥ 5). Re-derived D14: spike S6 re-run 97 s + 121 s = 218 s (runner-spike.md:596); smoke T a2 4+13 = 17 s, S a1 6+13 = 19 s (from the records' timestamps/server_seconds/agent_seconds). 1.5×218/60 = 5.45 → ceil 6 → max(5,6) = 6. See F-1 for the inclusion-rule ambiguity. |
-| A5 | PASS | ruff check + `ruff format --check` clean. Full `BENCH_CI_CMD` re-run: uv sync --frozen, ruff (All checks passed, 350 files formatted), **1232 passed, 4 deselected in 271.60s**, shellcheck — exit 0. Matches the progress-log claim exactly. |
-| A6 | PASS | `! pgrep -x llama-server` true; `git status --porcelain -- src/smallpc configs scripts` empty. The committed diff 561583f..41c22ef touches **no** Step 0 frozen file (src/smallpc, configs/server|sweeps|harness|workloads|model, data/raw, data/analysis, reports, scripts, CLAUDE.md, pyproject.toml, uv.lock, ci.yml). |
-| A7 | PASS (judgement) | Clause by clause: (1) fresh server per attempt through launch-server.sh/stop-server.sh — 3 ledger start/end pairs (402/514/493 s), each with its own data/logs/bench-… run dir, argv.txt (explicit port 8080, absolute paths) and stop-status.json; (2) cap limits agent time only (`timeout --signal=INT --kill-after=30 cap_s`), watchdog armed at (cap+O)×60 from server start (unit.py:468, tested); (3) every attempt its own record via O_EXCL (record.py:160, tested); (4) container overlay byte-equivalent to the spike's probe-nonet.yaml (network none, NET_ADMIN, R11 allowlist; only the DSH_LOCAL_API_KEY line order differs), mounts = node-runtime + dsh read-only + per-attempt bridge socket, no Docker socket/home; (5) outcomes follow R8/R17 (T a1 infra container, T a2 unresolved empty patch, S a1 unresolved resolved=False; 32 tests); (6) per-request timings re-derived from server.log with smallpc.requests + dsh.classify/attach_usage — **byte-for-byte equal** to both records' `requests` and `request_totals`; (7) ledger start fsynced before launch (ledger.py:32-33), end after stop, also on failure (tested); (8) no Step 0 file changed. |
-
-Additional re-derivations (all match the records): patch SHA-256/bytes vs the gitignored
-transcript `.patch`; `usage_totals` and `max_context_tokens` from `.events.jsonl`;
-`telemetry` summary from `telemetry.csv` (976/1023 rows; min_free uses the real
-memory.total 16311 MiB, confirmed via nvidia-smi); ledger total **GPU_HOURS 1.00**
-(3588.87 s of end+add lines); detached job status.json for t108-smoke-T/T2/S
-(gpu:true, with-gpu-lock.sh, exit 4/0/0, timestamps equal to the ledger); stock and tuned
-bench server configs byte-identical to the Step 0 files; no username/home path in any
-committed record or doc. The S agent patch is a genuine partial fix (construction.py +
-an added test), consistent with the eval's 7 FAIL_TO_PASS FAILED / 1008 PASS_TO_PASS PASSED.
-The ~2 s evaluation is real, not a stale report: the spike records pytest 0.77 s for these
-two files (runner-spike.md:548), and T-107's admission passed R15(a)/(b)/(c) with the same
-mechanism.
+| A1 | PASS | `uv run pytest -q tests/bench/test_stats.py tests/bench/test_sets.py tests/bench/test_pilot.py tests/bench/test_report.py` exit 0. The tests are substantive known-answer tests, not stubs: I independently re-derived the hand-computed variance cases (one-missing-run: v_obs 1.125, w_S 0.5, w_T 0, v_task 0.75, SE_ach 0.75 > SE_proj sqrt(0.5); complete design: SE_ach == SE_proj; ln t: v_task 0.5, SDD exp(1.4)), the 10-pp construction, the 25%-zero-resample ratio case, N_c = min(60, 1+floor(35/0.8)) = 44, block hours 4x(120+600)/3600 = 0.8, projected total 10+(60-1)x0.8 = 57.2, and the K=10 denominator case (8/10 at 20 min < 90%, 10/10 at 30 -> recommend 30). The two 200-replication planted-variance tests use correct models (E[within-task sample variance of 2 Bernoulli] = p(1-p); grid-integrated clipped-normal planted values) with stated tolerances. |
+| A2 | PASS | `uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench` exit 0. |
+| A3 | PASS | `criteria check --help` lists B4; `pilot analyze --help` names campaign. CLI contracts match the card: `criteria check B<n> --campaign C` prints one line `B<n> PASS`/`B<n> FAIL <reason>` and exits 0/1 (commands/criteria.py); `sets verify FILE...` exits 0 only when verify() returns no problems. |
+| A4 | PASS | `git status --porcelain -- src/smallpc` empty. The committed diff 88dcf53..e10a1f7 is 2953 insertions, 0 deletions, all in files_write plus the kit acceptance record, escalations/E-021.md and one stub data record (F-5). No Step 0 frozen file touched. |
+| A5 | PASS (judgement) | Clause by clause against design.md: **R9** — inclusion (both arms n_ia>=1, missing run never unresolved, N stated), R_a mean of per-task means, Delta in pp, ratio gated on R_S>0 and >=99% positive resamples, t=cap only for time-cap stops (request-cap keeps observed time), m_ia mean ln t, time ratio exp(mean diff), two-level bootstrap (10,000, seed 20261116, tasks with replacement then each arm's runs independently with replacement, one draw carries outcome+ln t, single run resampled as itself — verified in _bootstrap's shared task_idx and per-arm run_idx), percentile 2.5/97.5, d_i/v_obs(ddof=1)/w_a(exactly-2 tasks)/v_task(max(0,.))/SE_ach/SE_proj exactly as written and equal at complete design, SDD 2.80xSE in pp and exp() for ln t, not-estimable case, pass@2 over all tasks with 2 valid runs in that arm with its N. **R18** — resolved iff resolved and t<=c, time min(t,c), and build_tasks raises if the decided cap exceeds a run's own cap (c<=c0 guard). **D13** — pooled arm-blind (labels dropped before any statistic; pool sorted by arm-independent key; shuffle-invariance tested on JSON and doc), valid runs only, per-cap re-scored rate labelled "pilot, not a result", resolved-time distribution, share at cap (t>=c), block hours 4x(mean non-agent per attempt + mean min(t,c)), N_c formula, assumed-variance illustration 2.80x0.30/sqrt(N_c) and exp(2.80x0.50/sqrt(N_c)) labelled "assumption, not measured", K>=10 smallest-c-90% rule with K denominator, inconclusive below 10, flag k<=1 or k>=v-1, per-option soft-target question, blinding paragraph, ledger never lowered. **E-021** — projected total = ledger + (admitted milestone - completed blocks) x block hours, exactly the recorded reading (b) (decision 4e00b07); N_c unchanged; doc and tests name E-021. **R10** — only Delta (primary, with its ratio) and the time ratio (secondary) under "Results (R10)"; per-arm summary and extras labelled exploratory; variance section gated until status COMPLETE in both JSON and markdown (tested both directions); infra count and server time reported separately; excluded units with reasons; slot count and per-slot context beside every table. statistics.md carries every formula, both rationale sections, the re-scoring rule, the assumed-variance example (0.1084 -> 10.84 pp; exp(0.1807) = 1.198, re-derived) and a sources line; check_doc_numbers: 3 numbers verified. |
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MINOR | FIX-DOC | docs/bench/run-record.md:134-148; configs/bench/limits.toml:9-13; docs/recon/runner-spike.md:426-430,486 | The O=6 derivation uses only the **passing** spike trial (S6 re-run, 218 s) and the two effective smoke attempts, without stating that failed attempts are excluded. The first S6 attempt's recorded timestamps give 40 s + 354 s = **394 s** non-agent (runner-spike.md:426-430,486), and smoke T a1 has no agent_start (402 s server lifetime). Under a strict reading of D14 ("the longest … measured in the spike and smoke runs") O would be ceil(1.5×394/60) = **10**. The card S4's pointer ("the non-agent server times of the spike (docs/recon/runner-spike.md)") resolves to that doc's single "Non-agent server times:" passage (218 s), so the executor's value follows the card, and O=6 leaves a 4-minute health window against ≤9 s observed startup — safe. Add one sentence to §S4 stating the inclusion rule (valid trials only; failed attempts excluded because their teardown includes a killed eval / escalation work) and the O=10 sensitivity, so the planning chat can overrule cheaply before any night. No re-measurement. |
-| F-2 | NOTE | FIX-DOC | docs/bench/run-record.md:58-59 vs src/smallbench/run/record.py:35-67 | The doc says "Every field is written by unit.py and checked by record.py", but `REQUIRED` omits `infra_detail`, `usage_totals`, `turn_end_reason`, `patch_bytes` (and `transcript`). Soften the sentence to "the required fields", or add those keys to REQUIRED. The schema check covers every field R8/R11/D14/B3 depend on. |
-| F-3 | NOTE | FIX-DOC | docs/bench/run-record.md:118; docs/progress-log.md T-108 S4; data/bench/cache/runs/smoke/…T__0__a2/dsh.cordis.patch.yml (maxTokens 16384); events last step_end totalTokens 62683 | "context limit" is loose: T a2's turn_end reason is `max-tokens` at 62683/65536 context with a rendered per-turn maxTokens of 16384 — the run did not reach the context window. Smoke is never reported (R10), but say "turn ended max-tokens at 62683/65536 context" so later analysis is not misled. |
-| F-4 | NOTE | (Zack's cleanup; no repo change) | /tmp/local-ai-research-bridge/pandas-dev__pandas-64104__T__0__a1.sock (root:root empty directory, created 12:48:12Z); docs/progress-log.md T-108 open issue 1 | The orphaned T a1 trial left a root-owned empty directory where the per-attempt socket was (Docker recreated the unlinked bind source). Already disclosed in the progress log. R11's "removed afterwards" holds for the socket file; the directory needs Zack: `sudo rmdir /tmp/local-ai-research-bridge/pandas-dev__pandas-64104__T__0__a1.sock`. Harmless to later attempts (different socket names). |
-| F-5 | NOTE | (informational) | data/bench/runs/smoke/*.json `commit` = 561583f; git diff 561583f..41c22ef -- data/bench/images/index.json | The smoke records carry the HEAD from **before** the T-108 code commit (41c22ef), because S4 commits after the runs — correct per the card, but they do not identify the code that produced them; the campaign's first night must record its own commit (R14). `data/bench/images/index.json` `last_used` advanced (12:11:35→12:58:55), outside files_write — an unavoidable side effect of the card-required ImageManager.ensure, the same pattern T-107 accepted. |
+| F-1 | NOTE | (process; this report is the fix) | worktree REVIEW_REPORT.md before this review; reviews/T-108/r1-REVIEW_REPORT.md | The prior review pass's claimed T-110 report did not exist — the worktree root held the archived T-108 report. This cycle re-derived the whole review from the card, design.md and the code. No executor defect; recorded so the cycle history is honest. |
+| F-2 | NOTE | (informational) | src/smallbench/stats.py:217 vs src/smallbench/report.py:161-165 | stats.analyze computes variance_components unconditionally; report.py then replaces it with a gated dict unless status is COMPLETE. R9's "computed only after COMPLETE" holds for every written/reported artifact (nothing pre-COMPLETE leaks), but the values are transiently computed. No observable difference; a literal-compliance refactor would pass a flag into analyze. Not worth a change now. |
+| F-3 | NOTE | FIX-DOC (optional, one sentence) | src/smallbench/stats.py:124-129; docs/bench/statistics.md:62-72 | When the ratio is reported (R_S=0 in <=1% of resamples), _ci drops the non-finite ratio resamples before taking percentiles. R9 does not specify this convention; at most 1% of resamples are affected. Add one sentence to the bootstrap section stating undefined-ratio resamples are excluded from the ratio percentile. Module internals are within the card's decision rights, so this is a disclosure nicety, not a violation. |
+| F-4 | NOTE | (informational) | src/smallbench/pilot.py:131 | N_c clamps the floor term at 0 (max(0, ...)), deviating from D13's literal formula only when ledger hours > 45 — unreachable for the pilot, whose ledger is bounded by D13's 15-hour strict limit. Sensible guard; no action. |
+| F-5 | NOTE | (informational) | data/bench/runs/stub/pandas-dev__pandas-64104__S__4__a1.json; commit c5c69af | A stub infrastructure-error record (dsh exit 127, harness-start, campaign "stub", cap 5 min) written by the docker-marked endpoint test during the full-suite run under admission-job docker contention was committed, not deleted — outside files_write but required by the append-only data rule, disclosed in the commit message, and never entering any result (R10; campaign "stub" is not analysed). Same pattern T-109's decision kept. |
+| F-6 | NOTE | (informational) | src/smallbench/criteria.py:112-125 | B3 requires per-slot 65536 on every non-infra record and on infra records only when props is present. An infra attempt whose server never became healthy has no /props; failing B3 on it would contradict B1's <=5% exclusion allowance. This is the coherent reading of B3; recorded as the judgement it is. |
 
-No BLOCKER or MAJOR. The executor's report and my re-run agree on every acceptance item
-and every number I re-derived.
+No BLOCKER or MAJOR. The executor's acceptance runs and my re-run agree on every
+item, and every number I re-derived matched.
 
 ## Task verdict
 
@@ -54,23 +43,22 @@ accepted
 
 ## What I did not verify
 
-- **No GPU or container work was re-run.** I did not start a server, a container, an image
-  pull/load or a new smoke run. The smoke records were verified against their existing raw
-  artifacts (server.log, telemetry.csv, events.jsonl, .patch, job status.json, ledger), not
-  re-measured. A re-measurement was neither needed nor ordered.
-- The real container's environment and network isolation were not re-probed in T-108; I
-  relied on the spike S5 recorded proofs (runner-spike.md:340-388), the byte-equivalent
-  overlay and the static allowlist test. The T-108 smoke containers themselves were not
-  inspected (they are removed).
-- The evaluation container's pytest output was not read directly (the container is gone);
-  I cross-checked the ~2 s eval duration against the spike's recorded pytest 0.77 s and the
-  report's 1015 test names, and T-107's R15 admission with the same mechanism.
-- The orphaned Harbor trial's internal failure (harbor.log ends with DownloadVerifierDirError)
-  was not re-derived; I accepted the doc's mixed-case-filter root cause, which the regression
-  test (test_run.py:611) covers.
-- The campaign path (block_position, 4-run blocks, R16 budget/deadline checks across a night,
-  R12 night sampler, R14 frozen-code gate) is T-111's; only the standalone `run unit` contract
-  was exercised here.
-- I did not read PLAN.md whole, the executor's chat reasoning, or the T-109/T-110 cards.
-- check_doc_numbers.py verified 6 numbers in run-record.md and 4 in dsh-agent.md; I did not
-  independently re-derive every prose claim in those docs beyond the ones named above.
+- No GPU, container or measurement work was run or re-run. This review is pure
+  code/test/doc verification on synthetic data; the admission job in the main
+  checkout was left untouched (its files read-only, never written).
+- I did not re-run the full BENCH_CI_CMD suite (the card requires only the four
+  test files, ruff and the help greps); the executor's commit c5c69af mentions a
+  full-suite run, which I did not reproduce.
+- I read test_report.py's R18/R10/gating/criteria test bodies and all test names,
+  and test_sets.py's names only — its 8 bodies were not line-by-line re-derived
+  (they passed in my accept re-run).
+- sets.py takes candidates.json already in D12 order and the admission job's
+  `set` assignment as given; I did not re-verify T-107/T-112's canonicalization,
+  seeded shuffle or dev-first fill (those are accepted cards' scope).
+- The campaign-side D13/R16 logic (8-block/15-hour pilot stop, INTERIM status,
+  block-boundary projection, night sampler) is T-111's; only the standalone
+  analysis/render/check contracts were exercised here.
+- E-021's decision authority (driver under standing authorization, flagged for
+  planning-chat overrule) is a process matter for the planning chat; I verified
+  only that the code matches the recorded decision text.
+- I did not read PLAN.md whole or the executor's chat reasoning.
