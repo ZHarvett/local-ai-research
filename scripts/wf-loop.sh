@@ -24,7 +24,11 @@
 # Interpretation of "unexpected dirty tree" (card S3): PROGRESS.md and
 # .workflow/ are re-rendered by the kit on every mutation (save_owner), so after
 # a lane session they are expected churn in the main checkout; they are excluded
-# from the dirty-tree check. Any other uncommitted change stops the loop.
+# from the dirty-tree check. T-102 fix 1: when every remaining dirty path is a
+# review/bookkeeping file (reviews/, REVIEW_REPORT.md, escalations/,
+# docs/decisions.md, docs/progress-log.md) the loop commits exactly those paths
+# as "workflow: bookkeeping" and continues. Any other uncommitted change stops
+# the loop.
 #
 # "Finished cleanly" / progress (design §5): a session's attempted task is
 # fingerprinted (status | steps_done | review cycles | dispositions | git HEAD)
@@ -178,6 +182,9 @@ dispositions = dict(state.get("review_dispositions", {}))
 escalations = dict(state.get("escalations", {}))
 for mirror in mirrors:
     escalations.update(mirror.get("escalations", {}))
+events = list(state.get("events", []))
+for mirror in mirrors:
+    events.extend(mirror.get("events", []))
 
 max_cycles = 2
 cfg = Path(os.environ.get("WF_CONFIG") or repo / ".workflow" / "config.toml")
@@ -222,12 +229,46 @@ gates = sorted(tid for tid, t in tasks.items() if t.get("status") == "awaiting-g
 blocked = sorted(tid for tid, t in tasks.items() if t.get("status") == "blocked-decision")
 open_esc = sorted(eid for eid, e in escalations.items() if e.get("status") == "open")
 
-# Due reviews (design §3, §6). Never a blocked-decision task; never past max cycles.
-address = [t for t in sorted(tasks) if tasks[t].get("status") == "changes-requested" and cycles(t) < max_cycles]
-inflight = [t for t in sorted(tasks) if tasks[t].get("status") == "in-review" and cycles(t) < max_cycles]
+# Due reviews (design §3, §6). Never a blocked-decision task. T-102 fix 2: at
+# the max cycle count the last cycle still gets its one outstanding session;
+# only a cycle that already has its verdict / dispositions is exhausted.
+def cycle_opened(tid, c):
+    return any(
+        e.get("event") == "review-opened" and e.get("task") == tid
+        and str(e.get("detail", "")) == f"cycle {c}"
+        for e in events
+    )
+
+
+def cycle_verdict(tid, c):
+    return any(
+        e.get("event") == "review-verdict" and e.get("task") == tid
+        and f"(cycle {c}," in str(e.get("detail", ""))
+        for e in events
+    )
+
+
+def cycle_addressed(tid, c):
+    return any(d.get("cycle") == c for d in dispositions.get(tid, []))
+
+
+def last_cycle_outstanding(tid):
+    c = cycles(tid)
+    if c != max_cycles:
+        return False
+    st = tasks[tid].get("status")
+    if st == "in-review":
+        return cycle_opened(tid, c) and not cycle_verdict(tid, c)
+    if st == "changes-requested":
+        return cycle_verdict(tid, c) and not cycle_addressed(tid, c)
+    return False
+
+
+address = [t for t in sorted(tasks) if tasks[t].get("status") == "changes-requested" and (cycles(t) < max_cycles or last_cycle_outstanding(t))]
+inflight = [t for t in sorted(tasks) if tasks[t].get("status") == "in-review" and (cycles(t) < max_cycles or last_cycle_outstanding(t))]
 post = [t for t in sorted(tasks) if tasks[t].get("status") == "done" and tasks[t].get("review") in ("post", "pre+post") and cycles(t) < max_cycles]
 pre = [t for t in sorted(tasks) if tasks[t].get("status") == "ready" and tasks[t].get("review") == "pre+post" and cycles(t) == 0]
-exhausted = [t for t in sorted(tasks) if tasks[t].get("status") in ("in-review", "changes-requested") and cycles(t) >= max_cycles]
+exhausted = [t for t in sorted(tasks) if tasks[t].get("status") in ("in-review", "changes-requested") and cycles(t) >= max_cycles and not last_cycle_outstanding(t)]
 
 
 def act(action, task=None, lane=None, prompt=None, reason="", exit_code=0):
@@ -412,7 +453,7 @@ usage_limit() {
 # 0 = dirty (or git failed), 1 = clean. Kit-rendered churn is expected (header).
 dirty_tree() {
   local raw filtered
-  if ! raw=$(git -C "$REPO" status --porcelain 2>&1); then
+  if ! raw=$(git -C "$REPO" status --porcelain -uall 2>&1); then
     DIRTY_DETAIL="git status failed: $raw"
     return 0
   fi
@@ -422,6 +463,40 @@ dirty_tree() {
     return 0
   fi
   return 1
+}
+
+# T-102 fix 1: the review/bookkeeping paths the loop may commit itself.
+bookkeeping_path() {
+  case $1 in
+    reviews/* | escalations/* | REVIEW_REPORT.md | docs/decisions.md | docs/progress-log.md) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# 0 = every dirty path is bookkeeping, 1 = something else. Arg: porcelain lines.
+bookkeeping_only() {
+  local line path
+  while IFS= read -r line; do
+    [[ -n $line ]] || continue
+    path=${line:3}
+    path=${path#* -> }
+    bookkeeping_path "$path" || return 1
+  done <<<"$1"
+  return 0
+}
+
+# Commit exactly the listed dirty paths (git add first: they may be untracked).
+commit_bookkeeping() {
+  local line path
+  local -a paths=()
+  while IFS= read -r line; do
+    [[ -n $line ]] || continue
+    path=${line:3}
+    path=${path#* -> }
+    paths+=("$path")
+  done <<<"$1"
+  git -C "$REPO" add -- "${paths[@]}" &&
+    git -C "$REPO" commit -q -m "workflow: bookkeeping" -- "${paths[@]}"
 }
 
 # ------------------------------------------------------------------- dry-run
@@ -554,9 +629,16 @@ while :; do
   done
 
   if dirty_tree; then
-    log "unexpected dirty tree in $REPO:"
-    printf '%s\n' "$DIRTY_DETAIL" | tee -a "$LOG"
-    finish "unexpected dirty tree in $REPO" "$ATTEMPT_TASK" 1
+    if bookkeeping_only "$DIRTY_DETAIL"; then
+      if ! commit_bookkeeping "$DIRTY_DETAIL"; then
+        finish "bookkeeping commit failed in $REPO" "$ATTEMPT_TASK" 1
+      fi
+      log "iteration $ITERATION: committed review/bookkeeping churn"
+    else
+      log "unexpected dirty tree in $REPO:"
+      printf '%s\n' "$DIRTY_DETAIL" | tee -a "$LOG"
+      finish "unexpected dirty tree in $REPO" "$ATTEMPT_TASK" 1
+    fi
   fi
 
   af=${TASK_AF[$ATTEMPT_TASK]:-0}
