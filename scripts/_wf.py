@@ -2266,6 +2266,24 @@ def cmd_decision(repo: Path, args: argparse.Namespace) -> None:
     print(f"decision {eid} recorded in {decisions}; task {tid or '-'} unblocked")
 
 
+def cmd_open_escalations(repo: Path, args: argparse.Namespace) -> None:
+    """T-102 fix 5: one line per open escalation (E-NNN T-NNN type), read-only.
+
+    Main state overlaid with every lane mirror, mirrors win (effective_tasks
+    rule). Prints nothing when none is open; always exits 0.
+    """
+    state = load_state(repo)
+    escalations = dict(state.get("escalations", {}))
+    for lane in lane_numbers(repo):
+        mirror = load_lane(repo, lane, from_mirror=True)
+        if mirror:
+            escalations.update(mirror.get("escalations", {}))
+    for eid in sorted(escalations):
+        info = escalations[eid]
+        if info.get("status") == "open":
+            print(eid + " " + (info.get("task") or "-") + " " + str(info.get("type", "")))
+
+
 # ------------------------------------------------------------ add / supersede
 
 
@@ -2752,6 +2770,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("escalation")
     s.add_argument("--reply-file", required=True)
     s.set_defaults(fn=cmd_decision)
+
+    s = sp("open-escalations", "list open escalations: E-NNN T-NNN type (state + lane mirrors)")
+    s.set_defaults(fn=cmd_open_escalations)
 
     s = sp("add-task", "import one card appended to PLAN-ADDED.md")
     s.add_argument("task")
