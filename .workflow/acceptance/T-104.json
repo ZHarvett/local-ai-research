@@ -55,5 +55,62 @@
     },
     "finished_utc": "2026-11-24T07:17:59Z",
     "failures": 0
+  },
+  {
+    "task": "T-104",
+    "started_utc": "2026-11-24T07:19:40Z",
+    "git_commit": "7b0cfe826110d2eb94545a58d3e2b9d65422cc4a",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "python3 -c \"import json; d=json.load(open('data/bench/sources/inventory.json')); assert d\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -cE '^Result: source (SWE-REBENCH|SWE-BENCH-LIVE|UNION|FALLBACK)$' docs/recon/tier-a-source.md",
+        "exit_code": 0,
+        "output_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "output_bytes": 2,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "! grep -q '^Result: source FALLBACK$' docs/recon/tier-a-source.md || grep -qE '^Resolved by decision E-[0-9]+' docs/recon/tier-a-source.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "python3 -c \"import tomllib; d=tomllib.load(open('configs/bench/sources.toml','rb')); assert d\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/tier-a-source.md": {
+        "exists": true,
+        "sha256": "beecd8a50b3a8d85ec1e804629964e44668b8edfcfbce4ff63682a0eb785b20a",
+        "bytes": 10519
+      },
+      "data/bench/sources/inventory.json": {
+        "exists": true,
+        "sha256": "c78354dfed4bf9cdae8157203233f17d238fe0da2b2465da6a240c02b0699ab8",
+        "bytes": 18295
+      }
+    },
+    "finished_utc": "2026-11-24T07:19:40Z",
+    "failures": 0
   }
 ]
