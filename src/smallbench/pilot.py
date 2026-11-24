@@ -7,11 +7,11 @@ between the arms, and no per-arm rate, time or count appears: the arm labels are
 before any statistic. The cap recommendation is the smallest c with at least 90% of the K
 runs resolved within the pilot cap having agent time <= c (K >= 10), else "inconclusive".
 
-The projection estimates future GPU use only; the ledger's actual hours are an input and are
-never lowered. The smallest detectable difference / ratio shown per option are the D13
-assumed-variance illustration (sd 0.30 on the 0-to-1 difference scale, sd 0.50 on the mean
-ln t difference), labelled "assumption, not measured" — the empirical values come only after
-the campaign is COMPLETE (R9, B5).
+The projection estimates future GPU use only, over the full admitted milestone set (E-021);
+the ledger's actual hours are an input and are never lowered. The smallest detectable
+difference / ratio shown per option are the D13 assumed-variance illustration (sd 0.30 on
+the 0-to-1 difference scale, sd 0.50 on the mean ln t difference), labelled "assumption,
+not measured" — the empirical values come only after the campaign is COMPLETE (R9, B5).
 """
 
 from __future__ import annotations
@@ -133,10 +133,9 @@ def analyze_pilot(
         else:
             n_c = completed
         bh = block_hours or 0.0
-        projected_total = ledger_hours + (n_c - completed) * bh
-        # D13's soft-target question can only bite on the full admitted set: the total at N_c
-        # is <= the soft target by construction of N_c. Both totals are reported, labelled.
-        projected_full_set = ledger_hours + (n_milestone - completed) * bh
+        # E-021 (reading b): the projection covers the full admitted milestone set, so the
+        # soft-target question can fire; N_c stays the count affordable within the target.
+        projected_total = ledger_hours + (n_milestone - completed) * bh
         options.append(
             {
                 "cap_minutes": c,
@@ -148,7 +147,6 @@ def analyze_pilot(
                 "projected_block_hours": block_hours,
                 "projected_n_tasks": n_c,
                 "projected_total_hours": projected_total,
-                "projected_full_set_hours": projected_full_set,
                 "assumed_sdd": POWER_Z * ASSUMED_SD_OUTCOME / math.sqrt(n_c) if n_c else None,
                 "assumed_sdd_pp": POWER_Z * ASSUMED_SD_OUTCOME / math.sqrt(n_c) * 100.0
                 if n_c
@@ -156,8 +154,7 @@ def analyze_pilot(
                 "assumed_ratio": math.exp(POWER_Z * ASSUMED_SD_LN_T / math.sqrt(n_c))
                 if n_c
                 else None,
-                # keyed to the full-set projection (reading (b), pending escalation E-021)
-                "exceeds_soft_target": projected_full_set > soft_target,
+                "exceeds_soft_target": projected_total > soft_target,
             }
         )
 
@@ -220,9 +217,9 @@ def render_doc(a: dict) -> str:
         "",
         "## Options per cap (R18 re-scoring)",
         "",
-        "| cap (min) | pooled resolved rate | share at cap | block hours | N_c | hours at N_c "
-        "| hours, all admitted | assumed SDD (pp) | assumed ratio |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| cap (min) | pooled resolved rate | share at cap | block hours | N_c "
+        "| projected total hours | assumed SDD (pp) | assumed ratio |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for o in a["options"]:
         rate = "—" if o["resolved_rate"] is None else f"{o['resolved_rate']:.1%}"
@@ -232,10 +229,14 @@ def render_doc(a: dict) -> str:
         ratio = "—" if o["assumed_ratio"] is None else f"{o['assumed_ratio']:.2f}"
         lines.append(
             f"| {o['cap_minutes']} | {rate} | {share} | {bh} | {o['projected_n_tasks']} | "
-            f"{o['projected_total_hours']:.2f} | {o['projected_full_set_hours']:.2f} | "
+            f"{o['projected_total_hours']:.2f} | "
             f"{sdd} | {ratio} | {d}"
         )
     lines += [
+        "",
+        "The projected total GPU hours cover the full admitted milestone set: the ledger's "
+        "actual hours + (admitted milestone tasks - completed pilot blocks) x block hours "
+        "(decision E-021). N_c is the number of tasks affordable within the soft target. " + d,
         "",
         "Resolved-run agent-time distribution (minutes, re-scored at each cap):",
         "",
@@ -290,7 +291,7 @@ def render_doc(a: dict) -> str:
         for o in over:
             lines.append(
                 f"Option c = {o['cap_minutes']}: running all {a['admitted_milestone_tasks']} "
-                f"admitted milestone tasks projects {o['projected_full_set_hours']:.2f} GPU "
+                f"admitted milestone tasks projects {o['projected_total_hours']:.2f} GPU "
                 f"hours, above the {a['soft_target_hours']:.0f}-hour soft target (N_c = "
                 f"{o['projected_n_tasks']} tasks fit within it): **may the soft target be "
                 f"exceeded?** This needs Zack's explicit approval in the scope decision. {d}"

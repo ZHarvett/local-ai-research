@@ -84,7 +84,8 @@ def test_n_c_formula():
     o20 = next(o for o in a["options"] if o["cap_minutes"] == 20)
     # N_c = min(60, 1 + floor((45 - 10) / 0.8)) = min(60, 1 + 43) = 44
     assert o20["projected_n_tasks"] == 44
-    assert o20["projected_total_hours"] == pytest.approx(10.0 + (44 - 1) * 0.8)
+    # E-021 (reading b): the projected total covers the full admitted set, not just N_c
+    assert o20["projected_total_hours"] == pytest.approx(10.0 + (60 - 1) * 0.8)
 
 
 def test_soft_target_question_for_full_set_over_45():
@@ -92,7 +93,7 @@ def test_soft_target_question_for_full_set_over_45():
     a = analyze(recs, ledger_hours=10.0, n_milestone=60)
     o20 = next(o for o in a["options"] if o["cap_minutes"] == 20)
     # full admitted set: 10 + (60 - 1) * 0.8 = 57.2 > 45 -> the question must be asked
-    assert o20["projected_full_set_hours"] == pytest.approx(57.2)
+    assert o20["projected_total_hours"] == pytest.approx(57.2)
     assert o20["exceeds_soft_target"] is True
     doc = pilot.render_doc(a)
     assert "may the soft target be exceeded" in doc
