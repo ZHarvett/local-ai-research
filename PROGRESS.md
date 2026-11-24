@@ -15,7 +15,7 @@ files; change them through the scripts only.
 | T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
 | T-104 | Tier A source inventory | done | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | done | 1 | none |
-| T-106 | Runner spike: images, isolation, dsh in a container | blocked-decision | 1 | none |
+| T-106 | Runner spike: images, isolation, dsh in a container | in-progress | 1 | none |
 | T-107 | Tasks, image manager and admission validator | todo | 1 | post |
 | T-108 | Run executor, dsh agent and smoke runs | todo | 1 | post |
 | T-109 | Any OpenAI-compatible endpoint | todo | 1 | none |
@@ -36,7 +36,7 @@ files; change them through the scripts only.
 
 ## Escalation queue
 
-- **E-019** (problem, task T-106) — open
+_(none)_
 
 ## Review queue
 
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T07:59:46Z step-done T-106 — S3
-- 2026-11-24T07:59:46Z step-done T-106 — S4
 - 2026-11-24T08:03:23Z step-done T-106 — S5
 - 2026-11-24T08:24:30Z escalated T-106 — E-019 (problem)
 - 2026-11-24T08:25:56Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
+- 2026-11-24T09:52:51Z unblocked T-106 — restored to in-progress
+- 2026-11-24T09:52:51Z note T-106 — decision E-019 recorded

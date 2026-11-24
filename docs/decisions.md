@@ -1447,3 +1447,32 @@ Rule:
 4. In the Step 1 analysis, add one descriptive table: the pass rate per arm by task creation month. It gets no test and no interval, and it is the only extra analysis allowed. It is there so readers can see any contamination signal, for example older tasks solved more often.
 5. Freshness refresh, which needs no GPU and no work now: before the project's final locked-set comparison, the planning chat re-checks SWE-rebench for a window with Python tasks created on or after 2026-08-20. If there are at least 30 such tasks, the locked set is drawn from them. Otherwise it is drawn from this pool's reserved tasks, as planned.
 6. If D12 admission cannot reach 10 dev + 60 milestone within the 100 processed candidates, the existing D12 and R rules apply. This decision does not widen the pool past 215.
+
+---
+
+## DECISION E-019 (2026-11-24T09:52:51Z)
+
+DECISION E-019
+
+Chosen option: A. Option B is rejected. Zack does the physical repair. The session then verifies the link under load with both checks (ten samples and the pcie_bw bandwidth test), re-runs S6 with the fixed probe parameters, and completes S7.
+
+Reason: This boot trained the link at Gen3 (pcie.link.gen.max = 3) on a slot whose root port and card both support up to Gen5. The likely cause is that Auto tried a faster link, failed signal training, and fell back to Gen3. Forcing the slot to Gen4 in the BIOS removes that fallback, and Gen4 is what Step 0 measured. The same repair restored Gen4 for Step 0 run 2 (E-008). B halves expert-streaming bandwidth, which is the very path the tuned arm depends on, and it would leave every Step 1 result on a degraded machine. The pcie_bw check is repeated as well, because it takes under a minute and it measures the bandwidth the tuned arm actually uses, while the samples only show what the link reports.
+Separately, the kernel (7.3.4-1 -> 7.3.6-1-cachyos) and the NVIDIA driver (620.70.06 -> 620.73.04) changed after Step 0. No Step 1 measurement has run yet, so the versions are frozen at their current values from here on. They are not rolled back: Step 1's claims are paired within Step 1, and a downgrade would itself be an untested system change.
+
+Scope: T-106 S6 and S7 now. Rules 3-5 apply to every GPU session in Step 1 until v0.2.0 is released.
+
+Rule:
+1. Before resuming, Zack does the following and reports the result in one line:
+   (a) a full power-off with the mains switch off or the lead out for 30 s;
+   (b) a GPU seating check: the card fully in the slot, the retention latch closed, and the power connector fully home;
+   (c) in the BIOS, the GPU slot's PCIe link speed set to Gen4, not Auto, if the option exists;
+   (d) after boot, an idle check that must read "4, 8": nvidia-smi --query-gpu=pcie.link.gen.max,pcie.link.width.max --format=csv,noheader
+   If (d) reads anything else, he hands back that output without resuming.
+2. After resuming, the session verifies the link before S6:
+   (a) ten R12 samples during confirmed generation, all reading "4, 8";
+   (b) the Stage 1 pcie_bw tool: 15 pinned host-to-device reps, with a median of at least 13 GB/s.
+   Both results are recorded in docs/recon/pcie-link.md under a dated heading that cites E-019. If either check fails, nothing runs and a new escalation is opened with the evidence. That escalation goes to the planning chat; this decision does not choose B in advance.
+3. Every GPU session in Step 1 (spike, smoke run, pilot night or measured night) starts with the idle check from rule 1(d) before any server starts. Any value other than "4, 8" stops the session before GPU time is logged and sets ESCALATE. R12's under-load sampling is unchanged.
+4. Environment freeze: kernel 7.3.6-1-cachyos, NVIDIA driver 620.73.04, and the CUDA runtime as recorded now. The session records all three in the environment snapshot and in docs/recon/pcie-link.md. A GPU session whose snapshot differs from the recorded values is not started and sets ESCALATE. Zack runs no system updates until v0.2.0 is released.
+5. The completion report states that Step 1 ran on a newer kernel and driver than Step 0 (with both version pairs), and that Step 1's results are compared within Step 1 only.
+6. The S6 probe fixes (verifier timeout of at least the keep-alive time; probe memory of at least the task's 8 G) are approved as spike setup, not as a Harbor defect. GPU time for the failed S6 attempt (included in the 0.33 h already closed) and for the re-run counts against the 60-hour budget as normal.
