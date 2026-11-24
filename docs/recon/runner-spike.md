@@ -397,3 +397,96 @@ modifying the image. The endpoint URL reaches dsh through the rendered config fi
 
 S5 result: PASS (Harbor runs a --network none container with the bridge; every external
 target unreachable; only the endpoint reachable).
+
+## S6 — End-to-end dsh trial (15-minute cap): FAIL on the PCIe link check
+
+<!-- sources: docs/recon/pcie-link.md, data/bench/gpu-ledger.jsonl -->
+
+Ledger id ebd4363826304879bbbdfe15e98935a2 (`ledger start --what spike --reserve-minutes 60`).
+Tuned server through scripts/launch-server.sh with SMALLPC_LOG_ROOT=/tmp/local-ai-research-logs
+(server logs in /tmp per the card): job spike-s6-server start 2026-11-24T08:04:05Z, healthy
+2026-11-24T08:04:13Z (pid 327976), /props 65536 per slot, 1 slot. Config rendered by
+HARNESS_RENDER_CMD (PORT=8080): data/bench/cache/spike/s6/dsh.cordis.patch.yml.
+
+Trial container: Harbor nop trial of the probe task (job spike-s6-probe) with the S5 overlay
+(no-network, NET_ADMIN, allowlist env) and the S5 mounts (node-runtime, dsh, bridge socket).
+The same host bridge listener and socket as S5; the in-container listener started the same way.
+The trial script (detached job spike-s6-trial) ran dsh with the Step 0 invocation:
+`timeout --signal=INT --kill-after=30 900 /opt/node-runtime/bin/node
+/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js --profile headless
+--patch /tmp/dsh.cordis.patch.yml --json "<problem statement>"` in /testbed, with the
+container's allowlist env. The prompt was the problem statement only (3719 chars,
+data/bench/cache/spike/s6/problem.txt; no patch, test patch or hints — R15d).
+
+Captures (data/bench/cache/spike/s6/):
+
+```
+transcript:            events.jsonl, 189374 bytes (49 turns/steps of dsh events)   CAPTURED
+final patch:           final.patch, 0 bytes (git diff; dsh made no file edit)     CAPTURED (empty)
+R11 timestamps:        server start 2026-11-24T08:04:05Z (launch job start)
+                       server ready 2026-11-24T08:04:13Z (launch job end, /health ok)
+                       container ready 2026-11-24T08:04:32Z (docker inspect StartedAt)
+                       agent start 2026-11-24T08:04:45Z, agent end 2026-11-24T08:15:42Z
+                       evaluation end 2026-11-24T08:19:43Z                          CAPTURED
+per-request timings:   smallpc.requests.parse_server_requests on the /tmp server log:
+                       49 requests with prompt_n, predicted_n, prompt_ms, predicted_ms
+                       (cache_n not reported in these log lines)                   CAPTURED
+evaluation (R8):       NOT CAPTURED — see below
+```
+
+dsh ran 657 s and exited 1: the turn ended at the context limit (last status event:
+totalTokens 63252 of 65536, reason max-tokens) with no file edit applied. Whether the task
+is solved does not matter for S6; the endpoint, generation and transcript path all worked.
+
+Link samples (ten, one second apart, 45 s after agent start, during confirmed generation;
+the card's exact nvidia-smi query):
+
+```
+3, 8, 69.99 W, P1
+3, 8, 61.97 W, P1
+3, 8, 50.45 W, P1
+3, 8, 52.99 W, P1
+3, 8, 78.89 W, P1
+3, 8, 79.97 W, P1
+3, 8, 62.68 W, P1
+3, 8, 66.22 W, P1
+3, 8, 45.74 W, P1
+3, 8, 57.91 W, P1
+```
+
+All ten are counted under R12 (pstate P1; nine also >= 50 W) and all read "3, 8", not
+"4, 8". This fires the card's must_escalate ("a counted link sample under load other than
+4, 8"). Read-only evidence gathered 2026-11-24T08:21Z (hostname scrubbed):
+
+```
+$ nvidia-smi --query-gpu=name,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max,driver_version --format=csv
+NVIDIA GeForce RTX 5060 Ti, 1, 3, 8, 8, 620.73.04
+$ uname -r
+7.3.6-1-cachyos
+$ journalctl -k -b | grep '0000:01:00.0.*limited by'
+Nov 24 01:05:53 <hostname> kernel: pci 0000:01:00.0: 63.008 Gb/s available PCIe bandwidth, limited by 8.0 GT/s PCIe x8 link at 0000:00:01.1 (capable of 252.056 Gb/s with 32.0 GT/s PCIe x8 link)
+$ journalctl -k -b | grep 'PM: suspend'        # no lines: no suspend/resume this boot
+```
+
+The negotiated maximum itself is Gen3 (gen.max 3), and the current boot (started
+2026-11-24 01:05:53 SAST) trained the link at 8.0 GT/s = Gen3 x8. <!-- derived: journal line in the fenced block above; 8.0 GT/s per lane = Gen3 --> This is the Stage 4 run 1
+failure mode (docs/recon/pcie-link.md), but at boot negotiation rather than a runtime drop;
+there was no suspend/resume this boot. Kernel and driver differ from Step 0 run 2's verified
+Gen4 state (7.3.4-1-cachyos / 620.70.06). The link is a hardware state no runner can fix;
+it is not a Harbor defect.
+
+Evaluation failure (separate, spike-setup error, fixable on re-run): the probe task's
+verifier timeout_sec was 900 while its keep-alive sleep was 2400, so Harbor raised
+VerifierTimeoutError at 2026-11-24T08:19:44Z and tore the container down while the R8
+evaluation (the real task's tests/test.sh, started 08:15:42) was still running; the exec
+was SIGKILLed (exit 137) and no report.json was produced. The probe's memory limit (4G)
+was also below the task's own 8G. Re-run fix: verifier timeout above the keep-alive,
+memory 8G. Neither is a Harbor runner defect.
+
+Cleanup: server stopped (stop-status.json stopped_utc 2026-11-24T08:21:36Z, sigint, exit 0),
+`ledger end ebd43638...`, `ledger total` GPU_HOURS 0.33 (both spike entries), <!-- derived: ledger end lines, data/bench/gpu-ledger.jsonl --> no llama-server
+process, GPU lock free, bridge host job stopped and /tmp/local-ai-research-bridge/spike.sock
+removed.
+
+S6 result: FAIL (link samples "3, 8" under load; evaluation not captured). Escalated;
+S7 and the runner decision wait for the decision.
