@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T07:19:45Z ready T-105 — dependencies satisfied
 - 2026-11-24T07:21:16Z claimed T-105 — lane 1, pid 257282
 - 2026-11-24T07:21:16Z started T-105 — lane 1
 - 2026-11-24T07:24:07Z step-done T-105 — S1
 - 2026-11-24T07:25:14Z step-done T-105 — S2
+- 2026-11-24T07:26:49Z step-done T-105 — S3
