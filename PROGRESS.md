@@ -16,7 +16,7 @@ files; change them through the scripts only.
 | T-104 | Tier A source inventory | done | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | done | 1 | none |
 | T-106 | Runner spike: images, isolation, dsh in a container | done | 1 | none |
-| T-107 | Tasks, image manager and admission validator | done (judgement) | 1 | post |
+| T-107 | Tasks, image manager and admission validator | in-review (judgement) | 1 | post |
 | T-108 | Run executor, dsh agent and smoke runs | todo | 1 | post |
 | T-109 | Any OpenAI-compatible endpoint | todo | 1 | none |
 | T-110 | Statistics, pilot analysis, reports and criteria | ready | 2 | post |
@@ -40,7 +40,7 @@ _(none)_
 
 ## Review queue
 
-_(none)_
+- **T-107** Tasks, image manager and admission validator — in-review (cycle 2, max 2)
 
 ## Lanes
 
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T11:31:59Z step-done T-107 — S2
-- 2026-11-24T11:33:23Z step-done T-107 — S3
-- 2026-11-24T11:38:49Z step-done T-107 — S4
-- 2026-11-24T11:47:12Z step-done T-107 — S5
-- 2026-11-24T11:49:01Z done T-107 — accept run at 2026-11-24T11:48:55Z
+- 2026-11-24T12:01:35Z note T-107 — disposition F-2: accept
+- 2026-11-24T12:01:42Z note T-107 — disposition F-3: accept
+- 2026-11-24T12:01:51Z note T-107 — disposition F-4: reject
+- 2026-11-24T12:01:56Z note T-107 — disposition F-5: accept
+- 2026-11-24T12:11:44Z review-opened T-107 — cycle 2

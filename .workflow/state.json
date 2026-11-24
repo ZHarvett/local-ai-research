@@ -1,5 +1,5 @@
 {
-  "checksum": "728e4f303f4a7b8a0bc0a6bcbce1ec9599910a22307f68aa0bbadf69c74fb49c",
+  "checksum": "4e1052f99f5c8ed3d0cce272c006496d057f8ebc5708d49b87203acdff1c9a46",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4406,6 +4406,62 @@
       "seq": 609,
       "task": "T-107",
       "ts": "2026-11-24T11:49:01Z"
+    },
+    {
+      "detail": "cycle 1",
+      "event": "review-opened",
+      "seq": 610,
+      "task": "T-107",
+      "ts": "2026-11-24T11:57:17Z"
+    },
+    {
+      "detail": "changes-requested (cycle 1, 5 findings)",
+      "event": "review-verdict",
+      "seq": 611,
+      "task": "T-107",
+      "ts": "2026-11-24T11:58:25Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 612,
+      "task": "T-107",
+      "ts": "2026-11-24T12:00:57Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 613,
+      "task": "T-107",
+      "ts": "2026-11-24T12:01:35Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 614,
+      "task": "T-107",
+      "ts": "2026-11-24T12:01:42Z"
+    },
+    {
+      "detail": "disposition F-4: reject",
+      "event": "note",
+      "seq": 615,
+      "task": "T-107",
+      "ts": "2026-11-24T12:01:51Z"
+    },
+    {
+      "detail": "disposition F-5: accept",
+      "event": "note",
+      "seq": 616,
+      "task": "T-107",
+      "ts": "2026-11-24T12:01:56Z"
+    },
+    {
+      "detail": "cycle 2",
+      "event": "review-opened",
+      "seq": 617,
+      "task": "T-107",
+      "ts": "2026-11-24T12:11:44Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4429,7 +4485,8 @@
     "T-019": 2,
     "T-021": 2,
     "T-022": 1,
-    "T-102": 1
+    "T-102": 1,
+    "T-107": 2
   },
   "review_dispositions": {
     "T-017": [
@@ -4526,6 +4583,43 @@
         "cycle": 1,
         "finding": "F-6",
         "reason": "NOTE FIX-DOC: the finding itself requires no T-021 file change (pre-existing design; .gitignore:8 excludes data/logs/*/ and the job status.json substance is already quoted in the conditions log). Accepting and recording the carry-forward to T-013/T-015 in this session's progress-log entry: the release archive will not contain the job logs behind gate criterion (a); the release tasks must quote them from the conditions log or rule on the exclusion.",
+        "severity": "NOTE"
+      }
+    ],
+    "T-107": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "MAJOR FIX-CODE confirmed: ensure() archive-load path returns without _enforce_ssd_cap(); only the pull path enforces it. Fix: enforce the cap after a successful archive load exactly as on the pull path (evict LRU, ssd-cap stop with rollback of the just-loaded image), plus one test. No re-measure: current 3-candidate data never exercised the load path.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "MINOR FIX-DOC confirmed: records 1-2 carry pre-D17-fix d:{pass,leaked_lines:[]} while current code emits leak_count/leak_line_numbers. Append-only correctly respected (old records not rewritten). Fix: add a note to admission.md record-format section that the first two records use the pre-fix leaked_lines field (empty, no leak) and the documented format applies from the D17 fix onward.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "MINOR FIX-DOC: E-018 rule 1 requires the contamination label on every table showing Step 1 task results. The per-task verdict table in admission.md lacks it. Fix is cheap and conservative: add the label 'pre-release tasks, contamination not excluded' (or a one-line note) to the table. Adding it satisfies the rule; if Zack later rules admission out of scope, removing a label is trivial. Doing it myself rather than escalating, since the action is FIX-DOC not DECIDE.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "reject",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "NOTE, explicitly 'optional fix ... not required for correctness'. The verdict (rejected) is correct and the behavior is already documented in admission.md (the record carries the size error as every check's detail and as its reason). Preserving partial checks would require changing admit_one's error propagation (it currently raises, losing the partial checks dict) and the caller's catch-all, a non-trivial refactor of a working error path right before T-112 relies on it, for no correctness gain. Records are append-only, so the keras record cannot be altered regardless; a fix would only affect future error records. Declining the optional refactor; the honest documented behavior stands.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-5",
+        "reason": "NOTE FIX-DOC: an admitted task can be recorded set=null when dev is full and the milestone repository cap blocks it (tested at test_admit.py:332-347). The reading of D12 is defensible and tested, but the case is undocumented. Fix: add a sentence to admission.md documenting the unassigned (set=null) case \u2014 such a task consumes a processed slot and an archive save while joining no set. Cheap doc fix; doing it myself.",
         "severity": "NOTE"
       }
     ]
@@ -4732,7 +4826,7 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "done",
+      "status": "in-review",
       "steps_done": [
         "S1",
         "S2",

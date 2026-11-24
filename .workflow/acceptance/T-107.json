@@ -74,5 +74,157 @@
     },
     "finished_utc": "2026-11-24T11:48:56Z",
     "failures": 0
+  },
+  {
+    "task": "T-107",
+    "started_utc": "2026-11-24T11:50:09Z",
+    "git_commit": "065ac776bf1a9c4341b76fc9da3a3519f36af4ca",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_tasks.py tests/bench/test_images.py tests/bench/test_admit.py -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "7be3598cc12cdbed080d7c0ace1a53d7ad27845130ce647f88b074678d47619a",
+        "output_bytes": 113,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench admit status | grep -cE '^ADMISSION (NOT-STARTED|RUNNING|STOPPED|COMPLETE) processed=[0-9]+ admitted=[0-9]+ dev=[0-9]+ milestone=[0-9]+ rejected=[0-9]+ reason=[A-Za-z0-9_-]+$'",
+        "exit_code": 0,
+        "output_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "output_bytes": 2,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench images status | grep -cE '^IMAGES ssd_gb=[0-9.]+ archive_gb=[0-9.]+ archived=[0-9]+$'",
+        "exit_code": 0,
+        "output_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "output_bytes": 2,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench",
+        "exit_code": 0,
+        "output_sha256": "163347d5c4af094ed2cab2921fb46538276aa020d2f1dcd72dd069bc0b947f07",
+        "output_bytes": 46,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "python3 -c \"import json; d=json.load(open('data/bench/sources/candidates.json')); assert len(d) >= 150\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "The agent text is built from the problem statement only; every R15 check has a test with a task built to fail it; all image operations go through the one locked image manager; nothing is written to /mnt/hdd unless it is a mountpoint; records are append-only; containers have no network; no dataset text is committed."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/admission.md": {
+        "exists": true,
+        "sha256": "472b95e5711bb10bee2cd69c8c26de5beec11305fb53b853b85c540a12455c9b",
+        "bytes": 9501
+      },
+      "data/bench/sources/candidates.json": {
+        "exists": true,
+        "sha256": "f1ee644fc34c679c05c91b70130ccda64d49798498983c13851479bc1e723479",
+        "bytes": 31553
+      },
+      "tests/bench/test_admit.py": {
+        "exists": true,
+        "sha256": "982302f8338d9e6cad47793b8a315a5093901554f782e3caad093ddefd29e690",
+        "bytes": 18561
+      }
+    },
+    "finished_utc": "2026-11-24T11:50:09Z",
+    "failures": 0
+  },
+  {
+    "task": "T-107",
+    "started_utc": "2026-11-24T12:09:31Z",
+    "git_commit": "db60b420ba3e0ca8c992b93f44e667f29aada595",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_tasks.py tests/bench/test_images.py tests/bench/test_admit.py -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "6871084acae450c512d6103f29bcec3145e7746df0d17c905419b2355a882d3e",
+        "output_bytes": 113,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench admit status | grep -cE '^ADMISSION (NOT-STARTED|RUNNING|STOPPED|COMPLETE) processed=[0-9]+ admitted=[0-9]+ dev=[0-9]+ milestone=[0-9]+ rejected=[0-9]+ reason=[A-Za-z0-9_-]+$'",
+        "exit_code": 0,
+        "output_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "output_bytes": 2,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench images status | grep -cE '^IMAGES ssd_gb=[0-9.]+ archive_gb=[0-9.]+ archived=[0-9]+$'",
+        "exit_code": 0,
+        "output_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "output_bytes": 2,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench",
+        "exit_code": 0,
+        "output_sha256": "163347d5c4af094ed2cab2921fb46538276aa020d2f1dcd72dd069bc0b947f07",
+        "output_bytes": 46,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "python3 -c \"import json; d=json.load(open('data/bench/sources/candidates.json')); assert len(d) >= 150\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "The agent text is built from the problem statement only; every R15 check has a test with a task built to fail it; all image operations go through the one locked image manager; nothing is written to /mnt/hdd unless it is a mountpoint; records are append-only; containers have no network; no dataset text is committed."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/admission.md": {
+        "exists": true,
+        "sha256": "1a86acbd45fcf0f8b557ae456dfe6c7ebb4b4a9e109dac0640946210006fd8dd",
+        "bytes": 10353
+      },
+      "data/bench/sources/candidates.json": {
+        "exists": true,
+        "sha256": "f1ee644fc34c679c05c91b70130ccda64d49798498983c13851479bc1e723479",
+        "bytes": 31553
+      },
+      "tests/bench/test_admit.py": {
+        "exists": true,
+        "sha256": "982302f8338d9e6cad47793b8a315a5093901554f782e3caad093ddefd29e690",
+        "bytes": 18561
+      }
+    },
+    "finished_utc": "2026-11-24T12:09:32Z",
+    "failures": 0
   }
 ]
