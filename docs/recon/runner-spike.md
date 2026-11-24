@@ -1,0 +1,181 @@
+# Runner spike (T-106)
+
+<!-- sources: pyproject.toml, uv.lock, docs/recon/bench-commands.env -->
+
+Recorded 2026-11-24T07:43:54Z. Executor: see docs/recon/executor-model.txt (D18).
+
+## S1 — Pin Harbor (D15)
+
+Package: `harbor` on PyPI ("A framework for evaluating and optimizing agents and models
+using sandboxed environments"). Pinned: **harbor==0.26.0**, wheel upload 2026-11-13T23:49:05 UTC
+(10 days old at pinning), requires-python `>=3.12`, satisfied by the repo Python 3.14.10
+(`uv run python --version`). The newest stable release 0.27.0 (2026-11-21T04:35:17) is only
+3 days old and fails the 7-day rule; 0.26.0 is the newest release that passes it.
+
+Commands:
+
+```
+curl -s https://pypi.org/pypi/harbor/json            # release list, upload dates
+curl -s https://pypi.org/pypi/harbor/0.26.0/json     # requires-python, requires_dist
+uv add 'harbor==0.26.0'
+```
+
+The first resolution gained 102 packages in uv.lock, of which 17 were younger than 7 days
+(youngest: litellm 1.110.3, uploaded 2026-11-24T04:09:58, 0.3 days). <!-- derived: PyPI upload_time fetch 2026-11-24; age = now - upload --> For each, an older release
+at least 7 days old exists, so Harbor IS usable at the 7-day rule: each was constrained in
+`[tool.uv] constraint-dependencies` (pyproject.toml) to its newest release uploaded on or before
+2026-11-17T07:38 UTC (now minus 7 days), then `uv lock && uv sync --frozen` re-resolved.
+The constraints also pulled huggingface-hub 2.4.0 -> 1.33.0 and py-key-value-aio 0.5.0 -> 0.4.6
+(transitive), and botocore's `python-dateutil<3` downgraded the pre-existing python-dateutil
+4.0.0 -> 2.9.0.post0 (uploaded 2019, no repo code imports dateutil; CI green below). <!-- derived: git show HEAD:uv.lock vs working uv.lock -->
+
+Initial young resolution -> constrained version (all constrained versions >=7 days old):
+
+```
+package         first-resolved   constrained (>=7d)
+litellm         1.110.3          1.108.10
+regex           2026.11.23       2026.11.15
+boto3           1.44.10          1.44.4
+botocore        1.44.10          1.44.4
+filelock        4.3.1            4.2.11
+openai          3.58.0           3.52.0
+fastmcp         4.2.5            4.2.0
+fastmcp-slim    4.2.5            4.2.0
+sse-starlette   3.7.1            3.7.0
+authlib         1.9.10           1.9.8
+platformdirs    4.14.8           4.14.5
+exceptiongroup  1.3.2            1.3.1
+uncalled-for    0.6.2            0.6.1
+cachetools      8.0.2            7.3.2
+fastapi         0.165.0          0.163.1
+annotated-doc   0.0.7            0.0.6
+typer           0.29.2           0.29.1
+```
+
+After re-lock, all 102 gained packages are >=7 days old (minimum age: filelock 4.2.11,
+uploaded 2026-11-17T06:35:24, 7.0 days). <!-- derived: age = 2026-11-24T07:38Z - upload_time --> Upload dates below were fetched per package from
+`https://pypi.org/pypi/<name>/<version>/json` (min upload_time over the release files) on
+2026-11-24 UTC; the full list is the evidence for the constraint choices above.
+
+Every package the lock gained, with its upload date (UTC):
+
+```
+package                       version          upload_time          age_days
+
+filelock                      4.2.11           2026-11-17T06:35:24  7.0
+litellm                       1.108.10         2026-11-16T21:56:34  7.4
+openai                        3.52.0           2026-11-16T22:41:05  7.4
+boto3                         1.44.4           2026-11-16T20:47:37  7.5
+botocore                      1.44.4           2026-11-16T20:47:28  7.5
+cyclopts                      5.5.2            2026-11-16T16:26:26  7.6
+authlib                       1.9.8            2026-11-16T10:39:37  7.9
+httpcore2                     2.16.2           2026-11-16T10:12:16  7.9
+httpx2                        2.16.2           2026-11-16T10:12:18  7.9
+python-multipart              0.0.34           2026-11-16T10:40:37  7.9
+regex                         2026.11.15       2026-11-15T17:01:33  8.6
+semver                        3.1.2            2026-11-15T17:01:41  8.6
+fastapi                       0.163.1          2026-11-15T09:51:29  8.9
+cachetools                    7.3.2            2026-11-14T21:19:05  9.4
+email-validator               2.4.0            2026-11-14T20:21:27  9.5
+harbor                        0.26.0           2026-11-13T23:49:05  10.3
+fastmcp                       4.2.0            2026-11-13T17:08:59  10.6
+fastmcp-slim                  4.2.0            2026-11-13T17:07:20  10.6
+pydantic-settings             2.16.3           2026-11-13T11:18:28  10.8
+typer                         0.29.1           2026-11-11T09:18:38  12.9
+uncalled-for                  0.6.1            2026-11-10T21:53:01  13.4
+annotated-doc                 0.0.6            2026-11-10T18:17:10  13.6
+markdown-it-py                4.3.0            2026-11-10T16:18:28  13.6
+sse-starlette                 3.7.0            2026-11-07T11:15:47  16.8
+click                         8.5.1            2026-11-06T17:36:59  17.6
+jiter                         0.19.0           2026-11-06T15:01:03  17.7
+postgrest                     2.34.1           2026-11-06T15:22:57  17.7
+realtime                      2.34.1           2026-11-06T15:22:58  17.7
+storage3                      2.34.1           2026-11-06T15:22:59  17.7
+supabase                      2.34.1           2026-11-06T15:23:00  17.7
+supabase-auth                 2.34.1           2026-11-06T15:23:01  17.7
+supabase-functions            2.34.1           2026-11-06T15:23:02  17.7
+platformdirs                  4.14.5           2026-11-04T16:54:48  19.6
+dnspython                     2.9.2            2026-11-03T23:56:52  20.3
+joserfc                       1.8.0            2026-11-03T10:45:56  20.9
+hf-xet                        1.8.0            2026-10-30T10:04:03  24.9
+opentelemetry-api             1.45.2           2026-10-29T17:29:06  25.6
+multidict                     7.2.1            2026-10-24T20:40:02  30.5
+starlette                     1.10.0           2026-10-24T15:04:10  30.7
+caio                          0.12.10          2026-10-22T21:34:14  32.4
+pycparser                     3.12             2026-10-22T13:40:02  32.7
+griffelib                     2.4.1            2026-10-22T11:19:59  32.8
+zipp                          4.1.2            2026-10-21T18:57:03  33.5
+s3transfer                    0.19.3           2026-10-19T19:19:48  35.5
+truststore                    0.10.5           2026-10-12T22:27:30  42.4
+beartype                      0.23.1           2026-10-11T05:36:52  44.1
+aiohttp                       3.14.5           2026-10-11T00:59:07  44.3
+tokenizers                    0.23.3           2026-10-09T10:00:51  45.9
+tenacity                      9.2.1            2026-10-07T12:13:00  47.8
+rpds-py                       2026.9.1         2026-10-04T16:28:55  50.6
+markupsafe                    3.0.4            2026-10-02T23:04:20  52.4
+mcp                           2.3.0            2026-10-02T22:06:52  52.4
+mcp-types                     2.3.0            2026-10-02T22:06:54  52.4
+openapi-pydantic              0.6.0            2026-10-02T12:19:58  52.8
+python-dotenv                 1.2.4            2026-10-01T05:36:08  54.1
+cryptography                  50.0.2           2026-09-30T14:43:44  54.7
+pyjwt                         2.15.1           2026-09-28T18:40:41  56.5
+rich-rst                      2.2.0            2026-09-27T19:12:40  57.5
+uvicorn                       0.54.0           2026-09-25T06:52:35  60.0
+huggingface-hub               1.33.0           2026-09-24T09:49:28  60.9
+watchfiles                    1.3.0            2026-09-21T09:08:13  63.9
+fsspec                        2026.9.0         2026-09-18T17:50:41  66.6
+py-key-value-aio              0.4.6            2026-09-18T15:29:50  66.7
+propcache                     0.5.4            2026-09-16T00:13:43  69.3
+yarl                          1.25.1           2026-09-15T19:29:53  69.5
+tiktoken                      0.14.0           2026-08-17T19:48:31  98.5
+httpx2-jsfetch                1.0              2026-08-07T00:13:06  109.3
+aiofile                       3.12.3           2026-08-04T22:59:25  111.4
+cffi                          2.1.1            2026-08-03T21:19:15  112.4
+h2                            4.4.1            2026-08-03T11:44:59  112.8
+aiohappyeyeballs              2.7.1            2026-07-01T17:11:54  145.6
+hpack                         4.2.0            2026-06-23T18:34:45  153.5
+pywin32                       312              2026-06-04T07:49:04  173.0
+jsonschema-path               0.5.0            2026-05-19T20:44:59  188.5
+pathable                      0.6.0            2026-05-19T18:15:10  188.6
+pathspec                      1.1.1            2026-04-27T01:46:07  211.2
+docstring-parser              0.18.0           2026-04-14T04:09:18  224.1
+rich                          15.0.0           2026-04-12T08:24:00  226.0
+importlib-metadata            8.9.0            2026-03-20T16:56:25  248.6
+attrs                         26.1.0           2026-03-19T14:22:23  249.7
+jmespath                      1.1.0            2026-01-22T16:35:24  305.6
+jsonschema                    4.26.0           2026-01-07T13:41:05  320.7
+exceptiongroup                1.3.1            2025-11-21T23:01:53  367.4
+fastuuid                      0.14.0           2025-10-19T22:19:22  400.4
+referencing                   0.37.0           2025-10-13T15:30:47  406.7
+frozenlist                    1.8.0            2025-10-06T05:35:23  414.1
+pyperclip                     1.11.0           2025-09-26T14:40:36  423.7
+jsonschema-specifications     2025.9.1         2025-09-08T01:34:57  442.3
+aiosignal                     1.4.0            2025-07-03T22:54:42  508.4
+jinja2                        3.1.6            2025-03-05T20:05:00  628.5
+websockets                    15.0.1           2025-03-05T20:01:35  628.5
+hyperframe                    6.1.0            2025-01-22T21:41:47  670.4
+six                           1.17.0           2024-12-04T17:35:26  719.6
+dirhash                       0.5.0            2024-08-03T22:14:11  842.4
+scantree                      0.0.4            2024-08-03T20:08:58  842.5
+shortuuid                     1.0.13           2024-03-11T20:11:04  987.5
+sniffio                       1.3.1            2024-02-25T23:20:01  1002.3
+shellingham                   1.5.4            2023-10-24T04:13:38  1127.1
+jsonref                       1.1.0            2023-01-16T16:10:02  1407.6
+mdurl                         0.1.2            2022-08-14T12:40:09  1562.8
+toml                          0.10.2           2020-11-01T01:40:20  2214.2
+deprecation                   2.1.0            2020-04-20T14:23:36  2408.7
+```
+
+Verification:
+
+```
+$ uv run python -c "import harbor; print(harbor.__version__)"
+0.26.0
+$ uv run harbor --help        # CLI starts; commands: check lint analyze init run serve exec ...
+$ source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"
+... 1145 passed, 2 deselected in 264.46s (0:04:24)
+```
+
+(The 2 deselected are the known sandbox tests CI skips when the repo is not under /home.)
+
+S1 result: Harbor pinned and usable at the 7-day rule. Runner decision deferred to S3/S7.
