@@ -36,8 +36,10 @@
 # (done/in-review/accepted) or a review advanced. A session that changed nothing
 # gets one re-attempt; the same task attempted twice with an unchanged
 # fingerprint stops the loop (card stop condition 6). Partial progress without a
-# clean finish stops the loop: /continue only picks ready tasks, so an orphaned
-# in-progress task needs a human to run `wf.sh resume`.
+# clean finish stops the loop: /continue only picks ready tasks. T-102 fix 3:
+# an orphaned in-progress task whose first incomplete step is redo-safe is
+# resumed by one executor session running `wf.sh resume`; otherwise a human
+# must resume it.
 
 set -u -o pipefail
 
@@ -67,6 +69,11 @@ Environment (optional; for tests and advanced use):
   WF_LOOP_LOCK                  loop lock file (default: /dev/shm/local-ai-research-wf-loop.lock)
   WF_LOOP_LOG                   log file (default: /tmp/wf-loop-<UTCstamp>.log)
   WF_LOOP_SESSION_TIMEOUT_MIN   per-session timeout in minutes (default: 90)
+
+An orphaned in-progress task (no live claim pid) whose first incomplete step
+is redo-safe is resumed automatically (resume-in-progress): one executor
+session runs `bash scripts/wf.sh resume T-NNN` and continues that task only.
+Otherwise the loop stops and asks for a manual resume.
 
 Make the first real run a supervised one of about 1 hour while awake (E-004).
 EOF
@@ -148,6 +155,7 @@ run_helper() {
 import json
 import os
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -219,6 +227,61 @@ def lane_of(tid):
         return int(tasks[tid].get("lane", 1) or 1)
     except (TypeError, ValueError):
         return 1
+
+
+# T-102 fix 3: claims and redo-safe steps, for resume-in-progress.
+def pid_alive(pid):
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return True
+    if pid <= 0:
+        return True  # unknown owner: never auto-stale (scripts/_wf.py pid_alive)
+    return Path("/proc/%d" % pid).exists()
+
+
+claims = {}
+common = subprocess.run(
+    ["git", "-C", str(repo), "rev-parse", "--git-common-dir"],
+    capture_output=True,
+    text=True,
+)
+if common.returncode == 0:
+    cdir = Path(common.stdout.strip())
+    if not cdir.is_absolute():
+        cdir = repo / cdir
+    claims = load_json(cdir / "workflow" / "claims.json", {})
+
+
+def first_pending_redo_safe(tid, done):
+    # Read the card's steps straight from PLAN.md / PLAN-ADDED.md so the helper
+    # stays self-contained; step ids are positional, as in _wf.py _card_line.
+    card_re = "^### %s\\b.*?(?=^### T-|^## |\\Z)" % re.escape(tid)
+    step_re = r"\s+-\s+.*\((redo-safe|not redo-safe)\)\s*$"
+    for name in ("PLAN.md", "PLAN-ADDED.md"):
+        p = repo / name
+        if not p.is_file():
+            continue
+        m = re.search(card_re, p.read_text(encoding="utf-8"), re.M | re.S)
+        if not m:
+            continue
+        in_steps = False
+        n = 0
+        for ln in m.group(0).splitlines():
+            if ln.startswith("steps:"):
+                in_steps = True
+                continue
+            if not in_steps:
+                continue
+            sm = re.match(step_re, ln)
+            if sm:
+                n += 1
+                if ("S%d" % n) not in done:
+                    return sm.group(1) == "redo-safe"
+            elif ln.strip() and not ln.startswith((" ", "-")):
+                break
+        return None  # card found, no incomplete step
+    return None
 
 
 ready = sorted(
@@ -318,12 +381,33 @@ else:
     stranded = [t for t in sorted(tasks) if tasks[t].get("status") in ("claimed", "in-progress")]
     if stranded:
         tid = stranded[0]
-        decision = act(
-            "stop",
-            tid,
-            reason=f"no ready tasks; {tid} left {tasks[tid].get('status')} — resume manually",
-            exit_code=1,
-        )
+        t = tasks[tid]
+        claim = claims.get(tid) or {}
+        live = bool(claim) and pid_alive(claim.get("pid", 0))
+        if (
+            t.get("status") == "in-progress"
+            and not live
+            and first_pending_redo_safe(tid, set(t.get("steps_done") or []))
+        ):
+            lane = lane_of(tid)
+            prompt = (
+                "You are a workflow-kit executor session. Run "
+                "`bash scripts/wf.sh resume %s` and continue that task only, "
+                "from the step it prints; do not pick another task." % tid
+            )
+            if lane > 1:
+                prompt += (
+                    " Work in the lane worktree at .workflow/worktrees/lane-%d,"
+                    " with absolute paths." % lane
+                )
+            decision = act("resume", tid, lane=lane, prompt=prompt)
+        else:
+            decision = act(
+                "stop",
+                tid,
+                reason="no ready tasks; %s left %s — resume manually" % (tid, t.get("status")),
+                exit_code=1,
+            )
     else:
         decision = act("stop", reason="idle — no ready tasks and no due reviews", exit_code=0)
 
