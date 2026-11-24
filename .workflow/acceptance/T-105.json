@@ -1,0 +1,87 @@
+[
+  {
+    "task": "T-105",
+    "started_utc": "2026-11-24T07:34:18Z",
+    "git_commit": "801c548064bdb000bc663b2d153678b329dee739",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench selfcheck",
+        "exit_code": 0,
+        "output_sha256": "3ed4d687f435f18824877f8ad7d1ba0e01b1df058b04cd4e267c461889d89d88",
+        "output_bytes": 14,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench ledger total",
+        "exit_code": 0,
+        "output_sha256": "24e6230104a922631ff1b00279506f70982f8de0802ebad6d7ce38f1e34130b4",
+        "output_bytes": 15,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "source docs/recon/bench-commands.env && eval \"$BENCH_TEST_CMD\"",
+        "exit_code": 0,
+        "output_sha256": "f7a3bec363ef6cea193d4cc7fa9ad2b56c5a7474291c49994461aa80347dc518",
+        "output_bytes": 99,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench",
+        "exit_code": 0,
+        "output_sha256": "29f20c3ee57f1f120dc768e38618eb81e56e89f005f4c1237d5b8be6d18d302b",
+        "output_bytes": 45,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "for h in D10 D11 D12 D13 D14 D15 D16 D17 D18 D19 D20 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 B1 B2 B3 B4 B5 B6 B7; do grep -q \"^- $h \" docs/bench/design.md || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "cmd": "cmp -s configs/server/tuned-64k.toml configs/bench/server/tuned-64k.toml && test -s docs/bench/stock-override.md && test -z \"$(git status --porcelain -- src/smallpc configs/server pyproject.toml uv.lock .github)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/design.md": {
+        "exists": true,
+        "sha256": "c2e2ed9838ff8cf56555e5b351862724140130dad60b8408ab561c4e88ed2d40",
+        "bytes": 25995
+      },
+      "docs/bench/stock-override.md": {
+        "exists": true,
+        "sha256": "8a394a06b73bd28a16393a4ec8fe8a86af6c92956f6b4780c8fa1f74adbc4ef1",
+        "bytes": 1678
+      },
+      "configs/bench/arms.toml": {
+        "exists": true,
+        "sha256": "4a7153e6de310c939505667e2ba36a194545f59ed22cc50918878ba8253ae976",
+        "bytes": 466
+      },
+      "tests/bench/test_cli.py": {
+        "exists": true,
+        "sha256": "6eb40d1fb2e161e9a8f3eb83c1a47ef9bcffb5d7a1f2ad0359780a571e6ba117",
+        "bytes": 2971
+      }
+    },
+    "finished_utc": "2026-11-24T07:34:18Z",
+    "failures": 0
+  }
+]
