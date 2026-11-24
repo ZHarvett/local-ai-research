@@ -11,7 +11,7 @@ files; change them through the scripts only.
 | id | title | status | lane | review |
 |---|---|---|---|---|
 | T-101 | Recon (read-only) | done | 1 | none |
-| T-102 | Kit fixes for unattended running | ready | 2 | post |
+| T-102 | Kit fixes for unattended running | done (judgement) | 2 | post |
 | T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
 | T-104 | Tier A source inventory | blocked-decision | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | todo | 1 | none |
@@ -32,7 +32,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 2: **T-102** Kit fixes for unattended running
+_(none)_
 
 ## Escalation queue
 
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-23T23:26:10Z claimed T-104 — lane 1, pid 9295
-- 2026-11-23T23:26:11Z started T-104 — lane 1
-- 2026-11-23T23:42:32Z step-done T-104 — S1
-- 2026-11-23T23:46:55Z step-done T-104 — S2
-- 2026-11-23T23:48:52Z escalated T-104 — E-018 (assumption-mismatch)
+- 2026-11-24T00:11:41Z step-done T-102 — S5
+- 2026-11-24T00:12:54Z step-done T-102 — S6
+- 2026-11-24T00:21:27Z step-done T-102 — S7
+- 2026-11-24T00:26:36Z done T-102 — accept run at 2026-11-24T00:21:35Z
+- 2026-11-24T00:27:51Z lane-merged — lane 2
