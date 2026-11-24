@@ -289,6 +289,7 @@ ready = sorted(
     key=lambda tid: (lane_of(tid), tid),
 )
 gates = sorted(tid for tid, t in tasks.items() if t.get("status") == "awaiting-gate")
+gate_lanes = {lane_of(t) for t in gates}
 blocked = sorted(tid for tid, t in tasks.items() if t.get("status") == "blocked-decision")
 open_esc = sorted(eid for eid, e in escalations.items() if e.get("status") == "open")
 
@@ -355,14 +356,16 @@ elif inflight:
     decision = act("review", inflight[0], prompt=f"/review {inflight[0]}")
 elif post:
     decision = act("review", post[0], prompt=f"/review {post[0]}")
-elif ready and not (gates or open_esc or blocked):
-    lanes = sorted({lane_of(tid) for tid in ready})
+elif ready and not (open_esc or blocked) and any(lane_of(t) not in gate_lanes for t in ready):
+    # T-102 fix 7: a gate blocks only its own lane; other lanes still start.
+    avail = [t for t in ready if lane_of(t) not in gate_lanes]
+    lanes = sorted({lane_of(t) for t in avail})
     if len(lanes) > 1:  # E-004 option B: lowest-numbered ready lane, no question
         n = lanes[0]
-        tid = next(t for t in ready if lane_of(t) == n)
+        tid = next(t for t in avail if lane_of(t) == n)
         decision = act("lane", tid, lane=n, prompt=f"/lane {n}")
     else:
-        decision = act("continue", ready[0], lane=lanes[0], prompt="/continue")
+        decision = act("continue", avail[0], lane=lanes[0], prompt="/continue")
 elif pre:
     decision = act("review", pre[0], prompt=f"/review {pre[0]}")
 elif exhausted:

@@ -799,6 +799,21 @@ def machine_lock_free(repo: Path) -> str | None:
     info = _read_lock(path)
     if info is None:
         return f"machine lock {path} exists but is unreadable; wf.sh machine-release"
+    if not pid_alive(info.get("pid", 0)):
+        # T-102 fix 6: a dead holder means the lock is free; record the removal.
+        path.unlink()
+        state = _try_load_state(repo)
+        if state is not None:
+            append_event(
+                state,
+                "machine-lock-stale",
+                info.get("task"),
+                "removed machine lock " + str(path) + " (holder pid "
+                + str(info.get("pid")) + " is gone)",
+            )
+            save_json(state_path(repo), state)
+            render_progress(repo)
+        return None
     return (
         f"machine lock {path} is taken (repo {info.get('repo')}, task "
         f"{info.get('task')}, pid {info.get('pid')}, at {info.get('ts')}); heavy "
@@ -1653,6 +1668,7 @@ def cmd_step_done(repo: Path, args: argparse.Namespace) -> None:
 
 
 def cmd_gate_wait(repo: Path, args: argparse.Namespace) -> None:
+    release_machine_lock(repo, args.task)  # T-102 fix 6: Zack's gate work needs the machine
     mutate(
         repo,
         args.task,
