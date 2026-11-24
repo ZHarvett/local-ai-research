@@ -1,5 +1,5 @@
 {
-  "checksum": "06f61a32ae8d00f276005e744d7665e35c1ea2d5e9cd945891a9001323d4d7bf",
+  "checksum": "3a3c4f98a2daac265f8a9d7ff306ef9d5528780d86cb40bb8a6975f0621c1b05",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -127,6 +127,12 @@
       "status": "decided",
       "task": "T-104",
       "type": "assumption-mismatch"
+    },
+    "E-019": {
+      "created_utc": "2026-11-24T08:24:30Z",
+      "status": "open",
+      "task": "T-106",
+      "type": "problem"
     }
   },
   "events": [
@@ -4231,6 +4237,62 @@
       "seq": 585,
       "task": "T-110",
       "ts": "2026-11-24T07:35:14Z"
+    },
+    {
+      "detail": "lane 1, pid 288621",
+      "event": "claimed",
+      "seq": 586,
+      "task": "T-106",
+      "ts": "2026-11-24T07:35:53Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 587,
+      "task": "T-106",
+      "ts": "2026-11-24T07:35:53Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 588,
+      "task": "T-106",
+      "ts": "2026-11-24T07:44:21Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 589,
+      "task": "T-106",
+      "ts": "2026-11-24T07:59:46Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 590,
+      "task": "T-106",
+      "ts": "2026-11-24T07:59:46Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 591,
+      "task": "T-106",
+      "ts": "2026-11-24T07:59:46Z"
+    },
+    {
+      "detail": "S5",
+      "event": "step-done",
+      "seq": 592,
+      "task": "T-106",
+      "ts": "2026-11-24T08:03:23Z"
+    },
+    {
+      "detail": "E-019 (problem)",
+      "event": "escalated",
+      "seq": 593,
+      "task": "T-106",
+      "ts": "2026-11-24T08:24:30Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -4494,7 +4556,10 @@
       "title": "Package skeleton, configs, ledger and CI"
     },
     "T-106": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-019",
       "card_sha256": "085ec1c19202f9f1479f1ff84300a7685b45833ac13723083e77e6ca522afd52",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-103",
         "T-105"
@@ -4515,7 +4580,14 @@
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
       "title": "Runner spike: images, isolation, dsh in a container"
     },
     "T-107": {

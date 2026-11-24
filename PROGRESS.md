@@ -15,7 +15,7 @@ files; change them through the scripts only.
 | T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
 | T-104 | Tier A source inventory | done | 1 | none |
 | T-105 | Package skeleton, configs, ledger and CI | done | 1 | none |
-| T-106 | Runner spike: images, isolation, dsh in a container | ready | 1 | none |
+| T-106 | Runner spike: images, isolation, dsh in a container | blocked-decision | 1 | none |
 | T-107 | Tasks, image manager and admission validator | todo | 1 | post |
 | T-108 | Run executor, dsh agent and smoke runs | todo | 1 | post |
 | T-109 | Any OpenAI-compatible endpoint | todo | 1 | none |
@@ -32,12 +32,11 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-106** Runner spike: images, isolation, dsh in a container
 - lane 2: **T-110** Statistics, pilot analysis, reports and criteria
 
 ## Escalation queue
 
-_(none)_
+- **E-019** (problem, task T-106) — open
 
 ## Review queue
 
@@ -47,12 +46,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 288621 | - | - |
 
 ## Last events
 
-- 2026-11-24T07:26:49Z step-done T-105 — S3
-- 2026-11-24T07:28:03Z step-done T-105 — S4
-- 2026-11-24T07:35:14Z done T-105 — accept run at 2026-11-24T07:34:18Z
-- 2026-11-24T07:35:14Z ready T-106 — dependencies satisfied
-- 2026-11-24T07:35:14Z ready T-110 — dependencies satisfied
+- 2026-11-24T07:59:46Z step-done T-106 — S2
+- 2026-11-24T07:59:46Z step-done T-106 — S3
+- 2026-11-24T07:59:46Z step-done T-106 — S4
+- 2026-11-24T08:03:23Z step-done T-106 — S5
+- 2026-11-24T08:24:30Z escalated T-106 — E-019 (problem)
