@@ -781,6 +781,20 @@ def machine_lock_free(repo: Path) -> str | None:
     info = _read_lock(path)
     if info is None:
         return f"machine lock {path} exists but is unreadable; wf.sh machine-release"
+    if not pid_alive(info.get("pid", 0)):
+        # T-102 fix 6: a dead holder means the lock is free; record the removal.
+        path.unlink()
+        state = _try_load_state(repo)
+        if state is not None:
+            append_event(
+                state,
+                "machine-lock-stale",
+                info.get("task"),
+                "removed machine lock {} (holder pid {} is gone)".format(path, info.get("pid")),
+            )
+            save_json(state_path(repo), state)
+            render_progress(repo)
+        return None
     return (
         f"machine lock {path} is taken (repo {info.get('repo')}, task "
         f"{info.get('task')}, pid {info.get('pid')}, at {info.get('ts')}); heavy "
@@ -1158,6 +1172,9 @@ def cmd_plan_import(repo: Path, args: argparse.Namespace) -> None:
     warnings = validate_plan(plan, path)
     existing = state_path(repo).is_file()
     amend = args.amend
+    reset = list(getattr(args, "reset", []) or [])
+    if reset and not amend:
+        die("--reset requires --amend")
     if existing:
         state = load_state(repo)
         eff = effective_tasks(repo, state)
@@ -1168,7 +1185,7 @@ def cmd_plan_import(repo: Path, args: argparse.Namespace) -> None:
                 f"re-issue with --amend if this is a re-issued plan"
             )
         if amend:
-            _amend_state(repo, state, plan, path)
+            _amend_state(repo, state, plan, path, reset)
         else:
             die("state already exists; use --amend to re-issue a plan")
     else:
@@ -1223,11 +1240,17 @@ def _card_hash(card: dict) -> str:
     ).hexdigest()
 
 
-def _amend_state(repo: Path, state: dict, plan: dict, path: Path) -> None:
+def _amend_state(repo: Path, state: dict, plan: dict, path: Path, reset: list) -> None:
     new_hash = plan_file_hash(Path(path))
     if new_hash == state.get("plan_sha256"):
         die("plan unchanged; nothing to amend")
     old_tasks = state.get("tasks", {})
+    for tid in reset:
+        if tid not in plan["cards"]:
+            die("--reset " + tid + ": not a card in the plan")
+        old = old_tasks.get(tid)
+        if old is None or old.get("card_sha256") == _card_hash(plan["cards"][tid]):
+            die("--reset " + tid + ": card unchanged, nothing to reset")
     for tid in plan["order"]:
         card = plan["cards"][tid]
         new_card_hash = _card_hash(card)
@@ -1243,18 +1266,36 @@ def _amend_state(repo: Path, state: dict, plan: dict, path: Path) -> None:
                     f"amend refused: card {tid} changed while it is "
                     f"{old['status']}; finish or cancel it before re-issuing"
                 )
-            state["tasks"][tid] = {
-                **_task_from_card(card, new_card_hash),
-                "status": "todo",
-                "plan_changed": True,
-            }
-            append_event(state, "plan-changed", tid, "card changed; re-acknowledgement required")
+            if old["status"] in ("done", "accepted") and tid not in reset:
+                # T-102 fix 4: a finished card keeps its status and steps_done.
+                kept = _task_from_card(card, new_card_hash)
+                kept["status"] = old["status"]
+                kept["steps_done"] = old.get("steps_done", [])
+                kept["plan_changed"] = True
+                state["tasks"][tid] = kept
+                append_event(
+                    state,
+                    "plan-changed-kept",
+                    tid,
+                    "card changed; kept " + old["status"] + " and steps_done",
+                )
+            else:
+                state["tasks"][tid] = {
+                    **_task_from_card(card, new_card_hash),
+                    "status": "todo",
+                    "plan_changed": True,
+                }
+                append_event(
+                    state, "plan-changed", tid, "card changed; re-acknowledgement required"
+                )
     for tid in [t for t in old_tasks if t not in plan["cards"]]:
         if old_tasks[tid]["status"] not in TERMINAL_STATUSES:
             append_event(state, "plan-removed", tid, "card no longer in plan")
         del state["tasks"][tid]
     state["plan_sha256"] = new_hash
     state["phases"] = plan["phases"]
+    state["title"] = plan["title"]
+    state["plan_file"] = Path(path).name
     append_event(state, "plan-amended", None, f"sha256 {new_hash[:12]}…")
     recompute_ready(state, repo, None)
     save_json(state_path(repo), state)
@@ -1601,6 +1642,7 @@ def cmd_step_done(repo: Path, args: argparse.Namespace) -> None:
 
 
 def cmd_gate_wait(repo: Path, args: argparse.Namespace) -> None:
+    release_machine_lock(repo, args.task)  # T-102 fix 6: Zack's gate work needs the machine
     mutate(
         repo,
         args.task,
@@ -2128,6 +2170,24 @@ def cmd_decision(repo: Path, args: argparse.Namespace) -> None:
     print(f"decision {eid} recorded in {decisions}; task {tid or '-'} unblocked")
 
 
+def cmd_open_escalations(repo: Path, args: argparse.Namespace) -> None:
+    """T-102 fix 5: one line per open escalation (E-NNN T-NNN type), read-only.
+
+    Main state overlaid with every lane mirror, mirrors win (effective_tasks
+    rule). Prints nothing when none is open; always exits 0.
+    """
+    state = load_state(repo)
+    escalations = dict(state.get("escalations", {}))
+    for lane in lane_numbers(repo):
+        mirror = load_lane(repo, lane, from_mirror=True)
+        if mirror:
+            escalations.update(mirror.get("escalations", {}))
+    for eid in sorted(escalations):
+        info = escalations[eid]
+        if info.get("status") == "open":
+            print(eid + " " + (info.get("task") or "-") + " " + str(info.get("type", "")))
+
+
 # ------------------------------------------------------------ add / supersede
 
 
@@ -2499,11 +2559,13 @@ def build_parser() -> argparse.ArgumentParser:
     s = sp("init-from-plan", "import PLAN.md and initialise state (fresh repo)")
     s.add_argument("plan")
     s.add_argument("--amend", action="store_true")
+    s.add_argument("--reset", action="append", default=[], metavar="T-NNN")
     s.set_defaults(fn=cmd_plan_import)
 
     s = sp("plan-import", "import (or --amend re-issue) PLAN.md")
     s.add_argument("plan")
     s.add_argument("--amend", action="store_true")
+    s.add_argument("--reset", action="append", default=[], metavar="T-NNN")
     s.set_defaults(fn=cmd_plan_import)
 
     s = sp("plan-check", "validate a plan file without touching state")
@@ -2600,6 +2662,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("escalation")
     s.add_argument("--reply-file", required=True)
     s.set_defaults(fn=cmd_decision)
+
+    s = sp("open-escalations", "list open escalations: E-NNN T-NNN type (state + lane mirrors)")
+    s.set_defaults(fn=cmd_open_escalations)
 
     s = sp("add-task", "import one card appended to PLAN-ADDED.md")
     s.add_argument("task")

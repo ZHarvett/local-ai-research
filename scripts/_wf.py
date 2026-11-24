@@ -808,8 +808,7 @@ def machine_lock_free(repo: Path) -> str | None:
                 state,
                 "machine-lock-stale",
                 info.get("task"),
-                "removed machine lock " + str(path) + " (holder pid "
-                + str(info.get("pid")) + " is gone)",
+                "removed machine lock {} (holder pid {} is gone)".format(path, info.get("pid")),
             )
             save_json(state_path(repo), state)
             render_progress(repo)
@@ -1304,7 +1303,9 @@ def _amend_state(repo: Path, state: dict, plan: dict, path: Path, reset: list) -
                     "status": "todo",
                     "plan_changed": True,
                 }
-                append_event(state, "plan-changed", tid, "card changed; re-acknowledgement required")
+                append_event(
+                    state, "plan-changed", tid, "card changed; re-acknowledgement required"
+                )
     for tid in [t for t in old_tasks if t not in plan["cards"]]:
         if old_tasks[tid]["status"] not in TERMINAL_STATUSES:
             append_event(state, "plan-removed", tid, "card no longer in plan")

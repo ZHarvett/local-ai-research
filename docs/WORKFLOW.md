@@ -86,6 +86,12 @@ steps repeat freely, others need `--confirm`. Context discipline: when roughly
 70% of the context is used, finish the current step, `wf.sh step-done`, stop,
 and tell Zack: "Start a fresh session and run /continue".
 
+The unattended loop (`scripts/wf-loop.sh`) does this itself (resume-in-progress,
+T-102): an in-progress task with no live claim pid — for example right after
+`gate-release` — gets one executor session that runs `bash scripts/wf.sh resume
+T-NNN` and continues that task only, but only when the first incomplete step is
+marked redo-safe. Otherwise the loop stops and asks for a manual resume.
+
 ## Review (`/review [T-xxx]`, read-only)
 
 - Prints the model it runs as, then sees the card, the acceptance evidence and
@@ -122,7 +128,10 @@ recommendation with confidence, what is blocked and what can proceed in
 parallel, and the exact question. Types: decision, problem, assumption-mismatch,
 review-disagreement. The task becomes blocked-decision; Zack brings the brief to
 the planning chat and pastes the reply; `wf-decision.sh E-NNN --reply-file F`
-records it in `docs/decisions.md` and unblocks. A problem report (unexpected
+records it in `docs/decisions.md` and unblocks. `wf.sh open-escalations` lists
+every open escalation as `E-NNN T-NNN type`, one line each, from the main state
+overlaid with the lane mirrors (mirrors win); it is read-only and prints nothing
+when none is open. A problem report (unexpected
 error, assumption mismatch, tool bug) uses the same brief with the matching
 type. Never fix a bug in the tooling you are using for measurements without
 escalating first.
@@ -145,8 +154,11 @@ with `wf.sh lane-release N` (its active tasks revert to ready).
 - Machine-wide lock (`machine_lock` in `config.toml`, default
   `/dev/shm/local-ai-research-machine.lock`): taken by gpu, exclusive-machine
   and cpu-heavy tasks from `start` to `done`, so sessions in OTHER repos cannot
-  start conflicting heavy work. Release after a crash: `wf.sh machine-release`
-  (only after human confirmation).
+  start conflicting heavy work. A lock whose holder pid is dead counts as free:
+  the next claim/start removes it and records a `machine-lock-stale` event
+  (T-102). `gate-wait` releases the machine lock while Zack works the gate.
+  Release after a crash: `wf.sh machine-release` (only after human confirmation
+  when the holder pid is still alive).
 - The repo's own GPU lock (for measurement scripts) is untouched by the kit and
   stays authoritative for the processes it wraps. Note it is repo-local: when a
   second measured repo appears, point `SMALLPC_GPU_LOCK_FILE` at a shared path
@@ -159,3 +171,10 @@ escalation that caused them) and change statuses through the scripts. They may
 NOT edit `PLAN.md`, existing cards, acceptance criteria, pre-declared rules or
 gates. If a fix is bigger than a few steps: write a new card, mark it ready,
 stop with "I added task T-xxx, run /continue".
+
+Re-issuing an amended plan is `wf.sh plan-import PLAN.md --amend` (planning
+chat). A changed card that is done or accepted keeps its status and steps_done
+and records a `plan-changed-kept` event; `--reset T-NNN` (repeatable) resets
+exactly the named tasks to todo as before. Changed todo/ready cards reset as
+before; active or in-review cards still refuse the amend. The amend also
+updates the state's title and plan_file (T-102).
