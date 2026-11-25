@@ -12,6 +12,9 @@ The archive on /mnt/hdd is written only while `mountpoint -q /mnt/hdd` succeeds
 and only under min(archive_cap_gb, HDD free space - archive_free_margin_gb).
 Loads verify the file SHA-256 and the loaded image id; on any mismatch the file
 is deleted and the image re-pulled, which must match the recorded image id.
+E-022 rule 4: before any pull or load the storage gate must pass (containerd on
+the /mnt/data device, root fs >= 10 GB free, /mnt/data >= 20 GB free); on failure
+nothing is pulled or loaded and StorageError is raised (the caller escalates).
 """
 
 from __future__ import annotations
@@ -29,6 +32,8 @@ import urllib.request
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+
+from ..run import env
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 ARCHIVE_DIR = Path("/mnt/hdd/local-ai-docker-archive")
@@ -50,6 +55,10 @@ class SsdCapError(DockerError):
 
 class ArchiveError(DockerError):
     """The archive is unavailable (not mounted) or would exceed its cap/margin."""
+
+
+class StorageError(DockerError):
+    """E-022 rule 4: the storage gate failed; nothing was pulled or loaded."""
 
 
 def _now() -> str:
@@ -186,6 +195,7 @@ class ImageManager:
         sleep=time.sleep,
         mounted=None,
         disk_free=None,
+        storage_gate=None,
     ):
         self.docker = docker or Docker()
         self.root = root
@@ -198,6 +208,7 @@ class ImageManager:
             lambda: subprocess.run(["mountpoint", "-q", str(MOUNT_POINT)]).returncode == 0
         )
         self._disk_free = disk_free or (lambda: shutil.disk_usage(MOUNT_POINT).free)
+        self._storage_gate = storage_gate or env.storage_gate
 
     # -- state ------------------------------------------------------------
 
@@ -237,6 +248,10 @@ class ImageManager:
                     self.docker.rmi(name)
                     raise DockerError(f"image {name} uncompressed {info['Size']} B > image_max_gb")
                 return self._track(name, info)
+            # E-022 rule 4: everything below is an archive load or a pull.
+            problems = self._storage_gate()
+            if problems:
+                raise StorageError("; ".join(problems))
             index = self.index
             entry = index.get(expected_id) if expected_id else None
             if entry is None:

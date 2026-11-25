@@ -4,6 +4,8 @@
 (10 dev + 60 milestone admitted, or 100 candidates processed) or the end of the
 list, sleeps while a benchmark night or llama-server runs, and prints a
 heartbeat line every 60 seconds. Records are append-only (shared rule 3).
+E-022 rule 3: re-runs append a record marked rerun:"E-022"; the newest record per
+task id decides that task's outcome, and re-runs do not count against the 100 cap.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from ..images import ArchiveError, ImageManager, SsdCapError
-from ..images.manager import default_limits
+from ..images.manager import StorageError, default_limits
 from ..tasks.loader import CANDIDATES_FILE, REPO_ROOT, Task, load_tasks
 from .checks import (
     HUB_CACHE,
@@ -52,6 +54,11 @@ def read_records(path: Path = RECORDS_PATH) -> list[dict]:
         return []
     lines = path.read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
+
+
+def latest_records(records: list[dict]) -> list[dict]:
+    """E-022 rule 3b: the newest record per task id (append-only file order)."""
+    return list({r["task"]: r for r in records}.values())
 
 
 def append_record(record: dict, path: Path = RECORDS_PATH) -> None:
@@ -162,7 +169,7 @@ def run(
     if tasks is None:
         tasks = {t.id: t for t in load_tasks()}
     candidates = json.loads(candidates_path.read_text(encoding="utf-8"))
-    records = read_records(records_path)
+    records = latest_records(read_records(records_path))
     processed = {r["task"] for r in records}
     dev = [r for r in records if r.get("set") == "dev"]
     milestone = [r for r in records if r.get("set") == "milestone"]
@@ -198,6 +205,11 @@ def run(
                 break
             except ArchiveError:
                 stop_reason = "archive-unavailable"
+                break
+            except StorageError:
+                # E-022 rule 4: a gate failure stops the job without a record;
+                # rejecting the task would repeat the ENOSPC selection bias.
+                stop_reason = "storage-gate"
                 break
             except Exception as e:  # image pull failed after retries, container failed, ...
                 checks = {c: {"pass": False, "detail": str(e)} for c in CHECKS}
@@ -260,7 +272,7 @@ def status(
     state_path: Path = STATE_PATH,
     candidates_path: Path = CANDIDATES_FILE,
 ) -> str:
-    records = read_records(records_path)
+    records = latest_records(read_records(records_path))
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     n = len(records)
     dev = sum(1 for r in records if r.get("set") == "dev")
@@ -296,7 +308,7 @@ def verify(
         records_path=records_path, state_path=state_path, candidates_path=candidates_path
     ).startswith("ADMISSION COMPLETE"):
         return 1
-    for r in read_records(records_path):
+    for r in latest_records(read_records(records_path)):
         if r.get("set") in ("dev", "milestone") and (
             r["verdict"] != "admitted"
             or not all(r["checks"].get(c, {}).get("pass") for c in CHECKS)

@@ -1,6 +1,7 @@
 """One attempt under R8, R11, D14 and R17 (T-108 S1): `smallbench run unit`.
 
-Order: E-019 gates (idle link, frozen identity) -> GPU lock -> image through the manager ->
+Order: E-019 gates (idle link, frozen identity) -> E-022 storage gate -> GPU lock ->
+image through the manager ->
 ledger start (cap + O reservation, fsynced) -> fresh server through launch-server.sh with
 the D14 watchdog armed -> /props per-slot 65,536 (else ESCALATE) -> the dsh agent behind the
 T-106 bridge -> agent-time and request caps -> server stop -> ledger end -> fresh-container
@@ -30,6 +31,7 @@ from ..admit.checks import ContainerRunner, ensure_hub, verifier_timeout
 from ..admit.job import read_records
 from ..agents import dsh
 from ..images import DockerError, ImageManager
+from ..images.manager import StorageError
 from ..tasks.loader import load_tasks
 from . import env, record
 from .eval import eval_patch
@@ -272,6 +274,7 @@ class Deps:
     request_poll_s: float = 5.0
     idle_check: object = env.idle_link_check
     env_diffs: object = env.check_env
+    storage_check: object = env.storage_gate
     lock: object = gpu_lock
     timer: object = threading.Timer
     mem_total: object = gpu_mem_total_mib
@@ -339,6 +342,10 @@ def run_unit(
     diffs = deps.env_diffs(deps.baseline)
     if diffs:
         print(f"ESCALATE frozen identity differs (E-019 rule 4): {diffs}")
+        return 3
+    problems = deps.storage_check()
+    if problems:
+        print(f"ESCALATE storage gate (E-022 rule 5): {'; '.join(problems)}")
         return 3
 
     task = load_run_task(task_id, campaign, deps.root)
@@ -461,6 +468,11 @@ def _attempt(
         try:
             info = deps.mgr.ensure(task["image"], task["image_id"])
             st["image_id"] = info.get("image_id", task["image_id"])
+        except StorageError as e:
+            # E-022 rule 4: a gate failure escalates, it is not a retryable image error.
+            raise InfraError(
+                "image-load", f"storage gate (E-022 rule 4): {e}", escalate=True
+            ) from e
         except DockerError as e:
             raise InfraError("image-load", str(e)) from e
 

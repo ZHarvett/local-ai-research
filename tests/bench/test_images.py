@@ -9,7 +9,7 @@ import re
 import pytest
 
 from smallbench.images import ArchiveError, DockerError, ImageManager, SsdCapError
-from smallbench.images.manager import PULL_RETRY_DELAYS_S
+from smallbench.images.manager import PULL_RETRY_DELAYS_S, StorageError
 
 IMG = "swerebench/test:latest"
 ID = "sha256:aaaa"
@@ -90,6 +90,7 @@ def mgr(tmp_path):
         sleep=sleeps.append,
         mounted=lambda: True,
         disk_free=lambda: 500e9,
+        storage_gate=lambda: [],
     )
     m.sleeps = sleeps
     return m
@@ -304,3 +305,40 @@ def test_index_persisted_as_json(mgr):
     data = json.loads(mgr.index_path.read_text())
     assert data[ID]["registry_digest"] == DIGEST
     assert data[ID]["name"] == IMG
+
+
+# -- E-022 rule 4: the storage gate before every pull and load --------------
+
+
+def test_storage_gate_blocks_pull(mgr):
+    mgr._storage_gate = lambda: ["root fs free 1.0 GB < 10 GB"]
+    with pytest.raises(StorageError, match="root fs"):
+        mgr.ensure(IMG)
+    assert mgr.docker.pulled == []
+    assert mgr.docker.loaded == []
+
+
+def test_storage_gate_blocks_archive_load(mgr):
+    _archived(mgr)  # archived with the passing gate
+    mgr._storage_gate = lambda: ["/mnt/data free 5.0 GB < 20 GB"]
+    with pytest.raises(StorageError, match="/mnt/data"):
+        mgr.ensure(IMG, expected_id=ID)
+    assert mgr.docker.loaded == []
+    assert mgr.docker.pulled == []
+
+
+def test_storage_gate_blocks_repull_after_corrupt_archive(mgr):
+    _archived(mgr)
+    (mgr.archive_dir / f"{ID}.tar.zst").write_bytes(b"corrupted")
+    mgr._storage_gate = lambda: ["containerd store not on the /mnt/data device"]
+    with pytest.raises(StorageError, match="containerd"):
+        mgr.ensure(IMG, expected_id=ID)
+    assert mgr.docker.pulled == []  # the delete-and-repull path is gated too
+
+
+def test_local_image_hit_does_not_need_the_gate(mgr):
+    mgr.ensure(IMG)  # pulled with the passing gate
+    mgr._storage_gate = lambda: ["root fs free 1.0 GB < 10 GB"]
+    entry = mgr.ensure(IMG)  # local hit: no pull or load happens (rule 4 wording)
+    assert entry["image_id"] == ID
+    assert len(mgr.docker.pulled) == 1

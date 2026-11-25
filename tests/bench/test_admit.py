@@ -17,6 +17,7 @@ from smallbench.admit.checks import (
     eval_run,
 )
 from smallbench.images import ImageManager, SsdCapError
+from smallbench.images.manager import StorageError
 from smallbench.tasks.loader import Task
 
 STATUS_RE = (
@@ -498,6 +499,95 @@ def test_records_append_only(tmp_path):
     job.append_record({"task": "a"}, p)
     job.append_record({"task": "b"}, p)
     assert [json.loads(line)["task"] for line in p.read_text().splitlines()] == ["a", "b"]
+
+
+# -- E-022 rule 3: newest-record-per-task accounting -------------------------
+
+
+def mk_record(task_id, verdict, set_=None, repo="owner/repo", **kw):
+    r = {
+        "time": "t",
+        "task": task_id,
+        "repository": repo,
+        "verdict": verdict,
+        "set": set_,
+        "checks": {c: {"pass": verdict == "admitted"} for c in "abcdefg"},
+        "licence": "MIT",
+        "minutes": 1.0,
+    }
+    r.update(kw)
+    return r
+
+
+def test_latest_records_newest_wins():
+    old = mk_record("a", "rejected", reason="error: no space left on device")
+    new = mk_record("a", "admitted", "milestone", rerun="E-022")
+    assert job.latest_records([old, new]) == [new]
+    assert job.latest_records([]) == []
+
+
+def test_status_and_verify_count_newest_per_task(tmp_path, monkeypatch):
+    monkeypatch.setattr(job, "DEV_TARGET", 1)
+    monkeypatch.setattr(job, "MILESTONE_TARGET", 1)
+    records = tmp_path / "r.jsonl"
+    job.append_record(mk_record("a", "rejected", reason="error: no space left on device"), records)
+    job.append_record(mk_record("b", "admitted", "dev"), records)
+    job.append_record(mk_record("a", "admitted", "milestone", rerun="E-022"), records)
+    state, cands = tmp_path / "s.json", tmp_path / "c.json"
+    cands.write_text(json.dumps([{"id": "a"}, {"id": "b"}]))
+    line = job.status(records_path=records, state_path=state, candidates_path=cands)
+    assert "COMPLETE" in line
+    assert "processed=2 admitted=2 dev=1 milestone=1 rejected=0" in line
+    assert job.verify(records_path=records, state_path=state, candidates_path=cands) == 0
+    assert len(job.read_records(records)) == 3  # append-only: the original rows stay
+
+
+def test_rerun_rows_do_not_count_against_processed_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr(job, "PROCESSED_CAP", 2)
+    tasks = [mk_task(i, repo=f"owner/repo{i}") for i in range(3)]
+    _, records, state, cands = run_job(tmp_path, tasks)
+    line = job.status(records_path=records, state_path=state, candidates_path=cands)
+    assert "processed=2" in line and "reason=processed-cap" in line
+    first = job.read_records(records)[0]
+    job.append_record(
+        {
+            **first,
+            "verdict": "rejected",
+            "set": None,
+            "rerun": "E-022",
+            "checks": {c: {"pass": False} for c in "abcdefg"},
+        },
+        records,
+    )
+    line = job.status(records_path=records, state_path=state, candidates_path=cands)
+    assert "processed=2" in line and "COMPLETE" in line  # the re-run row adds no slot
+    assert job.verify(records_path=records, state_path=state, candidates_path=cands) == 0
+
+
+def test_verify_fails_on_newest_bad_set_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(job, "DEV_TARGET", 1)
+    monkeypatch.setattr(job, "MILESTONE_TARGET", 1)
+    records = tmp_path / "r.jsonl"
+    job.append_record(mk_record("a", "rejected"), records)
+    job.append_record(mk_record("b", "admitted", "dev"), records)
+    bad = mk_record("a", "admitted", "milestone", rerun="E-022")
+    bad["checks"]["a"]["pass"] = False
+    job.append_record(bad, records)
+    state, cands = tmp_path / "s.json", tmp_path / "c.json"
+    cands.write_text(json.dumps([{"id": "a"}, {"id": "b"}]))
+    assert job.verify(records_path=records, state_path=state, candidates_path=cands) == 1
+
+
+def test_storage_gate_stops_job_without_record(tmp_path):
+    class GateMgr(FakeMgr):
+        def ensure(self, name, expected_id=None):
+            raise StorageError("root fs free 1.0 GB < 10 GB")
+
+    reason, records, state, cands = run_job(tmp_path, [mk_task(0)], mgr=GateMgr())
+    assert reason == "storage-gate"
+    assert job.read_records(records) == []  # no rejection recorded for a storage failure
+    line = job.status(records_path=records, state_path=state, candidates_path=cands)
+    assert "STOPPED" in line and "reason=storage-gate" in line
 
 
 # -- real docker (excluded in CI) --------------------------------------------

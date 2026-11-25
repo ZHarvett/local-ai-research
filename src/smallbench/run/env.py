@@ -5,14 +5,18 @@ llama-server loads and its SHA-256, the llama-server, model, dsh lockfile, insta
 tree, Node runtime and bench-commands.env SHA-256s. E-019 rule 3: the idle link check
 (gen.max, width.max) must read "4, 8" before any server starts. E-019 rule 4: kernel,
 driver and CUDA runtime are frozen; a session whose snapshot differs does not start.
+E-022 rule 4: the storage gate (containerd on the /mnt/data device, root fs >= 10 GB
+free, /mnt/data >= 20 GB free) runs before every image pull/load and GPU pre-flight.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
 import re
+import shutil
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -26,6 +30,10 @@ IDLE_LINK_QUERY = [
     "--query-gpu=pcie.link.gen.max,pcie.link.width.max",
     "--format=csv,noheader",
 ]
+CONTAINERD_ROOT = Path("/var/lib/containerd")
+DATA_ROOT = Path("/mnt/data")
+ROOT_MIN_FREE_GB = 10
+DATA_MIN_FREE_GB = 20
 
 
 def _run(cmd: list[str]) -> str:
@@ -68,6 +76,28 @@ def idle_link_check() -> tuple[bool, str]:
     """E-019 rule 3: the negotiated maximum must be Gen4 x8 before any GPU time is logged."""
     value = _run(IDLE_LINK_QUERY)
     return value == "4, 8", value
+
+
+def storage_gate(*, stat=os.stat, disk_free=None) -> list[str]:
+    """E-022 rule 4: containerd's store shares /mnt/data's device (rule 1a bind mount),
+    the root fs has >= 10 GB free and /mnt/data >= 20 GB free. Empty list = pass;
+    probes are injectable for tests."""
+    free = disk_free or (lambda p: shutil.disk_usage(p).free)
+    problems = []
+    try:
+        if stat(CONTAINERD_ROOT).st_dev != stat(DATA_ROOT).st_dev:
+            problems.append("containerd store not on the /mnt/data device (E-022 rule 1a)")
+    except OSError as e:
+        problems.append(f"containerd device check: {e}")
+    for path, min_gb in ((Path("/"), ROOT_MIN_FREE_GB), (DATA_ROOT, DATA_MIN_FREE_GB)):
+        try:
+            got = free(path)
+        except OSError as e:
+            problems.append(f"{path} free-space check: {e}")
+            continue
+        if got < min_gb * 1e9:
+            problems.append(f"{path} free {got / 1e9:.1f} GB < {min_gb} GB")
+    return problems
 
 
 def current_identity() -> dict:

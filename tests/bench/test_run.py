@@ -12,11 +12,12 @@ import json
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from smallbench.images.manager import DockerError
-from smallbench.run import record, unit
+from smallbench.images.manager import DockerError, StorageError
+from smallbench.run import env, record, unit
 from smallbench.run.harbor import AgentResult
 from smallbench.run.unit import (
     Deps,
@@ -260,6 +261,7 @@ def mk_deps(root, **kw):
         request_poll_s=0.01,
         idle_check=kw.pop("idle_check", None) or (lambda: (True, "4, 8")),
         env_diffs=kw.pop("env_diffs", None) or (lambda b: []),
+        storage_check=kw.pop("storage_check", None) or (lambda: []),
         lock=kw.pop("lock", None) or (lambda root: contextlib.nullcontext("123")),
         mem_total=lambda: 16384.0,
         commit=lambda root: "c" * 40,
@@ -438,6 +440,35 @@ def test_idle_link_gate_stops_before_any_gpu_time(bench_root):
 def test_frozen_identity_gate_stops_before_any_gpu_time(bench_root):
     deps = mk_deps(bench_root, env_diffs=lambda b: ["kernel: differs"])
     assert run(deps) == 3
+    assert ledger_rows(deps) == [] and deps.server.launches == []
+
+
+def test_storage_gate_stops_before_any_gpu_time(bench_root):
+    deps = mk_deps(bench_root, storage_check=lambda: ["root fs free 1.0 GB < 10 GB"])
+    assert run(deps) == 3
+    assert ledger_rows(deps) == [] and deps.server.launches == []
+    assert deps.mgr.calls == []  # stopped before the image step
+    assert not (deps.runs_dir / "smoke").exists()
+
+
+def test_storage_gate_runs_after_the_idle_link_check(bench_root, capsys):
+    deps = mk_deps(
+        bench_root,
+        idle_check=lambda: (False, "3, 8"),
+        storage_check=lambda: ["root fs free 1.0 GB < 10 GB"],
+    )
+    assert run(deps) == 3
+    out = capsys.readouterr().out
+    assert "idle link" in out and "storage gate" not in out
+
+
+def test_manager_storage_error_escalates(bench_root):
+    deps = mk_deps(bench_root, mgr=FakeMgr(error=StorageError("root fs free 1.0 GB < 10 GB")))
+    assert run(deps) == 3
+    rec = the_record(deps)
+    assert rec["outcome"] == "infrastructure-error" and rec["infra_kind"] == "image-load"
+    assert rec["escalate"] is True and "storage gate" in rec["infra_detail"]
+    assert record.check_record(rec) == []
     assert ledger_rows(deps) == [] and deps.server.launches == []
 
 
@@ -652,3 +683,50 @@ def test_wait_trial_dir_picks_the_trial_subdir_not_a_sibling(tmp_path):
     (job / "probe-task__AbC123").mkdir()
     t = harbor.HarborTrial(tmp_path)
     assert t._wait_trial_dir(job).name == "probe-task__AbC123"
+
+
+# ------------------------------------------------- E-022 storage gate (env)
+
+
+def gate_problems(dev=61, root_free=10e9, data_free=20e9):
+    devs = {env.CONTAINERD_ROOT: dev, env.DATA_ROOT: 61}
+    free = {Path("/"): root_free, env.DATA_ROOT: data_free}
+    return env.storage_gate(
+        stat=lambda p: SimpleNamespace(st_dev=devs[p]), disk_free=free.__getitem__
+    )
+
+
+def test_storage_gate_passes_at_the_thresholds():
+    assert gate_problems() == []  # exactly 10 GB root / 20 GB data free passes
+
+
+def test_storage_gate_device_mismatch():
+    problems = gate_problems(dev=7)
+    assert len(problems) == 1 and "containerd" in problems[0]
+
+
+def test_storage_gate_missing_containerd_dir():
+    def stat(p):
+        if p == env.CONTAINERD_ROOT:
+            raise FileNotFoundError(2, "No such file or directory", str(p))
+        return SimpleNamespace(st_dev=61)
+
+    problems = env.storage_gate(stat=stat, disk_free=lambda p: 100e9)
+    assert len(problems) == 1 and "containerd device check" in problems[0]
+
+
+def test_storage_gate_free_space_failures():
+    problems = gate_problems(root_free=9.9e9, data_free=19.9e9)
+    assert len(problems) == 2
+    assert any(p.startswith("/ free") for p in problems)
+    assert any(p.startswith("/mnt/data free") for p in problems)
+
+
+def test_storage_gate_unreadable_mount():
+    def free(p):
+        if p == env.DATA_ROOT:
+            raise FileNotFoundError(2, "No such file or directory", str(p))
+        return 100e9
+
+    problems = env.storage_gate(stat=lambda p: SimpleNamespace(st_dev=61), disk_free=free)
+    assert len(problems) == 1 and "free-space check" in problems[0]
