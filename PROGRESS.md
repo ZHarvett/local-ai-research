@@ -22,7 +22,7 @@ files; change them through the scripts only.
 | T-110 | Statistics, pilot analysis, reports and criteria | accepted (judgement) | 2 | post |
 | T-111 | Campaign and the night script | accepted (judgement) | 1 | post |
 | T-112 | Start the admission job | done | 1 | none |
-| T-113 | Admission result and the campaign plan | blocked-decision | 1 | none |
+| T-113 | Admission result and the campaign plan | in-progress | 1 | none |
 | T-114 | Pilot nights and the scope decision | todo | 1 | post |
 | T-115 | Measured nights, report and criteria | todo | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
@@ -36,7 +36,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-022** (assumption-mismatch, task T-113) — open
+_(none)_
 
 ## Review queue
 
@@ -50,8 +50,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-24T16:11:17Z ready T-113 — dependencies satisfied
-- 2026-11-24T22:10:58Z claimed T-113 — lane 1, pid 420728
 - 2026-11-24T22:10:58Z started T-113 — lane 1
 - 2026-11-24T22:11:23Z step-done T-113 — S1
 - 2026-11-24T22:17:07Z escalated T-113 — E-022 (assumption-mismatch)
+- 2026-11-25T08:48:57Z unblocked T-113 — restored to in-progress
+- 2026-11-25T08:48:57Z note T-113 — decision E-022 recorded

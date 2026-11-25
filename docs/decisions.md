@@ -1496,3 +1496,34 @@ Chosen option: Reading (b) — the projection covers the full admitted milestone
 Reason: Decided by driver under Zack's explicit standing authorization in the 2026-11-24 chat ("just go ... only stop if there is something truly blocking"), NOT under rule 9 (which reserves how D10-D20 are read to the planning chat). Reading (b) is the only reading under which D13's explicit soft-target question and R16's approval mechanism have any effect: reading (a) makes "for every option whose projected total exceeds the 45-hour soft target ... ask whether the soft target may be exceeded" dead text that can never fire, because N_c is defined by floor((45 - ledger hours) / block hours) so its total is always <= 45. Recovering the only coherent intent is not a methodological trade-off. No measurement data, cap, N, budget or criterion changes; the code already emits both totals clearly labelled; reversible one-line change. Flagged for planning-chat overrule.
 Scope: T-110 S3's projected-total field and soft-target trigger in src/smallbench/pilot.py, and the S5 statistics doc's description of it. D13's other formulas (block hours, N_c, the assumed-variance illustration at N_c, the recommendation rule, the flag, the blinding) are unchanged.
 Rule: Resume T-110. Set projected total = ledger hours + (admitted milestone tasks - completed pilot blocks) x block hours; the soft-target question fires when that total > 45; report N_c unchanged as the affordable count. Keep exactly this reading as "the projected total GPU hours" and drop or relabel the other total. Finalize S3, build S4 (report.py / criteria.py) and the rest of S5, run acceptance, mark done, commit, and append the progress-log entry.
+
+---
+
+## DECISION E-022 (2026-11-25T08:48:57Z)
+
+DECISION E-022
+
+Chosen option: B, narrowed. Zack fixes storage first: containerd's store moves to /mnt/data/containerd with a persistent bind mount on /var/lib/containerd. The session then re-processes only the candidates whose rejection was caused by storage: the 12 ENOSPC image-pull failures, plus any other rejected candidate whose admission logs show a storage error. These count as infrastructure re-runs. Every other rejection stands, including all 6 R15 f size-cap rejections and the R15 check failures with no storage evidence.
+
+Reason: The 12 were never validated. Their pulls failed because the wrong disk was full, and R17's retries ran against that same full disk, so they tested nothing. Leaving them rejected would quietly remove tasks for an infrastructure reason, and it would remove the largest images (34.1 GB compressed between the 12) and their repositories most of all. That is a selection bias, which R17's infrastructure rule exists to prevent. Each task's container writable layer was on the same full filesystem, so a check a, b, d or g failure while the disk was full could also have been caused by storage. Only candidates with storage evidence in their logs are re-run, never every rejection: re-running genuine failures would give flaky tasks a second chance to be admitted. The cost is about 34 GB of pulls and a few hours of CPU validation, with no GPU time. A is rejected because it keeps that bias. Widening the pool or the 100 cap (C) is not needed and is not allowed under E-018 rule 6.
+
+Scope: T-113 and the admission records it covers. Rules 4 and 5 apply to every task that pulls or loads images or uses the GPU, until v0.2.0 is released.
+
+Rule:
+1. Storage fix and its check. Zack runs fix-containerd-storage.sh and pastes its REPORT to the planning chat. Before S2, the resumed session confirms all of the following and records them in the T-113 admission-result document:
+   (a) `stat -c %d /var/lib/containerd` equals `stat -c %d /mnt/data`;
+   (b) the root filesystem has at least 20 GB free;
+   (c) `docker image ls` lists the same images as before the move;
+   (d) `admit verify` still exits 0;
+   (e) one archived image round-trips: deleted from the cache, loaded from the HDD archive, and run with the nop check.
+   If any of these fails, nothing else runs and a new escalation is opened.
+2. Which candidates are re-processed: the 12 named ENOSPC candidates, plus any rejected candidate (except the 6 R15 f size-cap rejections) whose stored admission logs or records contain "No space left on device", "ENOSPC" or "Errno 28". Before re-processing, the session lists the matched ids and the matching log line for each in the admission-result document. No other candidate is re-processed.
+3. Accounting:
+   (a) The re-runs do not count against D12's 100-processed cap, because the candidates are already within the first 100.
+   (b) records.jsonl stays append-only. Each re-run appends a new record marked `rerun: "E-022"`, and the newest record for a task id decides that task's outcome. The original records are kept.
+   (c) Dev stays exactly as admitted (10). A re-run candidate that passes R15 goes to milestone, if its repository is still under the 3-per-repository cap counting tasks already admitted. It never displaces an admitted task.
+   (d) R17's single automatic re-run applies within each re-run, as usual.
+   (e) If the code for re-processing is outside T-113's files_write, the session adds it as a new task, through PLAN-ADDED.md and `wf.sh add-task`, with this decision as its authority. It changes nothing else.
+4. Reading of D16 from now on: "Docker's data root" means both Docker's root (/mnt/data/docker) and containerd's root (/var/lib/containerd, bind-mounted from /mnt/data/containerd). The 40 GB cap measured by `docker system df` is unchanged. In addition, before every image pull or load the image manager checks that rule 1(a) still holds and that the root filesystem has at least 10 GB free and /mnt/data at least 20 GB free. If any check fails, it does not pull or load, and sets ESCALATE.
+5. Every GPU session's pre-flight (after the E-019 idle link check) runs the rule 4 checks too. A failure stops the session before GPU time is logged.
+6. The completion report states in one sentence that 12 admission pulls (plus any found under rule 2) failed because the disk was full, and how many were re-processed and admitted. The S2 table shows the first-pass counts and the after-re-run counts side by side.
