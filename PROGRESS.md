@@ -23,7 +23,7 @@ files; change them through the scripts only.
 | T-111 | Campaign and the night script | accepted (judgement) | 1 | post |
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
-| T-114 | Pilot nights and the scope decision | ready | 1 | post |
+| T-114 | Pilot nights and the scope decision | awaiting-gate | 1 | post |
 | T-115 | Measured nights, report and criteria | todo | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
@@ -33,7 +33,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-114** Pilot nights and the scope decision
+_(none)_
 
 ## Escalation queue
 
@@ -47,12 +47,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 575874 | - | - |
 
 ## Last events
 
-- 2026-11-25T10:37:06Z step-done T-120 — S4
-- 2026-11-25T10:38:36Z done T-120 — accept run at 2026-11-25T10:37:11Z
-- 2026-11-25T10:59:32Z review-opened T-120 — cycle 1
 - 2026-11-25T10:59:32Z review-verdict T-120 — accepted (cycle 1, 3 findings)
 - 2026-11-25T11:00:46Z review-verdict T-120 — accepted (cycle 1, 3 findings)
+- 2026-11-25T11:07:38Z claimed T-114 — lane 1, pid 575874
+- 2026-11-25T11:07:38Z started T-114 — lane 1
+- 2026-11-25T11:10:12Z gate-wait T-114 — Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.
