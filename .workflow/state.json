@@ -1,5 +1,5 @@
 {
-  "checksum": "1147fecead6c700d7bac30f050746a9f767a6036043f0c737fbe42ec2497e450",
+  "checksum": "706fbbf412da45eaf5ff427bd17a77dbc05345d13c25d4890aed3f420bafec82",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4945,6 +4945,55 @@
       "seq": 683,
       "task": "T-120",
       "ts": "2026-11-25T10:12:19Z"
+    },
+    {
+      "detail": "lane 1, pid 493858",
+      "event": "claimed",
+      "seq": 684,
+      "task": "T-120",
+      "ts": "2026-11-25T10:14:41Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 685,
+      "task": "T-120",
+      "ts": "2026-11-25T10:14:41Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 686,
+      "task": "T-120",
+      "ts": "2026-11-25T10:26:13Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 687,
+      "task": "T-120",
+      "ts": "2026-11-25T10:26:33Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 688,
+      "task": "T-120",
+      "ts": "2026-11-25T10:27:02Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 689,
+      "task": "T-120",
+      "ts": "2026-11-25T10:37:06Z"
+    },
+    {
+      "detail": "accept run at 2026-11-25T10:37:11Z",
+      "event": "done",
+      "seq": 690,
+      "task": "T-120",
+      "ts": "2026-11-25T10:38:36Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5635,6 +5684,7 @@
     "T-120": {
       "added_reason": "E-022 rules 3b/4/5: permanent storage gates + re-run-aware accounting, code outside T-113 files_write",
       "card_sha256": "bce9853cd33843ee985a11536d3260209ff3f58087ac4b02994bba7581235c6d",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-113"
       ],
@@ -5652,7 +5702,13 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "E-022 storage gates and re-run-aware admission accounting"
     }
   },

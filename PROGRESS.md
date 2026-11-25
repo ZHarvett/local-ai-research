@@ -29,12 +29,11 @@ files; change them through the scripts only.
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
-| T-120 | E-022 storage gates and re-run-aware admission accounting | ready | 1 | post |
+| T-120 | E-022 storage gates and re-run-aware admission accounting | done | 1 | post |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-114** Pilot nights and the scope decision
-- lane 1: **T-120** E-022 storage gates and re-run-aware admission accounting
 
 ## Escalation queue
 
@@ -52,8 +51,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-25T10:10:04Z step-done T-113 — S2
-- 2026-11-25T10:10:34Z step-done T-113 — S3
-- 2026-11-25T10:12:19Z done T-113 — accept run at 2026-11-25T10:12:14Z
-- 2026-11-25T10:12:19Z ready T-114 — dependencies satisfied
-- 2026-11-25T10:12:19Z ready T-120 — dependencies satisfied
+- 2026-11-25T10:26:13Z step-done T-120 — S1
+- 2026-11-25T10:26:33Z step-done T-120 — S2
+- 2026-11-25T10:27:02Z step-done T-120 — S3
+- 2026-11-25T10:37:06Z step-done T-120 — S4
+- 2026-11-25T10:38:36Z done T-120 — accept run at 2026-11-25T10:37:11Z

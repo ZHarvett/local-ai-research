@@ -1,0 +1,55 @@
+[
+  {
+    "task": "T-120",
+    "started_utc": "2026-11-25T10:37:11Z",
+    "git_commit": "ae88d621b8c69839d3a2536ca99af214225625b3",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest tests/bench/test_images.py tests/bench/test_run.py tests/bench/test_admit.py -m \"not gpu\" -q",
+        "exit_code": 0,
+        "output_sha256": "a9c3d8e2f3541592816452f92f050c92ed5099e1cc4237b7cd19b47c072ac5df",
+        "output_bytes": 179,
+        "elapsed_s": 10.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench admit verify",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run ruff check src/smallbench/images/manager.py src/smallbench/run/env.py src/smallbench/run/unit.py src/smallbench/admit/job.py",
+        "exit_code": 0,
+        "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "output_bytes": 19,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "tests/bench/test_images.py": {
+        "exists": true,
+        "sha256": "880dff4e64bc45c04d53ca2eadf537470be94350e6b5b3f1bf7a89a06aaf7a39",
+        "bytes": 11409
+      },
+      "tests/bench/test_run.py": {
+        "exists": true,
+        "sha256": "f4d44c9444f08003ed7d669a4a7a421bdb09b17ff839fe5dd8c06b252f104672",
+        "bytes": 27585
+      },
+      "tests/bench/test_admit.py": {
+        "exists": true,
+        "sha256": "c2ee6ddd1aaa33f15fddc6278248eda660e5f16796fcca6e8062830faf090edf",
+        "bytes": 22468
+      }
+    },
+    "finished_utc": "2026-11-25T10:37:21Z",
+    "failures": 0
+  }
+]
