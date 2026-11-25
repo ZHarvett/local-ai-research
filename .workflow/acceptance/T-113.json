@@ -1,0 +1,73 @@
+[
+  {
+    "task": "T-113",
+    "started_utc": "2026-11-25T10:12:14Z",
+    "git_commit": "5fd32b19fbf96a0c20493140f4903558773525ea",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench admit verify",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench sets verify data/bench/sets/dev.json data/bench/sets/milestone.json data/bench/sets/reserved.json",
+        "exit_code": 0,
+        "output_sha256": "eaff4c4b09006bb4b283c8955a7266dc6f8f3f11e091dfcebe7999737c35e440",
+        "output_bytes": 8,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench campaign status milestone | grep -qE '^CAMPAIGN milestone NOT-STARTED tasks=0/8 '",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "for t in T-102 T-110 T-113; do grep -q \"$t\" docs/progress-log.md || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/bench/admission-result.md",
+        "exit_code": 0,
+        "output_sha256": "da3ebac5e9261621b9f499ea3123d625f8234ae2e4611c2f5da20ec541e593d4",
+        "output_bytes": 79,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/admission-result.md": {
+        "exists": true,
+        "sha256": "cbaf15d2f5ba623715a9f8fec41e87cd1130c17c05888f7e8cf8bdd8a9375338",
+        "bytes": 11511
+      },
+      "data/bench/sets/milestone.json": {
+        "exists": true,
+        "sha256": "a8e04e6a690020c7d2dc9faff5f598254d0f15d6e15cf2c87e1f06823c6b3b71",
+        "bytes": 10938
+      },
+      "data/bench/runs/milestone/plan.json": {
+        "exists": true,
+        "sha256": "7f827d4b0fa762de093246c8e26d13f46b980dd281e32568c79820ced6a9f603",
+        "bytes": 22940
+      }
+    },
+    "finished_utc": "2026-11-25T10:12:15Z",
+    "failures": 0
+  }
+]

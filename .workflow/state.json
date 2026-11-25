@@ -1,5 +1,5 @@
 {
-  "checksum": "3e106ab016a259232893efd2317cb5542ff13c0d8310a68dc35f0a15667f94f3",
+  "checksum": "1147fecead6c700d7bac30f050746a9f767a6036043f0c737fbe42ec2497e450",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -4896,6 +4896,55 @@
       "seq": 676,
       "task": "T-113",
       "ts": "2026-11-25T08:48:57Z"
+    },
+    {
+      "detail": "from S2",
+      "event": "resumed",
+      "seq": 677,
+      "task": "T-113",
+      "ts": "2026-11-25T08:50:02Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-022 rules 3b/4/5: permanent storage gates + re-run-aware accounting, code outside T-113 files_write",
+      "event": "task-added",
+      "seq": 678,
+      "task": "T-120",
+      "ts": "2026-11-25T09:01:11Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 679,
+      "task": "T-113",
+      "ts": "2026-11-25T10:10:04Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 680,
+      "task": "T-113",
+      "ts": "2026-11-25T10:10:34Z"
+    },
+    {
+      "detail": "accept run at 2026-11-25T10:12:14Z",
+      "event": "done",
+      "seq": 681,
+      "task": "T-113",
+      "ts": "2026-11-25T10:12:19Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 682,
+      "task": "T-114",
+      "ts": "2026-11-25T10:12:19Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 683,
+      "task": "T-120",
+      "ts": "2026-11-25T10:12:19Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5449,9 +5498,11 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "in-progress",
+      "status": "done",
       "steps_done": [
-        "S1"
+        "S1",
+        "S2",
+        "S3"
       ],
       "title": "Admission result and the campaign plan"
     },
@@ -5474,7 +5525,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Pilot nights and the scope decision"
     },
     "T-115": {
@@ -5580,6 +5631,29 @@
       "source": "plan",
       "status": "todo",
       "title": "Release v0.2.0"
+    },
+    "T-120": {
+      "added_reason": "E-022 rules 3b/4/5: permanent storage gates + re-run-aware accounting, code outside T-113 files_write",
+      "card_sha256": "bce9853cd33843ee985a11536d3260209ff3f58087ac4b02994bba7581235c6d",
+      "depends_on": [
+        "T-113"
+      ],
+      "files_write": [
+        "src/smallbench/images/manager.py",
+        "src/smallbench/run/env.py",
+        "src/smallbench/run/unit.py",
+        "src/smallbench/admit/job.py",
+        "tests/bench/test_images.py",
+        "tests/bench/test_run.py",
+        "tests/bench/test_admit.py"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "E-022 storage gates and re-run-aware admission accounting"
     }
   },
   "title": "Step 0, remaining work: Stage 4, release v0.1.0, completion report",

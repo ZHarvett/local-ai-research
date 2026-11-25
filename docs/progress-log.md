@@ -932,3 +932,42 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **Acceptance:** run 1 (2026-11-24, .workflow/acceptance/T-111.json), **0 failures**: A1 40 passed, A2 shellcheck exit 0, A3 status grep count 1, A4 ruff check + format --check exit 0. A5 (manual judgement) verified against the code and tests: the night script refuses on each listed condition in order (test_preflight_check_order); R12's 50 W or P0/P1 counting (parse_link_sample), single-ramp exception (link_violations) and 20-sample minimum; R13's full baseline compare with ESCALATE; R14's frozen-path uncommitted/committed checks with data/docs allowed and the first-night commit recorded; R16's attempt-level hard-cap and deadline checks, the strict 15-hour pilot limit and the 50-hour (or approved + 5) projection; the sampler starts and is seen running before the campaign; blocks never split across nights and the campaign is resumable (test_whole_blocks_only_and_deadline, test_resume_skips_finished_units, test_complete_block_is_not_split_across_nights).
 - executor model: Qwen4 Max Preview
 - **Open issues for the step lead:** none blocking. T-111 builds and tests the campaign; it starts no night. T-113 (admission result and the campaign plan) writes data/bench/sets/milestone.json, which `campaign plan milestone` reads; until then plan refuses with a clear message. The next lane-1 card after T-112's job finishes is T-113.
+
+## 2026-11-24 — T-102: Workflow-kit fixes — resume-in-progress, bookkeeping commits, amend keeps done cards, open-escalations, machine-lock/gate fixes; all acceptance PASS
+
+<!-- sources: docs/recon/T-102-kit-fixes.md, tests/test_wf_step1_fixes.py, .workflow/acceptance/T-102.json -->
+
+- **Status:** accepted (lane 2, light, review: post), commit `2646f45` (S7), acceptance record `fcc1732`. Lane-2 task: per shared rule 6 it did not touch the progress log; T-113 appends this entry. No sudo, no system change, no GPU use — kit tooling only.
+- **S1–S7:** recon with file:line evidence and failing tests for problems 1–8; bookkeeping-only dirty trees committed and the last review cycle finishes; wf-loop.sh --resume-in-progress for orphaned redo-safe tasks; wf.sh plan-import --amend keeps done/accepted cards (plan-changed-kept) with a --reset T-NNN flag and title/plan_file update; wf.sh open-escalations (state + lane mirrors, read-only); a dead machine lock counts free, gate-wait releases it, gates are lane-local; the fixes mirrored into workflow-kit/ and documented in docs/recon/T-102-kit-fixes.md.
+- **Acceptance:** run 2 (2026-11-24, .workflow/acceptance/T-102.json), **0 failures**: A1 kit pytest exit 0, A2 full CI exit 0, A3 shellcheck + ruff exit 0, A4 workflow-kit mirror parity exit 0, A5 open-escalations exit 0, A6 resume-in-progress / plan-changed-kept / recon present exit 0; A7 judgement (fixes 1–5 each with a test that failed before the fix; only files_write changed; the live .workflow/ state untouched).
+- executor model: Qwen4 Max Preview
+- **Open issues for the step lead:** none blocking; per-fix detail and any deferrals are recorded in docs/recon/T-102-kit-fixes.md.
+
+## 2026-11-24 — T-110: Statistics, sets, blinded pilot, report and criteria — R9/R18/D13 implemented word for word with known-answer tests; E-021 reading (b); all acceptance PASS
+
+<!-- sources: docs/bench/statistics.md, tests/bench/test_stats.py, tests/bench/test_pilot.py, .workflow/acceptance/T-110.json -->
+
+- **Status:** accepted (lane 2, light, review: post), commit `84fdf74` (S5), acceptance record `e10a1f7`. Lane-2 task: per shared rule 6 it did not touch the progress log; T-113 appends this entry. No sudo, no system change, no GPU use — built and tested with fake data.
+- **S1:** R9 statistics and R18 re-scoring (src/smallbench/stats.py) with known-answer tests that recover planted variance components; the percentile bootstrap (10,000 resamples, seed 20261116) and the achieved/projected variance decomposition.
+- **S2:** D12 set manifests (src/smallbench/sets.py): sets write / sets verify, newest record per task, dev/milestone/reserved, repository limits and candidate order.
+- **S3:** blinded D13 pilot analysis (src/smallbench/pilot.py); E-021 decided reading (b): the projected total covers the full admitted milestone set, the soft-target question keys to it, N_c unchanged as the affordable count.
+- **S4:** R9/R10 campaign report render (report.py) and B1–B6 criteria checks (criteria.py), 22 tests; only Δ and the time ratio labelled results.
+- **S5:** docs/bench/statistics.md (R9/R18/D13 formulas, resampling rationale, E-021 projected total, assumed-variance illustration).
+- **Acceptance:** run 3 (2026-11-24, .workflow/acceptance/T-110.json), **0 failures**: A1 pytest stats/sets/pilot/report exit 0, A2 ruff check + format exit 0, A3 criteria B4 + pilot analyze help exit 0, A4 src/smallpc untouched exit 0; A5 judgement (formulas word for word, R18 exact, D13 projection/recommendation/blinding word for word).
+- executor model: Qwen4 Max Preview
+- **Open issues for the step lead:** none blocking. T-110 builds the analysis; T-113 writes the sets it reads and T-114 runs the pilot.
+
+## 2026-11-25 — T-113: Admission result and the campaign plan — E-022 storage fix verified, 12 ENOSPC candidates re-processed (+7 milestone), sets and plan written; all acceptance PASS
+
+<!-- sources: docs/bench/admission-result.md, data/bench/admission/records.jsonl, data/bench/images/index.json, data/bench/sets/milestone.json, data/bench/runs/milestone/plan.json, data/logs/jobs/t113-rerun-e022-20261125T090301Z/status.json, .workflow/acceptance/T-113.json -->
+
+- **Status:** done (lane 1, light, review: none), commit `5fd32b1`. No sudo and no system change (Zack performed the containerd storage fix himself); no GPU use and no ledger line — admission re-processing is container CPU work. Downloads are the D19-approved image pulls.
+- **E-022 rule 1:** verified the storage fix before S2 — (a) device id 61 == 61, (b) root fs 38.28 GB free, (c) 24 images / 39.54 GB unchanged from the pre-move snapshot, (d) admit verify exit 0, (e) django-environ-592 archive round-trip + nop dsh probe 0.2.1-rc.5. All PASS (docs/bench/admission-result.md).
+- **E-022 rule 2:** re-processed exactly the 12 named ENOSPC candidates; scanned the 25 genuine failures' evidence logs and the job log — no further storage evidence; the 6 R15 f size-cap rejections excluded.
+- **Re-runs:** detached job t113-rerun-e022-20261125T090301Z (2026-11-25T09:03:01Z to 2026-11-25T10:06:33Z, exit 0), using the existing admit_one/append_record/ImageManager with the rule-4 gate enforced before every pull/load and R17's single retry. 12 append-only records marked rerun:'E-022'; 7 admitted to milestone (copier-2646, sqlglot-7187, lsdb-1349, anyio-1134, loguru-1425, keras-22138, mtplx-21), 3 rejected by the R15 f size cap, 2 by genuine check-a failures. After re-run: 100 processed, 64 admitted (10 dev / 54 milestone), 36 rejected; dev unchanged, no repository over the 3-cap, no admitted task displaced.
+- **S2:** docs/bench/admission-result.md (sources line; tools/check_doc_numbers.py: no decimal numbers to check) — first-pass vs after-re-run counts side by side, rule-1 checks, rule-2 matched ids and log lines, rejections by R15 check, minutes per task, download total and SSD/archive space.
+- **S3:** sets write (dev=10 milestone=54 reserved=115), sets verify OK, campaign plan milestone (54 blocks, 8 pilot); campaign status NOT-STARTED tasks=0/8.
+- **E-022 rules 3e/4/5:** added task T-120 (PLAN-ADDED.md + wf.sh add-task, authority E-022) for the permanent code outside T-113's files_write — the ImageManager rule-4 storage gate, the GPU-session rule-5 pre-flight gate, and newest-record-per-task admit status/verify accounting. T-120 must run before T-114's first benchmark night.
+- **Acceptance:** run 1 (2026-11-25, .workflow/acceptance/T-113.json), **0 failures**: A1 admit verify exit 0, A2 sets verify exit 0, A3 campaign status grep NOT-STARTED tasks=0/8 exit 0, A4 progress-log grep T-102/T-110/T-113 exit 0, A5 check_doc_numbers exit 0.
+- executor model: Qwen4 Max Preview
+- **Open issues for the step lead:** T-120 (E-022 permanent gates) is ready after T-113 and must complete before T-114's first night. admit status shows raw append-only rows (processed=112, rejected=48) until T-120 S3; the per-task counts (100/36) and the set manifests are correct. No benchmark night was started.
