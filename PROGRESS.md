@@ -29,7 +29,7 @@ files; change them through the scripts only.
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
-| T-120 | E-022 storage gates and re-run-aware admission accounting | done | 1 | post |
+| T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -51,8 +51,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-25T10:26:13Z step-done T-120 — S1
-- 2026-11-25T10:26:33Z step-done T-120 — S2
-- 2026-11-25T10:27:02Z step-done T-120 — S3
 - 2026-11-25T10:37:06Z step-done T-120 — S4
 - 2026-11-25T10:38:36Z done T-120 — accept run at 2026-11-25T10:37:11Z
+- 2026-11-25T10:59:32Z review-opened T-120 — cycle 1
+- 2026-11-25T10:59:32Z review-verdict T-120 — accepted (cycle 1, 3 findings)
+- 2026-11-25T11:00:46Z review-verdict T-120 — accepted (cycle 1, 3 findings)
