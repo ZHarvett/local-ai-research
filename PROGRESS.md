@@ -23,7 +23,7 @@ files; change them through the scripts only.
 | T-111 | Campaign and the night script | accepted (judgement) | 1 | post |
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
-| T-114 | Pilot nights and the scope decision | in-progress | 1 | post |
+| T-114 | Pilot nights and the scope decision | blocked-decision | 1 | post |
 | T-115 | Measured nights, report and criteria | todo | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
@@ -38,7 +38,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-023** (decision, task T-114) — open
 
 ## Review queue
 
@@ -52,8 +52,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T09:44:10Z started T-121 — lane 1
-- 2026-11-26T09:48:57Z done T-121 — accept run at 2026-11-26T09:48:47Z
-- 2026-11-26T10:00:57Z review-opened T-121 — cycle 1
-- 2026-11-26T10:00:59Z review-verdict T-121 — accepted (cycle 1, 2 findings)
 - 2026-11-26T10:05:13Z gate-release T-114 — Zack said go
+- 2026-11-26T10:05:33Z resumed T-114 — from S1
+- 2026-11-26T10:05:43Z step-done T-114 — S1
+- 2026-11-26T10:07:28Z step-done T-114 — S2
+- 2026-11-26T10:08:14Z escalated T-114 — E-023 (decision)
