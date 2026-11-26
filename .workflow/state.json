@@ -1,5 +1,5 @@
 {
-  "checksum": "afd6f6d2a7fb57fb603e66d49f3722b946015b383ab13f813f19366211dfa80e",
+  "checksum": "2512d07e3230d39592152db12b3e6878ec6298859fa083e74f1c111fd550d75e",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5414,6 +5414,27 @@
       "seq": 746,
       "task": "T-114",
       "ts": "2026-11-26T16:39:19Z"
+    },
+    {
+      "detail": "lane 1, pid 955007",
+      "event": "claimed",
+      "seq": 747,
+      "task": "T-123",
+      "ts": "2026-11-26T16:40:41Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 748,
+      "task": "T-123",
+      "ts": "2026-11-26T16:40:41Z"
+    },
+    {
+      "detail": "Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.",
+      "event": "gate-wait",
+      "seq": 749,
+      "task": "T-123",
+      "ts": "2026-11-26T16:40:58Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6247,6 +6268,7 @@
     "T-123": {
       "added_reason": "DECISION E-026 rule 1",
       "card_sha256": "45125e54595d33ffa53dced7c878acd0c71292adcee7d761613fc482d003d4ea",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-122"
       ],
@@ -6259,12 +6281,14 @@
         "docs/decisions.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.",
       "lane": 1,
       "phase": "P2",
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [],
       "title": "Pilot v2 nights and the scope decision"
     }
   },
