@@ -2,9 +2,14 @@ from __future__ import annotations
 
 import re
 import socket
+import sys
 from pathlib import Path
 
 import pytest
+
+# tests/__init__.py makes pytest import this file as tests.conftest, but the test modules
+# import helpers with `from conftest import ...`; register the top-level name too.
+sys.modules.setdefault("conftest", sys.modules[__name__])
 
 REPO = Path(__file__).resolve().parents[1]
 
