@@ -164,6 +164,26 @@ def test_dsh_patch_values():
     )  # the shipped policy (ask, fails closed in headless) is kept
 
 
+def test_dsh_compaction_is_configured_for_the_64k_window():
+    p = harness.fetch_props("http://h", fake_client(slot=65536, total=65536, slots=1))
+    lines = harness.render_dsh(p, "127.0.0.1", 8080).splitlines()
+    start = lines.index("- id: compaction-basic")
+    entry = []
+    for line in lines[start + 1 :]:
+        if line.startswith("- id: "):
+            break
+        entry.append(line)
+    entry_text = "\n".join(entry)
+    assert "auto: true" in entry_text
+    assert "thresholdRatio: 0.8" in entry_text
+    headroom = int(re.search(r"headroomTokens: (\d+)", entry_text).group(1))
+    assert headroom == 8192
+    window, output = 65536, harness.output_limit(65536, POLICY)
+    trigger = min(int(window * 0.8), window - output - headroom)  # dsh: floor(min(W*0.8, W-O-B))
+    assert trigger == 40960
+    assert 0 < trigger <= window - 16384 - 4096
+
+
 def test_harness_environment_switches():
     assert harness.OPENCODE_ENV == {
         "OPENCODE_DISABLE_AUTOUPDATE": "1",

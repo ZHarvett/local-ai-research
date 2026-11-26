@@ -20,6 +20,12 @@
   config:
     provider: "@@PROVIDER_ID@@"
     model: "@@MODEL_ID@@"
+# E-023 rule 1b: the default headroom (65,536) equals the whole 64K window, so no pressure can build.
+- id: compaction-basic
+  config:
+    auto: true
+    thresholdRatio: 0.8
+    headroomTokens: @@COMPACTION_HEADROOM@@
 - id: tool-web
   disabled: true
 - id: web-search-deepseek

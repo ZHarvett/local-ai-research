@@ -31,15 +31,15 @@ files; change them through the scripts only.
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
-| T-122 | Bridge read timeout and dsh compaction for the 64K window | ready | 1 | post |
+| T-122 | Bridge read timeout and dsh compaction for the 64K window | blocked-decision | 1 | post |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-122** Bridge read timeout and dsh compaction for the 64K window
+_(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-024** (assumption-mismatch, task T-122) — open
 
 ## Review queue
 
@@ -49,12 +49,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 718983 | - | - |
 
 ## Last events
 
-- 2026-11-26T10:08:14Z escalated T-114 — E-023 (decision)
-- 2026-11-26T11:41:23Z unblocked T-114 — restored to in-progress
-- 2026-11-26T11:41:23Z note T-114 — decision E-023 recorded
-- 2026-11-26T11:43:12Z task-added T-122 — from PLAN-ADDED.md: DECISION E-023 rule 1
-- 2026-11-26T11:43:12Z ready T-122 — dependencies satisfied
+- 2026-11-26T11:43:41Z claimed T-122 — lane 1, pid 718983
+- 2026-11-26T11:43:41Z started T-122 — lane 1
+- 2026-11-26T11:44:36Z step-done T-122 — S1
+- 2026-11-26T11:46:13Z step-done T-122 — S2
+- 2026-11-26T11:49:21Z escalated T-122 — E-024 (assumption-mismatch)

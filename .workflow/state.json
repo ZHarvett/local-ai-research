@@ -1,5 +1,5 @@
 {
-  "checksum": "a370252eaf5ed8faf7a69daa0862d26e8fe755811d4ce9a110a34a82fe1697ed",
+  "checksum": "e7b331b55d79aadd5bf42a95822696d1c1d2d36cf784818c00e20ad74c5155aa",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -162,6 +162,12 @@
       "status": "decided",
       "task": "T-114",
       "type": "decision"
+    },
+    "E-024": {
+      "created_utc": "2026-11-26T11:49:21Z",
+      "status": "open",
+      "task": "T-122",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -5155,6 +5161,41 @@
       "seq": 712,
       "task": "T-122",
       "ts": "2026-11-26T11:43:12Z"
+    },
+    {
+      "detail": "lane 1, pid 718983",
+      "event": "claimed",
+      "seq": 713,
+      "task": "T-122",
+      "ts": "2026-11-26T11:43:41Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 714,
+      "task": "T-122",
+      "ts": "2026-11-26T11:43:41Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 715,
+      "task": "T-122",
+      "ts": "2026-11-26T11:44:36Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 716,
+      "task": "T-122",
+      "ts": "2026-11-26T11:46:13Z"
+    },
+    {
+      "detail": "E-024 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 717,
+      "task": "T-122",
+      "ts": "2026-11-26T11:49:21Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5903,7 +5944,10 @@
     },
     "T-122": {
       "added_reason": "DECISION E-023 rule 1",
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-024",
       "card_sha256": "f25b25d5f5d5b0dcb7d0acdff32e9ca033168fedeed1bbb1aa8322d33ed7f074",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-121"
       ],
@@ -5931,7 +5975,11 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Bridge read timeout and dsh compaction for the 64K window"
     }
   },

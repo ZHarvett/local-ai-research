@@ -26,6 +26,10 @@ from .config import HarnessContextPolicy, load_harness, load_machine, repo_root
 
 PROVIDER_ID = "llamacpp"
 
+# E-023 rule 1b: the benchmark window is 64K, so the compaction headroom is fixed; with the
+# 16,384-token output cap the trigger is floor(min(65,536 * 0.8, 65,536 - 16,384 - 8,192)) = 40,960.
+COMPACTION_HEADROOM_TOKENS = 8192
+
 # Environment the harness runs with, on top of scripts/_sandbox.sh's isolation environment.
 # Each entry is documented in docs/decisions.md and data/harness/network-observed.md.
 OPENCODE_ENV = {
@@ -111,6 +115,7 @@ def template_values(props: ServerProps, host: str, port: int, policy: HarnessCon
         "PORT": port,
         "CONTEXT": props.n_ctx_slot,
         "OUTPUT": output_limit(props.n_ctx_slot, policy),
+        "COMPACTION_HEADROOM": COMPACTION_HEADROOM_TOKENS,
     }
 
 

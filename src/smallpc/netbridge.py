@@ -58,6 +58,9 @@ def _serve(listener: socket.socket, dial) -> None:
         except OSError:
             conn.close()
             continue
+        # The dial's timeout bounds connecting only; forwarding has no read deadline.
+        conn.settimeout(None)
+        up.settimeout(None)
         threading.Thread(target=_pump, args=(conn, up), daemon=True).start()
         threading.Thread(target=_pump, args=(up, conn), daemon=True).start()
 
