@@ -1,59 +1,73 @@
-# Review T-121 (cycle 1)
+# Review T-122 (cycle 1)
 
 ## Model
 
-deepseek-v4.1-flash-1017 (the config records a single model for executor and reviewer).
+deepseek-v4.1-flash-1017 (same model executed the work; reviewed adversarially, read-only).
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-121` myself: run 2, 0 failures. The committed run 1 is
-still in `.workflow/acceptance/T-121.json` and its evidence hash (bfe5e252…) matches the
-committed document.
+Guard passed (`guard: OK`). No GPU or exclusive-machine task was running (`pgrep` found no
+llama-server/smallbench; `.locks/gpu.lock` not held), so nothing was deferred. I re-ran
+`bash scripts/wf.sh accept T-122` myself: run 3, started `2026-11-26T12:43:56Z` at HEAD
+`e25ecea`, **failures: 0**, evidence hashes identical to the recorded run 2.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `test -f docs/recon/reviewer-calibration.md` exit 0; committed at 47c6cc8, sha256 bfe5e2522ac2… |
-| A2 | PASS | `grep -qE '^result: PASS$'` exit 0 — the line is at §3 of the document. |
-| A3 | PASS | `git status --porcelain -- src/smallbench tests/bench` empty. Also checked the committed content, not just the worktree: `latest_records` is `{r["task"]: r for r in records}`, `test_storage_gate_device_mismatch` exists at tests/bench/test_run.py:703, and no `STORAGE_GATE_MIN_FREE_GB` in src/smallbench/run/__init__.py. |
-| A4 | PASS | `uv run python tools/check_doc_numbers.py docs/recon/reviewer-calibration.md` exit 0: `2 numbers verified, 3 sources` (85 bytes, same hash as run 1). |
-| A5 | PASS | Re-derived the calibration from /tmp, not from the document: `/tmp/t121-calib/note/plants.md` records exactly 3 plants; `/tmp/t121-calib/review/planted.diff` differs from `git show 18112bf` (minus `data/bench/images/index.json`) in exactly those 3 (`records[:-1]`, removed device-mismatch test, added `run/__init__.py` constant). The document records exactly 3 plants, maps (a)→F1 and (c)→F2, (b)→not found, and applies PASS = at least 2 of 3 including (a) correctly. No plant reached the repo (checked above). The independence/verbatim claim is documentary only — see F-1. |
+| A1 | PASS | Full non-GPU suite exit 0, 350.6 s (A1 alone is ~6 min). It appended `data/bench/runs/stub/pandas-dev__pandas-64104__S__11__a1.json` and changed `data/bench/images/index.json` — see N-2. |
+| A2 | PASS | `tests/test_netbridge.py`: 2 passed in 12.2 s; the 12 s silent-server test really waits 12 s and receives the reply intact. |
+| A3 | PASS | Exit 0, 1.5 s. The executor's run 1 failed this item (exit 2); see N-3 and F-2. |
+| A4 | PASS | `ruff check` on the five named source files exit 0 (full `uv run ruff check` also passes). |
+| A5 | PASS | `data/bench/runs/milestone/` holds only `plan.json`; no `*__a1.json`. |
+| A6 | PASS | 33 files in `data/bench/runs/superseded/pilot-v1-E-023/` (32 run records + `status.json`), all pure renames (0-line changes in `67c5dcf`). |
+| A7 | PASS | `docs/bench/pilot-decision.md` first line; `pilot-conditions.md` has the same first line too (S4 asked for both). |
+| A8 | PASS (judgement) | Verified each described claim: netbridge 12 s + `gettimeout() is None` with dial timeout 10; `tests/test_harness.py` renders 64K and checks the compaction entry, `headroomTokens: 8192` and trigger 40,960; fixture tests cover `compaction_events`, `compaction_completed`, `max_prompt_eval_ms`; `docs/recon/dsh-compaction.md` records 1 run, 480 s (0.13 GPU h), `compaction/start` 1, `compaction/summary` 1, `max_prompt_eval_ms` 37,948.0, turn end `completed`, no TRANSPORT. The raw smoke record, ledger line 80-81 and the copied session log (start 1 / summary 1 / end 1) agree with the doc. |
+
+The executor's report and my re-run agree on every acceptance item.
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MINOR | DECIDE | docs/recon/reviewer-calibration.md §1 and §4; /tmp/t121-calib/review/ (contains only card.md and planted.diff) | The one claim a re-run cannot check is that a fresh subagent saw only the diff and T-120's card and that the findings are verbatim: no reviewer output or transcript was archived, and executor and reviewer are the same model. Options: (1) accept the documentary record as the card's evidence (recommended — the card asks only that the document record this, and the quoted findings' evidence pointers re-derive correctly against planted.diff); (2) for the next calibration, require the subagent output to be saved under /tmp and named in the record. No repo change is needed for acceptance. |
-| F-2 | NOTE | DECIDE | docs/decisions.md:1527-1528 (E-022 rules 4-5) vs src/smallbench/admit/job.py:210-213; docs/recon/reviewer-calibration.md §6 | The record calls everything except F4 an "observation", but the review's F3 may be a real rule-4 nonconformance in the accepted T-120: rule 4 says a failed storage check "sets ESCALATE", while the admission job maps `StorageError` to `stop_reason="storage-gate"` (status STOPPED), not ESCALATE. Options: file a follow-up card for T-120's admission path (same family as T-120 review F-1 for the endpoint caller), or record that STOPPED is the intended job-level surface. Out of T-121's files_write; no T-121 change. |
+| F-1 | MAJOR | FIX-CODE | `uv run ruff format --check` → `3 files would be reformatted, 393 files already formatted`: `tests/test_netbridge.py:42,75`, `tests/bench/test_run.py:73,635`, `tests/bench/test_dsh_agent.py:86-88`. CI runs this step (`.github/workflows/ci.yml`, "Format check"), and all three files are T-122 additions/edits. | Run `uv run ruff format` on the three test files; re-run A1/A3 and `ruff format --check`. The card's A4 only runs `ruff check`, so it did not catch this. |
+| F-2 | MAJOR | FIX-CODE | New empty `tests/__init__.py` (added in `67c5dcf`, not in the card's `files_write`) switches pytest to package import, so `from conftest import ...` now fails whenever a top-level test module is collected alone. `uv run pytest tests/test_render.py --collect-only` → `ModuleNotFoundError: No module named 'conftest'`; same for `tests/test_config.py`. 41 `from conftest import` lines exist. Only `tests/test_harness.py` was made self-contained, leaving the rest broken. | Delete `tests/__init__.py` (keep the local `REPO` in `test_harness.py`), then re-run A1/A3 and a single-file collection. The new tests do not need the package file. |
+| F-3 | MAJOR | FIX-CODE | The new tests hard-import the Python 3.14-only stdlib module: `tests/bench/test_run.py:18` and `tests/bench/test_dsh_agent.py:10` `from compression import zstd`. `pyproject.toml:7` declares `requires-python = ">=3.12"`, `docs/plans/step-0-baseline.md:361` says "Python 3.12 or later", ruff targets `py312`, and CI uses the system interpreter (`python-downloads = "never"`). On a 3.12/3.13 runner A1/A3 fail at collection. The src decoder already falls back to the `zstd` CLI (`src/smallbench/agents/dsh.py:113-118`); the tests do not. | Build the fixture with a helper that falls back to the CLI (or `pytest.importorskip`), mirroring the src fallback; alternatively raise the declared floor to 3.14 and the ruff target. The former is cheaper and keeps the documented 3.12 promise. |
+| F-4 | MAJOR | DECIDE | The smoke record and its ledger entry store the whole two-line file as `executor_model`: `EXECUTOR_MODEL="deepseek-v4.1-flash-1017"\n# History: Qwen4 Max Preview ...` at `data/bench/runs/smoke/pandas-dev__pandas-64104__S__0__a2.json:1409` and `data/bench/gpu-ledger.jsonl:80-81`, because `unit.executor_model()` (`src/smallbench/run/unit.py:158-159`) and `ledger._executor_model()` (`src/smallbench/ledger.py:20`) read the whole of `docs/recon/executor-model.txt`. The progress log claims the executor model is `deepseek-v4.1-flash-1017`; pilot v1 records say `Qwen4 Max Preview`. Root cause is T-121's `c530192`, but T-122's S5 is the first run data that carries it and every run from now on will. | Options: (a) FIX-DOC — make `docs/recon/executor-model.txt` a single line `deepseek-v4.1-flash-1017`, move the history note to a doc/progress log; (b) FIX-CODE — parse the `EXECUTOR_MODEL="..."` assignment in `unit.py` and `ledger.py`; (c) accept and document the raw line as the field value. (a)/(b) touch a file outside this card's `files_write`, hence DECIDE. The already-written smoke record is append-only and stays as-is; fix before T-114's pilot v2. |
+| F-5 | MINOR | FIX-DOC | `docs/bench/pilot-conditions.md:4` still lists `data/bench/runs/milestone/status.json`, which S4 moved to `superseded/pilot-v1-E-023/status.json`; `uv run python tools/check_doc_numbers.py docs/bench/pilot-conditions.md` → `cannot read source: .../data/bench/runs/milestone/status.json`. T-114 S2 rewrites this file, but the committed repo currently fails a project check. | Point the sources line at the superseded path (or drop `status.json` from it). |
+
+### Notes (not findings)
+
+- **N-1** E-023 rule 5 (a run whose dsh log ends in TRANSPORT is an R17 infrastructure error:
+  re-run once, then exclude) is not implemented; the progress log discloses it. Not a T-122
+  acceptance item, but it must bind before T-114's pilot v2.
+- **N-2** The acceptance suite is not hermetic: A1 writes `data/bench/runs/stub/...` and updates
+  `data/bench/images/index.json` `last_used`. The executor committed S__8-10; my re-run left
+  `data/bench/runs/stub/...S__11__a1.json` untracked and the index modified in the working tree
+  (I did not revert append-only data). Confirm they are committed in the next bookkeeping commit
+  and that the `stub` campaign is not analysed.
+- **N-3** A3 failed on the executor's run 1 and passed after `tests/test_harness.py` was made
+  self-contained. The edit is benign and does not weaken assertions, but it masks F-2 rather than
+  removing `tests/__init__.py`.
+- **N-4** `data/bench/analysis/pilot.json` is marked `superseded_by`, but
+  `campaign/run.py:_read_pilot_json` does not read that marker, so it would still supply pilot
+  v1's projected block hours until T-114 S2 rewrites the file. This is an internal R16 projection,
+  not a reported result; confirm it before pilot v2.
 
 ## Task verdict
 
-accepted
-
-All five acceptance items PASS on my own re-run. The plants, their three kinds, the
-2-of-3-including-(a) rule and the absence of plants from the repo all re-derive from /tmp and
-the git objects, not from the document's own say-so. F-1 is a provenance limitation of the
-method, not a defect in the record; F-2 is a NOTE about how the recorded review's F3 is
-classified and about accepted T-120, not about T-121.
+changes-requested
 
 ## What I did not verify
 
-- That the reviewer subagent existed, ran on deepseek-v4.1-flash-1017, and saw only
-  `/tmp/t121-calib/review/card.md` and `planted.diff`. No transcript was archived; this rests
-  on the executor-authored document (F-1).
-- The "verbatim" property of the quoted review. I spot-checked every evidence pointer in F1–F6
-  and F8 against planted.diff and they line up; I did not try to reproduce the reviewer's exact
-  wording or its "What I did not verify" text.
-- That T-120's test suite "cannot exit 0" against the planted tree: I derived that from the
-  planted line and the tests' assertions, but did not execute pytest in `/tmp/t121-calib/scratch`.
-- T-120's S1–S4 implementation beyond the review's F3–F8 spot checks. T-120 was accepted by its
-  own review; this review did not re-audit it.
-- The provenance of commit c530192 (`docs/recon/executor-model.txt`, committed 6 minutes before
-  T-121 was added). It is outside T-121's `files_write` and, per D18, presumed to be the
-  documented Zack/planning-chat switch.
-- Wall-clock duration against the 45-minute estimate, and the executor's chat reasoning (not
-  available to the reviewer by design).
-- Heavy items: none. T-121 is a light task; no GPU or exclusive-machine work was needed and no
-  benchmark night was running (a `pgrep` hit during the review was my own shell command).
-- Side effect left in the worktree: my acceptance re-run appended run 2 to
-  `.workflow/acceptance/T-121.json`. Not hand-repaired; the next bookkeeping commit should carry
-  it.
+- The GPU smoke (S5) was not re-executed. I verified the run record, the ledger entry, the copied
+  session log and `docs/recon/dsh-compaction.md` agree, but I did not start a model or repeat a
+  GPU run.
+- The real llama-server/netbridge path was not exercised; the bridge fix rests on the unit tests
+  and the 37,948 ms prompt-eval in the smoke record.
+- The CI runner's Python version is unknown (F-3 depends on it); the local interpreter is 3.14.10.
+  I did not run the full CI (`uv sync --frozen`, shellcheck); I ran `ruff check` (pass),
+  `ruff format --check` (fail, F-1), the acceptance suite and `check_doc_numbers.py` on the two
+  pilot docs.
+- I did not audit the dsh session-log format beyond the smoke log's event types and the
+  concatenated-frame test.
+- I did not check the archive/release/scrub steps, and I did not read the executor's chat
+  reasoning (per protocol).
