@@ -1585,3 +1585,22 @@ Rule:
 5. The E-023 rule 1(c) sentence about dsh's warnings in the debug log is withdrawn. debug.log stays as dsh's stderr, unchanged. No logger plugin is added.
 6. Fallback: if the decode test in rule 2 fails, or the decoded log is not valid JSONL, the session may instead add `compression: none` to the session-persistence-jsonl entry for both arms (option A). It records the switch and the reason in docs/recon/dsh-compaction.md, and then reads the plaintext file. Nothing else may change.
 7. E-023 rule 4's pilot tables report compaction_events and compaction_completed (min, median and max for each, pooled).
+
+---
+
+## DECISION E-025 (2026-11-26T16:14:21Z)
+
+DECISION E-025
+
+Chosen option: A. Zack restores docs/recon/executor-model.txt to D18's one-line contract, holding the bare model name: deepseek-v4.1-flash-1017. That is the same form as the "Qwen4 Max Preview" value the earlier ledger lines carry. No code changes. Options B and C are rejected.
+
+Reason: The second line came from the planning chat's switch command, not from any task, and it broke D18's one-line contract. Restoring the contract needs no code and no test change. Future run records and ledger lines then carry a clean value that groups correctly with earlier entries. The history of the switch is already recorded in docs/recon/reviewer-calibration.md and in the T-121 progress-log entry, and it is also recorded here. B adds parsing code in two modules to work around a file that should never have changed shape. C leaves a value that no grouping by executor_model can use.
+
+Scope: docs/recon/executor-model.txt, plus every run record and ledger line written from T-122's review cycle 2 onwards.
+
+Rule:
+1. Zack's commit sets the file to exactly one line: deepseek-v4.1-flash-1017. The session does not edit the file (D18).
+2. The existing smoke record (data/bench/runs/smoke/pandas-dev__pandas-64104__S__0__a2.json) and ledger lines 80-81 stay as written (append-only). Any analysis or report that groups by executor_model maps their two-line value to deepseek-v4.1-flash-1017 and says so in one footnote. The smoke run is not milestone data in any case.
+3. Before T-122's review cycle 2 closes, the session checks that the file has exactly one non-empty line (as T-101 A38 did) and that a fresh read by executor_model() and by _executor_model() returns deepseek-v4.1-flash-1017. Both results go in the cycle 2 review notes. F-4 is resolved by this decision; T-122's files_write is unchanged.
+4. From now on, a GPU session whose executor_model value contains a newline or an "=" is not started and sets ESCALATE. If that check is outside T-122's files_write, it is listed as a follow-up for T-119's pre-release checks, together with F-1 and F-2, and is not added now.
+5. Future model switches: the planning chat gives Zack a command that writes only the bare model name on one line. The history goes in the progress log and docs/decisions.md, never in this file.
