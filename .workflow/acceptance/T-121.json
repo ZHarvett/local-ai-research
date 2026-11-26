@@ -55,5 +55,62 @@
     },
     "finished_utc": "2026-11-26T09:48:47Z",
     "failures": 0
+  },
+  {
+    "task": "T-121",
+    "started_utc": "2026-11-26T09:57:54Z",
+    "git_commit": "88b97018bbef5bf576fb7905540875ea378671de",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "test -f docs/recon/reviewer-calibration.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qE '^result: PASS$' docs/recon/reviewer-calibration.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "test -z \"$(git status --porcelain -- src/smallbench tests/bench)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/recon/reviewer-calibration.md",
+        "exit_code": 0,
+        "output_sha256": "3019d355474fcfef9af3f860c1b078e43659661925e1788b2a8a948dddde985c",
+        "output_bytes": 85,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "The review saw only the planted diff and T-120's card text, not the planted-defect list or this card; the document quotes what the review reported and records exactly 3 planted defects; PASS is applied as at least 2 of 3 including (a); no planted defect reached the repo."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/reviewer-calibration.md": {
+        "exists": true,
+        "sha256": "bfe5e2522ac27c36188c45380422cf160ff332dd1c7cbdb05d0d0d9b5f000c4d",
+        "bytes": 6150
+      }
+    },
+    "finished_utc": "2026-11-26T09:57:54Z",
+    "failures": 0
   }
 ]

@@ -30,7 +30,7 @@ files; change them through the scripts only.
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
-| T-121 | Reviewer calibration after the executor switch | done (judgement) | 1 | post |
+| T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -52,8 +52,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T09:44:07Z task-added T-121 — from PLAN-ADDED.md: planning-chat ruling 2026-11-26: reviewer calibration after the executor switch
-- 2026-11-26T09:44:07Z ready T-121 — dependencies satisfied
 - 2026-11-26T09:44:10Z claimed T-121 — lane 1, pid 705149
 - 2026-11-26T09:44:10Z started T-121 — lane 1
 - 2026-11-26T09:48:57Z done T-121 — accept run at 2026-11-26T09:48:47Z
+- 2026-11-26T10:00:57Z review-opened T-121 — cycle 1
+- 2026-11-26T10:00:59Z review-verdict T-121 — accepted (cycle 1, 2 findings)
