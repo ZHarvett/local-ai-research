@@ -1,5 +1,5 @@
 {
-  "checksum": "608d592a22ad3e1afb98b868e6a593fc569d3cf1882b35ec647d3ec5f8b029ae",
+  "checksum": "97a0cb2057e5bc6c99b31a0f5cf8e2ff9b0aeb971792cb14608002e8889dd1e6",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5232,6 +5232,13 @@
       "seq": 722,
       "task": "T-122",
       "ts": "2026-11-26T12:06:39Z"
+    },
+    {
+      "detail": "Close other apps and keep the PC on mains power, then reply 'go' on this quiet machine. I will then run the S5 GPU smoke check: dev tasks only in D12 canonical order, stock arm at 64K, up to 3 runs or 2 GPU hours, until one run records compaction_completed >= 1. I escalate if no run compacts (or any ends in TRANSPORT).",
+      "event": "gate-wait",
+      "seq": 723,
+      "task": "T-122",
+      "ts": "2026-11-26T12:06:57Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6006,12 +6013,13 @@
         "data/bench/runs/superseded/pilot-v1-E-023/",
         "docs/progress-log.md"
       ],
+      "gate_message": "Close other apps and keep the PC on mains power, then reply 'go' on this quiet machine. I will then run the S5 GPU smoke check: dev tasks only in D12 canonical order, stock arm at 64K, up to 3 runs or 2 GPU hours, until one run records compaction_completed >= 1. I escalate if no run compacts (or any ends in TRANSPORT).",
       "lane": 1,
       "phase": "P2",
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "in-progress",
+      "status": "awaiting-gate",
       "steps_done": [
         "S1",
         "S2",
