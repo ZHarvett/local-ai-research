@@ -23,7 +23,7 @@ files; change them through the scripts only.
 | T-111 | Campaign and the night script | accepted (judgement) | 1 | post |
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
-| T-114 | Pilot nights and the scope decision | in-progress | 1 | post |
+| T-114 | Pilot nights and the scope decision | blocked-decision | 1 | post |
 | T-115 | Measured nights, report and criteria | todo | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
@@ -39,7 +39,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-026** (assumption-mismatch, task T-114) — open
 
 ## Review queue
 
@@ -49,12 +49,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 718983 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-11-26T13:04:34Z review-opened T-122 — cycle 2
 - 2026-11-26T13:05:17Z escalated T-122 — E-025 (decision)
 - 2026-11-26T16:14:21Z unblocked T-122 — restored to in-review
 - 2026-11-26T16:14:21Z note T-122 — decision E-025 recorded
 - 2026-11-26T16:21:56Z review-verdict T-122 — accepted (cycle 2, 1 findings)
+- 2026-11-26T16:23:15Z escalated T-114 — E-026 (assumption-mismatch)

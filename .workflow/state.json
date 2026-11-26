@@ -1,5 +1,5 @@
 {
-  "checksum": "ba9e7ab743b9a8f836cd8ac8da8b09fda500f8a7015b5e69cfaa64bca8d33ae0",
+  "checksum": "9c9cbadf065b49c4296a46aa8efe189e3c82181a51a6c32188f8b523b871ee3c",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -176,6 +176,12 @@
       "status": "decided",
       "task": "T-122",
       "type": "decision"
+    },
+    "E-026": {
+      "created_utc": "2026-11-26T16:23:14Z",
+      "status": "open",
+      "task": "T-114",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -5365,6 +5371,13 @@
       "seq": 740,
       "task": "T-122",
       "ts": "2026-11-26T16:21:56Z"
+    },
+    {
+      "detail": "E-026 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 741,
+      "task": "T-114",
+      "ts": "2026-11-26T16:23:15Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5967,8 +5980,8 @@
       "title": "Admission result and the campaign plan"
     },
     "T-114": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-026",
       "card_sha256": "62eb4fc7a48fec1ac3c04101dda8b2b5d924e704e5a050497778ba3f5f33fa8a",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -5989,7 +6002,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2"
