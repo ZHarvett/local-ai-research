@@ -1,7 +1,7 @@
 Superseded by decision E-023 (pilot v1)
 # Pilot conditions (T-114)
 
-<!-- sources: data/bench/env/nights/milestone-20261125T233425Z.json, data/bench/runs/milestone/plan.json, data/bench/runs/milestone/status.json, data/bench/gpu-ledger.jsonl, docs/recon/executor-model.txt -->
+<!-- sources: data/bench/env/nights/milestone-20261125T233425Z.json, data/bench/runs/milestone/plan.json, data/bench/runs/superseded/pilot-v1-E-023/status.json, data/bench/gpu-ledger.jsonl, docs/recon/executor-model.txt -->
 
 Recorded 2026-11-26. One pilot night. This document is pooled: it contains no per-arm
 outcome, per-arm time or difference between the arms (D13).

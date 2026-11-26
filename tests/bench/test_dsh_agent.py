@@ -4,13 +4,22 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 
 import pytest
 import yaml
-from compression import zstd
 
 from smallbench.agents import dsh
 from smallpc.harness import DSH_ENV
+
+
+def zstd_compress(data: bytes) -> bytes:
+    """Stdlib zstd on 3.14+, else the zstd CLI, mirroring dsh.decode_session_log."""
+    try:
+        from compression import zstd
+    except ImportError:
+        return subprocess.run(["zstd", "-c"], input=data, capture_output=True, check=True).stdout
+    return zstd.compress(data)
 
 
 def mk_events(steps=3, total=1000):
@@ -80,13 +89,11 @@ def test_probe_task_uses_the_prebuilt_image_and_e019_timeouts():
 def mk_session_log(*types):
     rows = [{"type": "session", "version": 4, "seq": 0}]
     rows += [{"type": t, "seq": i, "time": 0, "data": {}} for i, t in enumerate(types, 1)]
-    return zstd.compress("".join(json.dumps(r) + "\n" for r in rows).encode())
+    return zstd_compress("".join(json.dumps(r) + "\n" for r in rows).encode())
 
 
 def test_parse_session_logs_decodes_a_zstd_fixture_and_counts_compaction():
-    data = mk_session_log(
-        "turn/start", "compaction/start", "compaction/summary", "compaction/end"
-    )
+    data = mk_session_log("turn/start", "compaction/start", "compaction/summary", "compaction/end")
     info = dsh.parse_session_logs({"--testbed--/s1/session.v3.jsonl.zstd": data})
     assert info == {"compaction_events": 1, "compaction_completed": 1}
     # concatenated frames, as the backend writes them
@@ -100,7 +107,7 @@ def test_parse_session_logs_decodes_a_zstd_fixture_and_counts_compaction():
 def test_parse_session_logs_rejects_a_non_zstd_or_non_jsonl_log():
     with pytest.raises(dsh.SessionLogError):
         dsh.parse_session_logs({"a/s/session.v3.jsonl.zstd": b"not zstd"})
-    bad = zstd.compress(b"{not json\n")
+    bad = zstd_compress(b"{not json\n")
     with pytest.raises(dsh.SessionLogError, match="not JSONL"):
         dsh.parse_session_logs({"a/s/session.v3.jsonl.zstd": bad})
 

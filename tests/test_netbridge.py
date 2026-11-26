@@ -39,7 +39,9 @@ def test_reply_after_twelve_silent_seconds_arrives_intact(tmp_path):
             conn.sendall(reply)
 
     threading.Thread(target=server, daemon=True).start()
-    bridge = netbridge.serve_unix_to_tcp(tmp_path / "bridge.sock", "127.0.0.1", srv.getsockname()[1])
+    bridge = netbridge.serve_unix_to_tcp(
+        tmp_path / "bridge.sock", "127.0.0.1", srv.getsockname()[1]
+    )
     try:
         with socket.socket(socket.AF_UNIX) as client:
             client.settimeout(25)
@@ -71,7 +73,9 @@ def test_dial_uses_ten_seconds_and_connected_socket_is_blocking(tmp_path, monkey
             conn.sendall(conn.recv(4))
 
     threading.Thread(target=server, daemon=True).start()
-    bridge = netbridge.serve_unix_to_tcp(tmp_path / "bridge.sock", "127.0.0.1", srv.getsockname()[1])
+    bridge = netbridge.serve_unix_to_tcp(
+        tmp_path / "bridge.sock", "127.0.0.1", srv.getsockname()[1]
+    )
     try:
         with socket.socket(socket.AF_UNIX) as client:
             client.settimeout(5)

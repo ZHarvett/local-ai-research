@@ -9,13 +9,13 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import subprocess
 import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from compression import zstd
 
 from smallbench.images.manager import DockerError, StorageError
 from smallbench.run import env, record, unit
@@ -67,12 +67,23 @@ def mk_log(n=2):
     return "\n".join(lines)
 
 
+def zstd_compress(data: bytes) -> bytes:
+    """Stdlib zstd on 3.14+, else the zstd CLI, mirroring dsh.decode_session_log."""
+    try:
+        from compression import zstd
+    except ImportError:
+        return subprocess.run(["zstd", "-c"], input=data, capture_output=True, check=True).stdout
+    return zstd.compress(data)
+
+
 def mk_session_log(*types):
     rows = [{"type": "session", "version": 4, "seq": 0}]
     rows += [{"type": t, "seq": i, "time": 0, "data": {}} for i, t in enumerate(types, 1)]
-    return {"--testbed--/s1/session.v3.jsonl.zstd": zstd.compress(
-        "".join(json.dumps(r) + "\n" for r in rows).encode()
-    )}
+    return {
+        "--testbed--/s1/session.v3.jsonl.zstd": zstd_compress(
+            "".join(json.dumps(r) + "\n" for r in rows).encode()
+        )
+    }
 
 
 class FakeServer:
@@ -631,8 +642,7 @@ def test_check_record_rejects_schema_violations():
     assert record.check_record(good_record(limit_hit="time-cap"))  # resolved + limit (R8)
     assert record.check_record(good_record(props={"n_ctx_slot": 32768}))  # B3
     assert any(
-        "compaction_events" in e
-        for e in record.check_record(good_record(compaction_events="1"))
+        "compaction_events" in e for e in record.check_record(good_record(compaction_events="1"))
     )
     ts = good_record()["timestamps"]
     ts["agent_start"], ts["agent_end"] = ts["agent_end"], ts["agent_start"]
