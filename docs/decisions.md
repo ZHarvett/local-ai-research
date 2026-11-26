@@ -1527,3 +1527,36 @@ Rule:
 4. Reading of D16 from now on: "Docker's data root" means both Docker's root (/mnt/data/docker) and containerd's root (/var/lib/containerd, bind-mounted from /mnt/data/containerd). The 40 GB cap measured by `docker system df` is unchanged. In addition, before every image pull or load the image manager checks that rule 1(a) still holds and that the root filesystem has at least 10 GB free and /mnt/data at least 20 GB free. If any check fails, it does not pull or load, and sets ESCALATE.
 5. Every GPU session's pre-flight (after the E-019 idle link check) runs the rule 4 checks too. A failure stops the session before GPU time is logged.
 6. The completion report states in one sentence that 12 admission pulls (plus any found under rule 2) failed because the disk was full, and how many were re-processed and admitted. The S2 table shows the first-pass counts and the after-re-run counts side by side.
+
+---
+
+## DECISION E-023 (2026-11-26T11:41:23Z)
+
+DECISION E-023
+
+Chosen option: None of A, B or C. No cap and no N are set now. Pilot v1 is superseded. A new task, T-122, fixes the endpoint bridge's 10-second read cut and configures dsh's compaction for the 64K window. T-114 then re-runs the pilot (pilot v2) on the same 8 tasks, and the scope decision is made from pilot v2 under a new escalation.
+
+Reason: The pooled, treatment-blinded diagnostic (/tmp/pilot-diagnostic.md) found two configuration faults in our setup.
+(1) Compaction. dsh-compaction-basic's default headroomTokens (65,536) equals the whole 65,536-token window, so its trigger floor(min(W x 0.8, W - O - B)) is negative and proactive compaction can never fire. 22 of the 23 unresolved runs ended by exhausting the context, and no run compacted. dsh's own README says small-window deployments must set a smaller headroom. Setting it as documented is part of running plain dsh correctly, not a research tool. Without it, every later step would be measured against a baseline that cannot manage its own context.
+(2) The bridge. src/smallpc/netbridge.py dials llama-server with timeout=10 and never clears it, so any request whose prefill lasts more than 10 s is cut, then retried by dsh, and finally fails as TRANSPORT. The slowest completed request took 9,940.7 ms. The cut falls hardest on the slower arm, so it biases the comparison, and once compaction works it would hit every post-compaction re-read.
+Both faults change what pilot v1 measured, so its timings cannot set the cap, and its runs cannot count as milestone data.
+
+Scope: The rest of Step 1. Both arms get identical harness changes. The changes to the bridge and the harness carry into later steps.
+
+Rule:
+1. T-122, "Bridge read timeout and dsh compaction for the 64K window", is added through PLAN-ADDED.md and `bash scripts/wf.sh add-task`, with the card format and all required fields copied from T-120. Its authority is this decision. It writes only the files that rules 2-4 need, plus their tests and docs. It contains:
+   (a) Bridge. Keep the 10 s timeout for connecting only. Immediately after the connection is made, set both sockets to blocking (settimeout(None)). Hangs remain bounded by dsh's 300,000 ms stream-idle watchdog and the run watchdog (cap + O). Nothing else in netbridge changes.
+   (b) Compaction. Render a dsh-compaction-basic config into configs/harness/dsh.cordis.patch.yml.tmpl, for both arms, with auto true, thresholdRatio left at its default (0.8), and headroomTokens set as follows. If dsh-compaction-basic's README gives an explicit value or formula for small windows, use it, and quote the README line in docs/recon/dsh-compaction.md. Otherwise use headroomTokens = 8192, which gives a trigger of 65,536 - 16,384 - 8,192 = 40,960 tokens. In either case the resolved trigger must be greater than 0 and at most 65,536 - 16,384 - 4,096 = 45,056. If the README's value falls outside that range, use 8192 and record why. maxTokens stays at 16,384, and nothing else in the harness config changes.
+   (c) Records. Each run record gains two pooled-safe fields: compaction_events (an integer count taken from the transcript) and max_prompt_eval_ms. dsh's warnings (including any compaction pressure-config warning) must land in the per-run debug log; it was empty in 31 of 32 pilot v1 runs.
+2. T-122 acceptance, each item a test or a recorded check:
+   (a) A unit test in which a fake server stays silent for 12 s and then replies. The reply must arrive through the bridge intact.
+   (b) A unit test that the connected sockets' gettimeout() is None and that connect still uses a 10 s timeout.
+   (c) A test that renders the profile at 64K and asserts the compaction entry, its headroomTokens value, and a resolved trigger inside rule 1(b)'s range, computed with dsh's formula.
+   (d) A test that compaction_events and max_prompt_eval_ms are written to the run record from a fixture transcript.
+   (e) A GPU smoke check, started only after Zack's "go" on a quiet machine, using dev tasks only and the stock arm at 64K. It uses dev tasks in D12 canonical order until one run records compaction_events >= 1, for at most 3 runs or 2 GPU hours in total. It must record at least one compaction event, no TRANSPORT ending, and a max_prompt_eval_ms value. The smoke results go in docs/recon/dsh-compaction.md, with GPU time logged in the ledger as smoke. If no run compacts within the limit, or any run ends in TRANSPORT, the session escalates.
+   Post-review is required as normal. The reviewer must confirm that every acceptance item above has a test or a recorded check.
+3. Pilot v1 disposition. Move its 32 run records and its status.json with `git mv`, unchanged, to data/bench/runs/superseded/pilot-v1-E-023/. Keep data/bench/analysis/pilot.json, docs/bench/pilot-decision.md and pilot-conditions.md, each with one added first line: "Superseded by decision E-023 (pilot v1)". The ledger is untouched: pilot v1's hours stay counted against the 60-hour cap. The campaign and analysis tools read only data/bench/runs/milestone/. Nothing from pilot v1 is reported as a result, apart from one sentence in the completion report saying that pilot v1 was run and why it was superseded.
+4. Pilot v2. After T-122 is accepted, T-114 resumes at S1 under this decision. It uses the same 8 pilot tasks in the same order and blocks, the same 45-minute pilot cap, the same stop rule (8 blocks or 15 GPU hours), the same blinding and the same D13 rule. Pilot v2's runs are milestone data and are re-scored under R18 as the plan says. The pilot decision document gains two pooled tables: termination categories, using the diagnostic's categories, and compaction_events (min, median, max). The scope decision then goes to the planning chat as a new escalation. If the kit cannot return T-114 to S1, the session escalates and does not work around it.
+5. From T-122 onwards, any run whose dsh log ends in TRANSPORT is an R17 infrastructure error: it is re-run once and, if it fails again, excluded and reported.
+6. Code freeze. Pilot v2 and every measured night run on the code and configuration that T-122 leaves. Any later change to src/, configs/harness* or configs/bench* before COMPLETE needs a planning-chat decision.
+7. The completion report and the v0.2.0 changelog state both fixes in one sentence each.
