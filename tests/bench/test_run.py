@@ -15,6 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from compression import zstd
 
 from smallbench.images.manager import DockerError, StorageError
 from smallbench.run import env, record, unit
@@ -66,6 +67,14 @@ def mk_log(n=2):
     return "\n".join(lines)
 
 
+def mk_session_log(*types):
+    rows = [{"type": "session", "version": 4, "seq": 0}]
+    rows += [{"type": t, "seq": i, "time": 0, "data": {}} for i, t in enumerate(types, 1)]
+    return {"--testbed--/s1/session.v3.jsonl.zstd": zstd.compress(
+        "".join(json.dumps(r) + "\n" for r in rows).encode()
+    )}
+
+
 class FakeServer:
     def __init__(self, *, healthy=True, n_ctx=65536, log=None, ledger_path=None):
         self.launches, self.stops = [], []
@@ -112,11 +121,17 @@ class FakeTrial:
         patch="diff --git a/f b/f\n+fix\n",
         agent_delay=0.03,
         wait_for_stop=False,
+        session_logs="default",
     ):
         self.starts, self.finishes, self.stop_agent_calls = [], 0, 0
         self.start_error, self.exit_code = start_error, exit_code
         self.events = events if events is not None else mk_events(2)
         self.patch, self.agent_delay, self.wait_for_stop = patch, agent_delay, wait_for_stop
+        self.session_logs = (
+            mk_session_log("compaction/start", "compaction/summary")
+            if session_logs == "default"
+            else session_logs
+        )
         self._stop = threading.Event()
         self.problems_seen = []
 
@@ -136,7 +151,9 @@ class FakeTrial:
             self._stop.wait(5)
         else:
             time.sleep(self.agent_delay)
-        return AgentResult(self.exit_code, self.events, "dbg", self.patch, start, unit._now())
+        return AgentResult(
+            self.exit_code, self.events, "dbg", self.patch, start, unit._now(), self.session_logs
+        )
 
     def stop_agent(self, cid):
         self.stop_agent_calls += 1
@@ -307,6 +324,9 @@ def test_resolved_run_writes_record_transcript_and_ledger(bench_root):
     assert rec["requests"][0]["usage"]["totalTokens"] == 62001  # step usage matched
     assert rec["request_totals"]["all"]["predicted_n"] == 61
     assert rec["max_context_tokens"] == 62002
+    # E-024: compaction counts from the copied session log, prompt eval from the requests
+    assert rec["compaction_events"] == 1 and rec["compaction_completed"] == 1
+    assert rec["max_prompt_eval_ms"] == 10.0
     assert rec["telemetry"]["peak_vram_mib"] == 15500.0
     assert rec["telemetry"]["min_free_vram_mib"] == 884.0
     assert rec["telemetry"]["majflt_growth"] == 4
@@ -328,6 +348,7 @@ def test_resolved_run_writes_record_transcript_and_ledger(bench_root):
     assert (tdir / f"{name}.events.jsonl").exists()
     assert (tdir / f"{name}.patch").read_text() == "diff --git a/f b/f\n+fix\n"
     assert (tdir / f"{name}.debug.log").exists()
+    assert (tdir / f"{name}.sessions" / "--testbed--__s1__session.v3.jsonl.zstd").exists()
     # the agent text is the problem statement only (R15 d)
     assert deps.trial.problems_seen == ["fix the bug"]
     # check-record accepts the directory
@@ -347,6 +368,19 @@ def test_empty_patch_is_unresolved_without_an_evaluation_container(bench_root):
     rec = the_record(deps)
     assert rec["outcome"] == "unresolved" and rec["eval"]["skipped"]
     assert ev.execs == []  # R8 names the empty patch; no fresh container needed
+
+
+def test_missing_or_unreadable_session_log_is_an_infrastructure_error(bench_root):
+    deps = mk_deps(bench_root, trial=FakeTrial(session_logs={}))
+    assert run(deps) == 4
+    rec = the_record(deps)
+    assert rec["outcome"] == "infrastructure-error" and rec["infra_kind"] == "session-log"
+    assert record.check_record(rec) == []
+    assert deps.server.stops and deps.trial.finishes >= 1  # stopped and torn down
+    bad = {"a/s/session.v3.jsonl.zstd": b"not zstd"}
+    deps = mk_deps(bench_root, trial=FakeTrial(session_logs=bad))
+    assert run(deps) == 4
+    assert the_record(deps, attempt=2)["infra_kind"] == "session-log"
 
 
 def test_harness_crash_is_unresolved_not_infrastructure(bench_root):
@@ -596,6 +630,10 @@ def test_check_record_rejects_schema_violations():
     assert record.check_record(good_record(outcome="infrastructure-error"))  # no kind
     assert record.check_record(good_record(limit_hit="time-cap"))  # resolved + limit (R8)
     assert record.check_record(good_record(props={"n_ctx_slot": 32768}))  # B3
+    assert any(
+        "compaction_events" in e
+        for e in record.check_record(good_record(compaction_events="1"))
+    )
     ts = good_record()["timestamps"]
     ts["agent_start"], ts["agent_end"] = ts["agent_end"], ts["agent_start"]
     assert any("order" in e for e in record.check_record(good_record(timestamps=ts)))

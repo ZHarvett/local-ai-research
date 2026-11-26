@@ -47,6 +47,7 @@ class AgentResult:
     patch: str
     agent_start: str
     agent_end: str
+    session_logs: dict[str, bytes] | None = None
 
 
 class HarborTrial:
@@ -258,6 +259,7 @@ class HarborTrial:
         agent_end = _now()
         events = self._read_out(cid, "/tmp/events.jsonl")
         debug = self._read_out(cid, "/tmp/debug.log")
+        session_logs = self._copy_session_logs(cid)
         patch = _docker(["exec", "-w", dsh.WORKDIR, cid, "git", "diff", "HEAD"]).stdout
         return AgentResult(
             exit_code=p.returncode,
@@ -266,7 +268,25 @@ class HarborTrial:
             patch=patch,
             agent_start=agent_start,
             agent_end=agent_end,
+            session_logs=session_logs,
         )
+
+    def _copy_session_logs(self, cid: str) -> dict[str, bytes]:
+        """E-024 rule 1: copy the dsh session log(s) out before teardown, decoded on the host."""
+        assert self.attempt_dir is not None
+        dest = self.attempt_dir / "session-logs"
+        p = subprocess.run(
+            ["docker", "cp", f"{cid}:{dsh.SESSION_DIR}", str(dest)],
+            capture_output=True,
+            text=True,
+        )
+        if p.returncode != 0 or not dest.exists():
+            return {}
+        return {
+            f.relative_to(dest).as_posix(): f.read_bytes()
+            for f in sorted(dest.rglob("*"))
+            if f.is_file() and dsh.is_session_log(f.name)
+        }
 
     def _read_out(self, cid: str, remote: str) -> str:
         p = subprocess.run(["docker", "exec", cid, "cat", remote], capture_output=True, text=True)

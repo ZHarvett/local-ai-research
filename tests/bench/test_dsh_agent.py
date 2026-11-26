@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import os
 
+import pytest
 import yaml
+from compression import zstd
 
 from smallbench.agents import dsh
 from smallpc.harness import DSH_ENV
@@ -73,6 +75,34 @@ def test_probe_task_uses_the_prebuilt_image_and_e019_timeouts():
     assert f"sleep {keep_alive}" in files["tests/test.sh"]
     # E-019 rule 6: verifier timeout above the keep-alive
     assert f"timeout_sec = {keep_alive + 600}" in files["task.toml"]
+
+
+def mk_session_log(*types):
+    rows = [{"type": "session", "version": 4, "seq": 0}]
+    rows += [{"type": t, "seq": i, "time": 0, "data": {}} for i, t in enumerate(types, 1)]
+    return zstd.compress("".join(json.dumps(r) + "\n" for r in rows).encode())
+
+
+def test_parse_session_logs_decodes_a_zstd_fixture_and_counts_compaction():
+    data = mk_session_log(
+        "turn/start", "compaction/start", "compaction/summary", "compaction/end"
+    )
+    info = dsh.parse_session_logs({"--testbed--/s1/session.v3.jsonl.zstd": data})
+    assert info == {"compaction_events": 1, "compaction_completed": 1}
+    # concatenated frames, as the backend writes them
+    data = mk_session_log("compaction/start") + mk_session_log("compaction/start")
+    assert dsh.parse_session_logs({"a/s/session.v0.jsonl.zstd": data})["compaction_events"] == 2
+    assert dsh.parse_session_logs({}) == {"compaction_events": 0, "compaction_completed": 0}
+    raw = {"a/s/session.jsonl": b'{"type": "compaction/start"}\n'}
+    assert dsh.parse_session_logs(raw)["compaction_events"] == 1
+
+
+def test_parse_session_logs_rejects_a_non_zstd_or_non_jsonl_log():
+    with pytest.raises(dsh.SessionLogError):
+        dsh.parse_session_logs({"a/s/session.v3.jsonl.zstd": b"not zstd"})
+    bad = zstd.compress(b"{not json\n")
+    with pytest.raises(dsh.SessionLogError, match="not JSONL"):
+        dsh.parse_session_logs({"a/s/session.v3.jsonl.zstd": bad})
 
 
 def test_parse_events_counts_steps_usage_and_context():

@@ -427,6 +427,7 @@ def _attempt(
         "image_id": task["image_id"],
         "props": None,
         "escalate": False,
+        "session_info": None,
     }
     wd = None
 
@@ -551,6 +552,12 @@ def _attempt(
         st["monitor_stop"].set()
         if not result.events.strip() and result.exit_code != 0:
             raise InfraError("harness-start", f"dsh exit {result.exit_code}, no events")
+        if not result.session_logs:
+            raise InfraError("session-log", f"no dsh session log under {dsh.SESSION_DIR}")
+        try:
+            st["session_info"] = dsh.parse_session_logs(result.session_logs)
+        except dsh.SessionLogError as e:
+            raise InfraError("session-log", str(e)) from e
         elapsed = (_ts(result.agent_end) - _ts(result.agent_start)).total_seconds()
         if result.exit_code == 124 or (result.exit_code == 137 and elapsed >= cap_s - 1):
             st["limit_hit"] = "time-cap"
@@ -621,6 +628,7 @@ def _attempt(
             report,
             outcome,
             deps,
+            session_info=st["session_info"],
         )
         _write_artifacts(rec, result, runs_dir, deps.transcripts_dir / campaign, name)
         print(f"RECORD {name} outcome={outcome} limit={st['limit_hit']}")
@@ -674,6 +682,7 @@ def _build_record(
     outcome,
     deps,
     infra=None,
+    session_info=None,
 ) -> dict:
     agent_seconds = None
     if result is not None:
@@ -686,6 +695,12 @@ def _build_record(
     max_ctx = events_info["max_context_tokens"] if events_info else None
     if not max_ctx and reqs:
         max_ctx = max((r.get("prompt_total") or 0) for r in reqs)
+    if session_info is None:
+        session_info = {"compaction_events": 0, "compaction_completed": 0}
+        if result is not None and getattr(result, "session_logs", None):
+            with contextlib.suppress(dsh.SessionLogError):
+                session_info = dsh.parse_session_logs(result.session_logs)
+    prompt_ms = [r["prompt_ms"] for r in reqs if r.get("prompt_ms") is not None]
     return {
         "schema": record.SCHEMA,
         "campaign": campaign,
@@ -715,6 +730,9 @@ def _build_record(
         "usage_totals": usage_totals(events_info["usages"]) if events_info else None,
         "max_context_tokens": max_ctx or None,
         "turn_end_reason": events_info["turn_end_reason"] if events_info else None,
+        "compaction_events": int(session_info["compaction_events"]),
+        "compaction_completed": int(session_info["compaction_completed"]),
+        "max_prompt_eval_ms": max(prompt_ms) if prompt_ms else None,
         "props": st["props"],
         "telemetry": telemetry_summary(rows, deps.mem_total() if rows else None),
         "link_samples": link_samples,
@@ -739,4 +757,10 @@ def _write_artifacts(rec, result, runs_dir, transcripts_dir, name) -> None:
         (transcripts_dir / f"{name}.patch").write_text(result.patch, encoding="utf-8")
         (transcripts_dir / f"{name}.debug.log").write_text(result.debug, encoding="utf-8")
         rec["transcript"] = str(transcripts_dir / f"{name}.events.jsonl")
+        if getattr(result, "session_logs", None):
+            sdir = transcripts_dir / f"{name}.sessions"
+            sdir.mkdir(parents=True, exist_ok=True)
+            for rel, data in result.session_logs.items():
+                (sdir / rel.replace("/", "__")).write_bytes(data)
+            rec["session_logs"] = str(sdir)
     record.write_record(runs_dir, rec)

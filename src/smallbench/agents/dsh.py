@@ -17,6 +17,7 @@ netbridge listener. The SWE-rebench eval images ship all of these (conda at /opt
 from __future__ import annotations
 
 import json
+import subprocess
 
 from smallpc.harness import DSH_ENV
 
@@ -91,6 +92,57 @@ def dsh_command(cap_s: int) -> str:
         '--profile headless --patch /tmp/dsh.cordis.patch.yml --json "$(cat /tmp/problem.txt)" '
         "> /tmp/events.jsonl 2> /tmp/debug.log"
     )
+
+
+SESSION_DIR = f"{ALLOWLIST_ENV['DSH_HOME']}/sessions"
+SESSION_SUFFIXES = (".jsonl.zstd", ".jsonl")
+
+
+class SessionLogError(ValueError):
+    """The copied dsh session log is missing, not zstd, or not JSONL (E-024 rule 1)."""
+
+
+def is_session_log(name: str) -> bool:
+    base = name.rsplit("/", 1)[-1]
+    return base.startswith("session") and base.endswith(SESSION_SUFFIXES)
+
+
+def decode_session_log(data: bytes) -> bytes:
+    """E-024 rule 2: stdlib zstd when the interpreter has it, else the zstd CLI."""
+    try:
+        from compression import zstd
+    except ImportError:
+        p = subprocess.run(["zstd", "-dc"], input=data, capture_output=True)
+        if p.returncode != 0:
+            raise SessionLogError(
+                f"zstd: {p.stderr.decode(errors='replace').strip()[-500:]}"
+            ) from None
+        return p.stdout
+    try:
+        return zstd.decompress(data)
+    except zstd.ZstdError as e:
+        raise SessionLogError(f"zstd: {e}") from e
+
+
+def parse_session_logs(logs: dict[str, bytes]) -> dict:
+    """Count dsh compaction events in the copied session logs (E-024 rules 2-3)."""
+    counts = {"compaction_events": 0, "compaction_completed": 0}
+    for name, data in logs.items():
+        if not is_session_log(name):
+            continue
+        raw = decode_session_log(data) if name.endswith(".zstd") else data
+        for line in raw.decode("utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as e:
+                raise SessionLogError(f"{name}: not JSONL: {e}") from e
+            if row.get("type") == "compaction/start":
+                counts["compaction_events"] += 1
+            elif row.get("type") == "compaction/summary":
+                counts["compaction_completed"] += 1
+    return counts
 
 
 def parse_events(text: str) -> dict:

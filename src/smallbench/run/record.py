@@ -22,6 +22,7 @@ INFRA_KINDS = (
     "props-context",
     "link",
     "watchdog",
+    "session-log",
 )
 LIMITS = ("time-cap", "request-cap")
 TIMESTAMPS = (
@@ -65,6 +66,12 @@ REQUIRED = {
     "run_dir": (str, type(None)),
     "recorded_utc": str,
 }
+# E-024: every run from T-122 writes these; pre-T-122 records (pilot v1) lack them.
+OPTIONAL = {
+    "compaction_events": int,
+    "compaction_completed": int,
+    "max_prompt_eval_ms": (int, float, type(None)),
+}
 _NAME_RE = re.compile(r"^(.+)__([ST])__(\d+)__a([12])\.json$")
 
 
@@ -75,6 +82,9 @@ def check_record(rec: dict) -> list[str]:
         if key not in rec:
             errors.append(f"missing field {key}")
         elif not isinstance(rec[key], typ):
+            errors.append(f"field {key} has type {type(rec[key]).__name__}, want {typ}")
+    for key, typ in OPTIONAL.items():
+        if key in rec and not isinstance(rec[key], typ):
             errors.append(f"field {key} has type {type(rec[key]).__name__}, want {typ}")
     if errors:
         return errors
