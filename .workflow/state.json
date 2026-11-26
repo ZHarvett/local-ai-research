@@ -1,5 +1,5 @@
 {
-  "checksum": "06e70356874282f9c1da7fe99e3527a9c09a172229501fe38000d59033efb596",
+  "checksum": "f2e91f7e22aa6e0cdb9ff8b505ba79df09031dd16f7596c14fe52cbdedd930b9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -169,6 +169,12 @@
       "status": "decided",
       "task": "T-122",
       "type": "assumption-mismatch"
+    },
+    "E-025": {
+      "created_utc": "2026-11-26T13:05:17Z",
+      "status": "open",
+      "task": "T-122",
+      "type": "decision"
     }
   },
   "events": [
@@ -5323,6 +5329,20 @@
       "seq": 735,
       "task": "T-122",
       "ts": "2026-11-26T12:54:51Z"
+    },
+    {
+      "detail": "cycle 2",
+      "event": "review-opened",
+      "seq": 736,
+      "task": "T-122",
+      "ts": "2026-11-26T13:04:34Z"
+    },
+    {
+      "detail": "E-025 (decision)",
+      "event": "escalated",
+      "seq": 737,
+      "task": "T-122",
+      "ts": "2026-11-26T13:05:17Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5353,7 +5373,7 @@
     "T-111": 1,
     "T-120": 1,
     "T-121": 1,
-    "T-122": 1
+    "T-122": 2
   },
   "review_dispositions": {
     "T-017": [
@@ -6109,8 +6129,8 @@
     },
     "T-122": {
       "added_reason": "DECISION E-023 rule 1",
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-review",
+      "blocked_reason": "escalation E-025",
       "card_sha256": "f25b25d5f5d5b0dcb7d0acdff32e9ca033168fedeed1bbb1aa8322d33ed7f074",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -6141,7 +6161,7 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "changes-requested",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2",

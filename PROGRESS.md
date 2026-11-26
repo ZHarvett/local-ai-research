@@ -31,7 +31,7 @@ files; change them through the scripts only.
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
-| T-122 | Bridge read timeout and dsh compaction for the 64K window | changes-requested (judgement) | 1 | post |
+| T-122 | Bridge read timeout and dsh compaction for the 64K window | blocked-decision (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -39,11 +39,11 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-025** (decision, task T-122) — open
 
 ## Review queue
 
-- **T-122** Bridge read timeout and dsh compaction for the 64K window — changes-requested (cycle 1, max 2)
+_(none)_
 
 ## Lanes
 
@@ -53,8 +53,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T12:54:50Z note T-122 — disposition F-1: accept
-- 2026-11-26T12:54:51Z note T-122 — disposition F-2: accept
 - 2026-11-26T12:54:51Z note T-122 — disposition F-3: accept
 - 2026-11-26T12:54:51Z note T-122 — disposition F-4: escalate
 - 2026-11-26T12:54:51Z note T-122 — disposition F-5: accept
+- 2026-11-26T13:04:34Z review-opened T-122 — cycle 2
+- 2026-11-26T13:05:17Z escalated T-122 — E-025 (decision)
