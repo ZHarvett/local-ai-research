@@ -65,3 +65,48 @@ estimate: 45m
 decision_rights:
   - may: which accepted CPU-only task supplies the diff, the planted defect details, and the reviewer mechanism
   - must_escalate: a FAIL result; any wish to change the PASS rule or plant more than 3 defects
+
+### T-122 — Bridge read timeout and dsh compaction for the 64K window
+id: T-122
+title: Bridge read timeout and dsh compaction for the 64K window
+phase: P2
+depends_on: T-121
+lane: 1
+resources: light
+files_read: docs/decisions.md, escalations/E-023.md, src/smallpc/netbridge.py, src/smallbench/run/harbor.py, src/smallbench/agents/dsh.py, src/smallbench/run/unit.py, src/smallbench/run/record.py, configs/harness/dsh.cordis.patch.yml.tmpl, configs/harness.toml, src/smallpc/harness.py, third_party/node/node_modules/@deepseek-ai/dsh-compaction-basic/README.md, third_party/node/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js, data/bench/runs/milestone/, docs/bench/runbook.md
+files_write: src/smallpc/netbridge.py, configs/harness/dsh.cordis.patch.yml.tmpl, src/smallpc/harness.py, src/smallbench/agents/dsh.py, src/smallbench/run/unit.py, src/smallbench/run/record.py, tests/test_netbridge.py, tests/test_harness.py, tests/bench/test_run.py, tests/bench/test_dsh_agent.py, docs/recon/dsh-compaction.md, docs/bench/pilot-decision.md, docs/bench/pilot-conditions.md, data/bench/analysis/pilot.json, data/bench/runs/milestone/, data/bench/runs/superseded/pilot-v1-E-023/, docs/progress-log.md
+gates: GPU smoke check (E-023 rule 2e): close other apps, keep the PC on mains power and reply go on this quiet machine; the session then runs dev tasks only, stock arm at 64K, in D12 canonical order until one run records compaction_events >= 1, at most 3 runs or 2 GPU hours. If no run compacts or any run ends in TRANSPORT, the session escalates.
+review: post
+preconditions:
+  - cmd: grep -q "DECISION E-023" docs/decisions.md
+    expect: exit_code 0
+  - cmd: test -d data/bench/runs/milestone
+    expect: exit_code 0
+steps:
+  - S1: Bridge (E-023 rule 1a). In src/smallpc/netbridge.py keep the 10 s timeout for connecting only; immediately after the connection is made set both sockets to blocking with settimeout(None), leaving the connect call's timeout=10. Nothing else in netbridge changes. Add tests/test_netbridge.py with (i) a fake server that stays silent for 12 s and then replies, with the reply arriving through the bridge intact, and (ii) connected sockets whose gettimeout() is None while the dial still uses a 10 s timeout. (redo-safe)
+  - S2: Compaction (E-023 rule 1b). Render a dsh-compaction-basic config into configs/harness/dsh.cordis.patch.yml.tmpl for both arms: auto true, thresholdRatio left at 0.8, headroomTokens 8192 unless dsh-compaction-basic's README gives an explicit small-window value or formula; resolve the trigger with dsh's own formula floor(min(W*0.8, W-O-B)) and keep it greater than 0 and at most 65536-16384-4096 = 45056 (with W=65536, O=16384, 8192 gives 40960). maxTokens stays 16384 and nothing else in the harness config changes. Add a test in tests/test_harness.py that renders the profile at 64K and asserts the compaction entry, its headroomTokens value, and a resolved trigger inside that range. Write docs/recon/dsh-compaction.md, quoting the README line or recording why 8192 was used. (redo-safe)
+  - S3: Records and logs (E-023 rule 1c). parse_events (src/smallbench/agents/dsh.py) returns compaction_events (an integer count from the transcript) and max_prompt_eval_ms (the largest prompt_ms); src/smallbench/run/unit.py writes both into the run record and src/smallbench/run/record.py declares them. Make dsh's warnings, including any compaction pressure-config warning, land in the per-run debug log that the executor copies to the transcript; if dsh needs a log-level flag or env var, add it in dsh_command. Add a fixture-transcript test that both fields reach the record. (redo-safe)
+  - S4: Pilot v1 disposition (E-023 rule 3). git mv the 32 run records and status.json, unchanged, from data/bench/runs/milestone/ to data/bench/runs/superseded/pilot-v1-E-023/ (plan.json stays); add "Superseded by decision E-023 (pilot v1)" as the first line of docs/bench/pilot-decision.md and docs/bench/pilot-conditions.md, and mark data/bench/analysis/pilot.json superseded in a form its JSON accepts; the ledger is untouched and pilot v1's hours stay counted. Nothing from pilot v1 is reported as a result. (redo-safe)
+  - S5: GPU smoke check (E-023 rule 2e), only after Zack's go on a quiet machine: dev tasks only, stock arm at 64K, D12 canonical order, until one run records compaction_events >= 1, for at most 3 runs or 2 GPU hours. It must record at least one compaction event, no TRANSPORT ending and a max_prompt_eval_ms value; put the results in docs/recon/dsh-compaction.md and log the GPU time in the ledger as smoke. If no run compacts within the limit or any run ends in TRANSPORT, escalate. (not redo-safe)
+  - S6: Run the acceptance commands, record evidence and commit. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -m "not gpu" -q
+    expect: exit_code 0
+  - cmd: uv run pytest tests/test_netbridge.py -q
+    expect: exit_code 0
+  - cmd: uv run pytest tests/test_harness.py tests/bench/test_run.py tests/bench/test_dsh_agent.py -q
+    expect: exit_code 0
+  - cmd: uv run ruff check src/smallpc/netbridge.py src/smallpc/harness.py src/smallbench/agents/dsh.py src/smallbench/run/unit.py src/smallbench/run/record.py
+    expect: exit_code 0
+  - cmd: test -z "$(ls data/bench/runs/milestone/*__a1.json 2>/dev/null)"
+    expect: exit_code 0
+  - cmd: test "$(ls data/bench/runs/superseded/pilot-v1-E-023/ | wc -l)" -eq 33
+    expect: exit_code 0
+  - cmd: grep -q "Superseded by decision E-023 (pilot v1)" docs/bench/pilot-decision.md
+    expect: exit_code 0
+  - expect: manual "tests/test_netbridge.py covers (a) a 12 s silent server whose reply arrives intact and (b) gettimeout() None with a 10 s connect; tests/test_harness.py renders 64K and checks the compaction entry, headroomTokens and trigger range; a fixture-transcript test covers compaction_events and max_prompt_eval_ms; docs/recon/dsh-compaction.md records the smoke check (at least one compaction event, no TRANSPORT, a max_prompt_eval_ms value, at most 3 runs or 2 GPU hours) and quotes the README line or why 8192 was used. The reviewer confirms every acceptance item above has a test or a recorded check."
+evidence: tests/test_netbridge.py, tests/test_harness.py, tests/bench/test_run.py, tests/bench/test_dsh_agent.py, docs/recon/dsh-compaction.md
+estimate: 3h
+decision_rights:
+  - may: test structure and names, helper names, the exact dsh log flag or env var that carries warnings, the headroomTokens value if the README gives an explicit small-window value in range (else 8192), and the JSON-safe way pilot.json is marked superseded
+  - must_escalate: any change to maxTokens 16384, the 64K context or the 10 s connect timeout; a smoke that records no compaction event or ends in TRANSPORT; any need to change the pilot tasks, order or cap, or the analysis tool beyond reading the superseded marker; anything outside E-023's rules 1-4

@@ -1,5 +1,5 @@
 {
-  "checksum": "4713bb4abb92442a701d9eae5290ebb2314c82921f08e6a2ff8283d2bcc1c0d2",
+  "checksum": "a370252eaf5ed8faf7a69daa0862d26e8fe755811d4ce9a110a34a82fe1697ed",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5141,6 +5141,20 @@
       "seq": 710,
       "task": "T-114",
       "ts": "2026-11-26T11:41:23Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: DECISION E-023 rule 1",
+      "event": "task-added",
+      "seq": 711,
+      "task": "T-122",
+      "ts": "2026-11-26T11:43:12Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 712,
+      "task": "T-122",
+      "ts": "2026-11-26T11:43:12Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5886,6 +5900,39 @@
       "status": "accepted",
       "steps_done": [],
       "title": "Reviewer calibration after the executor switch"
+    },
+    "T-122": {
+      "added_reason": "DECISION E-023 rule 1",
+      "card_sha256": "f25b25d5f5d5b0dcb7d0acdff32e9ca033168fedeed1bbb1aa8322d33ed7f074",
+      "depends_on": [
+        "T-121"
+      ],
+      "files_write": [
+        "src/smallpc/netbridge.py",
+        "configs/harness/dsh.cordis.patch.yml.tmpl",
+        "src/smallpc/harness.py",
+        "src/smallbench/agents/dsh.py",
+        "src/smallbench/run/unit.py",
+        "src/smallbench/run/record.py",
+        "tests/test_netbridge.py",
+        "tests/test_harness.py",
+        "tests/bench/test_run.py",
+        "tests/bench/test_dsh_agent.py",
+        "docs/recon/dsh-compaction.md",
+        "docs/bench/pilot-decision.md",
+        "docs/bench/pilot-conditions.md",
+        "data/bench/analysis/pilot.json",
+        "data/bench/runs/milestone/",
+        "data/bench/runs/superseded/pilot-v1-E-023/",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Bridge read timeout and dsh compaction for the 64K window"
     }
   },
   "title": "Step 0, remaining work: Stage 4, release v0.1.0, completion report",
