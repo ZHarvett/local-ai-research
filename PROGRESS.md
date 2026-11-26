@@ -31,7 +31,7 @@ files; change them through the scripts only.
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
-| T-122 | Bridge read timeout and dsh compaction for the 64K window | in-progress | 1 | post |
+| T-122 | Bridge read timeout and dsh compaction for the 64K window | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -53,8 +53,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T11:54:11Z resumed T-122 — from S3
-- 2026-11-26T12:06:20Z step-done T-122 — S3
-- 2026-11-26T12:06:39Z step-done T-122 — S4
-- 2026-11-26T12:06:57Z gate-wait T-122 — Close other apps and keep the PC on mains power, then reply 'go' on this quiet machine. I will then run the S5 GPU smoke check: dev tasks only in D12 canonical order, stock arm at 64K, up to 3 runs or 2 GPU hours, until one run records compaction_completed >= 1. I escalate if no run compacts (or any ends in TRANSPORT).
 - 2026-11-26T12:11:53Z gate-release T-122 — Zack said go
+- 2026-11-26T12:12:05Z resumed T-122 — from S5
+- 2026-11-26T12:22:40Z step-done T-122 — S5
+- 2026-11-26T12:38:47Z step-done T-122 — S6
+- 2026-11-26T12:38:49Z done T-122 — accept run at 2026-11-26T12:32:18Z

@@ -1,0 +1,211 @@
+[
+  {
+    "task": "T-122",
+    "started_utc": "2026-11-26T12:23:03Z",
+    "git_commit": "3ae0d2bd778f2458884e5b2539a0f403e3680bc7",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -m \"not gpu\" -q",
+        "exit_code": 0,
+        "output_sha256": "02f618c3f9dcb447a948ee4abf5a04154c8f895a440d1cfa80fd30704d8796c5",
+        "output_bytes": 1647,
+        "elapsed_s": 364.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run pytest tests/test_netbridge.py -q",
+        "exit_code": 0,
+        "output_sha256": "670787c3a2253bcd1106616620bbbac1a907a13d50c0d564ed5cf29eb2783ba8",
+        "output_bytes": 99,
+        "elapsed_s": 12.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run pytest tests/test_harness.py tests/bench/test_run.py tests/bench/test_dsh_agent.py -q",
+        "exit_code": 2,
+        "output_sha256": "8a4b1b011ac5549e3f6c8fb000ac0360465cf38560826117831a4216ab0e681f",
+        "output_bytes": 853,
+        "elapsed_s": 0.3,
+        "verdict": "fail",
+        "reason": "exit code 2, wanted 0"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run ruff check src/smallpc/netbridge.py src/smallpc/harness.py src/smallbench/agents/dsh.py src/smallbench/run/unit.py src/smallbench/run/record.py",
+        "exit_code": 0,
+        "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "output_bytes": 19,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "test -z \"$(ls data/bench/runs/milestone/*__a1.json 2>/dev/null)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "cmd": "test \"$(ls data/bench/runs/superseded/pilot-v1-E-023/ | wc -l)\" -eq 33",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A7",
+        "cmd": "grep -q \"Superseded by decision E-023 (pilot v1)\" docs/bench/pilot-decision.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A8",
+        "verdict": "judgement",
+        "description": "tests/test_netbridge.py covers (a) a 12 s silent server whose reply arrives intact and (b) gettimeout() None with a 10 s connect; tests/test_harness.py renders 64K and checks the compaction entry, headroomTokens and trigger range; a fixture-transcript test covers compaction_events and max_prompt_eval_ms; docs/recon/dsh-compaction.md records the smoke check (at least one compaction event, no TRANSPORT, a max_prompt_eval_ms value, at most 3 runs or 2 GPU hours) and quotes the README line or why 8192 was used. The reviewer confirms every acceptance item above has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "tests/test_netbridge.py": {
+        "exists": true,
+        "sha256": "85f65c9e573a9b8f6ecfb4d91871eb3fc184aee8ac9620a9b5f351eff9199a02",
+        "bytes": 2729
+      },
+      "tests/test_harness.py": {
+        "exists": true,
+        "sha256": "477709580a41b9d4bde64b86694e6f813b0fcc6b8cb6b20302f322d2927d0bbe",
+        "bytes": 8725
+      },
+      "tests/bench/test_run.py": {
+        "exists": true,
+        "sha256": "91ba74d0b74c8f9fff2bf588059078a2f78bb89a7be30f9ee45485c5082346cd",
+        "bytes": 29246
+      },
+      "tests/bench/test_dsh_agent.py": {
+        "exists": true,
+        "sha256": "034a768b171b139478a7712e3c4289e5863ac2d2e9ffd522810fb533303c3380",
+        "bytes": 5637
+      },
+      "docs/recon/dsh-compaction.md": {
+        "exists": true,
+        "sha256": "7077e9c4ff5c92c237bcd73482badccf1f2c68c80c7a00dc3fd3519c30fd5419",
+        "bytes": 3352
+      }
+    },
+    "finished_utc": "2026-11-26T12:29:20Z",
+    "failures": 1
+  },
+  {
+    "task": "T-122",
+    "started_utc": "2026-11-26T12:32:18Z",
+    "git_commit": "3ae0d2bd778f2458884e5b2539a0f403e3680bc7",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -m \"not gpu\" -q",
+        "exit_code": 0,
+        "output_sha256": "3589e45b117b55b617f42e34400ed9d7808ac54e82c309c887df710d85a182e1",
+        "output_bytes": 1647,
+        "elapsed_s": 351.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run pytest tests/test_netbridge.py -q",
+        "exit_code": 0,
+        "output_sha256": "670787c3a2253bcd1106616620bbbac1a907a13d50c0d564ed5cf29eb2783ba8",
+        "output_bytes": 99,
+        "elapsed_s": 12.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run pytest tests/test_harness.py tests/bench/test_run.py tests/bench/test_dsh_agent.py -q",
+        "exit_code": 0,
+        "output_sha256": "61d365356ec48fabb048364e71674f26718b0cbec0cb36d9deb3c295e462cd89",
+        "output_bytes": 99,
+        "elapsed_s": 1.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run ruff check src/smallpc/netbridge.py src/smallpc/harness.py src/smallbench/agents/dsh.py src/smallbench/run/unit.py src/smallbench/run/record.py",
+        "exit_code": 0,
+        "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "output_bytes": 19,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "test -z \"$(ls data/bench/runs/milestone/*__a1.json 2>/dev/null)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "cmd": "test \"$(ls data/bench/runs/superseded/pilot-v1-E-023/ | wc -l)\" -eq 33",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A7",
+        "cmd": "grep -q \"Superseded by decision E-023 (pilot v1)\" docs/bench/pilot-decision.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A8",
+        "verdict": "judgement",
+        "description": "tests/test_netbridge.py covers (a) a 12 s silent server whose reply arrives intact and (b) gettimeout() None with a 10 s connect; tests/test_harness.py renders 64K and checks the compaction entry, headroomTokens and trigger range; a fixture-transcript test covers compaction_events and max_prompt_eval_ms; docs/recon/dsh-compaction.md records the smoke check (at least one compaction event, no TRANSPORT, a max_prompt_eval_ms value, at most 3 runs or 2 GPU hours) and quotes the README line or why 8192 was used. The reviewer confirms every acceptance item above has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "tests/test_netbridge.py": {
+        "exists": true,
+        "sha256": "85f65c9e573a9b8f6ecfb4d91871eb3fc184aee8ac9620a9b5f351eff9199a02",
+        "bytes": 2729
+      },
+      "tests/test_harness.py": {
+        "exists": true,
+        "sha256": "a35e3e3da0bf2d25c831fa318e9b376823953c8894668ef01491c810a69accce",
+        "bytes": 8768
+      },
+      "tests/bench/test_run.py": {
+        "exists": true,
+        "sha256": "91ba74d0b74c8f9fff2bf588059078a2f78bb89a7be30f9ee45485c5082346cd",
+        "bytes": 29246
+      },
+      "tests/bench/test_dsh_agent.py": {
+        "exists": true,
+        "sha256": "034a768b171b139478a7712e3c4289e5863ac2d2e9ffd522810fb533303c3380",
+        "bytes": 5637
+      },
+      "docs/recon/dsh-compaction.md": {
+        "exists": true,
+        "sha256": "7077e9c4ff5c92c237bcd73482badccf1f2c68c80c7a00dc3fd3519c30fd5419",
+        "bytes": 3352
+      }
+    },
+    "finished_utc": "2026-11-26T12:38:23Z",
+    "failures": 0
+  }
+]
