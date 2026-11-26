@@ -1,5 +1,5 @@
 {
-  "checksum": "151bcbf1fa8e74e7e5d256297aae933f73bfb92216d067a402b8cb90d9c1c426",
+  "checksum": "afd6f6d2a7fb57fb603e66d49f3722b946015b383ab13f813f19366211dfa80e",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5393,6 +5393,27 @@
       "seq": 743,
       "task": "T-114",
       "ts": "2026-11-26T16:38:13Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: DECISION E-026 rule 1",
+      "event": "task-added",
+      "seq": 744,
+      "task": "T-123",
+      "ts": "2026-11-26T16:39:19Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 745,
+      "task": "T-123",
+      "ts": "2026-11-26T16:39:19Z"
+    },
+    {
+      "detail": "by T-123: DECISION E-026: pilot v1 superseded by E-023; T-123 carries pilot v2",
+      "event": "superseded",
+      "seq": 746,
+      "task": "T-114",
+      "ts": "2026-11-26T16:39:19Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6017,11 +6038,12 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "superseded",
       "steps_done": [
         "S1",
         "S2"
       ],
+      "superseded_by": "T-123",
       "title": "Pilot nights and the scope decision"
     },
     "T-115": {
@@ -6221,6 +6243,29 @@
         "S6"
       ],
       "title": "Bridge read timeout and dsh compaction for the 64K window"
+    },
+    "T-123": {
+      "added_reason": "DECISION E-026 rule 1",
+      "card_sha256": "45125e54595d33ffa53dced7c878acd0c71292adcee7d761613fc482d003d4ea",
+      "depends_on": [
+        "T-122"
+      ],
+      "files_write": [
+        "data/bench/runs/milestone/",
+        "data/bench/env/nights/",
+        "data/bench/analysis/pilot.json",
+        "docs/bench/pilot-decision.md",
+        "docs/bench/pilot-conditions.md",
+        "docs/decisions.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Pilot v2 nights and the scope decision"
     }
   },
   "title": "Step 0, remaining work: Stage 4, release v0.1.0, completion report",

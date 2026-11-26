@@ -110,3 +110,39 @@ estimate: 3h
 decision_rights:
   - may: test structure and names, helper names, the exact dsh log flag or env var that carries warnings, the headroomTokens value if the README gives an explicit small-window value in range (else 8192), and the JSON-safe way pilot.json is marked superseded
   - must_escalate: any change to maxTokens 16384, the 64K context or the 10 s connect timeout; a smoke that records no compaction event or ends in TRANSPORT; any need to change the pilot tasks, order or cap, or the analysis tool beyond reading the superseded marker; anything outside E-023's rules 1-4
+
+### T-123 — Pilot v2 nights and the scope decision
+id: T-123
+title: Pilot v2 nights and the scope decision
+phase: P2
+depends_on: T-122
+lane: 1
+resources: light
+authority: decisions E-023, E-024 and E-026
+files_read: docs/bench/runbook.md, docs/bench/statistics.md, data/bench/runs/milestone/, data/bench/gpu-ledger.jsonl, configs/bench/
+files_write: data/bench/runs/milestone/, data/bench/env/nights/, data/bench/analysis/pilot.json, docs/bench/pilot-decision.md, docs/bench/pilot-conditions.md, docs/decisions.md, docs/progress-log.md
+gates: Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.
+review: post
+preconditions:
+  - cmd: test -f data/bench/runs/milestone/plan.json
+    expect: exit_code 0
+steps:
+  - S1: Run `uv run python -m smallbench campaign status milestone`. If it says NOT-STARTED, RUNNING or STOPPED, the go came too early: complete no step, re-open this card's gate the way the kit opens a gate (`bash scripts/wf.sh gate-wait`, arguments as docs/WORKFLOW.md gives them) with the same gate text, tell Zack the status line, and end the session. If it says ESCALATE or BUDGET, escalate with the night's log excerpt and its R12, R13 or R16 evidence, and stop. (redo-safe)
+  - S2: Run `pilot analyze milestone` and check docs/bench/pilot-decision.md with tools/check_doc_numbers.py. Write docs/bench/pilot-conditions.md with a sources line: each night's date, hours, commit, kernel, driver, executor model, blocks done, infrastructure errors and re-runs, the link summary and anything unusual. Add the two pooled tables E-023 rule 4 and E-024 rule 7 require: termination categories (using the diagnostic's categories), and compaction_events and compaction_completed (min, median and max for each, pooled). Commit the records, snapshots and the two documents. (redo-safe)
+  - S3: Escalate (judgement: "pilot decision: time cap and task count"). The brief contains docs/bench/pilot-decision.md in full, the ledger total, the planned options (for each cap: N_c, projected total hours, the assumed-variance illustration) and the recommendation (or "inconclusive"), and no per-arm pilot figure, and asks for a DECISION giving the cap (20, 30 or 45 minutes), the number of milestone tasks N, and, if that choice projects beyond 45 GPU hours, an explicit yes or no to exceeding the soft target. Stop. (not redo-safe)
+  - S4: After the DECISION, run exactly `campaign set-scope milestone --tasks N --cap-minutes C --decision E-NNN` with its values, adding `--over-soft-approved` only if the decision says explicitly that the soft target may be exceeded, append to docs/decisions.md the line `- Pilot scope: cap C minutes, N tasks (E-NNN)` with its values, commit, and append the progress-log entry. (not redo-safe)
+acceptance:
+  - cmd: python3 -c "import json,re; s=json.load(open('data/bench/runs/milestone/scope.json')); assert s['cap_minutes'] in (20,30,45) and 8 <= s['tasks'] <= 60 and re.fullmatch(r'E-[0-9]+', s['decision'])"
+    expect: exit_code 0
+  - cmd: grep -qE '^- Pilot scope: cap (20|30|45) minutes, [0-9]+ tasks \(E-[0-9]+\)$' docs/decisions.md
+    expect: exit_code 0
+  - cmd: uv run python tools/check_doc_numbers.py docs/bench/pilot-decision.md && uv run python tools/check_doc_numbers.py docs/bench/pilot-conditions.md
+    expect: exit_code 0
+  - cmd: test -z "$(git status --porcelain -- data/bench/runs data/bench/env docs/bench)"
+    expect: exit_code 0
+  - expect: manual "The pilot decision document and the brief follow D13 exactly, contain no per-arm pilot figure, and label every pilot rate as not a result; the recommendation follows the stated rule; the scope written is exactly the decision's; no code changed after the first night (R14); the two E-023 rule 4 / E-024 rule 7 pooled tables are present."
+evidence: docs/bench/pilot-decision.md, docs/bench/pilot-conditions.md, data/bench/analysis/pilot.json
+estimate: 60m
+decision_rights:
+  - may: the layout of the conditions log
+  - must_escalate: the scope decision (always); an ESCALATE or BUDGET status; any review finding that would change code (R14) rather than a document; any wish to change the cap candidates, the pilot rule or a set

@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 0, remaining work: Stage 4, release v0.1.0, completion report  
-**Phase:** P2
+**Phase:** P3
 
 ## Tasks
 
@@ -23,7 +23,7 @@ files; change them through the scripts only.
 | T-111 | Campaign and the night script | accepted (judgement) | 1 | post |
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
-| T-114 | Pilot nights and the scope decision | in-progress | 1 | post |
+| T-114 | Pilot nights and the scope decision | superseded | 1 | post |
 | T-115 | Measured nights, report and criteria | todo | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
@@ -32,10 +32,11 @@ files; change them through the scripts only.
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
+| T-123 | Pilot v2 nights and the scope decision | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-123** Pilot v2 nights and the scope decision
 
 ## Escalation queue
 
@@ -53,8 +54,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T16:14:21Z note T-122 — decision E-025 recorded
-- 2026-11-26T16:21:56Z review-verdict T-122 — accepted (cycle 2, 1 findings)
-- 2026-11-26T16:23:15Z escalated T-114 — E-026 (assumption-mismatch)
 - 2026-11-26T16:38:13Z unblocked T-114 — restored to in-progress
 - 2026-11-26T16:38:13Z note T-114 — decision E-026 recorded
+- 2026-11-26T16:39:19Z task-added T-123 — from PLAN-ADDED.md: DECISION E-026 rule 1
+- 2026-11-26T16:39:19Z ready T-123 — dependencies satisfied
+- 2026-11-26T16:39:19Z superseded T-114 — by T-123: DECISION E-026: pilot v1 superseded by E-023; T-123 carries pilot v2
