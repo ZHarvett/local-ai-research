@@ -53,8 +53,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T12:22:40Z step-done T-122 — S5
-- 2026-11-26T12:38:47Z step-done T-122 — S6
-- 2026-11-26T12:38:49Z done T-122 — accept run at 2026-11-26T12:32:18Z
-- 2026-11-26T12:53:09Z review-opened T-122 — cycle 1
-- 2026-11-26T12:53:11Z review-verdict T-122 — changes-requested (cycle 1, 5 findings)
+- 2026-11-26T12:54:50Z note T-122 — disposition F-1: accept
+- 2026-11-26T12:54:51Z note T-122 — disposition F-2: accept
+- 2026-11-26T12:54:51Z note T-122 — disposition F-3: accept
+- 2026-11-26T12:54:51Z note T-122 — disposition F-4: escalate
+- 2026-11-26T12:54:51Z note T-122 — disposition F-5: accept

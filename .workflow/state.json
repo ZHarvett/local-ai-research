@@ -1,5 +1,5 @@
 {
-  "checksum": "0a8621bdd4a03288b90066485f1c2235c931df57419daa63f718da0a2c55be3d",
+  "checksum": "06e70356874282f9c1da7fe99e3527a9c09a172229501fe38000d59033efb596",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5288,6 +5288,41 @@
       "seq": 730,
       "task": "T-122",
       "ts": "2026-11-26T12:53:11Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 731,
+      "task": "T-122",
+      "ts": "2026-11-26T12:54:50Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 732,
+      "task": "T-122",
+      "ts": "2026-11-26T12:54:51Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 733,
+      "task": "T-122",
+      "ts": "2026-11-26T12:54:51Z"
+    },
+    {
+      "detail": "disposition F-4: escalate",
+      "event": "note",
+      "seq": 734,
+      "task": "T-122",
+      "ts": "2026-11-26T12:54:51Z"
+    },
+    {
+      "detail": "disposition F-5: accept",
+      "event": "note",
+      "seq": 735,
+      "task": "T-122",
+      "ts": "2026-11-26T12:54:51Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5453,6 +5488,43 @@
         "finding": "F-5",
         "reason": "NOTE FIX-DOC: an admitted task can be recorded set=null when dev is full and the milestone repository cap blocks it (tested at test_admit.py:332-347). The reading of D12 is defensible and tested, but the case is undocumented. Fix: add a sentence to admission.md documenting the unassigned (set=null) case \u2014 such a task consumes a processed slot and an archive save while joining no set. Cheap doc fix; doing it myself.",
         "severity": "NOTE"
+      }
+    ],
+    "T-122": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "FIX-CODE: run ruff format on tests/test_netbridge.py, tests/bench/test_run.py and tests/bench/test_dsh_agent.py, then re-run ruff format --check plus A1/A3.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "FIX-CODE: delete tests/__init__.py (an addition not in files_write), keep the local REPO in test_harness.py, then re-run single-file collection plus A1/A3.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "FIX-CODE: replace the hard compression import with a local helper that falls back to the zstd CLI, mirroring dsh.decode_session_log; keeps the documented Python 3.12 floor.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "escalate",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "DECIDE findings are never resolved inline: the fix touches files outside this card's files_write and binds before T-114 pilot v2; options are single-line executor-model.txt, parse the assignment in unit.py/ledger.py, or document the raw value.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-5",
+        "reason": "FIX-DOC: point the sources line at data/bench/runs/superseded/pilot-v1-E-023/status.json so check_doc_numbers passes.",
+        "severity": "MINOR"
       }
     ]
   },
