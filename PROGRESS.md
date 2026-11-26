@@ -30,6 +30,7 @@ files; change them through the scripts only.
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
+| T-121 | Reviewer calibration after the executor switch | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -47,12 +48,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 575874 | - | - |
+| 1 | pid 705149 | - | - |
 
 ## Last events
 
-- 2026-11-25T10:59:32Z review-verdict T-120 — accepted (cycle 1, 3 findings)
-- 2026-11-25T11:00:46Z review-verdict T-120 — accepted (cycle 1, 3 findings)
-- 2026-11-25T11:07:38Z claimed T-114 — lane 1, pid 575874
-- 2026-11-25T11:07:38Z started T-114 — lane 1
-- 2026-11-25T11:10:12Z gate-wait T-114 — Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.
+- 2026-11-26T09:44:07Z task-added T-121 — from PLAN-ADDED.md: planning-chat ruling 2026-11-26: reviewer calibration after the executor switch
+- 2026-11-26T09:44:07Z ready T-121 — dependencies satisfied
+- 2026-11-26T09:44:10Z claimed T-121 — lane 1, pid 705149
+- 2026-11-26T09:44:10Z started T-121 — lane 1
+- 2026-11-26T09:48:57Z done T-121 — accept run at 2026-11-26T09:48:47Z
