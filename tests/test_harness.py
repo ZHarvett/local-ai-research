@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 import httpx
 import pytest
 
-from conftest import REPO
 from smallpc import harness
 from smallpc.config import load_harness
+
+REPO = Path(__file__).resolve().parents[1]
 
 POLICY = load_harness().context_policy
 
