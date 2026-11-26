@@ -1,3 +1,4 @@
+Superseded by decision E-023 (pilot v1)
 # Pilot conditions (T-114)
 
 <!-- sources: data/bench/env/nights/milestone-20261125T233425Z.json, data/bench/runs/milestone/plan.json, data/bench/runs/milestone/status.json, data/bench/gpu-ledger.jsonl, docs/recon/executor-model.txt -->

@@ -53,8 +53,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T11:44:36Z step-done T-122 — S1
-- 2026-11-26T11:46:13Z step-done T-122 — S2
-- 2026-11-26T11:49:21Z escalated T-122 — E-024 (assumption-mismatch)
 - 2026-11-26T11:53:36Z unblocked T-122 — restored to in-progress
 - 2026-11-26T11:53:36Z note T-122 — decision E-024 recorded
+- 2026-11-26T11:54:11Z resumed T-122 — from S3
+- 2026-11-26T12:06:20Z step-done T-122 — S3
+- 2026-11-26T12:06:39Z step-done T-122 — S4

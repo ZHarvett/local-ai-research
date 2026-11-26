@@ -1,3 +1,4 @@
+Superseded by decision E-023 (pilot v1)
 # Pilot decision (D13)
 
 <!-- sources: data/bench/analysis/pilot.json, configs/bench/budget.toml, configs/bench/limits.toml, data/bench/gpu-ledger.jsonl -->
