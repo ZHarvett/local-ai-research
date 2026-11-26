@@ -1560,3 +1560,28 @@ Rule:
 5. From T-122 onwards, any run whose dsh log ends in TRANSPORT is an R17 infrastructure error: it is re-run once and, if it fails again, excluded and reported.
 6. Code freeze. Pilot v2 and every measured night run on the code and configuration that T-122 leaves. Any later change to src/, configs/harness* or configs/bench* before COMPLETE needs a planning-chat decision.
 7. The completion report and the v0.2.0 changelog state both fixes in one sentence each.
+
+---
+
+## DECISION E-024 (2026-11-26T11:53:36Z)
+
+DECISION E-024
+
+Chosen option: B, with A as a pre-approved fallback, and the debug-log clause replaced. T-122 counts compaction from dsh's persisted session log (the .jsonl.zstd file under $DSH_HOME/sessions). That file is copied out of the container next to events.jsonl and the patch, and decoded on the host. The dsh profile is not changed for this. Option C is rejected.
+
+Reason: The session log is the only artifact in the pinned dsh that contains compaction events, so it is the right source. B reads it without changing anything in the agent's runtime configuration, which keeps the measured profile exactly as T-122 S2 left it just before the code freeze, and the compressed files are smaller to keep. Coupling to the on-disk format is acceptable because dsh is pinned. A is equally harmless to the measurement (it changes only how the log is stored), so it is allowed if decoding proves unreliable. C counts something else and is rejected. The debug-log clause in E-023 rule 1c was there to catch a misconfigured trigger. T-122's rendering test (E-023 rule 2c) now proves the trigger is valid, and compaction outcomes are visible in the session log, so no console logger is needed. Adding one before the freeze would be a new component for no measurement benefit.
+
+Scope: T-122 S3 and S5, the run record, and the E-023 rule 4 pilot tables. It applies to every run from T-122 onwards.
+
+Rule:
+1. The runner copies the session log file(s) from $DSH_HOME/sessions out of the container after every run, before teardown, into the run's gitignored transcript directory (D17). A missing or unreadable session log is an R17 infrastructure error: re-run once, then exclude and report.
+2. Decoding uses Python's standard-library compression.zstd if the repo's interpreter has it, otherwise the zstd CLI that is already installed. A test decodes a fixture .jsonl.zstd file and counts its events.
+3. Each run record gets three fields:
+   (a) compaction_events, the number of compaction/start events;
+   (b) compaction_completed, the number of compaction/summary events;
+   (c) max_prompt_eval_ms, the largest prompt_ms in the run's existing request records.
+   A test checks all three against a fixture.
+4. The E-023 rule 2(e) smoke gate requires compaction_completed >= 1 in at least one run, with the same limits (at most 3 runs or 2 GPU hours, stock arm, dev tasks only). If a run shows compaction_events > compaction_completed, the session records it in docs/recon/dsh-compaction.md and escalates if it happens in every smoke run.
+5. The E-023 rule 1(c) sentence about dsh's warnings in the debug log is withdrawn. debug.log stays as dsh's stderr, unchanged. No logger plugin is added.
+6. Fallback: if the decode test in rule 2 fails, or the decoded log is not valid JSONL, the session may instead add `compression: none` to the session-persistence-jsonl entry for both arms (option A). It records the switch and the reason in docs/recon/dsh-compaction.md, and then reads the plaintext file. Nothing else may change.
+7. E-023 rule 4's pilot tables report compaction_events and compaction_completed (min, median and max for each, pooled).
