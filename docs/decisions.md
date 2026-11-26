@@ -1604,3 +1604,27 @@ Rule:
 3. Before T-122's review cycle 2 closes, the session checks that the file has exactly one non-empty line (as T-101 A38 did) and that a fresh read by executor_model() and by _executor_model() returns deepseek-v4.1-flash-1017. Both results go in the cycle 2 review notes. F-4 is resolved by this decision; T-122's files_write is unchanged.
 4. From now on, a GPU session whose executor_model value contains a newline or an "=" is not started and sets ESCALATE. If that check is outside T-122's files_write, it is listed as a follow-up for T-119's pre-release checks, together with F-1 and F-2, and is not added now.
 5. Future model switches: the planning chat gives Zack a command that writes only the bare model name on one line. The history goes in the progress log and docs/decisions.md, never in this file.
+
+---
+
+## DECISION E-026 (2026-11-26T16:38:13Z)
+
+DECISION E-026
+
+Chosen option: B. T-114 is superseded by a new card, T-123 "Pilot v2 nights and the scope decision", which starts at S1. The kit is not changed now. Options A, C and D are rejected.
+
+Reason: B uses only existing kit operations (`wf.sh add-task` and `wf.sh supersede`) and leaves an honest record: T-114 holds pilot v1, superseded by E-023, and T-123 holds pilot v2. A costs a kit card and a review cycle before any pilot night can start, only to rewind bookkeeping. C is a hand edit of .workflow/. D is the workaround E-023 rule 4 forbids. Where E-023 rule 4 says "T-114 resumes at S1", T-123 S1 now meets it.
+
+Scope: T-114, T-123, and every task that depended on T-114 (T-115 to T-119).
+
+Rule:
+1. Add T-123 through PLAN-ADDED.md and `bash scripts/wf.sh add-task`. Copy T-114's card verbatim (steps S1 to S4, gate, files_write, acceptance, must_escalate, and redo-safe markings) with only these changes:
+   (a) the title, as above;
+   (b) authority: decisions E-023, E-024 and E-026;
+   (c) S2 also writes the pooled tables required by E-023 rule 4 and E-024 rule 7;
+   (d) depends_on: T-122.
+   Then run `bash scripts/wf.sh supersede` on T-114 in favour of T-123, using the kit's own syntax.
+2. Dependencies. After the supersede, T-115 (and so T-116 to T-119) must be gated on T-123 being accepted. If the kit re-points T-114's dependents to T-123, record that. If it does not, the driver treats T-123 as T-115's dependency, and campaign set-scope's scope.json remains the hard backstop: no measured night can start without it. In either case the session writes one line in the progress log saying which applies. If T-115 shows as ready before T-123 is accepted, it is not started.
+3. Before T-123's gate opens, the session checks that `bash scripts/bench-campaign.sh milestone status` reports no pilot runs in data/bench/runs/milestone/ (pilot v1 is in superseded/) and is ready for the pilot phase, and records the status line. If it reports INTERIM, any run count, or a refusal, nothing starts and a new escalation is opened.
+4. Pilot v2 runs exactly as E-023 rule 4 says. When status reaches INTERIM, T-123 S3 opens the scope escalation to the planning chat as T-114 S3 would have.
+5. A kit step-reset operation is queued as a follow-up for after the v0.2.0 release, recorded next to the existing kit-limitation notes. It is not built in Step 1.
