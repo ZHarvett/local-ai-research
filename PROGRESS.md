@@ -24,7 +24,7 @@ files; change them through the scripts only.
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | todo | 1 | post |
+| T-115 | Measured nights, report and criteria | blocked-decision | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
@@ -40,7 +40,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-029** (problem, task T-115) — open
 
 ## Review queue
 
@@ -54,8 +54,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-27T09:46:50Z unblocked T-123 — restored to in-progress
 - 2026-11-27T09:46:50Z note T-123 — decision E-028 recorded
 - 2026-11-27T09:48:15Z done T-123 — accept run at 2026-11-27T09:48:15Z
 - 2026-11-27T09:52:08Z review-opened T-123 — cycle 1
 - 2026-11-27T09:52:41Z review-verdict T-123 — accepted (cycle 1, 4 findings)
+- 2026-11-27T09:54:04Z escalated T-115 — E-029 (problem)

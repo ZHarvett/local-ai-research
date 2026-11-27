@@ -1,5 +1,5 @@
 {
-  "checksum": "3b5983170b5d74a6beffced5990219935e8a448b66f61a84dd2064a13e806a52",
+  "checksum": "f0e4052af86388517cdf14d3fe86c74056b4bfa148c2990ea6028f3fcf288267",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -196,6 +196,12 @@
       "decided_utc": "2026-11-27T09:46:50Z",
       "status": "decided",
       "task": "T-123",
+      "type": "problem"
+    },
+    "E-029": {
+      "created_utc": "2026-11-27T09:54:04Z",
+      "status": "open",
+      "task": "T-115",
       "type": "problem"
     }
   },
@@ -5554,6 +5560,13 @@
       "seq": 764,
       "task": "T-123",
       "ts": "2026-11-27T09:52:41Z"
+    },
+    {
+      "detail": "E-029 (problem)",
+      "event": "escalated",
+      "seq": 765,
+      "task": "T-115",
+      "ts": "2026-11-27T09:54:04Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6188,6 +6201,8 @@
       "title": "Pilot nights and the scope decision"
     },
     "T-115": {
+      "blocked_from": "todo",
+      "blocked_reason": "escalation E-029",
       "card_sha256": "1c008d642b75dbea5b070b9baf9d65722e82974f6a30af1c2d3da1f35862fb51",
       "depends_on": [
         "T-114"
@@ -6206,7 +6221,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "blocked-decision",
       "title": "Measured nights, report and criteria"
     },
     "T-116": {
