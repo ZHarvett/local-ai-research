@@ -1042,3 +1042,28 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **E-030 recorded** (task-less escalation): the decision text is in docs/decisions.md and E-030 is decided. The kit's `wf-decision.sh` then failed at its event note (`wf: task - is not in the state or any lane file`) after writing the decision; PROGRESS.md was re-rendered with the kit (`bash scripts/wf-progress.sh`) and the record committed as bookkeeping.
 - **E-029 closed by E-030** (E-030 rule 6): the kit still refuses to record E-029 — T-115 is blocked-decision with `blocked_from: todo` and no legal unblock target exists — so E-029 stays open in the state and is superseded by E-030, as E-030 rule 6 allows.
 - **E-030 rule 2 pre-check:** the complete PLAN.md v2.1 (23 cards; version and T-115 `depends_on` edits; T-120 to T-123 appended verbatim) parses correctly, and every stored card hash matches except **T-123** (`45125e54595d` stored vs `ceb2e1ce1790` re-issued) because the E-028 card re-issue had no kit path to update the state hash. Per E-030 rule 2 I did not amend; PLAN.md is untouched, the tree is clean, guard OK. Escalated as E-031.
+
+## 2026-11-27 — PLAN v2.1 imported (E-030 with the E-031 T-123 exception): all 23 cards, T-115 depends on T-123
+
+<!-- sources: PLAN.md, PLAN-ADDED.md, .workflow/state.json, docs/decisions.md, escalations/E-030.md, escalations/E-031.md -->
+
+- **E-031 recorded** (task-less): decision in docs/decisions.md, E-031 decided; the kit then failed on its event note as E-031 rule 4 predicts, and PROGRESS.md was re-rendered and the record committed as bookkeeping (d225711).
+- **E-031 rule 1 (a)–(c), T-123 exception:** (a) stored hash `45125e54595d33ff…`, new card hash `ceb2e1ce17907d28…` (the kit's own `_card_hash`); (b) the T-123 card in `PLAN-ADDED.md` at the commit before the E-028 re-issue (`3614b29^` = `562ccdd`) hashes to the stored `45125e54595d33ff…`; (c) the only card-text change is the E-028 A1 line, verbatim:
+  ```
+  -  - cmd: python3 -c "import json,re; s=json.load(open('data/bench/runs/milestone/scope.json')); assert s['cap_minutes'] in (20,30,45) and 8 <= s['tasks'] <= 60 and re.fullmatch(r'E-[0-9]+', s['decision'])"
+  +  - cmd: python3 -c "import json; s=json.load(open('data/bench/runs/milestone/scope.json')); assert s['cap_minutes'] == 20 and s['n_tasks'] == 43 and s['decision'] == 'E-027' and s['over_soft_approved'] is False and s['campaign'] == 'milestone'"
+  ```
+- **Pre-checks (E-030 2(a) as amended by E-031, 2(b), 2(c)):** 23 cards T-101 to T-123, no duplicates; every state task except T-115 and T-123 matches its stored card hash; T-115's hash differs as expected.
+- **Pre-amend:** HEAD `d225711` clean; every task's status, steps_done, review state and depends_on snapshotted.
+- **Amend:** `bash scripts/wf-plan-import.sh PLAN.md --amend` → `plan imported: 23 cards, sha256 c29fd21ad6f9…`.
+- **Post-checks (E-030 rule 4, E-031 rule 2):** 23 tasks; T-115 `ready` with `depends_on: [T-123]`; T-116 to T-119 `todo` with unchanged deps; T-114 still `superseded` with `superseded_by: T-123`; only T-115 (status, depends_on) and T-123 (source `added` → `plan`, card hash now `ceb2e1ce1790…`) changed; review cycles and dispositions identical; guard OK.
+- **`git diff --stat` (pre-commit, the three plan files):**
+  ```
+   .workflow/state.json |  53 +++++++++++++-----
+   PLAN.md              | 151 ++++++++++++++++++++++++++++++++++++++++++++++++++-
+   PROGRESS.md          |  16 +++---
+   3 files changed, 195 insertions(+), 25 deletions(-)
+  ```
+- **E-029 closure (E-030 rule 6):** the kit refuses to record E-029 because T-115 is now `ready`, not `blocked-decision`; E-029 is closed by E-030/E-031 and this note, and it does not block claiming T-115.
+- **Kit follow-ups (E-030 rule 7, extended by E-031 rule 4):** (a) `supersede` should re-point dependents to the replacement; (b) `blocked-decision` should be able to return to `todo`; (c) `plan-import --amend` should keep added cards absent from the file; (d) a step-reset operation (E-026); (e) task-less decision event notes; (f) refreshing an added card's stored hash when it is re-issued. None is built in Step 1.
+- executor model: deepseek-v4.1-flash-1017

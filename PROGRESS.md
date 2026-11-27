@@ -3,7 +3,7 @@
 Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
-**Plan:** Step 0, remaining work: Stage 4, release v0.1.0, completion report  
+**Plan:** Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)  
 **Phase:** P3
 
 ## Tasks
@@ -24,7 +24,7 @@ files; change them through the scripts only.
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | blocked-decision | 1 | post |
+| T-115 | Measured nights, report and criteria | ready ⚠ re-acknowledge | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
@@ -32,11 +32,11 @@ files; change them through the scripts only.
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
-| T-123 | Pilot v2 nights and the scope decision | accepted (judgement) | 1 | post |
+| T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-115** Measured nights, report and criteria
 
 ## Escalation queue
 
@@ -54,8 +54,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-27T09:46:50Z note T-123 — decision E-028 recorded
-- 2026-11-27T09:48:15Z done T-123 — accept run at 2026-11-27T09:48:15Z
-- 2026-11-27T09:52:08Z review-opened T-123 — cycle 1
-- 2026-11-27T09:52:41Z review-verdict T-123 — accepted (cycle 1, 4 findings)
 - 2026-11-27T09:54:04Z escalated T-115 — E-029 (problem)
+- 2026-11-27T10:05:45Z plan-changed T-115 — card changed; re-acknowledgement required
+- 2026-11-27T10:05:45Z plan-changed-kept T-123 — card changed; kept accepted and steps_done
+- 2026-11-27T10:05:45Z plan-amended — sha256 c29fd21ad6f9…
+- 2026-11-27T10:05:45Z ready T-115 — dependencies satisfied

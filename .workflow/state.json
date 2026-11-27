@@ -1,5 +1,5 @@
 {
-  "checksum": "d07b7fb43b27b132b128306af2b961f15b3e7937b10d735f11433366b9d01d29",
+  "checksum": "2ca64533e13df6a0769cb8d2b431bebb46d4f1589d85b939287c8ffe15c6cd2f",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5581,6 +5581,34 @@
       "seq": 765,
       "task": "T-115",
       "ts": "2026-11-27T09:54:04Z"
+    },
+    {
+      "detail": "card changed; re-acknowledgement required",
+      "event": "plan-changed",
+      "seq": 766,
+      "task": "T-115",
+      "ts": "2026-11-27T10:05:45Z"
+    },
+    {
+      "detail": "card changed; kept accepted and steps_done",
+      "event": "plan-changed-kept",
+      "seq": 767,
+      "task": "T-123",
+      "ts": "2026-11-27T10:05:45Z"
+    },
+    {
+      "detail": "sha256 c29fd21ad6f9\u2026",
+      "event": "plan-amended",
+      "seq": 768,
+      "task": null,
+      "ts": "2026-11-27T10:05:45Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 769,
+      "task": "T-115",
+      "ts": "2026-11-27T10:05:45Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5592,7 +5620,7 @@
     "P4"
   ],
   "plan_file": "PLAN.md",
-  "plan_sha256": "ebd44c3e8af707317d83eb26a9fb191b736f1b5401a3175b5ea5418ea98ae667",
+  "plan_sha256": "c29fd21ad6f9a79f59221b988d8823ddf55aba54ecaf8263040adc16e20ee93a",
   "review_cycles": {
     "T-005": 2,
     "T-007": 1,
@@ -6215,11 +6243,9 @@
       "title": "Pilot nights and the scope decision"
     },
     "T-115": {
-      "blocked_from": "todo",
-      "blocked_reason": "escalation E-029",
-      "card_sha256": "1c008d642b75dbea5b070b9baf9d65722e82974f6a30af1c2d3da1f35862fb51",
+      "card_sha256": "7c405151364dee31e77f3280b243f8c9d721c92b66bd3d8cddeee52442c46019",
       "depends_on": [
-        "T-114"
+        "T-123"
       ],
       "files_write": [
         "data/bench/runs/milestone/",
@@ -6232,10 +6258,11 @@
       ],
       "lane": 1,
       "phase": "P3",
+      "plan_changed": true,
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "blocked-decision",
+      "status": "ready",
       "title": "Measured nights, report and criteria"
     },
     "T-116": {
@@ -6415,11 +6442,7 @@
       "title": "Bridge read timeout and dsh compaction for the 64K window"
     },
     "T-123": {
-      "added_reason": "DECISION E-026 rule 1",
-      "blocked_from": null,
-      "blocked_reason": null,
-      "card_sha256": "45125e54595d33ffa53dced7c878acd0c71292adcee7d761613fc482d003d4ea",
-      "claimed_by_lane": 1,
+      "card_sha256": "ceb2e1ce17907d2818ebfea5c418c18a0072e92942db4e12a55914e4dd6d5f1c",
       "depends_on": [
         "T-122"
       ],
@@ -6432,12 +6455,12 @@
         "docs/decisions.md",
         "docs/progress-log.md"
       ],
-      "gate_message": "Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.",
       "lane": 1,
       "phase": "P2",
+      "plan_changed": true,
       "resources": "light",
       "review": "post",
-      "source": "added",
+      "source": "plan",
       "status": "accepted",
       "steps_done": [
         "S1",
@@ -6447,6 +6470,6 @@
       "title": "Pilot v2 nights and the scope decision"
     }
   },
-  "title": "Step 0, remaining work: Stage 4, release v0.1.0, completion report",
+  "title": "Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)",
   "version": 1
 }
