@@ -1628,3 +1628,26 @@ Rule:
 3. Before T-123's gate opens, the session checks that `bash scripts/bench-campaign.sh milestone status` reports no pilot runs in data/bench/runs/milestone/ (pilot v1 is in superseded/) and is ready for the pilot phase, and records the status line. If it reports INTERIM, any run count, or a refusal, nothing starts and a new escalation is opened.
 4. Pilot v2 runs exactly as E-023 rule 4 says. When status reaches INTERIM, T-123 S3 opens the scope escalation to the planning chat as T-114 S3 would have.
 5. A kit step-reset operation is queued as a follow-up for after the v0.2.0 release, recorded next to the existing kit-limitation notes. It is not built in Step 1.
+
+---
+
+## DECISION E-027 (2026-11-27T09:27:29Z)
+
+DECISION E-027
+
+Chosen option: A. The cap is 20 minutes and N is 43 milestone tasks: the 7 completed pilot tasks plus the next 36 in the plan's milestone order. The soft target is not exceeded and no approval to exceed it is given. Projected total: 44.58 GPU hours.
+
+Reason: Taken from docs/bench/pilot-decision.md and the pooled check in /tmp/pilot-v2-check.md. All 10 pilot solves meet R8 and took at most 17.8 minutes, so no cap loses a solve, and none of the 10 runs that went past 20 minutes was resolved. Cap 20 is D13's own rule result (the smallest cap covering at least 90% of the K = 10 resolved runs). It gives the largest N within the soft target, which makes the primary comparison as precise as the budget allows. Under a tight cap, speed can show up as tasks solved, not only as time. It keeps about 15.4 hours below the hard cap. The cost is accepted: about 36% of pooled pilot runs would be recorded at the cap, which pulls the secondary agent-time comparison towards no difference.
+
+Scope: T-123 S4, T-115 and every later Step 1 analysis and report.
+
+Rule:
+1. T-123 S4 runs `campaign set-scope milestone --tasks 43 --cap-minutes 20 --decision E-027`, adds the docs/decisions.md line, commits, and writes the progress-log entry, as its card says. scope.json must record cap 20, N 43 and decision E-027.
+2. Budget. The approved projection is 44.58 GPU hours. R16's BUDGET pause applies above the approved projection + 5 h, that is above 49.58 GPU hours of ledger. The 60-hour hard cap is unchanged. N is not raised during the campaign. Any change to N or the cap needs a new decision.
+3. The leftover-folder fix. This decision authorises the session to do it once, outside any card's files_write, before T-115's gate opens.
+   (a) Move, never delete, every pilot v1 log directory matching data/logs/bench-*__a1 that belongs to the 8 pilot tasks into data/logs/superseded/pilot-v1-E-023/, keeping the directory names. Record the count moved in docs/bench/pilot-conditions.md (expected: 32).
+   (b) Then check that, for every unit of the 36 remaining milestone tasks (36 x 4 units), data/logs/bench-<task>__<arm>__<index>__a1 does not exist. Record the result in the same document.
+   (c) The same check runs in every measured night's pre-flight, after the E-019 and E-022 checks. A failure stops the night before any GPU time is logged and sets ESCALATE.
+   No code changes for this fix (E-023 rule 6 code freeze). If (c) cannot run without a code change, (b) is run by the session before each night instead, and the result is logged in the progress log.
+4. Reporting. Every Step 1 table and figure of agent time is labelled "agent time, capped at 20 minutes", and the report states the pooled share of runs recorded at the cap. The completion report states that the cap was chosen adaptively from pooled, treatment-blinded pilot data (as D13 requires), and that 4 of the 28 pilot runs ended at the 16,384-token per-response limit. That limit is identical in both arms and is a known limitation for Step 2b.
+5. The pilot v2 first-attempt failures (28 a1 attempts, refused by launch-server.sh's mkdir on pilot v1 directories) are R17 infrastructure errors, handled as R17 says. They are reported in pilot-conditions.md and need no further action.
