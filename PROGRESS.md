@@ -32,7 +32,7 @@ files; change them through the scripts only.
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
-| T-123 | Pilot v2 nights and the scope decision | in-progress | 1 | post |
+| T-123 | Pilot v2 nights and the scope decision | blocked-decision | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -40,7 +40,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-027** (decision, task T-123) — open
 
 ## Review queue
 
@@ -54,8 +54,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T16:40:41Z started T-123 — lane 1
-- 2026-11-26T16:40:58Z gate-wait T-123 — Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.
 - 2026-11-27T09:03:02Z gate-release T-123 — Zack said go
 - 2026-11-27T09:03:11Z resumed T-123 — from S1
 - 2026-11-27T09:03:23Z step-done T-123 — S1
+- 2026-11-27T09:06:33Z step-done T-123 — S2
+- 2026-11-27T09:07:26Z escalated T-123 — E-027 (decision)
