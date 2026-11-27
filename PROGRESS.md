@@ -32,7 +32,7 @@ files; change them through the scripts only.
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
-| T-123 | Pilot v2 nights and the scope decision | done (judgement) | 1 | post |
+| T-123 | Pilot v2 nights and the scope decision | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -54,8 +54,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-27T09:27:59Z step-done T-123 — S3
-- 2026-11-27T09:31:00Z escalated T-123 — E-028 (problem)
 - 2026-11-27T09:46:50Z unblocked T-123 — restored to in-progress
 - 2026-11-27T09:46:50Z note T-123 — decision E-028 recorded
 - 2026-11-27T09:48:15Z done T-123 — accept run at 2026-11-27T09:48:15Z
+- 2026-11-27T09:52:08Z review-opened T-123 — cycle 1
+- 2026-11-27T09:52:41Z review-verdict T-123 — accepted (cycle 1, 4 findings)

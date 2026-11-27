@@ -1,85 +1,86 @@
-# Review T-122 (cycle 2)
+# Review T-123 (cycle 1)
 
 ## Model
 
-deepseek-v4.1-flash-1017 (the same model executed the work; reviewed adversarially, read-only).
-
-## Cycle context
-
-Cycle 1 (`reviews/T-122/r1-REVIEW_REPORT.md`) returned `changes-requested` with F-1 to F-5
-(MAJOR/MAJOR/MAJOR/MAJOR/MINOR). F-4 was escalated as **E-025** and decided option A (restore
-`docs/recon/executor-model.txt` to one line). The kit shows `review_cycles["T-122"] = 2` and
-`status = in-review`, i.e. cycle 2 was already opened at 13:04Z and the task was un-blocked after
-E-025; I did not re-run `review-open` (it moves `done -> in-review` and would exceed the configured
-`max_review_cycles = 2`).
+deepseek-v4.1-flash-1017 (the config records one model for executor and reviewer).
 
 ## Acceptance verdicts
 
-I re-ran `bash scripts/wf.sh accept T-122` myself on `main` at HEAD `bced9ee`, started
-`2026-11-26T16:15Z`, finished `2026-11-26T16:21:25Z`: **run 6, failures: 0**. Its evidence hashes are
-identical to the recorded run 5, and I re-hashed the five evidence files independently (same
-sha256 prefixes below). No GPU or exclusive-machine task was running (`pgrep` found no
-llama-server / `smallbench campaign run`; the GPU lock was not held), so nothing was deferred.
+Re-ran `bash scripts/wf.sh accept T-123` myself (run 3, commit `3614b29`, **failures: 0**).
+The acceptance was already re-run twice: run 1 failed A1 on the original card's `s['tasks']`
+key; E-028 (recorded in `docs/decisions.md:1659`) re-issued A1 to read `s['n_tasks']`, and
+runs 2 and 3 pass it.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `uv run pytest -m "not gpu" -q` exit 0, 352.7 s, 1647 bytes of output. It appended `data/bench/runs/stub/pandas-dev__pandas-64104__S__13__a1.json` and changed `data/bench/images/index.json` — see F-6. |
-| A2 | PASS | `tests/test_netbridge.py` exit 0, 12.2 s (the 12 s silent-server test really waits and the reply arrives intact). |
-| A3 | PASS | `test_harness.py + test_run.py + test_dsh_agent.py` exit 0, 1.5 s; I collected them separately: 62 tests. |
-| A4 | PASS | `ruff check` on the five named source files exit 0. I also ran `uv run ruff check` (all) and `uv run ruff format --check`: 398 files already formatted (cycle-1 F-1 fixed). |
-| A5 | PASS | `data/bench/runs/milestone/` contains only `plan.json`; independently `ls .../*__a1.json` → 0. |
-| A6 | PASS | 33 files in `data/bench/runs/superseded/pilot-v1-E-023/`; `git show 67c5dcf --name-status -M` reports 33 × `R100` (byte-identical renames) — 32 records + `status.json`. |
-| A7 | PASS | First line of `docs/bench/pilot-decision.md` and of `docs/bench/pilot-conditions.md` is `Superseded by decision E-023 (pilot v1)`. |
-| A8 | PASS (judgement) | Verified every clause: netbridge 12 s + `gettimeout() is None` with dial timeout 10 (`tests/test_netbridge.py:22,47`); `test_harness.py` renders 64K and asserts the compaction entry, `headroomTokens: 8192` and trigger 40,960; fixture tests cover `compaction_events`, `compaction_completed`, `max_prompt_eval_ms` and the `session-log` infra error; `docs/recon/dsh-compaction.md` records 1 run, 480 s (0.13 GPU h), start/summary/end 1/1/1, `max_prompt_eval_ms` 37,948.0, turn end `completed`, no TRANSPORT, and quotes the README formula and small-window line. I re-decoded the stored session log (1 start / 1 summary / 1 end) and re-derived `max_prompt_eval_ms` = max `prompt_ms` over the 57 requests = 37,948.0. |
+| A1 | PASS | `data/bench/runs/milestone/scope.json` has `cap_minutes` 20.0, `n_tasks` 43, `decision` E-027, `over_soft_approved` false, `campaign` milestone. Re-issued A1 in `PLAN-ADDED.md:135` is the command `wf-card.sh` prints and the one accept ran. The original `tasks` key was a card defect, escalated as E-028 and decided by the planning chat, not worked around. |
+| A2 | PASS | `docs/decisions.md:1655` is exactly `- Pilot scope: cap 20 minutes, 43 tasks (E-027)`; the card regex matches. |
+| A3 | PASS | `tools/check_doc_numbers.py` exits 0 on `docs/bench/pilot-decision.md` and `docs/bench/pilot-conditions.md`. |
+| A4 | PASS | `git status --porcelain -- data/bench/runs data/bench/env docs/bench` is empty. |
+| A5 | PASS (judgement) | Re-derived every claim, not just re-read it; see below. |
 
-### Cycle-1 findings: disposition on re-verification
+A5 re-derivation (all values computed from the committed records, not taken from the docs):
 
-| id | cycle-1 action | verdict now | evidence |
-|---|---|---|---|
-| F-1 | FIX-CODE | RESOLVED | `uv run ruff format --check` → exit 0, "398 files already formatted" (commit `19b4b1f`). |
-| F-2 | FIX-CODE | RESOLVED, different remedy | The executor kept `tests/__init__.py` and added `sys.modules.setdefault("conftest", ...)` in `tests/conftest.py:12` instead of deleting the file as the recorded disposition said. Verified: `pytest tests/test_render.py` → 24 passed, `pytest tests/test_config.py --collect-only` → 48 collected, `pytest tests/test_harness.py --collect-only` → 18, and `pytest --collect-only -q` (whole suite) → 1392 tests collected with no "import file mismatch". The kept package file also removes T-120's recorded duplicate-basename collision. See F-2 below for the files_write point. |
-| F-3 | FIX-CODE | RESOLVED | `tests/bench/test_run.py` and `tests/bench/test_dsh_agent.py` now build fixtures through a local `zstd_compress()` that falls back to the `zstd` CLI, mirroring `dsh.decode_session_log`; the hard `from compression import zstd` is gone from module scope. |
-| F-4 | DECIDE → E-025 | RESOLVED | `docs/recon/executor-model.txt` is exactly one non-empty line (`wc -l` = 1, no `=`, no newline). A fresh read by `smallbench.run.unit.executor_model()` and `smallbench.ledger._executor_model()` both return `'deepseek-v4.1-flash-1017'`. The two-line smoke record and ledger lines 80-81 are unchanged (append-only), as E-025 rule 2 requires. |
-| F-5 | FIX-DOC | RESOLVED | `docs/bench/pilot-conditions.md` sources line now names `data/bench/runs/superseded/pilot-v1-E-023/status.json`; `check_doc_numbers.py` on that file → "1 numbers verified, 5 sources". |
+- **D13 shape.** The committed `docs/bench/pilot-decision.md` is byte-identical to
+  `render_doc(json.load(open('data/bench/analysis/pilot.json')))`, so it is tool-generated,
+  not hand-written. It is pooled, says "**pilot, not a result.**", and contains no per-arm
+  term. Per cap it gives the pooled re-scored rate, the resolved-run time distribution, the
+  share at the cap, block hours, N_c, projected total hours, and the assumed SDD/ratio
+  labelled "assumption, not measured"; every option whose projection exceeds 45 h asks the
+  soft-target question explicitly.
+- **Numbers.** From the 28 `a2` records I independently get: valid runs 28; K 10 resolved
+  within 45 min (all 10 at most 17.75 min); completed pilot blocks 7; ledger 12.9082 h
+  (matches `gpu_hours=12.91`); mean non-agent server time 21.536 s; block hours
+  0.8796/1.0710/1.2233 h; N_c 43/36/33; projected totals 54.25/63.24/70.40 h; assumed SDD
+  12.8/14.0/14.6 pp and ratios 1.24/1.26/1.28. All match `pilot.json` and the document.
+- **Recommendation.** K = 10 ≥ 10; the smallest c for which at least 90% of K had agent
+  time ≤ c is 20 min (10/10 at ≤ 20). The doc says 20. Matches D13's rule.
+- **Scope.** `scope.json` records exactly E-027 (cap 20, N 43, no soft-target approval;
+  `approved_projection_hours` 44.575 ≈ 44.58). Matches `docs/decisions.md:1638` and the
+  required decisions line.
+- **R14.** `git diff --stat 1f50661..HEAD -- src scripts configs pyproject.toml uv.lock
+  docs/recon/bench-commands.env` is empty; `first_commit` is `1f50661e…` in `status.json`,
+  the night snapshot, and every run record.
+- **Pooled tables.** From the 28 `a2` records: termination categories 10 resolved / 2 time
+  cap / 3 request cap / 0 context / 13 other (4 max-tokens, 9 completed); compaction_events
+  0/2/10 (sum 95) and compaction_completed 0/2/9 (sum 90); 19 runs with at least one event;
+  largest context 54,367. All match `pilot-conditions.md:66,79`.
+- **Conditions.** Night 2026-11-26 19:10:24 → 2026-11-27 03:45:46, 8.59 h wall, 8.569 GPU h,
+  56 attempt records (28 a1 infrastructure errors, 28 a2 valid), 998 counted night samples,
+  1,006 record samples (987 counted, all "4, 8", 19 uncounted), 32 pilot-v1 log dirs moved
+  and 0 of the 144 remaining dirs present — all re-derived and matching.
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MINOR | FIX-DOC | `docs/decisions.md:1605` (E-025 rule 4) says the `executor_model` newline/`=` pre-start check "is listed as a follow-up for T-119's pre-release checks, together with F-1 and F-2". No such listing exists: the T-122 open-issues block at `docs/progress-log.md:1011` names only E-023 rule 5, the smoke `a2`, and the post-review; no other file records it (`grep newline` hits only the decision text). | Append one line to the T-122 progress-log entry (append-only) listing the T-119 pre-release follow-up for the executor-model check, and recording that F-1/F-2 are fixed. Carried: it affects no acceptance item and should land before T-114's pilot v2 / T-119. |
-| F-2 | NOTE | — | `tests/__init__.py` (new) and `tests/conftest.py:12` (modified) are outside the card's `files_write`, and the recorded cycle-1 F-2 disposition says "delete `tests/__init__.py`". The executor kept it and fixed the import instead. | No action. The deviation is justified and verified (full and single-file collection both work, and it removes T-120's basename collision); the card's `decision_rights` grants "test structure and names". |
-| F-3 | NOTE | — | `docs/bench/run-record.md:77` lists `turn_end_reason` but not the three new public record fields (`compaction_events`, `compaction_completed`, `max_prompt_eval_ms`). The file is outside `files_write`. | Carry to T-114/T-116 when the record schema doc is next edited; no code or data impact. |
-| F-4 | NOTE | — | `src/smallbench/agents/dsh.py:107` requires a log basename starting with `session`. `_write_artifacts` flattens the relative path (`--testbed--/session-….zstd` → `--testbed--__session-….zstd`), so a later re-parse of the *stored* transcript file against `is_session_log` returns False (my direct call on the flattened name gave 0/0). The live path is correct: the record stores the counts computed before flattening, and the run log is `session-…`, so the smoke record's 1/1 is right. | No action now; if a future analysis re-reads stored session logs, strip the flattened prefix or match on `session*.jsonl[.zstd]` anywhere in the name. |
-| F-5 | NOTE | — | Commit `67c5dcf` is titled "compaction counts from the dsh session log (E-024 S3)" but also carries all 33 S4 renames. Content is correct (all `R100`); only the message is under-scoped. | No action. |
-| F-6 | NOTE | — | The acceptance suite is not hermetic: run 6 appended `data/bench/runs/stub/pandas-dev__pandas-64104__S__13__a1.json` and modified `data/bench/images/index.json` (`last_used`); both are still in the working tree because `data/` is append-only. | Commit the stub artifact in the next bookkeeping commit (as runs 1-5 did) and do not analyse the `stub` campaign. |
+| F-1 | NOTE | DECIDE | `PLAN.md:595` vs `PLAN-ADDED.md:135` | The frozen plan still quotes T-123's original A1 with `s['tasks']`; the authoritative card (PLAN-ADDED.md and `wf-card.sh`) has the E-028 `s['n_tasks']` version. PLAN.md may change only through `wf-plan-import --amend`, so no session action is needed now; the planning chat may fold the corrected item into the next amend. Does not block this task. |
+| F-2 | NOTE | NONE | `src/smallbench/pilot.py:100-105`; `data/bench/runs/milestone/*__a1.json` | D13 says "mean measured non-agent server time per attempt". The analysis averages over the 28 completed `a2` attempts only, because the 28 `a1` records have `server_seconds: null` (the server never became healthy). This is the defensible reading for a projection of future completed attempts (including the ~0.7 s failed attempts would understate the block hours); it is a wording ambiguity, not an error, and the decision was taken from this document. No action. |
+| F-3 | NOTE | NONE | `data/bench/runs/milestone/status.json:5-6`; `src/smallbench/campaign/book.py:193`; `PLAN.md:488` | The status is now `STOPPED`, not `INTERIM`: `set-scope` deliberately moves INTERIM to STOPPED at the scope decision's timestamp (09:28:05, same as `scope.json`). E-027's "status is INTERIM" and the conditions doc's "reached INTERIM" are historical end-of-night facts; the current state is the documented post-decision state. No action. |
+| F-4 | NOTE | NONE | `docs/bench/pilot-conditions.md:35,53` | Every one of the pilot's 28 first attempts died on stale pilot-v1 log directories, so all valid pilot data is second attempts. The root cause was fixed once by E-027 rule 3, but the per-night pre-flight is manual (E-023 rule 6 forbids the code change). T-115 must run it before every measured night or the collision repeats. Already documented; no action for this task. |
 
 ## Task verdict
 
 accepted
 
-## E-025 rule 3 checks (as the decision requires in these notes)
-
-- `docs/recon/executor-model.txt`: exactly one non-empty line, `deepseek-v4.1-flash-1017` (no `=`,
-  no history line).
-- `smallbench.run.unit.executor_model()` → `'deepseek-v4.1-flash-1017'`.
-- `smallbench.ledger._executor_model()` → `'deepseek-v4.1-flash-1017'`.
-- F-4 is resolved by E-025; the smoke record and ledger lines 80-81 keep the old two-line value
-  (append-only) and must be mapped in any grouping, per E-025 rule 2.
-
 ## What I did not verify
 
-- **The GPU smoke (S5) was not re-executed.** I cross-checked the run record, ledger lines 80-81,
-  the stored session log, the events transcript and `docs/recon/dsh-compaction.md` against each
-  other, but did not start a model.
-- **The real path through Docker, `docker cp`, netbridge and a live dsh was not exercised.** The
-  session-log copy, the `is_session_log` filter on real filenames and the bridge timeout rest on the
-  unit tests, code inspection and the single recorded smoke run.
-- **Python 3.12/3.13 was not available** (local interpreter is 3.14.10), so cycle-1 F-3's CLI
-  fallback was inspected and is import-guarded, but not executed on 3.12/3.13; the CI runner's
-  interpreter is still unknown.
-- **CI was not run** (`uv sync --frozen`, shellcheck); I ran the acceptance suite, `ruff check`,
-  `ruff format --check` and `check_doc_numbers.py` on the three changed docs.
-- **E-025 rule 1's authorship** (that Zack, not the session, made the file edit) cannot be
-  re-derived from the repo; the commit exists with the normal git identity.
-- I did not audit the dsh README beyond the quoted formula and small-window lines, did not read the
-  upstream dsh source, and did not read the executor's chat reasoning (per protocol).
+- I did not re-run the pilot night or any GPU work (that is the task's heavy step and would
+  be a RE-MEASURE, not a review re-run). Everything above is re-derived from the committed
+  records, snapshots and ledger.
+- I did not verify the R13 baseline hashes against the live machine or the installed dsh
+  tree; I only verified that the snapshot records them and that the status is not ESCALATE.
+- I did not read the gitignored transcripts/session logs, the full per-request logs, or the
+  night's R12 sampler log. The link claims were checked from the records' `link_samples`
+  (1,006 stored, 987 counted, all "4, 8", 19 uncounted); the night-level 998 counted samples
+  are supported only by the snapshot count plus the absence of ESCALATE.
+- I did not see the planning chat's E-027/E-028 replies; I read only their recorded decision
+  text. I therefore cannot confirm that the re-issue is what the chat said beyond the record.
+- I did not run the test suite: no code changed since the first night, so R14 makes it
+  irrelevant to this task.
+- I did not verify `data/bench/images/index.json` last-used timestamps or the image archive's
+  integrity on disk, nor the 32 moved log directories' contents (only that 32 exist and 0 of
+  the 144 expected dirs remain).
+- I cannot observe whether any session "inspected" per-arm values before COMPLETE; I can only
+  confirm the analysis code drops arm labels and that the committed documents contain no
+  per-arm figure.
