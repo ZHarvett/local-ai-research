@@ -47,6 +47,19 @@ data/bench/runs/superseded/pilot-v1-E-023/.
   reached was 54,367 tokens).
 - No run ended in TRANSPORT (E-023 rule 5), no image pull or archive load failed, no server
   was unhealthy after the collision above, and no run set `escalate`.
+- E-027 rule 5 confirms the 28 a1 attempts as R17 infrastructure errors, handled as R17 says
+  and needing no further action.
+
+## Leftover log directories (E-027 rule 3)
+
+- Before T-115's gate opens, 32 pilot v1 `a1` log directories (the 8 pilot tasks x 4 units)
+  were moved, never deleted, from data/logs/ into
+  data/logs/superseded/pilot-v1-E-023/, keeping their names. <!-- derived: counted from the directory listing after the move -->
+- The 36 remaining milestone tasks (plan positions 7 to 42), 4 units each, were then checked:
+  none of the 144 expected `data/logs/bench-<task>__<arm>__<index>__a1` directories exists. <!-- derived: checked from data/bench/runs/milestone/plan.json and the data/logs listing -->
+- The per-night pre-flight check of rule 3(c) is run manually by the session before each
+  measured night, and its result is logged in the progress log, because E-023 rule 6 forbids
+  the code change that would add it to the pre-flight.
 
 ## Pooled tables
 

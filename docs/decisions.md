@@ -1651,3 +1651,5 @@ Rule:
    No code changes for this fix (E-023 rule 6 code freeze). If (c) cannot run without a code change, (b) is run by the session before each night instead, and the result is logged in the progress log.
 4. Reporting. Every Step 1 table and figure of agent time is labelled "agent time, capped at 20 minutes", and the report states the pooled share of runs recorded at the cap. The completion report states that the cap was chosen adaptively from pooled, treatment-blinded pilot data (as D13 requires), and that 4 of the 28 pilot runs ended at the 16,384-token per-response limit. That limit is identical in both arms and is a known limitation for Step 2b.
 5. The pilot v2 first-attempt failures (28 a1 attempts, refused by launch-server.sh's mkdir on pilot v1 directories) are R17 infrastructure errors, handled as R17 says. They are reported in pilot-conditions.md and need no further action.
+
+- Pilot scope: cap 20 minutes, 43 tasks (E-027)
