@@ -132,7 +132,7 @@ steps:
   - S3: Escalate (judgement: "pilot decision: time cap and task count"). The brief contains docs/bench/pilot-decision.md in full, the ledger total, the planned options (for each cap: N_c, projected total hours, the assumed-variance illustration) and the recommendation (or "inconclusive"), and no per-arm pilot figure, and asks for a DECISION giving the cap (20, 30 or 45 minutes), the number of milestone tasks N, and, if that choice projects beyond 45 GPU hours, an explicit yes or no to exceeding the soft target. Stop. (not redo-safe)
   - S4: After the DECISION, run exactly `campaign set-scope milestone --tasks N --cap-minutes C --decision E-NNN` with its values, adding `--over-soft-approved` only if the decision says explicitly that the soft target may be exceeded, append to docs/decisions.md the line `- Pilot scope: cap C minutes, N tasks (E-NNN)` with its values, commit, and append the progress-log entry. (not redo-safe)
 acceptance:
-  - cmd: python3 -c "import json,re; s=json.load(open('data/bench/runs/milestone/scope.json')); assert s['cap_minutes'] in (20,30,45) and 8 <= s['tasks'] <= 60 and re.fullmatch(r'E-[0-9]+', s['decision'])"
+  - cmd: python3 -c "import json; s=json.load(open('data/bench/runs/milestone/scope.json')); assert s['cap_minutes'] == 20 and s['n_tasks'] == 43 and s['decision'] == 'E-027' and s['over_soft_approved'] is False and s['campaign'] == 'milestone'"
     expect: exit_code 0
   - cmd: grep -qE '^- Pilot scope: cap (20|30|45) minutes, [0-9]+ tasks \(E-[0-9]+\)$' docs/decisions.md
     expect: exit_code 0

@@ -66,5 +66,72 @@
     },
     "finished_utc": "2026-11-27T09:29:17Z",
     "failures": 1
+  },
+  {
+    "task": "T-123",
+    "started_utc": "2026-11-27T09:48:15Z",
+    "git_commit": "562ccdd54b8e9fd5b95522cfa48971f59546959a",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "python3 -c \"import json; s=json.load(open('data/bench/runs/milestone/scope.json')); assert s['cap_minutes'] == 20 and s['n_tasks'] == 43 and s['decision'] == 'E-027' and s['over_soft_approved'] is False and s['campaign'] == 'milestone'\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qE '^- Pilot scope: cap (20|30|45) minutes, [0-9]+ tasks \\(E-[0-9]+\\)$' docs/decisions.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/bench/pilot-decision.md && uv run python tools/check_doc_numbers.py docs/bench/pilot-conditions.md",
+        "exit_code": 0,
+        "output_sha256": "da24e327e755222e7ebc5f70ab848e52990aff65e7cf29d75c056d5ad360307e",
+        "output_bytes": 156,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -z \"$(git status --porcelain -- data/bench/runs data/bench/env docs/bench)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "The pilot decision document and the brief follow D13 exactly, contain no per-arm pilot figure, and label every pilot rate as not a result; the recommendation follows the stated rule; the scope written is exactly the decision's; no code changed after the first night (R14); the two E-023 rule 4 / E-024 rule 7 pooled tables are present."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/pilot-decision.md": {
+        "exists": true,
+        "sha256": "f50882dc8b2a8b5f5486ae93e8953a2ecb11c1e0e1c37fe76f866513a5ab5f80",
+        "bytes": 3952
+      },
+      "docs/bench/pilot-conditions.md": {
+        "exists": true,
+        "sha256": "51278ea75de4dfce41770bd5ed5ba3d270e2add8b0144e7fb142b5889b64304a",
+        "bytes": 6184
+      },
+      "data/bench/analysis/pilot.json": {
+        "exists": true,
+        "sha256": "2ad0159897bf55ebfcd3c1ddfc43e1306433ca071949ce17de664ab10cf6e09b",
+        "bytes": 2935
+      }
+    },
+    "finished_utc": "2026-11-27T09:48:15Z",
+    "failures": 0
   }
 ]
