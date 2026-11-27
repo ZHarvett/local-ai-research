@@ -1713,3 +1713,25 @@ Rule:
    (c) plan-import --amend should keep added cards that are absent from the file;
    (d) a step-reset operation (from E-026).
    None of these is built in Step 1.
+
+---
+
+## DECISION E-031 (2026-11-27T10:05:06Z)
+
+DECISION E-031
+
+Chosen option: B. E-030 proceeds with exactly one controlled exception to its rule 2(a), for T-123 only. There is no hand edit of the state. Options A, C and D are rejected. Everything else in E-030 stays in force.
+
+Reason: The mismatch is fully explained by E-028's re-issue, and the kit's amend has a branch built for exactly this case: a changed card on a done or accepted task keeps its status and steps and takes the new hash. That is a better route than a hand edit of .workflow/ (A), and the exception can be proved to be only the A1 change before anything runs. E-030's post-checks then confirm that the amend changed nothing else.
+
+Scope: E-030 rules 2(a) and 4(e), for T-123 only. The handling of task-less decision records also applies to later task-less decisions.
+
+Rule:
+1. Replace E-030 rule 2(a) with this: every state task except T-115 and T-123 matches its stored hash. T-123 passes only if all of the following hold:
+   (a) its stored hash is 45125e54595d and its new card's hash is ceb2e1ce1790 (as the kit's own function computes them);
+   (b) the T-123 card text in PLAN-ADDED.md at the commit just before E-028's re-issue hashes to 45125e54595d with the same function;
+   (c) the diff between that old card text and the new one is exactly the A1 line E-028 prescribed, and nothing else.
+   Record (a) to (c) with the diff in the progress-log entry. If any of them fails, do not amend, and escalate.
+2. Replace E-030 rule 4(e) for T-123 with this: T-123's status (accepted), steps_done, review state and depends_on are identical to the pre-amend record, and its card hash is now ceb2e1ce1790. Every other task is checked exactly as E-030 rule 4(e) says. A failure triggers E-030's rollback, unchanged.
+3. Then carry out E-030 rules 1 and 3 to 6 as written.
+4. Task-less decision records: when the kit writes the decision but then fails on the event note ("task - is not in the state"), the driver re-renders PROGRESS.md with the kit and commits it as bookkeeping, as it did for E-030. It escalates only if the decision itself was not written. Add two kit follow-ups to the list in E-030 rule 7: (e) task-less decision event notes; (f) refreshing an added card's stored hash when it is re-issued.
