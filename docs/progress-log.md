@@ -1067,3 +1067,12 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **E-029 closure (E-030 rule 6):** the kit refuses to record E-029 because T-115 is now `ready`, not `blocked-decision`; E-029 is closed by E-030/E-031 and this note, and it does not block claiming T-115.
 - **Kit follow-ups (E-030 rule 7, extended by E-031 rule 4):** (a) `supersede` should re-point dependents to the replacement; (b) `blocked-decision` should be able to return to `todo`; (c) `plan-import --amend` should keep added cards absent from the file; (d) a step-reset operation (E-026); (e) task-less decision event notes; (f) refreshing an added card's stored hash when it is re-issued. None is built in Step 1.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-27 — T-115 pre-night pre-flight (E-027 rule 3(c)): 144 a1 log directories checked, none exists
+
+<!-- sources: data/bench/runs/milestone/plan.json, data/logs/, docs/decisions.md (E-027), docs/bench/pilot-conditions.md -->
+
+- **Check:** the 36 measured milestone blocks at plan positions 7 to 42 in `data/bench/runs/milestone/plan.json`, each with its 4 `arm_order` units, give 144 expected `data/logs/bench-<task>__<arm>__<index>__a1` directories. **Count checked: 144. Present: 0. Result: PASS** — no previous-attempt directory can collide, so a measured night may start.
+- **Other `a1` directories present:** `bench-pandas-dev__pandas-64104__S__0__a1` and `bench-pandas-dev__pandas-64104__T__0__a1`. `pandas-dev__pandas-64104` is not one of the 36 blocks (it is absent from plan.json), so they do not affect the result.
+- **Open issue (bookkeeping only):** `bash scripts/wf.sh resume T-115` was refused — "still owned by a live session (pid 1090951)". That pid is the live `/drive` session that claimed and started T-115 at 10:06:50Z and is the parent of this executor. Nothing was edited by hand and the ownership check was not overridden; because T-115 was already in-progress, this session ran the pre-flight and opened the gate on the owner's behalf. A post-gate resume will meet the same check while that session lives.
+- executor model: deepseek-v4.1-flash-1017

@@ -1,5 +1,5 @@
 {
-  "checksum": "2ca64533e13df6a0769cb8d2b431bebb46d4f1589d85b939287c8ffe15c6cd2f",
+  "checksum": "e4bf19f0c54c27cab137677c4f8f40ab5cfce0f6a90f28d3c79a6b0e6cbe311f",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5609,6 +5609,27 @@
       "seq": 769,
       "task": "T-115",
       "ts": "2026-11-27T10:05:45Z"
+    },
+    {
+      "detail": "lane 1, pid 1090951",
+      "event": "claimed",
+      "seq": 770,
+      "task": "T-115",
+      "ts": "2026-11-27T10:06:50Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 771,
+      "task": "T-115",
+      "ts": "2026-11-27T10:06:50Z"
+    },
+    {
+      "detail": "Measured nights (docs/bench/pilot-decision.md gives the estimate for the scope you chose). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (any whole number of hours up to 14). Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Don't update the kernel, the NVIDIA driver or CUDA. Repeat each evening until the status line says COMPLETE, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.",
+      "event": "gate-wait",
+      "seq": 772,
+      "task": "T-115",
+      "ts": "2026-11-27T10:09:33Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6244,6 +6265,7 @@
     },
     "T-115": {
       "card_sha256": "7c405151364dee31e77f3280b243f8c9d721c92b66bd3d8cddeee52442c46019",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-123"
       ],
@@ -6256,13 +6278,15 @@
         "docs/decisions.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Measured nights (docs/bench/pilot-decision.md gives the estimate for the scope you chose). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (any whole number of hours up to 14). Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Don't update the kernel, the NVIDIA driver or CUDA. Repeat each evening until the status line says COMPLETE, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.",
       "lane": 1,
       "phase": "P3",
       "plan_changed": true,
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [],
       "title": "Measured nights, report and criteria"
     },
     "T-116": {
