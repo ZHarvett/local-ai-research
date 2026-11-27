@@ -1,5 +1,5 @@
 {
-  "checksum": "380d87d9d1bf5283f3b091b5defdd4e8db0d0fd0b2551b4f680b8b72e315eb11",
+  "checksum": "e46d2542bc86c67946d6f03d3a151fca2e240db48691f9d8cdd7d208ce9ad0bc",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -193,7 +193,8 @@
     },
     "E-028": {
       "created_utc": "2026-11-27T09:30:59Z",
-      "status": "open",
+      "decided_utc": "2026-11-27T09:46:50Z",
+      "status": "decided",
       "task": "T-123",
       "type": "problem"
     }
@@ -5518,6 +5519,20 @@
       "seq": 759,
       "task": "T-123",
       "ts": "2026-11-27T09:31:00Z"
+    },
+    {
+      "detail": "restored to in-progress",
+      "event": "unblocked",
+      "seq": 760,
+      "task": "T-123",
+      "ts": "2026-11-27T09:46:50Z"
+    },
+    {
+      "detail": "decision E-028 recorded",
+      "event": "note",
+      "seq": 761,
+      "task": "T-123",
+      "ts": "2026-11-27T09:46:50Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6350,8 +6365,8 @@
     },
     "T-123": {
       "added_reason": "DECISION E-026 rule 1",
-      "blocked_from": "in-progress",
-      "blocked_reason": "escalation E-028",
+      "blocked_from": null,
+      "blocked_reason": null,
       "card_sha256": "45125e54595d33ffa53dced7c878acd0c71292adcee7d761613fc482d003d4ea",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -6372,7 +6387,7 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "blocked-decision",
+      "status": "in-progress",
       "steps_done": [
         "S1",
         "S2",

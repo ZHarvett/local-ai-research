@@ -1653,3 +1653,22 @@ Rule:
 5. The pilot v2 first-attempt failures (28 a1 attempts, refused by launch-server.sh's mkdir on pilot v1 directories) are R17 infrastructure errors, handled as R17 says. They are reported in pilot-conditions.md and need no further action.
 
 - Pilot scope: cap 20 minutes, 43 tasks (E-027)
+
+---
+
+## DECISION E-028 (2026-11-27T09:46:50Z)
+
+DECISION E-028
+
+Chosen option: A. T-123's card is re-issued with a corrected A1 that reads `n_tasks`. scope.json and the code are not touched. Options B and C are rejected.
+
+Reason: scope.json is correct and complete. `n_tasks` is the schema that the tool, its tests, criteria.py and report.py all use. The stale key comes from the planning chat's T-114 card text, copied into T-123. B would hand-edit generated state, and C would break the E-023 rule 6 code freeze, both to fix a typo in a card. This follows the T-001/E-002 precedent.
+
+Scope: T-123's acceptance A1, plus any unstarted card that reads scope.json with the stale key.
+
+Rule:
+1. Re-issue T-123's card by the same mechanism E-002 used for T-001, with A1 replaced by exactly:
+   python3 -c "import json; s=json.load(open('data/bench/runs/milestone/scope.json')); assert s['cap_minutes'] == 20 and s['n_tasks'] == 43 and s['decision'] == 'E-027' and s['over_soft_approved'] is False and s['campaign'] == 'milestone'"
+   Nothing else on the card changes. S1 to S4 are complete and are not re-run.
+2. Then run `bash scripts/wf.sh accept T-123` and `bash scripts/wf.sh done T-123`, and record "A1 re-issued under E-028" in the progress-log entry.
+3. Before T-115's gate opens, search the cards of T-115 to T-119 for any read of scope.json by a key the tool does not write (for example `['tasks']`). Report each hit (card, item, the command it quotes) in the progress log. Fix each hit in the same way and in the same re-issue pass, changing only the key name. If a hit needs more than a key rename, escalate instead.
