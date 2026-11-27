@@ -54,8 +54,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-26T16:39:19Z superseded T-114 — by T-123: DECISION E-026: pilot v1 superseded by E-023; T-123 carries pilot v2
-- 2026-11-26T16:40:41Z claimed T-123 — lane 1, pid 955007
 - 2026-11-26T16:40:41Z started T-123 — lane 1
 - 2026-11-26T16:40:58Z gate-wait T-123 — Pilot nights (about 1 or 2 nights; the pilot stops by itself after 8 tasks or 15 GPU hours). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (10 is the number of hours; any whole number up to 14). If it refuses, it prints why; docs/bench/runbook.md says what to do. Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Repeat each evening until that status line says INTERIM, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.
 - 2026-11-27T09:03:02Z gate-release T-123 — Zack said go
+- 2026-11-27T09:03:11Z resumed T-123 — from S1
+- 2026-11-27T09:03:23Z step-done T-123 — S1

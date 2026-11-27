@@ -1,37 +1,73 @@
-Superseded by decision E-023 (pilot v1)
-# Pilot conditions (T-114)
+# Pilot conditions (T-123, pilot v2)
 
-<!-- sources: data/bench/env/nights/milestone-20261125T233425Z.json, data/bench/runs/milestone/plan.json, data/bench/runs/superseded/pilot-v1-E-023/status.json, data/bench/gpu-ledger.jsonl, docs/recon/executor-model.txt -->
+<!-- sources: data/bench/env/nights/milestone-20261126T191024Z.json, data/bench/runs/milestone/plan.json, data/bench/runs/milestone/status.json, data/bench/gpu-ledger.jsonl, docs/recon/executor-model.txt -->
 
-Recorded 2026-11-26. One pilot night. This document is pooled: it contains no per-arm
-outcome, per-arm time or difference between the arms (D13).
+Recorded 2026-11-27. One pilot v2 night. This document is pooled: it contains no per-arm
+outcome, per-arm time or difference between the arms (D13). Pilot v1 and its conditions
+document are superseded by E-023 and preserved in git history; its 32 records are under
+data/bench/runs/superseded/pilot-v1-E-023/.
 
 ## Night
 
 | start (UTC) | end (UTC) | window asked (h) | wall (h) | GPU (h) | commit | kernel | NVIDIA driver | executor model | blocks | infrastructure errors | re-runs |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-11-25 23:34:25 | 2026-11-26 02:49:30 | 14.0 | 3.25 | 3.21 | 5d22204 | 7.3.6-1-cachyos | 620.73.04 | Qwen4 Max Preview | 8 | 0 | 0 | <!-- derived: start, end, window, kernel, driver and executor model from the night snapshot; wall from start/end; GPU from the ledger's 32 milestone entries; blocks and errors from status.json and the records -->
+| 2026-11-26 19:10:24 | 2026-11-27 03:45:46 | 14.0 | 8.59 | 8.57 | 1f50661 | 7.3.6-1-cachyos | 620.73.04 | deepseek-v4.1-flash-1017 | 7 | 28 | 28 | <!-- derived: start, end, window, kernel, driver and executor model from the night snapshot; wall from start/end; GPU from the ledger's start lines at or after the night start; blocks and errors from status.json and the records; commit and executor model also on every record -->
 
-- The plan holds 54 milestone tasks; the 8 pilot blocks are positions 0 to 7. The night
-  stopped by itself after the eighth complete pilot block (`stop_reason` pilot-complete).
-- 32 attempt records exist for the 8 blocks x 4 units. Every record is attempt `a1`; no
-  unit was re-run and no unit was excluded (`excluded_units` is empty in status.json).
-- GPU accounting: the night's 32 milestone entries total 3.21 GPU hours; the whole Step 1 ledger at the end of the night was 4.21 GPU hours (spike and smoke work included). <!-- derived: summed from data/bench/gpu-ledger.jsonl via campaign status -->
+- The plan holds 54 milestone tasks; the 8 pilot blocks are positions 0 to 7. The eighth pilot task was not started.
+- The night stopped by itself after the seventh complete pilot block (`stop_reason` pilot-15h): the ledger stood at 12.91 GPU hours and the next block's reservation, 4 x (45 + 6) minutes, would have taken it past the 15-hour pilot limit. <!-- derived: ledger and status.json -->
+- 56 attempt records exist: 28 units x 2 attempts. All 28 first attempts (`a1`) are
+  infrastructure errors; all 28 second attempts (`a2`) completed and give the pilot's valid
+  runs. No unit was excluded (`excluded_units` is empty in status.json).
+- GPU accounting: the night's milestone entries total 8.57 GPU hours; the whole Step 1 ledger at the end of the night was 12.91 GPU hours (spike and smoke work included). <!-- derived: summed from data/bench/gpu-ledger.jsonl via campaign status -->
 - R13 identity: the night compared every baseline value before starting; none differed.
   The baseline snapshot was captured 2026-11-24T12:39:29.
 
 ## Link (R12)
 
-- 366 counted samples out of 390 samples; no counted sample was other than "4, 8".
-  One uncounted idle sample (P5, about 11 W) was recorded and never judged; the
-  idle-to-load ramp exception was not needed.
-- `link_unverified` is false (366 counted samples, well above the minimum of 20).
+- 998 counted samples in the night snapshot; no counted sample was other than "4, 8", and
+  `link_unverified` is false.
+- Across the 28 completed run records, 1,006 samples are stored: 987 counted, all "4, 8",
+  and 19 uncounted idle samples (P8 or P3), recorded and never judged. No violation was
+  seen and the idle-to-load ramp exception was not needed. <!-- derived: counted from the link_samples lists of the 28 a2 records -->
 
 ## Anything unusual
 
-- Nothing stopped or excluded a run. No image pull or archive load failed, no server was
-  unhealthy, no limit was hit, and no run set `escalate`.
-- The executor model line changed from Qwen4 Max Preview (the pilot night) to
-  deepseek-v4.1-flash-1017 on 2026-11-26, after the night and before this analysis.
-  docs/recon/executor-model.txt records the switch and its date; the model under test was
-  Ornith in both arms throughout.
+- **Every first attempt failed on a stale run directory.** Pilot v1's per-run log
+  directories under data/logs/ still existed when pilot v2 started; pilot v1's records had
+  been moved to data/bench/runs/superseded/pilot-v1-E-023/ under E-023, but its gitignored
+  log directories were not removed. Each a1 attempt therefore stopped before the server was
+  healthy with `mkdir: cannot create directory ... File exists` (infra_kind `server-health`;
+  about 0.7 s of ledger each). <!-- derived: ledger start/end pairs for the 28 a1 attempts --> Every unit was re-run once as `a2` under R17 with a new
+  directory, and every a2 completed; nothing was excluded. The 28 infrastructure errors
+  are therefore an operational collision, not a model or server fault. Their ledger cost is
+  negligible (about 20 s in total); they count against B1 only as re-run units, and B1's
+  exclusion count is 0.
+- **Compaction fires.** The T-122 harness fix works: 19 of the 28 valid runs record at least
+  one compaction event, and no run exhausted the 65,536-token context (the largest context
+  reached was 54,367 tokens).
+- No run ended in TRANSPORT (E-023 rule 5), no image pull or archive load failed, no server
+  was unhealthy after the collision above, and no run set `escalate`.
+
+## Pooled tables
+
+### Termination categories (E-023 rule 4; 28 valid runs)
+
+| category | definition in the record | runs |
+|---|---|---|
+| resolved | outcome `resolved` | 10 |
+| unresolved, time cap | `limit_hit` `time-cap` | 2 |
+| unresolved, request cap | `limit_hit` `request-cap` | 3 |
+| unresolved, context exhausted | the diagnostic's v1 category; no such run in v2 | 0 |
+| unresolved, other | turn ended (`completed` or `max-tokens`) and the tests did not pass | 13 | <!-- derived: tallied from the outcome, limit_hit and turn_end_reason fields of the 28 a2 records -->
+
+Of the 13 "other" runs, 4 ended on dsh's per-turn max-tokens limit and 9 ended with a normal
+turn end. <!-- derived: turn_end_reason "max-tokens" vs "completed" over the same records -->
+
+### Compaction (E-024 rule 7; 28 valid runs, pooled)
+
+| counter | min | median | max | total |
+|---|---|---|---|---|
+| compaction_events | 0 | 2 | 10 | 95 |
+| compaction_completed | 0 | 2 | 9 | 90 | <!-- derived: min, median and sum over the compaction_events and compaction_completed fields of the 28 a2 records -->
+
+Nine valid runs recorded no compaction event; every other valid run completed at least one. <!-- derived: count of records with compaction_events == 0 -->
