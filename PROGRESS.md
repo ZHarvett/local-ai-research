@@ -41,7 +41,6 @@ _(none)_
 ## Escalation queue
 
 - **E-029** (problem, task T-115) — open
-- **E-030** (problem, task -) — open
 
 ## Review queue
 

@@ -1672,3 +1672,44 @@ Rule:
    Nothing else on the card changes. S1 to S4 are complete and are not re-run.
 2. Then run `bash scripts/wf.sh accept T-123` and `bash scripts/wf.sh done T-123`, and record "A1 re-issued under E-028" in the progress-log entry.
 3. Before T-115's gate opens, search the cards of T-115 to T-119 for any read of scope.json by a key the tool does not write (for example `['tasks']`). Report each hit (card, item, the command it quotes) in the progress log. Fix each hit in the same way and in the same re-issue pass, changing only the key name. If a hit needs more than a key rename, escalate instead.
+
+---
+
+## DECISION E-030 (2026-11-27T10:02:30Z)
+
+DECISION E-030
+
+Chosen option: B. This supersedes E-029, whose option B is withdrawn. The driver builds a complete PLAN.md v2.1 holding all 23 cards: the 19 current cards, with only the two edits in rule 1, plus T-120 to T-123 copied verbatim from PLAN-ADDED.md and placed after T-119. It then runs the kit's own amend, under the pre-checks, post-checks and rollback below. Options A, C and D are rejected.
+
+Reason: B is the kit's own route. It keeps PLAN.md as the one authoritative list of cards, so plan and state never disagree. It deletes nothing, because the four added cards are present and unchanged, and the amend's reset of a changed, inactive card returns T-115 to todo, which un-wedges it without a hand repair. A would leave PLAN.md saying T-115 depends on T-114 while the state says T-123, and the next amend would silently undo it. C waits for a kit change during the freeze. The risk in B, that the amend touches tasks it should not, is controlled by verifying the card hashes before the amend and every task's state after it.
+
+Scope: PLAN.md, the kit state produced by the amend, PROGRESS.md as the amend rewrites it, and the open escalations E-029 and E-030.
+
+Rule:
+1. Build PLAN.md v2.1 with a script that asserts each match count before it writes anything:
+   (a) The header "*Version 2.0 · 23 November 2026*" becomes "*Version 2.1 · 27 November 2026 (E-030: all 23 cards; T-115 depends on T-123)*". Exactly 1 match.
+   (b) In T-115's card only, the depends_on token T-114 becomes T-123, and nothing else on the line changes. Exactly 1 match. If any other card's depends_on names T-114, stop and escalate.
+   (c) The four cards T-120, T-121, T-122 and T-123 are appended after T-119, byte-for-byte as they are in PLAN-ADDED.md now (T-123 as re-issued under E-028), in id order.
+   Nothing else changes. T-114's card, including its stale A1, stays as it is, and PLAN-ADDED.md is not modified.
+2. Pre-checks, read-only, before the amend. Use the kit's own card parser and hash function (import them; do not re-implement them):
+   (a) for every task in the current state except T-115, the parsed card hash from the new PLAN.md equals the hash stored in the state;
+   (b) T-115's hash differs;
+   (c) the new PLAN.md parses to exactly 23 cards, T-101 to T-123, with no duplicate ids.
+   Record the results. If any check fails, do not amend. Restore the old PLAN.md and escalate.
+3. Before the amend, record every task's status, steps_done, review state and depends_on, commit any pending work so the tree is clean, and note the commit id. Then run the kit's amend on PLAN.md.
+4. Post-checks after the amend, before committing:
+   (a) the state still has 23 tasks;
+   (b) T-115 is ready, with depends_on [T-123];
+   (c) T-116 to T-119 are todo, with their depends_on unchanged;
+   (d) T-114 is still superseded, with superseded_by T-123;
+   (e) every other task's status, steps_done, review state and depends_on are identical to the record from rule 3;
+   (f) the guard reports OK.
+   If any check fails: `git restore --source=<pre-amend commit> -- PLAN.md PROGRESS.md .workflow`. Then run `git status --porcelain`. If anything untracked remains, list it with `git clean -n` without deleting it. Escalate with the before and after records. Do not retry.
+5. If the post-checks pass, commit with the message "plan: v2.1 (E-030; all 23 cards; T-115 depends on T-123)", with the full `git diff --stat` and the check results in the progress-log entry.
+6. Closing the escalations. Record this decision as E-030. Then record E-029 with the text "Superseded by DECISION E-030; no action", if the kit accepts it now that T-115 is no longer blocked. If the kit still refuses, note in the progress log that E-029 is closed by E-030 and continue. Escalate only if E-029 being open stops T-115 from being claimed. Then claim T-115 as normal; its gate (measured nights started by Zack) opens as its card says.
+7. Kit follow-ups for after the v0.2.0 release, added next to the existing kit-limitation notes:
+   (a) supersede should re-point dependents to the replacement;
+   (b) blocked-decision should be able to return to todo;
+   (c) plan-import --amend should keep added cards that are absent from the file;
+   (d) a step-reset operation (from E-026).
+   None of these is built in Step 1.

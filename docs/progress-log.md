@@ -1034,3 +1034,11 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - executor model: deepseek-v4.1-flash-1017
 - **Open issues for the step lead:** T-123 is blocked on E-028; T-115 must not start before T-123 is accepted. The pilot data, the scope decision and the conditions document are otherwise complete.
 - **E-028 (update):** A1 re-issued under E-028 — the T-123 card in PLAN-ADDED.md now reads `s['n_tasks']` and nothing else changed; `wf.sh accept T-123` run 2 passed A1–A4 with A5 judgement (0 failures) and `wf.sh done T-123` marked the task done. E-028 rule 3: searched the T-115 to T-119 cards for scope.json key reads; the only occurrence is T-115's precondition `test -f data/bench/runs/milestone/scope.json` (a file-existence check, no key read), so there was no stale-key hit to re-issue.
+
+## 2026-11-27 — E-030 recorded; pre-check blocked on T-123's stale card hash; E-031 opened
+
+<!-- sources: docs/decisions.md, escalations/E-030.md, .workflow/state.json, PLAN-ADDED.md, PLAN.md -->
+
+- **E-030 recorded** (task-less escalation): the decision text is in docs/decisions.md and E-030 is decided. The kit's `wf-decision.sh` then failed at its event note (`wf: task - is not in the state or any lane file`) after writing the decision; PROGRESS.md was re-rendered with the kit (`bash scripts/wf-progress.sh`) and the record committed as bookkeeping.
+- **E-029 closed by E-030** (E-030 rule 6): the kit still refuses to record E-029 — T-115 is blocked-decision with `blocked_from: todo` and no legal unblock target exists — so E-029 stays open in the state and is superseded by E-030, as E-030 rule 6 allows.
+- **E-030 rule 2 pre-check:** the complete PLAN.md v2.1 (23 cards; version and T-115 `depends_on` edits; T-120 to T-123 appended verbatim) parses correctly, and every stored card hash matches except **T-123** (`45125e54595d` stored vs `ceb2e1ce1790` re-issued) because the E-028 card re-issue had no kit path to update the state hash. Per E-030 rule 2 I did not amend; PLAN.md is untouched, the tree is clean, guard OK. Escalated as E-031.
