@@ -33,7 +33,7 @@ files; change them through the scripts only.
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
 | T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-124 | Run loader reads the newest admission record | done (judgement) | 1 | post |
+| T-124 | Run loader reads the newest admission record | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -55,8 +55,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-29T12:09:47Z claimed T-124 — lane 1, pid 1453568
-- 2026-11-29T12:09:47Z started T-124 — lane 1
 - 2026-11-29T12:10:38Z step-done T-124 — S1
 - 2026-11-29T12:11:11Z step-done T-124 — S2
 - 2026-11-29T12:11:20Z done T-124 — accept run at 2026-11-29T12:11:11Z
+- 2026-11-29T12:14:28Z review-opened T-124 — cycle 1
+- 2026-11-29T12:14:30Z review-verdict T-124 — accepted (cycle 1, 2 findings)

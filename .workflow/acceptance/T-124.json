@@ -51,5 +51,58 @@
     },
     "finished_utc": "2026-11-29T12:11:13Z",
     "failures": 0
+  },
+  {
+    "task": "T-124",
+    "started_utc": "2026-11-29T12:12:21Z",
+    "git_commit": "f31cd4cf6caae2cb2b84c975c249fadf7fa7d9df",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest tests/bench/test_run.py -m \"not gpu\" -q",
+        "exit_code": 0,
+        "output_sha256": "a12b68a1ff3367031620da915ad386903778f2d669b4755ea8eae2706c5a5745",
+        "output_bytes": 99,
+        "elapsed_s": 1.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench/run/unit.py tests/bench/test_run.py",
+        "exit_code": 0,
+        "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "output_bytes": 19,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -q \"latest_records\" src/smallbench/run/unit.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "The loader uses latest_records; the four fixture tests exist and pass; nothing else in unit.py changed."
+      }
+    ],
+    "evidence_files": {
+      "tests/bench/test_run.py": {
+        "exists": true,
+        "sha256": "784734e866477363f1abe1933a0688c8e7bee0899e1674f65e0590a2c4396bed",
+        "bytes": 31501
+      },
+      "src/smallbench/run/unit.py": {
+        "exists": true,
+        "sha256": "04e3974405fa9a460f017ee2ffb496c4c63359324adf0151b1314244d9252e87",
+        "bytes": 27523
+      }
+    },
+    "finished_utc": "2026-11-29T12:12:23Z",
+    "failures": 0
   }
 ]
