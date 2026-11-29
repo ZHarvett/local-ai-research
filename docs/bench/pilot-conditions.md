@@ -95,4 +95,41 @@ Nine valid runs recorded no compaction event; every other valid run completed at
   unchanged, so the 28 measured blocks already run are unaffected (E-032 rule 4a).
 - R14 re-baseline (E-032 rule 2): the original `first_commit` was `1f50661e`; the loader
   fix is commit `2d8f637`. Updating `first_commit` in
-  data/bench/runs/milestone/status.json (E-032 rule 2c) is outside this card.
+  data/bench/runs/milestone/status.json (E-032 rule 2c) is outside this card; the driver
+  applied it under E-032 rules 2c and 3 (below).
+
+### E-032 rule 4a check (recorded; resolves T-124 review F-1)
+
+For each of the 28 measured tasks (plan positions 0–27) and the 10 remaining tasks not in
+the affected table (positions 33–42), the first admission record and the newest admission
+record are the same row. The five tasks whose first record differs (positions 28–32) are the
+affected set and were never measured. <!-- derived: data/bench/admission/records.jsonl, data/bench/runs/milestone/plan.json -->
+
+### R14 re-baseline and stale-status reset (E-032 rules 2–3, applied by the driver)
+
+- Files under `src/` and `configs/` changed between `1f50661e` and the fix commit
+  `2d8f637a…`: exactly `src/smallbench/run/unit.py`. The fix commit also changes
+  `tests/bench/test_run.py`, which is outside the frozen paths. No other file appeared.
+  <!-- derived: git diff --name-only 1f50661e..2d8f637 -- src/ configs/ -->
+- `data/bench/runs/milestone/status.json`: `first_commit`
+  `1f50661e832deb6ba74ecfb30d4e84cbd57046b7` → `2d8f637aab9033ea454070edd15557678f8e99ec`;
+  `status` `RUNNING` → `STOPPED`; `stop_reason` `hard-cap-or-deadline` → `error-E-032`. The
+  scripted edit asserted the old values before writing. <!-- derived: data/bench/runs/milestone/status.json -->
+- Process and lock confirmation: no `smallbench campaign run`, no `llama-server`, no Docker
+  containers, no R12 sampler from the 2026-11-28 night, and `.locks/gpu.lock` is free
+  (`flock -n` succeeds).
+
+### E-032 rule 4b–4c checks (recorded before the next night)
+
+- **(4b)** No run record or attempt exists for copier-org__copier-2646,
+  tobymao__sqlglot-7187, astronomy-commons__lsdb-1349, agronholm__anyio-1134 or
+  delgan__loguru-1425: the night exited before their first unit.
+- **(4c)** Ledger and records reconcile. The milestone ledger's completed-attempt total is
+  112,508.8 s; the run records' `server_seconds` sum to 112,489.0 s; the 19.8 s difference
+  is the 29 attempts whose server never started (record `server_seconds` null, ledger ~0.7 s
+  each). The smoke ledger total equals its records exactly (1,889.0 s). Ledger-only: 2,157.8 s
+  of spike work; record-only: 187 s of test stub records. <!-- derived: data/bench/gpu-ledger.jsonl, data/bench/runs/* -->
+
+E-032 rule 6 budget check: 32.38 GPU hours after 28 blocks is about 0.93 h per measured block
+(0.88 projected); 15 blocks remain, so the expected total is about 46.3 GPU hours, below the
+49.58-hour BUDGET pause and the 60-hour hard cap.

@@ -1086,3 +1086,14 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **S2:** docs/bench/pilot-conditions.md records the change and the R14 re-baseline data (original `first_commit` `1f50661e`, loader fix `2d8f637`). The E-032 rule 2a check passes: `git diff --stat 1f50661e..2d8f637 -- src/ configs/` lists only src/smallbench/run/unit.py. Updating status.json's `first_commit` (E-032 rule 2c) is outside this card and was not done.
 - **Acceptance:** run 1 (.workflow/acceptance/T-124.json), **0 failures**: A1 `uv run pytest tests/bench/test_run.py -m "not gpu" -q` (41 passed), A2 ruff check exit 0, A3 the loader references `latest_records`, A4 judgement (the loader uses latest_records, the four fixture tests exist and pass, nothing else in unit.py changed — confirmed by the one-file `git diff --stat` above).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-29 — E-032 re-baseline, stale-status reset and measured-block validity checks
+
+<!-- sources: docs/decisions.md, data/bench/runs/milestone/status.json, data/bench/admission/records.jsonl, data/bench/gpu-ledger.jsonl, docs/bench/pilot-conditions.md -->
+
+- **R14 re-baseline (E-032 rules 2b–2c):** the fix commit is `2d8f637a…`; `status.json`'s `first_commit` moved `1f50661e…` → `2d8f637a…` by a scripted edit that asserted the old value; the original baseline stays on record here and in pilot-conditions.md. Files under `src/` and `configs/` between the two commits: exactly `src/smallbench/run/unit.py` (the fix commit also changes `tests/bench/test_run.py`, outside the frozen paths).
+- **Stale status (E-032 rule 3):** `status.json` `RUNNING` → `STOPPED`, `stop_reason` `hard-cap-or-deadline` → `error-E-032` (asserted `RUNNING` first). No campaign, `llama-server`, Docker container or R12 sampler from the 2026-11-28 night remains; `.locks/gpu.lock` is free.
+- **Validity checks (E-032 rule 4):** (a) first = newest admission record for the 28 measured tasks and the 10 remaining tasks not in the affected table (38 positions); (b) no run record for the five affected tasks (positions 28–32); (c) the milestone ledger's completed-attempt total 112,508.8 s reconciles with the run records' 112,489.0 s, the 19.8 s difference being the 29 attempts whose server never started; the smoke ledger equals its records exactly (1,889.0 s). The 28 blocks stand as measured.
+- **Budget (E-032 rule 6):** 32.38 GPU hours after 28 blocks ≈ 0.93 h per measured block; 15 blocks remain → about 46.3 GPU hours, below the 49.58-hour BUDGET pause and the 60-hour hard cap.
+- **Next:** the measured nights resume at block 29 (copier-org__copier-2646) with the same scope (cap 20, N 43), once Zack closes other apps — the preflight currently reports Chrome running.
+- executor model: deepseek-v4.1-flash-1017
