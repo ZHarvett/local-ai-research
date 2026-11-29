@@ -1735,3 +1735,38 @@ Rule:
 2. Replace E-030 rule 4(e) for T-123 with this: T-123's status (accepted), steps_done, review state and depends_on are identical to the pre-amend record, and its card hash is now ceb2e1ce1790. Every other task is checked exactly as E-030 rule 4(e) says. A failure triggers E-030's rollback, unchanged.
 3. Then carry out E-030 rules 1 and 3 to 6 as written.
 4. Task-less decision records: when the kit writes the decision but then fails on the event note ("task - is not in the state"), the driver re-renders PROGRESS.md with the kit and commits it as bookkeeping, as it did for E-030. It escalates only if the decision itself was not written. Add two kit follow-ups to the list in E-030 rule 7: (e) task-less decision event notes; (f) refreshing an added card's stored hash when it is re-issued.
+
+---
+
+## DECISION E-032 (2026-11-29T12:09:16Z)
+
+DECISION E-032
+
+Chosen option: A, with the checks below. Fix the run loader to use the newest admission record, as a new task with a test and a post-review. Re-baseline R14 at the fix commit, keeping the original baseline on record. Reset the stale RUNNING status, and resume the measured nights. Options B, C and D are rejected. The 28 measured blocks remain valid milestone data, subject to the check in rule 4.
+
+Reason: The fault is in which admission row the loader reads, not in anything that is measured. The newest-record rule is already the one admission uses (T-120/E-022), so the fix brings the loader in line with the admission result that E-027's scope was set from. For every task whose first record is also its newest, the old and new loaders return the same record, so the blocks already run are unaffected. B adds a second code change during the freeze to avoid editing one field. C discards five validly admitted tasks, and the largest images among them, which is the selection bias E-022 removed.
+
+Scope: src/smallbench/run/unit.py's loader and its test, the milestone status.json, and T-115's remaining nights.
+
+Rule:
+1. Add T-124, "Run loader reads the newest admission record", through PLAN-ADDED.md and `bash scripts/wf.sh add-task`, copying the card format from T-122. Its authority is this decision. Its files_write is unit.py, its test file, docs/bench/conditions or pilot-conditions.md, and the progress log. It contains:
+   (a) load_run_task takes the newest record per task through the existing latest_records() function. Nothing else in unit.py changes.
+   (b) Tests that use fixture rows:
+       - first rejected, newest admitted: loads the admitted row;
+       - a single admitted row: unchanged;
+       - newest rejected: refused, with the same error as now;
+       - two admitted rows: loads the newest.
+   Post-review is required, and the reviewer confirms each test exists. Because T-124 is added while T-115 is awaiting-gate, it may run before T-115's next night without being a dependency of T-115 (as T-121 did). T-115's nights do not resume until T-124 is accepted.
+2. R14 re-baseline:
+   (a) Before changing anything, list every file under src/ and configs/ that changed between 1f50661e and T-124's commit. That list must be exactly T-124's loader change and its test. If anything else appears, stop and escalate.
+   (b) Record the original first_commit (1f50661e) and the new one in docs/bench/pilot-conditions.md (or the campaign conditions document) and in the progress log.
+   (c) Set status.json's first_commit to T-124's commit, with a scripted edit of that one field that asserts the old value first. From then on, R14 refuses any further code change, as before.
+3. The stale status. With the same scripted edit, set status to STOPPED and stop_reason to "error-E-032", asserting the current status is RUNNING first. Confirm that no process from the 2026-11-28 night remains (the campaign, its server, the containers and the R12 sampler), and that the GPU lock is free.
+4. Validity of the measured blocks, checked and recorded before the next night:
+   (a) For each of the 28 tasks already run, and for each of the 10 remaining tasks not in the table above, the first record and the newest record are identical. That holds trivially for a task with only one record.
+   (b) No run record or attempt exists for copier-org__copier-2646 or for any of the other four affected tasks. The night exited before their first unit.
+   (c) The ledger's completed-attempt total still equals the sum of the run records' GPU time.
+   If any check fails, stop and escalate. If all pass, the 28 blocks stand as measured.
+5. Then the next night resumes at block 29 (copier-org__copier-2646), in the plan's order, with the same scope (cap 20, N 43). The preflight runs every E-019, E-022 and E-027 check, as usual.
+6. Budget, for the record: 32.38 GPU hours after 28 blocks gives an observed mean of about 0.93 h per measured block, against 0.88 h projected. 15 blocks remain, so the expected total is about 46.3 GPU hours: below E-027's BUDGET pause (49.58) and the hard cap (60). No action is needed. If BUDGET fires, it is handled as R16 says.
+7. Hardening, a kit follow-up after release: any campaign exit other than a final CAMPAIGN line should write status STOPPED, and the night script should stop the R12 sampler on every exit path. Neither is built in Step 1.
