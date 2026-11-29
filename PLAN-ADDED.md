@@ -146,3 +146,35 @@ estimate: 60m
 decision_rights:
   - may: the layout of the conditions log
   - must_escalate: the scope decision (always); an ESCALATE or BUDGET status; any review finding that would change code (R14) rather than a document; any wish to change the cap candidates, the pilot rule or a set
+
+### T-124 — Run loader reads the newest admission record
+id: T-124
+title: Run loader reads the newest admission record
+phase: P2
+depends_on: T-122
+lane: 1
+resources: light
+authority: DECISION E-032 rule 1
+files_read: src/smallbench/run/unit.py, src/smallbench/admit/job.py, data/bench/admission/records.jsonl, tests/bench/test_run.py, docs/bench/pilot-conditions.md
+files_write: src/smallbench/run/unit.py, tests/bench/test_run.py, docs/bench/pilot-conditions.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: grep -q "DECISION E-032" docs/decisions.md
+    expect: exit_code 0
+steps:
+  - S1: In src/smallbench/run/unit.py's load_run_task, take the newest admission record per task through the existing latest_records() function (src/smallbench/admit/job.py); nothing else in unit.py changes. Add tests to tests/bench/test_run.py with fixture rows: (i) first rejected, newest admitted -> loads the admitted row; (ii) a single admitted row -> unchanged; (iii) newest rejected -> refused with the same error as now; (iv) two admitted rows -> loads the newest. (redo-safe)
+  - S2: Note the change in docs/bench/pilot-conditions.md and append the progress-log entry; commit. (redo-safe)
+acceptance:
+  - cmd: uv run pytest tests/bench/test_run.py -m "not gpu" -q
+    expect: exit_code 0
+  - cmd: uv run ruff check src/smallbench/run/unit.py tests/bench/test_run.py
+    expect: exit_code 0
+  - cmd: grep -q "latest_records" src/smallbench/run/unit.py
+    expect: exit_code 0
+  - expect: manual "The loader uses latest_records; the four fixture tests exist and pass; nothing else in unit.py changed."
+evidence: tests/bench/test_run.py, src/smallbench/run/unit.py
+estimate: 30m
+decision_rights:
+  - may: test fixture style and the small helper placement
+  - must_escalate: any change beyond load_run_task, or a fixture case that cannot be reproduced

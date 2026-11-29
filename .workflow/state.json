@@ -1,5 +1,5 @@
 {
-  "checksum": "7cacb8f4d37413c3a36e1fd94d4fa0f6b13010c91dd0ac22c55d9abc4b99f4ac",
+  "checksum": "1474e7c2099165fb3225b7ed718c5ad24c9b3f063a17dcb047578eb7c1807e66",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5658,6 +5658,20 @@
       "seq": 775,
       "task": "T-115",
       "ts": "2026-11-29T12:09:16Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: DECISION E-032 rule 1",
+      "event": "task-added",
+      "seq": 776,
+      "task": "T-124",
+      "ts": "2026-11-29T12:09:30Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 777,
+      "task": "T-124",
+      "ts": "2026-11-29T12:09:30Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6522,6 +6536,26 @@
         "S3"
       ],
       "title": "Pilot v2 nights and the scope decision"
+    },
+    "T-124": {
+      "added_reason": "DECISION E-032 rule 1",
+      "card_sha256": "2c4484d78652091b5f883fc0df8f7b21c7d1580b250dc87cd68a8ddfd8d6d537",
+      "depends_on": [
+        "T-122"
+      ],
+      "files_write": [
+        "src/smallbench/run/unit.py",
+        "tests/bench/test_run.py",
+        "docs/bench/pilot-conditions.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Run loader reads the newest admission record"
     }
   },
   "title": "Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)",

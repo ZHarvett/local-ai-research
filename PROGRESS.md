@@ -33,10 +33,11 @@ files; change them through the scripts only.
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
 | T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
+| T-124 | Run loader reads the newest admission record | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-124** Run loader reads the newest admission record
 
 ## Escalation queue
 
@@ -54,8 +55,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-27T10:06:50Z started T-115 — lane 1
-- 2026-11-27T10:09:33Z gate-wait T-115 — Measured nights (docs/bench/pilot-decision.md gives the estimate for the scope you chose). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (any whole number of hours up to 14). Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Don't update the kernel, the NVIDIA driver or CUDA. Repeat each evening until the status line says COMPLETE, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.
 - 2026-11-29T12:06:47Z escalated T-115 — E-032 (problem)
 - 2026-11-29T12:09:16Z unblocked T-115 — restored to awaiting-gate
 - 2026-11-29T12:09:16Z note T-115 — decision E-032 recorded
+- 2026-11-29T12:09:30Z task-added T-124 — from PLAN-ADDED.md: DECISION E-032 rule 1
+- 2026-11-29T12:09:30Z ready T-124 — dependencies satisfied
