@@ -84,3 +84,15 @@ turn end. <!-- derived: turn_end_reason "max-tokens" vs "completed" over the sam
 | compaction_completed | 0 | 2 | 9 | 90 | <!-- derived: min, median and sum over the compaction_events and compaction_completed fields of the 28 a2 records -->
 
 Nine valid runs recorded no compaction event; every other valid run completed at least one. <!-- derived: count of records with compaction_events == 0 -->
+
+## Run loader fix (T-124, E-032 rule 1)
+
+<!-- sources: docs/decisions.md -->
+
+- `load_run_task` (src/smallbench/run/unit.py) now takes each task's newest admission
+  record through `latest_records()` (E-022 rule 3b), not the first record in the
+  append-only file. For a task whose first record is also its newest the loaded record is
+  unchanged, so the 28 measured blocks already run are unaffected (E-032 rule 4a).
+- R14 re-baseline (E-032 rule 2): the original `first_commit` was `1f50661e`; the loader
+  fix is commit `2d8f637`. Updating `first_commit` in
+  data/bench/runs/milestone/status.json (E-032 rule 2c) is outside this card.

@@ -1076,3 +1076,13 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **Other `a1` directories present:** `bench-pandas-dev__pandas-64104__S__0__a1` and `bench-pandas-dev__pandas-64104__T__0__a1`. `pandas-dev__pandas-64104` is not one of the 36 blocks (it is absent from plan.json), so they do not affect the result.
 - **Open issue (bookkeeping only):** `bash scripts/wf.sh resume T-115` was refused — "still owned by a live session (pid 1090951)". That pid is the live `/drive` session that claimed and started T-115 at 10:06:50Z and is the parent of this executor. Nothing was edited by hand and the ownership check was not overridden; because T-115 was already in-progress, this session ran the pre-flight and opened the gate on the owner's behalf. A post-gate resume will meet the same check while that session lives.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-29 — T-124: run loader reads the newest admission record — all acceptance PASS
+
+<!-- sources: docs/decisions.md, src/smallbench/run/unit.py, tests/bench/test_run.py, docs/bench/pilot-conditions.md, .workflow/acceptance/T-124.json -->
+
+- **Status:** done (lane 1, light, review: post), commit `2d8f637`. Authority: DECISION E-032 rule 1. No GPU use and no change under data/bench; only src/smallbench/run/unit.py, tests/bench/test_run.py, docs/bench/pilot-conditions.md and this log.
+- **S1:** `load_run_task` filters `latest_records(read_records())` (the existing E-022 rule 3b function in src/smallbench/admit/job.py) instead of the first record in the append-only file; nothing else in unit.py changes. tests/bench/test_run.py adds four fixture-row tests: first rejected -> newest admitted loads (`sha256:new`); a single admitted row is unchanged; newest rejected is refused with the same `ValueError` ("has no admitted record"); two admitted rows load the newest.
+- **S2:** docs/bench/pilot-conditions.md records the change and the R14 re-baseline data (original `first_commit` `1f50661e`, loader fix `2d8f637`). The E-032 rule 2a check passes: `git diff --stat 1f50661e..2d8f637 -- src/ configs/` lists only src/smallbench/run/unit.py. Updating status.json's `first_commit` (E-032 rule 2c) is outside this card and was not done.
+- **Acceptance:** run 1 (.workflow/acceptance/T-124.json), **0 failures**: A1 `uv run pytest tests/bench/test_run.py -m "not gpu" -q` (41 passed), A2 ruff check exit 0, A3 the loader references `latest_records`, A4 judgement (the loader uses latest_records, the four fixture tests exist and pass, nothing else in unit.py changed — confirmed by the one-file `git diff --stat` above).
+- executor model: deepseek-v4.1-flash-1017
