@@ -778,3 +778,57 @@ def test_storage_gate_unreadable_mount():
 
     problems = env.storage_gate(stat=lambda p: SimpleNamespace(st_dev=61), disk_free=free)
     assert len(problems) == 1 and "free-space check" in problems[0]
+
+
+# ------------------------------------------- run loader: newest admission record (T-124)
+
+OTHER = "owner__repo-2"
+
+
+def _admission_rec(task, verdict, image_id):
+    return {"task": task, "verdict": verdict, "image_id": image_id}
+
+
+@pytest.fixture
+def loader_rows(bench_root, monkeypatch):
+    """Fixture admission rows for load_run_task; the real task/hub come from bench_root."""
+
+    def install(rows):
+        monkeypatch.setattr(unit, "read_records", lambda: rows)
+        monkeypatch.setattr(
+            unit, "load_tasks", lambda: [SimpleNamespace(id=OTHER, image="img:other")]
+        )
+        monkeypatch.setattr(
+            unit,
+            "ensure_hub",
+            lambda task_id, cache_root: bench_root / "data/bench/cache/hub" / TASK,
+        )
+
+    return install
+
+
+def test_loader_takes_newest_admitted_record(bench_root, loader_rows):
+    loader_rows(
+        [_admission_rec(OTHER, "rejected", None), _admission_rec(OTHER, "admitted", "sha256:new")]
+    )
+    assert unit.load_run_task(OTHER, "milestone", bench_root)["image_id"] == "sha256:new"
+
+
+def test_loader_single_admitted_record_unchanged(bench_root, loader_rows):
+    loader_rows([_admission_rec(OTHER, "admitted", "sha256:only")])
+    assert unit.load_run_task(OTHER, "milestone", bench_root)["image_id"] == "sha256:only"
+
+
+def test_loader_refuses_newest_rejected_record(bench_root, loader_rows):
+    loader_rows(
+        [_admission_rec(OTHER, "admitted", "sha256:old"), _admission_rec(OTHER, "rejected", None)]
+    )
+    with pytest.raises(ValueError, match="has no admitted record"):
+        unit.load_run_task(OTHER, "milestone", bench_root)
+
+
+def test_loader_two_admitted_records_loads_newest(bench_root, loader_rows):
+    loader_rows(
+        [_admission_rec(OTHER, "admitted", "sha256:a1"), _admission_rec(OTHER, "admitted", "sha256:a2")]
+    )
+    assert unit.load_run_task(OTHER, "milestone", bench_root)["image_id"] == "sha256:a2"
