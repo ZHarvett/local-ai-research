@@ -1,5 +1,5 @@
 {
-  "checksum": "1474e7c2099165fb3225b7ed718c5ad24c9b3f063a17dcb047578eb7c1807e66",
+  "checksum": "65f01908b0c0b6a87bf075d7577045d2a5a33e131d20abbec5c7c30f6702e344",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -5672,6 +5672,41 @@
       "seq": 777,
       "task": "T-124",
       "ts": "2026-11-29T12:09:30Z"
+    },
+    {
+      "detail": "lane 1, pid 1453568",
+      "event": "claimed",
+      "seq": 778,
+      "task": "T-124",
+      "ts": "2026-11-29T12:09:47Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 779,
+      "task": "T-124",
+      "ts": "2026-11-29T12:09:47Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 780,
+      "task": "T-124",
+      "ts": "2026-11-29T12:10:38Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 781,
+      "task": "T-124",
+      "ts": "2026-11-29T12:11:11Z"
+    },
+    {
+      "detail": "accept run at 2026-11-29T12:11:11Z",
+      "event": "done",
+      "seq": 782,
+      "task": "T-124",
+      "ts": "2026-11-29T12:11:20Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6540,6 +6575,7 @@
     "T-124": {
       "added_reason": "DECISION E-032 rule 1",
       "card_sha256": "2c4484d78652091b5f883fc0df8f7b21c7d1580b250dc87cd68a8ddfd8d6d537",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-122"
       ],
@@ -6554,7 +6590,11 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Run loader reads the newest admission record"
     }
   },
