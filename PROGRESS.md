@@ -24,7 +24,7 @@ files; change them through the scripts only.
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | awaiting-gate ⚠ re-acknowledge | 1 | post |
+| T-115 | Measured nights, report and criteria | blocked-decision ⚠ re-acknowledge | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
@@ -41,6 +41,7 @@ _(none)_
 ## Escalation queue
 
 - **E-029** (problem, task T-115) — open
+- **E-032** (problem, task T-115) — open
 
 ## Review queue
 
@@ -50,12 +51,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 1090951 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-11-27T10:05:45Z plan-amended — sha256 c29fd21ad6f9…
 - 2026-11-27T10:05:45Z ready T-115 — dependencies satisfied
 - 2026-11-27T10:06:50Z claimed T-115 — lane 1, pid 1090951
 - 2026-11-27T10:06:50Z started T-115 — lane 1
 - 2026-11-27T10:09:33Z gate-wait T-115 — Measured nights (docs/bench/pilot-decision.md gives the estimate for the scope you chose). Each evening: close every app except one terminal, keep the PC on mains power, and run `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone 10` (any whole number of hours up to 14). Don't use the PC until `cd /mnt/data/local-ai-research && bash scripts/bench-campaign.sh milestone status` no longer says RUNNING. Don't update the kernel, the NVIDIA driver or CUDA. Repeat each evening until the status line says COMPLETE, then reply go. If it ever says ESCALATE or BUDGET, reply go and say so.
+- 2026-11-29T12:06:47Z escalated T-115 — E-032 (problem)
