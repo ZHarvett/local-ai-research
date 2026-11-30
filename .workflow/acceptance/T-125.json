@@ -1,0 +1,75 @@
+[
+  {
+    "task": "T-125",
+    "started_utc": "2026-11-30T17:28:55Z",
+    "git_commit": "102d78eb7737a390025fa01a392a1e33f84e8169",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest tests/bench/test_report.py -m \"not gpu\" -q",
+        "exit_code": 0,
+        "output_sha256": "7ec35fceb41958f6b32c834664347cc9d8165926b1a2cf0ca931ff702d6a6234",
+        "output_bytes": 99,
+        "elapsed_s": 0.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench/report.py tests/bench/test_report.py",
+        "exit_code": 0,
+        "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "output_bytes": 19,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python tools/check_doc_numbers.py reports/bench/milestone.md",
+        "exit_code": 2,
+        "output_sha256": "7389a7139c29e26656fdf661800018f1613982fe7820c38844f99fd45e53bd59",
+        "output_bytes": 122,
+        "elapsed_s": 0.0,
+        "verdict": "fail",
+        "reason": "exit code 2, wanted 0"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python -m smallbench report render milestone",
+        "exit_code": 0,
+        "output_sha256": "0947806e3485fcf35f4717af8f8bdf898007b747706a9f375a8c0eefa06e5ea5",
+        "output_bytes": 71,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "The convention check and the audit list are in the progress log; the fixture (12, 40, 3, 2) gives new 6.0 and generated 1.5; only the derived token fields changed in the analysis diff, and \u0394, the time ratio, the R9 bootstrap and every criterion value are identical; no run record, ledger line, outcome, scope or R17 decision changed."
+      }
+    ],
+    "evidence_files": {
+      "src/smallbench/report.py": {
+        "exists": true,
+        "sha256": "de2128c295f449e691c386ff74cf1f6e263afbe026bed9767391fda56bfb83a6",
+        "bytes": 15403
+      },
+      "tests/bench/test_report.py": {
+        "exists": true,
+        "sha256": "3a747d0f1cec496a62fbb4e95b9aab02e0714eca11b0c94de5989d390efc3a8a",
+        "bytes": 13572
+      },
+      "data/bench/analysis/milestone.json": {
+        "exists": true,
+        "sha256": "c3324a70e1d581e340a7a20e1b859a443f0727becac8f952a70d2f1419991981",
+        "bytes": 3619
+      },
+      "reports/bench/milestone.md": {
+        "exists": true,
+        "sha256": "faac2f12279ab1695e8b8ca824fff1bdc0f256129e66f28cf8d028fc27e18be6",
+        "bytes": 4076
+      }
+    },
+    "finished_utc": "2026-11-30T17:28:56Z",
+    "failures": 1
+  }
+]

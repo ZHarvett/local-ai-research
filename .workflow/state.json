@@ -1,5 +1,5 @@
 {
-  "checksum": "eae758e47d0082767fab61ad9a5b6eafc91bb171c7baab256b9aa9a939bcd9d8",
+  "checksum": "ccaac436ed92f880c1daec55fc16a85087003500a0ceb80539e83d595f0dc460",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -231,6 +231,13 @@
       "decided_utc": "2026-11-30T17:24:00Z",
       "status": "decided",
       "task": "T-115",
+      "type": "problem"
+    },
+    "E-034": {
+      "created_utc": "2026-11-30T17:30:01Z",
+      "decided_utc": "2026-11-30T17:33:50Z",
+      "status": "decided",
+      "task": "T-125",
       "type": "problem"
     }
   },
@@ -5813,6 +5820,69 @@
       "seq": 796,
       "task": "T-125",
       "ts": "2026-11-30T17:26:10Z"
+    },
+    {
+      "detail": "lane 1, pid 217144",
+      "event": "claimed",
+      "seq": 797,
+      "task": "T-125",
+      "ts": "2026-11-30T17:27:04Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 798,
+      "task": "T-125",
+      "ts": "2026-11-30T17:27:05Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 799,
+      "task": "T-125",
+      "ts": "2026-11-30T17:27:38Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 800,
+      "task": "T-125",
+      "ts": "2026-11-30T17:28:34Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 801,
+      "task": "T-125",
+      "ts": "2026-11-30T17:28:34Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 802,
+      "task": "T-125",
+      "ts": "2026-11-30T17:28:55Z"
+    },
+    {
+      "detail": "E-034 (problem)",
+      "event": "escalated",
+      "seq": 803,
+      "task": "T-125",
+      "ts": "2026-11-30T17:30:01Z"
+    },
+    {
+      "detail": "restored to in-progress",
+      "event": "unblocked",
+      "seq": 804,
+      "task": "T-125",
+      "ts": "2026-11-30T17:33:50Z"
+    },
+    {
+      "detail": "decision E-034 recorded",
+      "event": "note",
+      "seq": 805,
+      "task": "T-125",
+      "ts": "2026-11-30T17:33:50Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6708,7 +6778,10 @@
     },
     "T-125": {
       "added_reason": "DECISION E-033 rule 1",
+      "blocked_from": null,
+      "blocked_reason": null,
       "card_sha256": "df0f59076940f80af396e4a750ee23e6332e9d7507fe5988e8844c0363d5d692",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-123"
       ],
@@ -6724,7 +6797,13 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "Token-field derivations in the report"
     }
   },

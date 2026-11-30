@@ -1813,3 +1813,22 @@ Rule:
    (c) The existing cache-read-0 fixtures still pass.
 5. Re-render with `report render milestone`, then diff the analysis JSON against the previous version. Only the fields fixed under rule 3 may change, and Δ, the time ratio, the R9 bootstrap and every criterion value must be identical. Record the diff summary in the progress log. If anything else changed, restore the previous files and escalate.
 6. T-116's write-up and the completion report cite the corrected values. One sentence in milestone-conditions.md notes that the column was corrected under E-033 before release.
+
+---
+
+## DECISION E-034 (2026-11-30T17:33:50Z)
+
+DECISION E-034
+
+Chosen option: A. In the renderer's sources line, drop the run-records directory and add src/smallbench/stats.py, then re-render and finish T-125. Options B, C and D are rejected. The values to cite are S 1,365.3 and T 1,546.1 new tokens per turn (usage input_tokens / steps), as rendered. E-033's brief illustrated different figures (1,521.0 and 1,693.7) using the server's prompt_n, which includes auxiliary requests; those figures are not to be used.
+
+Reason: The sources line was unreadable before T-125, and A is the smallest repair. It is pure markup: every derived number in the report already cites the analysis JSON, and stats.py is where the one static constant (2.80) is defined. It was verified on a copy. B widens a shared tool for no gain. C would publish a report whose sources cannot be checked. As for the values, E-033 authorised a formula, not numbers, and the per-turn quantity is the agent's own step usage. The server's prompt_n also counts auxiliary requests (for example compaction summaries), so it is a different quantity.
+
+Scope: The sources line in src/smallbench/report.py, the re-rendered milestone report and analysis, and T-125's acceptance.
+
+Rule:
+1. T-125 may change src/smallbench/report.py's sources line as described. It may change nothing else in the renderer beyond what E-033 authorised. T-125's must_escalate is widened by this decision to cover exactly this change.
+2. Re-render. The diff of the analysis JSON must still show only the E-033 field corrections and the render timestamp, and the report's diff must show only those values and the sources line. Then run acceptance. A3 must exit 0.
+3. Run tools/check_doc_numbers.py over every rendered file under reports/bench/ and over docs/bench/pilot-decision.md, and record the results in the progress log. Any other file that fails for the same reason is fixed by re-rendering, if it comes from this renderer. Otherwise it is listed as a follow-up for T-117's release checks.
+4. The report's per-turn token table gets one footnote: "New tokens per turn = the agent's uncached prompt tokens per step (dsh usage); auxiliary requests such as compaction summaries are counted in server totals, not here."
+5. T-116's write-up and the completion report cite S 1,365.3 and T 1,546.1. As always, the cited source is the rendered analysis JSON, never this decision.
