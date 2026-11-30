@@ -27,8 +27,8 @@ files; change them through the scripts only.
 | T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | accepted (judgement) | 1 | post |
-| T-118 | Completion report and planning-chat review | in-progress | 1 | none |
-| T-119 | Release v0.2.0 | todo | 1 | none |
+| T-118 | Completion report and planning-chat review | done | 1 | none |
+| T-119 | Release v0.2.0 | ready | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
@@ -38,7 +38,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-119** Release v0.2.0
 
 ## Escalation queue
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T19:47:46Z started T-118 — lane 1
-- 2026-11-30T19:49:58Z step-done T-118 — S1
-- 2026-11-30T19:52:48Z escalated T-118 — E-038 (decision)
-- 2026-11-30T20:00:22Z unblocked T-118 — restored to in-progress
-- 2026-11-30T20:00:22Z note T-118 — decision E-038 recorded
+- 2026-11-30T20:06:16Z step-done T-118 — S2: draft committed 8a2278a in the previous session; state not recorded then
+- 2026-11-30T20:06:16Z step-done T-118 — S3: number check exit 0 (68 numbers, 41 sources); commit 8a2278a; escalation E-038 filed and decided
+- 2026-11-30T20:07:19Z step-done T-118 — S4: E-038 edits applied; number checks and release-check pass; progress-log entry added
+- 2026-11-30T20:07:19Z done T-118 — accept run at 2026-11-30T20:06:31Z
+- 2026-11-30T20:07:19Z ready T-119 — dependencies satisfied

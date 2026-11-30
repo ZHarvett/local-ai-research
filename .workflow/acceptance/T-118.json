@@ -1,0 +1,45 @@
+[
+  {
+    "task": "T-118",
+    "started_utc": "2026-11-30T20:06:31Z",
+    "git_commit": "e8ddfa684f41718e18c7642305f7c62f116e846b",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/step-1-completion-report.md",
+        "exit_code": 0,
+        "output_sha256": "f3f7f18ad98a5e8b461e30577232e9e2df3bc0b037a760e2ad0f6eacf23de4a2",
+        "output_bytes": 85,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "bash scripts/release-check.sh",
+        "exit_code": 0,
+        "output_sha256": "988db77eadece1a7577d57292d4bf5b12d94637664f0bb3179362c2d2dae0a79",
+        "output_bytes": 2238,
+        "elapsed_s": 46.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -qE 'T-118.*E-[0-9]+' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/step-1-completion-report.md": {
+        "exists": true,
+        "sha256": "6694053210821a34a9a014daa942025d421225976746557d81a2e065714a7ab3",
+        "bytes": 19160
+      }
+    },
+    "finished_utc": "2026-11-30T20:07:17Z",
+    "failures": 0
+  }
+]
