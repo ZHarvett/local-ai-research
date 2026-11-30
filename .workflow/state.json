@@ -1,5 +1,5 @@
 {
-  "checksum": "b54b812b8af482552dc1b89a9c47cf19ec41019670f790826c4629b385de83dd",
+  "checksum": "5efb064f70953886d17d71e3c05c99604eda1c207e88f0c43aaab120a6a27fb9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -6121,6 +6121,76 @@
       "seq": 838,
       "task": "T-116",
       "ts": "2026-11-30T18:27:06Z"
+    },
+    {
+      "detail": "cycle 1",
+      "event": "review-opened",
+      "seq": 839,
+      "task": "T-116",
+      "ts": "2026-11-30T18:37:13Z"
+    },
+    {
+      "detail": "changes-requested (cycle 1, 8 findings)",
+      "event": "review-verdict",
+      "seq": 840,
+      "task": "T-116",
+      "ts": "2026-11-30T18:37:16Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 841,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:37Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 842,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:37Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 843,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:37Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 844,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:41Z"
+    },
+    {
+      "detail": "disposition F-5: accept",
+      "event": "note",
+      "seq": 845,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:41Z"
+    },
+    {
+      "detail": "disposition F-6: accept",
+      "event": "note",
+      "seq": 846,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:41Z"
+    },
+    {
+      "detail": "disposition F-7: accept",
+      "event": "note",
+      "seq": 847,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:41Z"
+    },
+    {
+      "detail": "disposition F-8: accept",
+      "event": "note",
+      "seq": 848,
+      "task": "T-116",
+      "ts": "2026-11-30T18:38:41Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6150,6 +6220,7 @@
     "T-110": 1,
     "T-111": 1,
     "T-115": 2,
+    "T-116": 1,
     "T-120": 1,
     "T-121": 1,
     "T-122": 2,
@@ -6327,6 +6398,64 @@
         "finding": "F-1",
         "reason": "E-035 option A decided: F-1 is carried to T-116 under E-035 and fixed there; T-115 closes on this disposition plus acceptance run 3 (0 failures), which E-035 rule 1 makes sufficient. No inline fix: the required 'agent time, capped at 20 minutes' label and pooled at-cap share are outputs of the T-110 renderer (src/smallbench/report.py), outside T-115's files_write; hand-editing the rendered report would be overwritten. E-035 rule 2 widens T-116 for the renderer change (expected 55 of 172 runs, 32.0%). No measured number, interval, outcome, criterion or ledger value changes and no re-measure is needed.",
         "severity": "MAJOR"
+      }
+    ],
+    "T-116": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "Confirmed against data/bench/admission/records.jsonl: 13 rejected tasks fail R15 d, and every one of the 64 admitted tasks' final record passes d (7 admitted tasks failed d on an earlier pass, then passed on re-run). The absolute sentence is contradicted by the report's own d=13 row; rewording to the admitted-task scope.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "Confirmed: of the 204 attempt records, 172 effective records carry props; the 28 server-health attempts have props null and the 4 container attempts do carry props. The B3 criterion is met; reword the evidence line to 172 effective records.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "Confirmed from E-023 (docs/decisions.md): pilot v1 was superseded for two configuration faults (compaction could never fire at 64K; the bridge's 10 s read cut), not for an executor-model switch, and D18 makes the switch irrelevant to run validity. Rewrite the clause to E-023's stated reason.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "Confirmed: dsh ran in the 172 effective runs; the 32 infrastructure-error attempts (28 no healthy server, 4 container failures) never ran the harness, so 'all 204 measured records' overstates it. Change to the 172 effective runs.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-5",
+        "reason": "Confirmed from R10 and the rendered reports/bench/milestone.md: only the primary difference and the time ratio are results; the report's 'Time, tokens, cache and context' section carries no exploratory label. Add it to the heading and caption.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-6",
+        "reason": "Confirmed against D14: each arm has 2 runs (units) per task, and each unit has up to 2 attempts (first run plus one R17 re-run). '2 attempts per arm' mislabels the design; reword.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-7",
+        "reason": "Confirmed: wc -w reports/bench-writeup.md is 954 (logged 949) and check_doc_numbers reports 16 numbers / 10 sources (logged 16/9). Append a correction line to the append-only entry rather than rewriting it.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-8",
+        "reason": "Confirmed: the new E-035 section heading is appended directly after the previous bullet with no blank line. Add the blank line (rendering only).",
+        "severity": "NOTE"
       }
     ],
     "T-122": [
@@ -6855,7 +6984,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "done",
+      "status": "changes-requested",
       "steps_done": [
         "S1",
         "S2",

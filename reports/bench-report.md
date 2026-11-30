@@ -76,8 +76,8 @@ independent fixed-cap validation (see `docs/bench/methodology.md`).
 - **Admission (R15).** 100 candidates were processed through the D12 order; 64 were admitted
   (10 dev, 54 milestone) and 36 rejected: 27 genuine R15 check failures and 9 images above
   10 GB uncompressed. Twelve first-pass pulls failed on a full root filesystem and were
-  re-processed after Zack's storage fix (E-022); 7 of them were admitted. The admission
-  address-identity check (R15 d) found no reference-solution line in the problem text.
+  re-processed after Zack's storage fix (E-022); 7 of them were admitted. Every admitted
+  task's problem text passed the R15 d leak check.
 - **Sets and scope.** Dev has 10 tasks, milestone 54, reserved pool 115 (candidates never
   processed; held back by D12's rule, publicly derivable from the seed, not a held-out set).
   E-027 set the measured scope to the first 43 milestone tasks in campaign order (8 pilot
@@ -151,9 +151,11 @@ achieved and projected designs coincide. **The benchmark can detect a difference
 percentage points**, or an agent-time ratio of about 1.17 or worse; the observed 5.8 pp and 0.974 <!-- derived: data/bench/analysis/milestone.json comparison -->
 are both smaller than that. There is no detection target (B5).
 
-## Time, tokens, cache and context
+## Time, tokens, cache and context (exploratory; R9 extras, not results)
 
 <!-- sources: data/bench/analysis/milestone.json, reports/bench/milestone.md -->
+
+This table is exploratory (R9 extras); it is not a result.
 
 | arm | runs | turns | new tok/turn | generated tok/turn | prefill ms (total) | generation ms (total) | max context | near-65536 share | peak VRAM MiB |
 |---|---|---|---|---|---|---|---|---|---|
@@ -196,7 +198,7 @@ Their evidence, from the checks that produced them:
 |---|---|---|
 | B1 completeness | every unit has an effective result or an R17 exclusion; at most 5% excluded | 172 units complete, 0 excluded |
 | B2 validity | every dev and milestone task has a passing R15 admission record | 64 dev+milestone tasks admitted |
-| B3 context | every run record shows 65,536 tokens per slot from `/props` | 204 records show per-slot context 65536 |
+| B3 context | every run record shows 65,536 tokens per slot from `/props` | 172 effective run records show per-slot context 65536 (the 28 attempts whose server never became healthy have no props) |
 | B4 window | arm T's resolved rate is within 20–80% | arm T resolved rate 40.7% | <!-- derived: data/bench/analysis/milestone.json arms.T.rate -->
 | B5 sensitivity | variance components and both SDD versions are stated | report's Sensitivity table |
 | B6 budget | the ledger total is at most 60.0 GPU hours | ledger total 47.81 GPU hours |

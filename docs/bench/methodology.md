@@ -70,8 +70,9 @@ held-out evaluation.
 
 Each task gets one block of four runs, two per arm, in the order (a, b, b, a) chosen by the
 public seed and the task position. The decided scope for the milestone campaign is 43 tasks
-and a 20-minute agent-time cap (E-027), with 2 attempts per arm and 200 completion requests
-per attempt. The server's lifetime is limited to the cap plus the 6-minute overhead
+and a 20-minute agent-time cap (E-027), with 2 runs per arm, each with up to 2 attempts, and
+200 completion requests per attempt. The server's lifetime is limited to the cap plus the
+6-minute overhead
 reservation O; a watchdog stops it at that limit, and an attempt that cannot become healthy
 within O − 2 minutes is an infrastructure error.
 

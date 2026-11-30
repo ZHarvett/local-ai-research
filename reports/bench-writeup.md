@@ -53,8 +53,10 @@ time ratio.
   No source had 150 such Python tasks with pre-built images, so the approved fallback
   (E-018) used the 2026 subset of SWE-rebench. Every table carries the label "pre-release
   tasks, contamination not excluded".
-- **The first pilot was thrown away.** Its eight blocks ran before an executor-model switch
-  and were superseded by decision E-023, kept on disk but excluded from every result.
+- **The first pilot was thrown away.** Two configuration faults made its runs unusable — dsh's
+  compaction could never fire at the 64K window, and the bridge cut any request whose prefill
+  passed 10 seconds — so decision E-023 superseded it; the runs are kept on disk but excluded
+  from every result.
 - **Infrastructure fights.** Twelve admission pulls failed because Docker's containerd store
   filled the root filesystem; after moving it onto the capped SSD the twelve were re-processed
   and seven admitted. The second pilot's first attempts also failed 28 times on stale log

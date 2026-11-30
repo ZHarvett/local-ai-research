@@ -55,7 +55,7 @@ Harbor `0.26.0` ships many installed agents in `harbor/agents/installed/` — am
   (endpoint-only reachability from a `--network none` container with the bridge) and the S6
   re-run (the full trial mechanism), and records the runner decision "HARBOR".
 - `docs/bench/dsh-agent.md` records the exact dsh command, mounts, environment allowlist and
-  bridge mechanism used for all 204 measured records.
+  bridge mechanism used for the 172 effective runs.
 - `configs/bench/arms.toml` and `data/bench/runs/milestone/plan.json` show both arms and all
   measured tasks used that harness unchanged.
 

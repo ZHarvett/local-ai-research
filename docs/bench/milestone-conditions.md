@@ -100,6 +100,7 @@ whole night (E-032) and no counted sample was a violation. <!-- derived: counted
   below the window. <!-- derived: read from the run records and the superseded records -->
 - **Report correction.** The report's per-turn token columns were corrected under E-033 before
   release, and the sources line under E-034; no measured outcome, timing or ledger value changed.
+
 ## Runs resolved before re-scoring with agent time at or above 20 minutes (E-035 rule 3)
 
 Two effective runs were resolved before R18 re-scoring and had an agent time of at least 20
