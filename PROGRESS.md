@@ -26,8 +26,8 @@ files; change them through the scripts only.
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
 | T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-117 | Scrub, transcript archive and release checks | done (judgement) | 1 | post |
-| T-118 | Completion report and planning-chat review | todo | 1 | none |
+| T-117 | Scrub, transcript archive and release checks | accepted (judgement) | 1 | post |
+| T-118 | Completion report and planning-chat review | blocked-decision | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
@@ -42,7 +42,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-038** (decision, task T-118) — open
 
 ## Review queue
 
@@ -52,12 +52,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 353799 | - | - |
 
 ## Last events
 
-- 2026-11-30T19:12:36Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
-- 2026-11-30T19:19:15Z unblocked T-117 — restored to in-progress
-- 2026-11-30T19:19:15Z note T-117 — decision E-037 recorded
-- 2026-11-30T19:19:24Z resumed T-117 — from S4
-- 2026-11-30T19:34:26Z done T-117 — accept run at 2026-11-30T19:28:06Z
+- 2026-11-30T19:47:25Z ready T-118 — dependencies satisfied
+- 2026-11-30T19:47:46Z claimed T-118 — lane 1, pid 353799
+- 2026-11-30T19:47:46Z started T-118 — lane 1
+- 2026-11-30T19:49:58Z step-done T-118 — S1
+- 2026-11-30T19:52:48Z escalated T-118 — E-038 (decision)
