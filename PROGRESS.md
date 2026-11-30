@@ -24,7 +24,7 @@ files; change them through the scripts only.
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | in-progress ⚠ re-acknowledge | 1 | post |
+| T-115 | Measured nights, report and criteria | done ⚠ re-acknowledge (judgement) | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
@@ -52,12 +52,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 217144 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-11-30T17:33:50Z note T-125 — decision E-034 recorded
-- 2026-11-30T17:36:01Z done T-125 — accept run at 2026-11-30T17:35:46Z
-- 2026-11-30T17:42:10Z review-opened T-125 — cycle 1
-- 2026-11-30T17:42:11Z review-verdict T-125 — accepted (cycle 1, 2 findings)
-- 2026-11-30T17:42:47Z review-verdict T-125 — accepted (cycle 1, 2 findings)
+- 2026-11-30T17:43:34Z resumed T-115 — from S2
+- 2026-11-30T17:49:33Z step-done T-115 — S2
+- 2026-11-30T17:49:56Z step-done T-115 — S3
+- 2026-11-30T17:50:56Z step-done T-115 — S4
+- 2026-11-30T17:50:56Z done T-115 — accept run at 2026-11-30T17:50:33Z
