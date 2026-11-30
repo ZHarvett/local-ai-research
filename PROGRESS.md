@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T18:02:19Z note T-115 — disposition F-3: reject
 - 2026-11-30T18:02:19Z note T-115 — disposition F-4: accept
 - 2026-11-30T18:03:09Z escalated T-115 — E-035 (decision)
 - 2026-11-30T18:05:15Z unblocked T-115 — restored to changes-requested
 - 2026-11-30T18:05:15Z note T-115 — decision E-035 recorded
+- 2026-11-30T18:08:24Z note T-115 — disposition F-1: escalate

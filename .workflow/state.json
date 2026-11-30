@@ -1,5 +1,5 @@
 {
-  "checksum": "0509d4cb6773ac82ed0890fa1d2a8d1dcec520b9002cac23a0cc110ebc5a1415",
+  "checksum": "5eef62f512207d14c0b511e6cd9554ded2277871e41fedd711de901c765d9386",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -6016,6 +6016,13 @@
       "seq": 823,
       "task": "T-115",
       "ts": "2026-11-30T18:05:15Z"
+    },
+    {
+      "detail": "disposition F-1: escalate",
+      "event": "note",
+      "seq": 824,
+      "task": "T-115",
+      "ts": "2026-11-30T18:08:24Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6215,6 +6222,13 @@
         "finding": "F-4",
         "reason": "FIX-DOC done: the 21:07 night now reads 'stopped at position 28 (block 29, copier-org__copier-2646)', matching the later 'resumed at block 29' and E-032. check_doc_numbers passes.",
         "severity": "NOTE"
+      },
+      {
+        "action_taken": "escalate",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "E-035 option A decided: F-1 is carried to T-116 under E-035 and fixed there; T-115 closes on this disposition plus acceptance run 3 (0 failures), which E-035 rule 1 makes sufficient. No inline fix: the required 'agent time, capped at 20 minutes' label and pooled at-cap share are outputs of the T-110 renderer (src/smallbench/report.py), outside T-115's files_write; hand-editing the rendered report would be overwritten. E-035 rule 2 widens T-116 for the renderer change (expected 55 of 172 runs, 32.0%). No measured number, interval, outcome, criterion or ledger value changes and no re-measure is needed.",
+        "severity": "MAJOR"
       }
     ],
     "T-122": [
