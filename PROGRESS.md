@@ -24,7 +24,7 @@ files; change them through the scripts only.
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | awaiting-gate ⚠ re-acknowledge | 1 | post |
+| T-115 | Measured nights, report and criteria | in-progress ⚠ re-acknowledge | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
@@ -55,8 +55,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-29T12:10:38Z step-done T-124 — S1
 - 2026-11-29T12:11:11Z step-done T-124 — S2
 - 2026-11-29T12:11:20Z done T-124 — accept run at 2026-11-29T12:11:11Z
 - 2026-11-29T12:14:28Z review-opened T-124 — cycle 1
 - 2026-11-29T12:14:30Z review-verdict T-124 — accepted (cycle 1, 2 findings)
+- 2026-11-30T17:15:53Z gate-release T-115 — Zack said go
