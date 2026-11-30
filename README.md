@@ -7,10 +7,11 @@ coding model, Q4_K_M GGUF) with **mainline llama.cpp** on a **16 GB RTX 5060 Ti*
 stock vs tuned `llama-server` configurations at 32K, 64K and 128K context, plus pinned
 OpenCode and dsh harness setups.
 
-**Status: work in progress.** Stages 1–4 are measured: Stage 3 is the final stock-vs-tuned
+**Status: v0.1.0 released.** Stages 1–4 are measured: Stage 3 is the final stock-vs-tuned
 comparison, and Stage 4's next-day reproducibility check (S2) passes 6 of 6 rows on run 2
-(run 1 is superseded — see [Reproducibility](#reproducibility-stage-4)). The v0.1.0 release
-checks (clean-shell walkthrough, scrub, tag) are still pending.
+(run 1 is superseded — see [Reproducibility](#reproducibility-stage-4)). Step 1, the
+agent-task benchmark, is complete — 43 public Python tasks, stock vs tuned at 64K with plain
+dsh, 47.81 GPU hours; see [Benchmark](#benchmark).
 
 ## What this is
 
@@ -318,6 +319,36 @@ four pass inside the wider ±5% band. Caveats (`reports/stage4-run2/caveats.md`)
   driver; the comparison carries this confound. No re-measure — the data stands.
 - The second half of S2 — every recommended config launches from a clean shell using only
   the README commands — is the T-012 walkthrough, still pending.
+
+## Benchmark
+
+<!-- sources: reports/bench-report.md, reports/bench/milestone.md, data/bench/analysis/milestone.json, docs/bench/README.md, docs/bench/methodology.md, docs/bench/ATTRIBUTION.md, data/bench/env/baseline.json -->
+
+Step 1 asks whether the tuned server helps a coding agent solve real tasks, not just how fast
+one synthetic turn is. `smallbench` ran two arms — stock and tuned at 64K, both with plain dsh
+`0.2.1-rc.5` — on 43 public Python tasks from SWE-rebench, two runs per arm per task, with a
+20-minute agent-time cap and every patch evaluated in a fresh container. The design and how to
+run it are in [docs/bench/README.md](docs/bench/README.md), the method in
+[docs/bench/methodology.md](docs/bench/methodology.md), and the full results in
+[reports/bench-report.md](reports/bench-report.md). The tasks are labelled "pre-release tasks,
+contamination not excluded" (D11). Step 1 ran on the same machine after the kernel and driver
+moved to `7.3.6-1-cachyos` / `620.73.04`, recorded in `data/bench/env/baseline.json`.
+
+| result | value | 95% CI |
+|---|---|---|
+| Δ = R_T − R_S (primary) | 5.81 pp | [−5.81, 18.60] |
+| ratio R_T / R_S | 1.167 | [0.852, 1.684] |
+| agent-time ratio (secondary) | 0.974 | [0.863, 1.097] |
+
+The tuned arm resolved 40.7% of its runs and the stock arm 34.9%. Both intervals include no
+difference, and at 43 tasks the benchmark can only detect a difference of about 14.1
+percentage points (or a time ratio of about 1.17); the observed effects are smaller. The cap
+was chosen by treatment-blinded adaptive selection from the pilot, so the intervals do not
+account for that choice and the results are not an independent fixed-cap validation. 32.0% of
+effective runs are recorded at the cap after re-scoring. The full limitations are in the
+report. Licence: MIT for code (`LICENSE`), CC BY 4.0 for data and reports
+(`LICENSE-DATA.md`); each admitted task's repository licence is in
+[docs/bench/ATTRIBUTION.md](docs/bench/ATTRIBUTION.md).
 
 ## Limitations
 

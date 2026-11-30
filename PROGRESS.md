@@ -25,7 +25,7 @@ files; change them through the scripts only.
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
 | T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-116 | README, benchmark report, write-up, methodology, changelog | in-progress ⚠ re-acknowledge | 1 | post |
+| T-116 | README, benchmark report, write-up, methodology, changelog | in-progress ⚠ re-acknowledge (judgement) | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T18:19:06Z plan-amended — sha256 d9e2a5912d5d…
-- 2026-11-30T18:19:06Z ready T-116 — dependencies satisfied
-- 2026-11-30T18:19:34Z claimed T-116 — lane 1, pid 237345
-- 2026-11-30T18:19:34Z started T-116 — lane 1
 - 2026-11-30T18:22:07Z step-done T-116 — S1
+- 2026-11-30T18:26:52Z step-done T-116 — S2
+- 2026-11-30T18:26:52Z step-done T-116 — S3
+- 2026-11-30T18:26:52Z step-done T-116 — S4
+- 2026-11-30T18:26:52Z step-done T-116 — S5

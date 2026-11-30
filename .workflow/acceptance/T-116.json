@@ -1,0 +1,106 @@
+[
+  {
+    "task": "T-116",
+    "started_utc": "2026-11-30T18:26:49Z",
+    "git_commit": "b1afc4663de7b863e20a46b7f194f5d2a2da18af",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_report.py",
+        "exit_code": 0,
+        "output_sha256": "c4fd646741eec3df4615e14cafc10dfd6c7524a8d48bbbbc72af87bc99b48829",
+        "output_bytes": 99,
+        "elapsed_s": 0.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python tools/check_doc_numbers.py reports/bench/milestone.md",
+        "exit_code": 0,
+        "output_sha256": "c3b9c547cad7e073354637486145d4e7607cc80a430042c96f2127232bfa6eb6",
+        "output_bytes": 77,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -q 'agent time, capped at 20 minutes' reports/bench/milestone.md && grep -q 'including pilot runs re-scored from the 45-minute pilot cap' reports/bench/milestone.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "for f in README.md docs/bench/README.md docs/bench/methodology.md reports/bench-report.md reports/bench-writeup.md; do uv run python tools/check_doc_numbers.py \"$f\" || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "d9e49a9c25ea50687c82e4d8cca65bde552c3dd908e422fd49cc7c732ec18f46",
+        "output_bytes": 365,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "grep -qiE '^#+ .*Benchmark' README.md && grep -q 'v0.2.0' CHANGELOG.md && test \"$(wc -w < reports/bench-writeup.md)\" -le 1800 && test -s docs/bench/ATTRIBUTION.md && test -s docs/upstream/harbor-dsh-agent.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "cmd": "! grep -qiE 'pending (the )?tag|pending T-015|tag and publish pending' README.md && ! grep -qiE 'any OpenAI-compatible' README.md docs/bench/README.md docs/bench/methodology.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A7",
+        "cmd": "grep -qi 'adaptive' reports/bench-report.md && grep -qi 'adaptive' docs/bench/methodology.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A8",
+        "verdict": "judgement",
+        "description": "Every table traces to a named file; only \u0394 and the time ratio are presented as results, and pilot and smoke runs never are; the report says plainly what size of difference the benchmark can detect and how many GPU hours it used; the stock deviation and D11's label (if used) are stated; every admitted task's licence is in ATTRIBUTION.md; the cap-selection caveat is stated in the report and the methodology; endpoint claims are limited to the interface T-109 tested; nothing is claimed beyond the data."
+      }
+    ],
+    "evidence_files": {
+      "reports/bench-report.md": {
+        "exists": true,
+        "sha256": "69d533c7cafb8d3ed705a8e8e54149fa7e9a8a3dc8682ce035a32e40394179a7",
+        "bytes": 24469
+      },
+      "reports/bench-writeup.md": {
+        "exists": true,
+        "sha256": "2da61f1fd4d885e9932966018525de3531c4e45950c6e1afb4de207c5a7e48b4",
+        "bytes": 5972
+      },
+      "docs/bench/methodology.md": {
+        "exists": true,
+        "sha256": "adc4b5945b14033ff944d05d663ee63b25dcfb540bf79d2c9d2487a0e4be09c1",
+        "bytes": 11555
+      },
+      "docs/bench/README.md": {
+        "exists": true,
+        "sha256": "74d4c4015f8c4149178bdf07e48771223d127d84e18da8d68dd5d3fde84196b5",
+        "bytes": 4630
+      },
+      "docs/bench/ATTRIBUTION.md": {
+        "exists": true,
+        "sha256": "907cf5da07c8e08abaa9b25ef3a3e7f4148881c0f1dbdbb6bca2e56f6d085a79",
+        "bytes": 6976
+      }
+    },
+    "finished_utc": "2026-11-30T18:26:50Z",
+    "failures": 0
+  }
+]

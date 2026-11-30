@@ -4,6 +4,39 @@ All notable changes to this project are documented here.
 
 <!-- sources: data/analysis/stage3/headline.md, data/analysis/stage4/s2-summary.md, data/env/build-info.json, configs/model.toml, configs/harness.toml, docs/progress-log.md -->
 
+## v0.2.0 — Step 1 agent-task benchmark
+
+<!-- sources: reports/bench-report.md, reports/bench/milestone.md, data/bench/analysis/milestone.json, docs/decisions.md, docs/bench/README.md, docs/bench/methodology.md, docs/bench/ATTRIBUTION.md -->
+
+Step 1 adds a measured stock-vs-tuned comparison on real coding tasks, on the same machine and
+model as v0.1.0. Two arms — stock and tuned at 64K, both with plain dsh `0.2.1-rc.5` — ran 43
+public SWE-rebench Python tasks (labelled "pre-release tasks, contamination not excluded"),
+two runs per arm per task, under a 20-minute agent-time cap, with every patch evaluated in a
+fresh container. 172 effective runs, 204 run records, 47.81 GPU hours.
+
+Headline (R10): Δ = R_T − R_S = 5.81 pp (95% CI [−5.81, 18.60]), ratio R_T / R_S = 1.167
+(95% CI [0.852, 1.684]); agent-time ratio 0.974 (95% CI [0.863, 1.097]). Both intervals include
+no difference; at N = 43 the smallest detectable difference is about 14.1 pp on the resolved
+rate and about 1.17 on the time ratio. The cap was chosen by treatment-blinded adaptive
+selection from the pilot (E-027), so the intervals do not account for that choice. B1–B6 all
+pass; B7 is checked at release.
+
+Contents:
+
+- **`smallbench`** (`src/smallbench/`): Tier A sourcing and admission (R15), the image manager
+  and archive, the Harbor 0.26.0 runner with the dsh agent, the endpoint bridge for
+  OpenAI-compatible chat-completions APIs, campaign nights and the GPU ledger, B1–B6 criteria,
+  and the R9 statistics and report renderer.
+- **Data**: admission records, image index, dev/milestone/reserved set manifests, 204 run
+  records, environment snapshots on the six snapshotted nights, and the append-only GPU ledger
+  (`data/bench/`).
+- **Reports and docs**: `reports/bench-report.md`, the rendered `reports/bench/milestone.md`,
+  the ~950-word write-up (`reports/bench-writeup.md`), `docs/bench/methodology.md`,
+  `docs/bench/README.md` and per-task attribution (`docs/bench/ATTRIBUTION.md`); the
+  ready-to-file Harbor dsh-agent issue text in `docs/upstream/harbor-dsh-agent.md`.
+- **Release**: v0.2.0 is cut after the T-118 checklist and T-119; the tag and GitHub release
+  are created there.
+
 ## v0.1.0 — Step 0 baseline
 
 First release: measured, reproducible stock-vs-tuned baselines for Ornith-1.5-35B-A3B
