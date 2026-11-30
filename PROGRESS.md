@@ -27,7 +27,7 @@ files; change them through the scripts only.
 | T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | accepted (judgement) | 1 | post |
-| T-118 | Completion report and planning-chat review | blocked-decision | 1 | none |
+| T-118 | Completion report and planning-chat review | in-progress | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
@@ -42,7 +42,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-038** (decision, task T-118) — open
+_(none)_
 
 ## Review queue
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T19:47:25Z ready T-118 — dependencies satisfied
-- 2026-11-30T19:47:46Z claimed T-118 — lane 1, pid 353799
 - 2026-11-30T19:47:46Z started T-118 — lane 1
 - 2026-11-30T19:49:58Z step-done T-118 — S1
 - 2026-11-30T19:52:48Z escalated T-118 — E-038 (decision)
+- 2026-11-30T20:00:22Z unblocked T-118 — restored to in-progress
+- 2026-11-30T20:00:22Z note T-118 — decision E-038 recorded

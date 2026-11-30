@@ -1976,3 +1976,94 @@ Rule:
    If (a), (b) or (c) fails, restore both files with `git restore` and escalate.
 3. Commit with the message "style: ruff format on T-124 files (E-037)". Then rerun BENCH_CI_CMD (it must exit 0) and finish S4 as the card says.
 4. Kit and plan follow-up for after the release: any card that writes Python includes `uv run ruff format --check` on the files it writes in its acceptance. The planning chat applies this to future plans.
+
+---
+
+## DECISION E-038 (2026-11-30T20:00:22Z)
+
+DECISION E-038
+
+Chosen option: B, the exact edits below. The planning-chat review finds the three files accurate in their headline results, honest about what the benchmark cannot detect, and complete on caveats, with the edits below. On the five flagged points: (1) the derived power guidance stays, with the wording in C5; (2) the live upstream lookups marked derived and dated are acceptable, and no new card is needed; (3) "prepared, not filed" is acceptable for this release, because filing is Zack's decision and the standard covers contributions actually made; (4) the soft-target wording is approved as written; (5) S4 refreshes the status wording as planned.
+
+Reason: The review found three kinds of problem.
+(a) Claims a little stronger than the data: "invisible" effects; "blind-to-the-comparison measurement"; "turns speed into solves"; "a realistic scale"; and the claim that a tighter window would not force extra compaction.
+(b) Factual slips: stock described as the "model card's defaults"; the night and snapshot counts read inconsistently; block cost given as 0.97 in one place and 0.99 in another; Step 0's kernel and driver versions to verify; an untraced GPU-seconds figure; an incomplete list of kit follow-ups.
+(c) A missing explanation that readers will ask for first: why a turn about 30% faster in Step 0 gave about 2.6% less agent time. The report's own server totals answer that as an interpretation, and it changes what later steps should target.
+
+Scope: reports/bench-writeup.md, reports/bench-report.md and docs/step-1-completion-report.md, as text edits only. No analysis, record, criterion, ledger value or pin changes.
+
+Rule:
+0. How to apply:
+   - Apply exactly these edits. Each "replace" must match exactly once; if one does not, stop and escalate.
+   - Every new number gets a `<!-- derived: ... -->` marker naming its source fields and formula, in the files' existing style.
+   - Before writing, recompute every number this decision supplies from data/bench/analysis/milestone.json (or the named source). If one differs beyond rounding, stop and escalate. Do not substitute a value.
+   - Then run tools/check_doc_numbers.py on all three files (each must exit 0) and scripts/release-check.sh (must exit 0), and record the results. Check that the write-up stays within T-116's word limit.
+
+WRITE-UP (reports/bench-writeup.md)
+
+W1. Replace
+"**stock** is the model card's defaults at 64K context, **tuned** is the Stage 2 winner at 64K — CPU expert offload with a 9,472 MiB expert cache, 4,096 batch and ubatch, FP16 KV, and MTP draft length 1."
+with
+"**stock** is llama-server's defaults (four slots of 65,536 tokens each), and **tuned** is the Stage 2 winner at 64K: one slot, CPU expert offload with a 9,472 MiB expert cache, 4,096 batch and ubatch, FP16 KV, `--cache-ram 2048` and MTP draft length 1."
+
+W2. After the paragraph that ends "but the data do not support calling it a win.", insert this new section:
+"## Why a faster turn did not make a faster agent
+
+Step 0 timed a fixed turn: 3,000 new prompt tokens and 400 generated tokens. Real agent turns were different. They averaged 1,365.3 (stock) and 1,546.1 (tuned) new prompt tokens and 557.2 and 593.2 generated tokens. The server totals suggest why the turn speed-up did not carry over. This is an interpretation, not a tested result.
+
+- Generation dominated. It took 79.0% of the server's prefill-plus-generation time on stock and 85.1% on tuned. Prefill, where the tuned configuration is strongest, was the smaller part.
+- The tuned arm spent 29.2% less time in prefill but 7.7% more in generation, because it generated more tokens. In total the server spent almost the same time on both arms.
+- Agent time also includes running tools and tests in the container, which the server does not affect, and 32.0% of runs were cut at the cap.
+
+For agent work on this machine, the next speed gains have to come from generation and from fewer wasted turns, not from prefill alone."
+
+W3. Replace "after moving it onto the capped SSD" with "after moving containerd's store onto the data SSD".
+Replace "but it cost about 20 seconds of GPU time in total." with "but it cost under a minute of GPU time in total."
+
+W4. Replace "a tight cap buys more tasks within the budget and turns speed into solves, but it flattens the agent-time ratio." with "a tight cap buys more tasks within the budget and gives speed a chance to show up as tasks solved, but it flattens the agent-time ratio."
+
+W5. Replace "Effects below about 14 percentage points are invisible." with "Differences smaller than about 14 percentage points are unlikely to be detected (the design has 80% power at about 14 pp)."
+
+W6. Add this bullet as the first item under "## Limitations":
+"- **Contamination.** The tasks predate the model's release and its training cutoff is unknown, so the absolute pass rates may be inflated. Only the paired difference between the arms is claimed to be free of that effect."
+
+W7. Replace "It is a reproducible, paired, blind-to-the-comparison measurement showing that on this machine and this model, the tuned server's advantage in synthetic turns does not translate into a detectable advantage in agent task success at a realistic scale" with "It is a reproducible, paired measurement, with the time cap chosen blind to the comparison. It shows that on this machine and this model, the tuned server's advantage in synthetic turns did not produce a detectable difference in agent task success or agent time at this scale (43 tasks)".
+
+BENCHMARK REPORT (reports/bench-report.md)
+
+R1. Replace "(8 pilot tasks plus 35 more)" with "(the 7 pilot-v2 tasks plus the next 36, the first of which is the eighth pilot task)".
+
+R2. Replace the sentences from "Seven nights ran: the superseded pilot v1 night plus six later nights." up to and including "adds 20." with:
+"Seven nights ran: the superseded pilot v1 night and six later nights. Six of the seven wrote a night snapshot (all except the 2026-11-28 21:07 night). Those six ran 216 milestone attempts, 32 of them pilot v1's, and the 2026-11-28 night added 20."
+If the snapshot files show a different split, write the correct split in the same shape, and record the correction in the progress log.
+
+R3. In the exploratory section, directly after the bullet that begins "- Prefill and generation are server-side totals", insert:
+"- Generation dominated server time: 79.0% (S) and 85.1% (T) of prefill plus generation. Tuned spent 29.2% less time in prefill and 7.7% more in generation, so total server processing time was almost the same in both arms. This is the likeliest reason Step 0's per-turn speed-up did not appear in agent time. It is an interpretation, not a tested result."
+
+R4. Append to the paging bullet (after "1,247,750."), before its derived marker:
+" Stock's swap growth was about 7.2 times tuned's, which is consistent with Step 0's finding that llama-server's default `--cache-ram 8192`, which stock keeps, pushes this machine into paging."
+
+R5. The cache-reuse bullet. If milestone.json carries per-arm sums of usage input tokens and cache-read tokens, replace the bullet with "- Cache reuse, from dsh usage: cache-read tokens / (input + cache-read tokens) = S x.x%, T y.y%. The request log has no `cache_n`, so this is computed from the agent's own usage records." Use the computed values and a derived marker. If those sums are not in milestone.json, replace the bullet with "- Cache reuse is not reported in this release. The request log has no `cache_n`. dsh's usage records do carry cache-read tokens, so a later step can compute it."
+
+COMPLETION REPORT (docs/step-1-completion-report.md)
+
+C1. §5 E-019. Replace Step 0's versions "`7.3.1-1-cachyos` / `615.78.08`" with the kernel and driver under which Step 0's released results (Stage 3 and run 2) were measured, as recorded in Step 0's own files, citing the file. E-019's brief cited 7.3.4-1-cachyos and 620.70.06 from docs/recon/pcie-link.md. If Step 0's stages ran under more than one version pair, list each, with the stage it applies to.
+
+C2. §7. Replace "a four-run block cost about 0.99 GPU hours, close to the pilot's 0.88-hour projection." with "by the ledger, a measured four-run block cost about 0.97 GPU hours, about 10% above the pilot's 0.88-hour projection." Update the derived marker so it cites the ledger formula used in §4.
+
+C3. §7. Replace "The 64K window was therefore not the binding constraint on these tasks, and a tighter window would not have forced extra compaction on most runs." with "Compaction (trigger 40,960 tokens, E-023) kept conversations below the window, so the window size shaped these runs through compaction rather than by being reached. Whether a smaller window would cost solves is not tested here."
+
+C4. §7. Add these two bullets after the "Real per-turn token counts." bullet:
+"- **Where the server time goes.** Generation took 79.0% (S) and 85.1% (T) of prefill-plus-generation time. Tuned spent 29.2% less time in prefill and 7.7% more in generation, and total server time was almost equal. Step 0's 3,000+400 synthetic turn under-weighted generation compared with real agent turns. This is an interpretation, not a tested result.
+- **Stock paged far more.** Its swap growth was about 7.2 times tuned's, which is consistent with Step 0's `--cache-ram 8192` finding. A later step comparing against stock should expect this."
+
+C5. §7. In the power-guidance sentence, replace "about 86 tasks would be needed to detect 10 pp, and about 119 for a 10% time ratio." with "about 86 tasks would be needed to detect 10 pp, and about 119 for a 10% time ratio, both at 80% power with two runs per arm."
+
+C6. §8. Replace item 5 with "5. Treat context size as untested. Compaction already limits how far context grows, so a 32K or 128K comparison needs its own paired run before any default changes."
+Add item 8: "8. Target generation for agent speed. In real agent turns, generation took 79–85% of server time, so output-side work (Step 3a's leaner output, Step 2b's thinking budgets, Step 7a's faster drafting) is likely to matter more for agent time than further prefill gains."
+
+C7. §6 item 8. Replace the parenthesised list with "(recorded in `docs/decisions.md`): supersede re-pointing dependents, blocked-decision returning to todo, and plan amends keeping added cards (E-030); task-less decision notes and refreshing an added card's hash (E-031); step-reset (E-026); campaign-exit status hardening (E-032); the executor-model shape check (E-025); and `ruff format --check` in Python cards' acceptance (E-037)".
+
+C8. §6 item 5. Make it match the R5 outcome: either state the computed shares, or say "not reported in this release; computable from dsh usage in a later step".
+
+After applying these edits, S4 records this decision, re-runs the checks in rule 0, appends the progress-log entry and commits. T-119 then proceeds.
