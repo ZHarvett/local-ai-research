@@ -80,8 +80,7 @@ independent fixed-cap validation (see `docs/bench/methodology.md`).
   task's problem text passed the R15 d leak check.
 - **Sets and scope.** Dev has 10 tasks, milestone 54, reserved pool 115 (candidates never
   processed; held back by D12's rule, publicly derivable from the seed, not a held-out set).
-  E-027 set the measured scope to the first 43 milestone tasks in campaign order (8 pilot
-  tasks plus 35 more); the remaining 11 admitted milestone tasks were not run.
+  E-027 set the measured scope to the first 43 milestone tasks in campaign order (the 7 pilot-v2 tasks plus the next 36, the first of which is the eighth pilot task); the remaining 11 admitted milestone tasks were not run.
 - **Admission outcomes (after E-022 re-runs).**
 
 | R15 check | a | b | c | d | e | f | g |
@@ -167,12 +166,12 @@ This table is exploratory (R9 extras); it is not a result.
 - New tokens per turn are the agent's uncached prompt tokens per step (dsh `usage`); auxiliary
   requests such as compaction summaries are counted in server totals, not in this column.
 - Prefill and generation are server-side totals from the request log, not agent time.
-- Cache reuse is not reported: these llama-server request records do not carry `cache_n`, so the
-  exploratory `cache_reuse` field is null for both arms.
+- Generation dominated server time: 79.0% (S) and 85.1% (T) of prefill plus generation. Tuned spent 29.2% less time in prefill and 7.7% more in generation, so total server processing time was almost the same in both arms. This is the likeliest reason Step 0's per-turn speed-up did not appear in agent time. It is an interpretation, not a tested result. <!-- derived: data/bench/analysis/milestone.json extras prefill_ms and generation_ms; generation share = generation_ms/(prefill_ms+generation_ms); prefill change = (S.prefill_ms - T.prefill_ms)/S.prefill_ms; generation change = (T.generation_ms - S.generation_ms)/S.generation_ms -->
+- Cache reuse is not reported in this release. The request log has no `cache_n`. dsh's usage records do carry cache-read tokens, so a later step can compute it.
 - No run came within 10% of the 65,536-token window; the largest reached 56,550 tokens.
 - Paging was present and is reported, not hidden: major-fault, `vmswap` and `pswpin` growth
   totals are S 884,655 / 81,354,020 KiB / 2,232,547 and T 1,067,143 / 11,285,316 KiB /
-  1,247,750. <!-- derived: data/bench/analysis/milestone.json extras -->
+  1,247,750. Stock's swap growth was about 7.2 times tuned's, which is consistent with Step 0's finding that llama-server's default `--cache-ram 8192`, which stock keeps, pushes this machine into paging. <!-- derived: data/bench/analysis/milestone.json extras; 7.2 = S.vmswap_growth_kib / T.vmswap_growth_kib -->
 - **Agent-time cap (E-035).** **55 of 172 effective runs (32.0%)** are recorded at the
   20-minute cap after re-scoring, including pilot runs re-scored from the 45-minute pilot cap.
   Of the 55, 44 hit the time cap, 3 hit the request cap and 8 ended for other reasons after
@@ -223,9 +222,7 @@ B7 (release) is outside this report; it is checked by T-118/T-119.
   pilot v1's 3.21), smoke runs 0.5247, spike work 0.5994. The campaign's own hours are below
   R16's BUDGET pause threshold for the approved scope (44.58 + 5.0 = 49.58 GPU hours) and well
   below the 60.0 hard cap (B6). <!-- derived: data/bench/gpu-ledger.jsonl, docs/bench/milestone-conditions.md -->
-- Seven nights ran: the superseded pilot v1 night plus six later nights. The six snapshotted
-  nights ran 216 milestone attempts (32 of them the superseded pilot v1 first attempts); the
-  2026-11-28 21:07 night, which wrote no snapshot, adds 20. Every counted PCIe link sample was
+- Seven nights ran: the superseded pilot v1 night and six later nights. Six of the seven wrote a night snapshot (all except the 2026-11-28 21:07 night). Those six ran 216 milestone attempts, 32 of them pilot v1's, and the 2026-11-28 night added 20. Every counted PCIe link sample was
   "4, 8"; no night was link-unverified. The R13 identity held across all six snapshots.
   <!-- derived: docs/bench/milestone-conditions.md, data/bench/env/nights/ -->
 

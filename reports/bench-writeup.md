@@ -15,9 +15,10 @@ them faster? This is the write-up for a GitHub audience; the full evidence is in
 
 I took 43 Python tasks from the public SWE-rebench leaderboard (the 215-id 2026 subset
 approved in decision E-018) and ran both arms on every task with plain `dsh` as the agent.
-The two arms differ only in the server configuration: **stock** is the model card's defaults
-at 64K context, **tuned** is the Stage 2 winner at 64K — CPU expert offload with a 9,472 MiB
-expert cache, 4,096 batch and ubatch, FP16 KV, and MTP draft length 1.
+The two arms differ only in the server configuration: **stock** is llama-server's defaults
+(four slots of 65,536 tokens each), and **tuned** is the Stage 2 winner at 64K: one slot, CPU
+expert offload with a 9,472 MiB expert cache, 4,096 batch and ubatch, FP16 KV,
+`--cache-ram 2048` and MTP draft length 1.
 
 Each task got a block of four runs, two per arm, in an order fixed by a public seed. A fresh
 server started for every run, the agent worked inside the task's own Docker image with no
@@ -47,6 +48,17 @@ of effective runs (55 of 172) are recorded at the cap after re-scoring. Slow run
 pull the time ratio towards 1. Speed can still appear as a task solved, but not as a large
 time ratio.
 
+## Why a faster turn did not make a faster agent
+
+Step 0 timed a fixed turn: 3,000 new prompt tokens and 400 generated tokens. Real agent turns were different. They averaged 1,365.3 (stock) and 1,546.1 (tuned) new prompt tokens and 557.2 and 593.2 generated tokens. The server totals suggest why the turn speed-up did not carry over. This is an interpretation, not a tested result. <!-- derived: data/bench/analysis/milestone.json extras new_tokens_per_turn and generated_tokens_per_turn, rounded to 1 decimal -->
+
+- Generation dominated. It took 79.0% of the server's prefill-plus-generation time on stock and 85.1% on tuned. Prefill, where the tuned configuration is strongest, was the smaller part. <!-- derived: data/bench/analysis/milestone.json extras prefill_ms and generation_ms; share = generation_ms / (prefill_ms + generation_ms) -->
+- The tuned arm spent 29.2% less time in prefill but 7.7% more in generation, because it generated more tokens. In total the server spent almost the same time on both arms. <!-- derived: data/bench/analysis/milestone.json extras prefill_ms and generation_ms; 29.2 = (S.prefill_ms - T.prefill_ms)/S.prefill_ms; 7.7 = (T.generation_ms - S.generation_ms)/S.generation_ms -->
+- Agent time also includes running tools and tests in the container, which the server does not affect, and 32.0% of runs were cut at the cap. <!-- derived: data/bench/analysis/milestone.json cap_share.share -->
+
+For agent work on this machine, the next speed gains have to come from generation and from
+fewer wasted turns, not from prefill alone.
+
 ## What didn't work
 
 - **The fresh-task plan fell through.** D11 wanted tasks created after the model's release.
@@ -58,23 +70,24 @@ time ratio.
   passed 10 seconds — so decision E-023 superseded it; the runs are kept on disk but excluded
   from every result.
 - **Infrastructure fights.** Twelve admission pulls failed because Docker's containerd store
-  filled the root filesystem; after moving it onto the capped SSD the twelve were re-processed
+  filled the root filesystem; after moving containerd's store onto the data SSD the twelve were re-processed
   and seven admitted. The second pilot's first attempts also failed 28 times on stale log
-  directories; each was re-run once, so no unit was lost, but it cost about 20 seconds of GPU
+  directories; each was re-run once, so no unit was lost, but it cost under a minute of GPU
   time in total.
 - **One night stopped on a stale admission row.** The runner read the oldest admission record
   instead of the newest and refused to start a block. The five completed blocks stand; the
   loader was fixed, and the next night resumed from block 29. Its records enter the results.
 - **The cap limits what the time comparison can say.** This is a deliberate trade: a tight cap
-  buys more tasks within the budget and turns speed into solves, but it flattens the
+  buys more tasks within the budget and gives speed a chance to show up as tasks solved, but it flattens the
   agent-time ratio.
 
 ## Limitations
 
+- **Contamination.** The tasks predate the model's release and its training cutoff is unknown, so the absolute pass rates may be inflated. Only the paired difference between the arms is claimed to be free of that effect.
 - **Adaptive cap, not fixed-cap validation.** The cap was chosen from pooled data that also
   enter the results, so the intervals do not account for the cap-selection uncertainty. The
   numbers are not an independent fixed-cap validation.
-- **Scale.** 43 tasks, two runs per arm. Effects below about 14 percentage points are invisible.
+- **Scale.** 43 tasks, two runs per arm. Differences smaller than about 14 percentage points are unlikely to be detected (the design has 80% power at about 14 pp).
 - **Scope.** 43 of 54 admitted tasks were run; the 11 unmeasured tasks and the 115 reserved
   candidates are not results. The reserved pool is held back by rule, not kept secret.
 - **Generality.** One machine (RTX 5060 Ti, 16 GB), one model (Ornith-1.5-35B-A3B, Q4_K_M),
@@ -84,8 +97,5 @@ time ratio.
   records; the 16,384-token per-response limit ended 4 of the 28 pilot runs and is identical in
   both arms.
 
-Step 1's contribution is not "tuned wins". It is a reproducible, paired, blind-to-the-comparison
-measurement showing that on this machine and this model, the tuned server's advantage in
-synthetic turns does not translate into a detectable advantage in agent task success at a
-realistic scale — and a tool chain that can answer the question again when the model, the
+Step 1's contribution is not "tuned wins". It is a reproducible, paired measurement, with the time cap chosen blind to the comparison. It shows that on this machine and this model, the tuned server's advantage in synthetic turns did not produce a detectable difference in agent task success or agent time at this scale (43 tasks) — and a tool chain that can answer the question again when the model, the
 quantization or the agent changes.

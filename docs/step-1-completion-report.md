@@ -1,11 +1,11 @@
 # Step 1 completion report — the benchmark (stock vs tuned on agent tasks)
 
-<!-- sources: reports/bench-report.md, reports/bench-writeup.md, reports/bench/milestone.md, data/bench/analysis/milestone.json, data/bench/analysis/pilot.json, data/bench/runs/milestone/scope.json, data/bench/runs/milestone/status.json, data/bench/runs/milestone/plan.json, data/bench/admission/records.jsonl, data/bench/sets/dev.json, data/bench/sets/milestone.json, data/bench/sets/reserved.json, data/bench/env/baseline.json, data/bench/gpu-ledger.jsonl, docs/bench/milestone-conditions.md, docs/bench/pilot-decision.md, docs/bench/methodology.md, docs/bench/README.md, docs/bench/design.md, docs/bench/ATTRIBUTION.md, docs/decisions.md, docs/progress-log.md, docs/plans/project-plan.md, PLAN.md, README.md, CHANGELOG.md, configs/bench/arms.toml, configs/bench/limits.toml, configs/bench/budget.toml, configs/bench/sources.toml, docs/bench/stock-override.md, docs/recon/runner-spike.md, docs/recon/bench-commands.env, docs/recon/executor-model.txt, data/env/build-info.json, configs/model.toml, configs/harness.toml, pyproject.toml, LICENSE, LICENSE-DATA.md, docs/upstream/harbor-dsh-agent.md -->
+<!-- sources: reports/bench-report.md, reports/bench-writeup.md, reports/bench/milestone.md, data/bench/analysis/milestone.json, data/bench/analysis/pilot.json, data/bench/runs/milestone/scope.json, data/bench/runs/milestone/status.json, data/bench/runs/milestone/plan.json, data/bench/admission/records.jsonl, data/bench/sets/dev.json, data/bench/sets/milestone.json, data/bench/sets/reserved.json, data/bench/env/baseline.json, data/bench/gpu-ledger.jsonl, docs/bench/milestone-conditions.md, docs/bench/pilot-decision.md, docs/bench/methodology.md, docs/bench/README.md, docs/bench/design.md, docs/bench/ATTRIBUTION.md, docs/decisions.md, docs/progress-log.md, reports/baseline-report.md, docs/plans/project-plan.md, PLAN.md, README.md, CHANGELOG.md, configs/bench/arms.toml, configs/bench/limits.toml, configs/bench/budget.toml, configs/bench/sources.toml, docs/bench/stock-override.md, docs/recon/runner-spike.md, docs/recon/bench-commands.env, docs/recon/executor-model.txt, data/env/build-info.json, configs/model.toml, configs/harness.toml, pyproject.toml, LICENSE, LICENSE-DATA.md, docs/upstream/harbor-dsh-agent.md -->
 
 > **For the executive (planning) chat.** Step 1 (the benchmark) is measured and complete:
 > the campaign is COMPLETE with 43 of 43 tasks, 0 excluded units and 47.81 GPU hours; B1–B6
-> pass. B7 (the release) is pending T-119. At the time of writing, T-118 (this report) is in
-> progress and T-119 (release v0.2.0) is the only todo task; every earlier Step 1 task is done
+> pass. B7 (the release) is pending T-119. At the time of writing, this report has been reviewed
+> by the planning chat (decision E-038); T-119 (release v0.2.0) is the only todo task; every earlier Step 1 task is done
 > or accepted, except T-114, which T-123 superseded. Full tables: `reports/bench-report.md`;
 > public narrative: `reports/bench-writeup.md`. Every decimal number here is copied from a
 > named repo file (the `sources:` line) or marked `derived:`; `tools/check_doc_numbers.py`
@@ -100,8 +100,7 @@ pilot v1's 3.21 hours were already inside the 12.91-hour ledger that E-027 proje
 - **E-018 — Tier A source.** D11 found 0 fresh Python tasks in every source and fell through to
   FALLBACK; E-018 approved the 215-id SWE-rebench 2026 subset, labelled as above.
 - **E-019 — environment.** Step 1 ran on kernel `7.3.6-1-cachyos` and NVIDIA driver `620.73.04`
-  (driver CUDA 13.5), newer than Step 0's `7.3.1-1-cachyos` / `615.78.08`; the comparison is
-  within Step 1 only. The PCIe link stayed "4, 8" in every counted sample.
+  (driver CUDA 13.5), newer than Step 0's released results: Stage 3 (and run 1) ran on `7.3.1-1-cachyos` / `615.78.08` and run 2 on `7.3.4-1-cachyos` / `620.70.06` (`reports/baseline-report.md`, E-009); the comparison is within Step 1 only. The PCIe link stayed "4, 8" in every counted sample. <!-- derived: reports/baseline-report.md, E-009 kernel/driver confound -->
 - **E-022 — storage.** 12 admission pulls failed because the root filesystem was full; after
   Zack's containerd move they were re-processed (7 admitted, 3 rejected by the 10 GB cap, 2 by
   genuine checks). No measured run changed.
@@ -138,14 +137,12 @@ pilot v1's 3.21 hours were already inside the 12.91-hour ledger that E-027 proje
 4. **Paging was present on both arms.** Major-fault / `vmswap` / `pswpin` growth totals were
    S 884,655 / 81,354,020 KiB / 2,232,547 and T 1,067,143 / 11,285,316 KiB / 1,247,750. The
    benchmark reports this; it does not change the outcome comparison.
-5. **Cache reuse is not reportable.** These llama-server request records carry no `cache_n`.
+5. **Cache reuse is not reported in this release**; it is computable from dsh usage in a later step. These llama-server request records carry no `cache_n`.
 6. **Upstream drift** (§10): the llama.cpp, dsh and Harbor pins are now behind. Re-pinning is a
    next-step decision under the 7-day rule, not a Step 1 change.
 7. **No upstream contribution was filed.** `docs/upstream/harbor-dsh-agent.md` holds a
    ready-to-file issue text for a dsh agent in Harbor; filing is Zack's call.
-8. **Kit follow-ups after release** (recorded in `docs/decisions.md`): supersede re-pointing
-   dependents (E-030), task-less decision notes (E-031), step-reset (E-026), campaign-exit
-   status hardening (E-032), the executor-model shape check (E-025).
+8. **Kit follow-ups after release** (recorded in `docs/decisions.md`): supersede re-pointing dependents, blocked-decision returning to todo, and plan amends keeping added cards (E-030); task-less decision notes and refreshing an added card's hash (E-031); step-reset (E-026); campaign-exit status hardening (E-032); the executor-model shape check (E-025); and `ruff format --check` in Python cards' acceptance (E-037).
 
 ## 7. What later steps should know
 
@@ -153,15 +150,14 @@ pilot v1's 3.21 hours were already inside the 12.91-hour ledger that E-027 proje
   tokens per turn: S 557.2, T 593.2. These are dsh `usage` values totalled over the runs'
   steps, not the synthetic 3,000+400 turn Step 0 measured. Auxiliary requests (compaction
   summaries) appear in server totals, not in these columns.
-- **Context reached against 64K.** The largest context was 54,371 tokens (S) and 56,550 (T);
-  **no run came within 10% of the 65,536-token window**. The 64K window was therefore not the
-  binding constraint on these tasks, and a tighter window would not have forced extra
-  compaction on most runs.
+- **Where the server time goes.** Generation took 79.0% (S) and 85.1% (T) of prefill-plus-generation time. Tuned spent 29.2% less time in prefill and 7.7% more in generation, and total server time was almost equal. Step 0's 3,000+400 synthetic turn under-weighted generation compared with real agent turns. This is an interpretation, not a tested result. <!-- derived: data/bench/analysis/milestone.json extras prefill_ms and generation_ms; generation share = generation_ms/(prefill_ms+generation_ms); prefill change = (S.prefill_ms - T.prefill_ms)/S.prefill_ms; generation change = (T.generation_ms - S.generation_ms)/S.generation_ms -->
+- **Stock paged far more.** Its swap growth was about 7.2 times tuned's, which is consistent with Step 0's `--cache-ram 8192` finding. A later step comparing against stock should expect this. <!-- derived: data/bench/analysis/milestone.json extras; 7.2 = S.vmswap_growth_kib / T.vmswap_growth_kib -->
+- **Context reached against 64K.** The largest context was 54,371 tokens (S) and 56,550 (T); **no run came within 10% of the 65,536-token window**. Compaction (trigger 40,960 tokens, E-023) kept conversations below the window, so the window size shaped these runs through compaction rather than by being reached. Whether a smaller window would cost solves is not tested here. <!-- derived: docs/decisions.md E-023 compaction trigger 40,960 tokens -->
 - **Smallest detectable difference.** 14.14 pp on the resolved rate and 1.1716 on the time
   ratio at 43 tasks. For guidance only (there is no detection target): with the measured
   variance components, about 86 tasks would be needed to detect 10 pp, and about 119 for a
-  10% time ratio. <!-- derived: (2.80 / 0.10)^2 x (v_task + (w_S + w_T)/2) on the outcome scale, and 0.13755 / (ln(1.10) / 2.80)^2 on ln t, data/bench/analysis/milestone.json variance --> A later step should choose N from the effect it wants to detect, before measuring, not after.
-- **Minutes per run.** Mean server lifetime per attempt was 14.82 minutes; a four-run block cost about 0.99 GPU hours, close to the pilot's 0.88-hour projection. <!-- derived: mean of server_seconds over the 176 run records with a server lifetime; pilot block hours from docs/bench/pilot-decision.md --> Budget about one GPU hour per task block at a 20-minute cap on this hardware.
+  10% time ratio, both at 80% power with two runs per arm. <!-- derived: (2.80 / 0.10)^2 x (v_task + (w_S + w_T)/2) on the outcome scale, and 0.13755 / (ln(1.10) / 2.80)^2 on ln t, data/bench/analysis/milestone.json variance --> A later step should choose N from the effect it wants to detect, before measuring, not after.
+- **Minutes per run.** Mean server lifetime per attempt was 14.82 minutes; by the ledger, a measured four-run block cost about 0.97 GPU hours, about 10% above the pilot's 0.88-hour projection. <!-- derived: mean of server_seconds over the 176 run records with a server lifetime; (47.81 - 12.91) / 36 blocks = 0.97 h/block, 0.97 / 0.88 - 1 = 10%; data/bench/gpu-ledger.jsonl; docs/bench/pilot-decision.md --> Budget about one GPU hour per task block at a 20-minute cap on this hardware.
 - **Paging during real tasks** was common on both arms (see §6, item 4). Any later step that raises
   context or expert cache should budget for zram/swap behaviour, not treat it as an anomaly.
 - **How a later step should run its own paired comparison.** Reuse `smallbench` and
@@ -182,10 +178,10 @@ pilot v1's 3.21 hours were already inside the 12.91-hour ledger that E-027 proje
 3. For Step 2, budget about one GPU hour per task block at a 20-minute cap and choose N from
    the measured variance components (§7), not from a target picked after seeing results.
 4. Carry the 16,384-token per-response limit into Step 2b.
-5. Treat context size as a candidate, not a default lever: these tasks reached at most 56,550
-   of 65,536 tokens, so 32K is a live option for a future comparison.
+5. Treat context size as untested. Compaction already limits how far context grows, so a 32K or 128K comparison needs its own paired run before any default changes.
 6. Re-pin llama.cpp, dsh and Harbor at the next step boundary under the 7-day rule (§10).
 7. Account for zram paging in any step that raises context or expert-cache size.
+8. Target generation for agent speed. In real agent turns, generation took 79–85% of server time, so output-side work (Step 3a's leaner output, Step 2b's thinking budgets, Step 7a's faster drafting) is likely to matter more for agent time than further prefill gains.
 
 ## 9. Release checklist (project plan section 2) with evidence
 
@@ -195,7 +191,7 @@ pilot v1's 3.21 hours were already inside the 12.91-hour ledger that E-027 proje
 | Well documented: problem, how it works, install, configure, use, limitations | done | `README.md` §Benchmark; `docs/bench/README.md`; `docs/bench/methodology.md`; `docs/bench/runbook.md`; limitations in `reports/bench-report.md` and `README.md` |
 | Backed by evidence: results with CIs, exact hardware, configuration, commands, raw data | done | `reports/bench-report.md`; `data/bench/env/baseline.json`; `configs/bench/`; `docs/recon/bench-commands.env`; 204 run records; `data/bench/gpu-ledger.jsonl` |
 | Tested: automated tests and CI before release | local CI green; **GitHub CI on the tag pending T-119** | `BENCH_CI_CMD` exit 0 on 2026-11-30 (1396 passed, 5 deselected); `.github/workflows/ci.yml`; Step 1 commits are not pushed (rule 5) |
-| Written up: public write-up | done | `reports/bench-writeup.md` (954 words) |
+| Written up: public write-up | done | `reports/bench-writeup.md` (1,278 words) |
 | Good upstream citizenship: follow guidelines, issue/discussion where appropriate, benchmark evidence | prepared, **nothing filed** | `docs/upstream/harbor-dsh-agent.md` gives the issue text and evidence; filing is Zack's decision |
 
 "A step isn't finished until its release is out": T-119 is the remaining work.
@@ -228,5 +224,4 @@ condition is not met and the 215-id pool remains the approved source.
 
 ---
 
-*Awaiting the planning-chat review (T-118 S3/S4); the edits the decision lists are applied
-in S4.*
+*Reviewed by the planning chat (decision E-038); the edits it lists are applied.*
