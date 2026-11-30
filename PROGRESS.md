@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)  
-**Phase:** P3
+**Phase:** P4
 
 ## Tasks
 
@@ -24,8 +24,8 @@ files; change them through the scripts only.
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | changes-requested ⚠ re-acknowledge (judgement) | 1 | post |
-| T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
+| T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
+| T-116 | README, benchmark report, write-up, methodology, changelog | ready | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
@@ -38,7 +38,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-116** README, benchmark report, write-up, methodology, changelog
 
 ## Escalation queue
 
@@ -46,7 +46,7 @@ _(none)_
 
 ## Review queue
 
-- **T-115** Measured nights, report and criteria — changes-requested (cycle 1, max 2)
+_(none)_
 
 ## Lanes
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T18:02:19Z note T-115 — disposition F-4: accept
-- 2026-11-30T18:03:09Z escalated T-115 — E-035 (decision)
-- 2026-11-30T18:05:15Z unblocked T-115 — restored to changes-requested
 - 2026-11-30T18:05:15Z note T-115 — decision E-035 recorded
 - 2026-11-30T18:08:24Z note T-115 — disposition F-1: escalate
+- 2026-11-30T18:13:44Z review-opened T-115 — cycle 2
+- 2026-11-30T18:13:46Z review-verdict T-115 — accepted (cycle 2, 2 findings)
+- 2026-11-30T18:13:46Z ready T-116 — dependencies satisfied
