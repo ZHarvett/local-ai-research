@@ -1770,3 +1770,19 @@ Rule:
 5. Then the next night resumes at block 29 (copier-org__copier-2646), in the plan's order, with the same scope (cap 20, N 43). The preflight runs every E-019, E-022 and E-027 check, as usual.
 6. Budget, for the record: 32.38 GPU hours after 28 blocks gives an observed mean of about 0.93 h per measured block, against 0.88 h projected. 15 blocks remain, so the expected total is about 46.3 GPU hours: below E-027's BUDGET pause (49.58) and the hard cap (60). No action is needed. If BUDGET fires, it is handled as R16 says.
 7. Hardening, a kit follow-up after release: any campaign exit other than a final CAMPAIGN line should write status STOPPED, and the night script should stop the R12 sampler on every exit path. Neither is built in Step 1.
+
+---
+
+## DECISION E-029 (2026-11-30T17:17:01Z)
+
+DECISION E-029
+
+Chosen option: None. Superseded by DECISION E-030 (as amended by E-031). No action.
+
+Reason: E-030 and E-031 replaced E-029's question with a complete PLAN.md v2.1 amend, which gated T-115 on T-123. T-115 has since run every measured night (the campaign is COMPLETE: 43 of 43 tasks, 0 excluded, 47.81 GPU hours). E-029's own option B was withdrawn by E-030 and was never applied.
+
+Scope: closing escalation E-029 only. No plan, state, data or code change.
+
+Rule:
+1. Record this decision so E-029 is closed. Change nothing else.
+2. If the kit still refuses to record it, write one line in the progress log saying E-029 is closed by E-030, and continue. Do not escalate over E-029 again.

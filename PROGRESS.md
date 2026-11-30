@@ -41,7 +41,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-029** (problem, task T-115) — open
+_(none)_
 
 ## Review queue
 
@@ -55,8 +55,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-29T12:11:11Z step-done T-124 — S2
-- 2026-11-29T12:11:20Z done T-124 — accept run at 2026-11-29T12:11:11Z
-- 2026-11-29T12:14:28Z review-opened T-124 — cycle 1
 - 2026-11-29T12:14:30Z review-verdict T-124 — accepted (cycle 1, 2 findings)
 - 2026-11-30T17:15:53Z gate-release T-115 — Zack said go
+- 2026-11-30T17:16:59Z blocked T-115 — close E-029
+- 2026-11-30T17:17:01Z unblocked T-115 — restored to in-progress
+- 2026-11-30T17:17:01Z note T-115 — decision E-029 recorded
