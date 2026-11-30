@@ -1843,3 +1843,26 @@ B3 PASS
 B4 PASS
 B5 PASS
 B6 PASS
+
+---
+
+## DECISION E-035 (2026-11-30T18:05:15Z)
+
+DECISION E-035
+
+Chosen option: A. T-115 closes with F-1 carried as a named requirement of T-116, and T-115 does not stay changes-requested. T-116 makes the renderer change, re-renders reports/bench/milestone.md and checks it. Options B and C are rejected.
+
+Reason: F-1 is a missing output from the renderer, not a wrong value. Every number, interval and criterion that the review checked stands. Nothing is published before T-119, and T-116 already owns the report and write-up, so the fix lands before any reader sees the report without spending a one-off src/ exception or a second review cycle on T-115. C would put the line in the wrong document and still need the same code change.
+
+Scope: T-115's closure, T-116's scope and files_write for this one change, and the rendered milestone report.
+
+Rule:
+1. T-115 closes once its review records F-1 as "carried to T-116 under E-035" and its acceptance (run 3) is passing. The progress-log entry says so.
+2. T-116 gains this named requirement, and its files_write is widened to src/smallbench/report.py and its test file for this change only:
+   (a) Every Step 1 agent-time table, figure and heading in the rendered report is labelled "agent time, capped at 20 minutes".
+   (b) The report states the pooled share of runs recorded at the cap, computed by the renderer from the effective run records after R18 re-scoring. It is stated as a count, a total and a percentage, with one clause explaining it: "including pilot runs re-scored from the 45-minute pilot cap". Expected: 55 of 172 (32.0%).
+   (c) A test checks (a) and (b) on a fixture.
+   (d) F-3 may be handled in the same change only if it is presentation-only within the renderer. Otherwise it stays rejected.
+   Then re-render. The analysis JSON's values must be identical except for any new share field and the render timestamp. Run check_doc_numbers on the report (it must exit 0), re-run T-115's acceptance commands against the new report, and record the results. T-116's post-review confirms (a) to (c).
+3. The two runs that had resolved before re-scoring. Before T-116 renders, the session reports pooled facts only (no arm): their agent times, their limit_hit values, and how the rendered primary analysis scores them. Under D14 (a run that hits a limit is unresolved) and R18 (resolved only if t <= cap), both must count as unresolved in every primary figure. If the rendered analysis already does that, record it in milestone-conditions.md and continue. If it counts either as resolved, stop and escalate before anything is re-rendered.
+4. E-027 rule 4 is satisfied by the report rendered under rule 2, not by the conditions log.
