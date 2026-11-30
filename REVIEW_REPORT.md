@@ -1,90 +1,95 @@
-# Review T-115 (cycle 2)
+# Review T-116 (cycle 1)
 
 ## Model
 
 deepseek-v4.1-flash-1017 — the same model configured for executor and reviewer
-(`.workflow/config.toml: model_note`); reviewed adversarially, without the executor's
-reasoning: every number re-derived from the 204 run records, the ledger, the analysis JSON and
-the committed tree.
+(`.workflow/config.toml: model_note`); reviewed adversarially from the committed tree, the 204
+milestone records, the GPU ledger, the admission records, the set/plan manifests and the
+analysis JSON, without the executor's reasoning.
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-115` myself: run 4, start `2026-11-30T18:10:21Z` at HEAD
-`014c067`, **0 failures**. Evidence hashes on disk match the run-3 record the closure rests on:
-`reports/bench/milestone.md` `114a3f373f44`, `docs/bench/milestone-conditions.md`
-`b571ac171a6f` (the F-2/F-4-fixed version), `data/bench/analysis/milestone.json`
-`a8ce690947ed`. The report and analysis JSON are byte-identical to cycle 1; only the conditions
-doc changed (`b0368145` → `b571ac17`), in the two lines `0f3094a` claims to change.
+Re-ran `bash scripts/wf.sh accept T-116` myself: run 2 at HEAD `61cc2a6`, **0 failures**. Every
+evidence hash on disk matches the run-1 record in `.workflow/acceptance/T-116.json`. A1–A7
+PASS; the A8 judgement FAILS on claims that the evidence contradicts (F-1, F-2, F-4 below).
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `uv run python -m smallbench campaign verify milestone` → `VERIFY milestone problems=0`, exit 0 (28 bytes). |
-| A2 | PASS | All six `B<n> PASS` lines present. I also re-ran each criterion against the campaign: `criteria check --campaign milestone B1..B6` → six `PASS` with exit 0. |
-| A3 | PASS | `check_doc_numbers.py` → report `1 numbers verified, 4 sources`; conditions doc `21 numbers verified, 15 sources`; both exit 0. |
-| A4 | PASS | `smallbench ledger total` → `GPU_HOURS 47.81` ≤ 60.0; my own pairing of all 244 ledger start/end lines gives `47.8068` h (milestone 46.6827 + smoke 0.5247 + spike 0.5994), matching the conditions doc. |
-| A5 | PASS | Every report number re-derived from `milestone.json` and the records (below): the four R10 quantities, both SDD scales, per-arm rates, all extras, the infra totals, and the ledger all match; the cap is re-scored at 20 on every run including the pilot's; all six tables carry the slot/context line; no excluded units; only the 32 R17 a2 re-runs exist. |
+| A1 | PASS | `uv run pytest -q tests/bench/test_report.py` → `27 passed` (also `tests/bench -m "not gpu and not docker"` → `262 passed, 3 deselected`). |
+| A2 | PASS | `check_doc_numbers.py reports/bench/milestone.md` → `1 numbers verified, 4 sources`, exit 0. |
+| A3 | PASS | Both required strings are in `reports/bench/milestone.md` (heading line 17; share line 21), and the renderer only emits them from `src/smallbench/report.py`. |
+| A4 | PASS | All five named files exit 0: README 146/72, `docs/bench/README.md` 3/13, `docs/bench/methodology.md` 9/17, `reports/bench-report.md` 53/56, `reports/bench-writeup.md` 16/10. |
+| A5 | PASS | `## Benchmark` exists (README:323); `v0.2.0` in CHANGELOG; write-up 954 words ≤ 1800; ATTRIBUTION 64 task rows; harbor doc non-empty. |
+| A6 | PASS | No "pending tag"/"pending T-015" wording; "any OpenAI-compatible" is absent from README, bench README and methodology. |
+| A7 | PASS | "adaptive" present in `reports/bench-report.md` and `docs/bench/methodology.md`. |
+| A8 | FAIL | The measured/result clauses pass, but "nothing is claimed beyond the data" does not: F-1 is contradicted by the report's own admission table and records, and F-2/F-4 are counts the records do not support. F-5 (R10 exploratory labelling) is also incomplete. |
 
-Independent re-derivation (not the prior review's numbers, recomputed from raw records):
+Independent re-derivation (not copied from the progress log):
 
-- Δ **5.813953 pp**, CI **[−5.813953, 18.604651]**; ratio **1.166667**, CI **[0.851852,
-  1.684211]**; time ratio **0.9741807**, CI **[0.862949, 1.096771]** — all identical to
-  `milestone.json` and the report. I reproduced the R9 bootstrap (10,000 resamples, seed
-  20261116, tasks then runs, independently per arm) from the records; its percentile CIs match
-  byte-for-byte and `R_S > 0` in 100% of resamples.
-- Variance reproduced: outcome v_obs 0.109635, w_S 0.093023, w_T 0.104651, v_task 0.010797,
-  SE 0.050494, SDD 14.138 pp; ln t 0.098836 / 0.136034 / 0.139118 / 0, SE 0.056564, SDD 1.171609.
-- Per-arm: S 86 effective runs, rate 30/86 = 0.348837, pass@2 19/43 = 0.441860; T 86, 35/86 =
-  0.406977, pass@2 22/43 = 0.511628.
-- Extras reproduced exactly: S 6,860 turns, 1,365.3 / 557.2 tok/turn, max ctx 54,371, peak VRAM
-  14,973 MiB, time-cap 22, req-cap 3; T 6,926 turns, 1,546.1 / 593.2, max ctx 56,550, 15,303,
-  22, 3. All 204 records `escalate: false`. Infra: 32 attempts (28 server-health + 4 container),
-  766.0 server-seconds = 0.213 h; the only a2 records are the 32 re-runs of those a1 infra
-  attempts, so nothing was re-run beyond R17.
-- **Cap applied to the pilot.** The 32 effective pilot units carry `cap_minutes: 45` and all are
-  re-scored to 20. Exactly two S runs (`raullenchai__rapid-mlx-289`, indices 0 at 32.9 min and 1
-  at 28.45 min, `limit_hit: null`) resolve at a 45-minute cap but not at 20; the analysed Δ is
-  5.81 pp at cap 20 versus 3.49 pp at cap 45. So the rendered primary analysis counts both
-  unresolved under D14/R18 — E-035 rule 3's condition is already satisfied by the data.
-- Context/ledger: `scope.json` cap 20, N 43; context S slots=4, T slots=1, both ctx 65536;
-  per-night GPU 3.21 / 8.57 / 12.76 / 1.30 / 5.41 / 12.49 / 2.94 h and cumulative "ledger after"
-  4.20 / 12.90 / 25.66 / 26.97 / 32.38 / 44.86 / 47.81 h (inclusive night-end cutoffs) all
-  reproduce; six snapshot `counted_link_samples` (366/998/1417/150/1398/316) match the table, and
-  all 4,768 record-counted link samples are `gen 4, width 8` (0 violations).
+- Δ = 5.813953 pp, CI [−5.813953, 18.604651]; ratio 1.166667, CI [0.851852, 1.684211]; time
+  ratio 0.9741807, CI [0.862949, 1.096771]; per-arm rates 0.348837 / 0.406977; pass@2 0.441860 /
+  0.511628 — all match `data/bench/analysis/milestone.json` and the report.
+- Units/records: 172 effective units = 43 × 4; 204 attempt records; 32 infrastructure errors
+  (28 `server-health` + 4 `container`); every infra unit has exactly one `a2` re-run; 0 excluded.
+  Pre-re-scoring outcomes are 67 resolved; after R18 at cap 20 they are 65. Exactly two
+  effective runs were resolved before re-scoring with agent time ≥ 20 min — both S units of
+  `raullenchai__rapid-mlx-289` (1974 s and 1707 s, `limit_hit` null, cap 45) — so the report's
+  E-035 rule 3 statement is correct.
+- `cap_share`: 55 of 172 = 0.319767 (32.0%); at-cap breakdown 44 `time-cap` + 3 `request-cap` +
+  8 no-limit runs ≥ 20 min; 22 time-cap hits per arm — all match.
+- Ledger: 244 paired start/end lines, 47.806827 h = milestone 46.6827 + smoke 0.5247 + spike
+  0.5994; the 28 stale-directory attempts cost 19.81 s of ledger time; no start lacks an end.
+- Admission: 64 admitted / 36 rejected (27 genuine R15 failures + 9 f size-cap); genuine
+  failures by check a8 b10 c0 d13 e0 f0 g2; 12 ENOSPC re-runs with 7 admitted; the images
+  archive is 92.853 GB over 64 images and every `registry_digest` equals its image id.
+- Sets/plan/appendix: dev 10, milestone 54, reserved 115; the 43 appendix rows match
+  `data/bench/runs/milestone/plan.json` positions 0–42 and their image ids exactly.
+- ATTRIBUTION: 64 rows match the newest admission record per task (52 repositories; MIT 33,
+  Apache-2.0 21, BSD-3-Clause 9, BSD-2-Clause 1).
+- Ruff: `ruff check` and `ruff format --check` clean on the two changed Python files.
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MAJOR (carried) | DECIDE | reports/bench/milestone.md:17 and :70; docs/decisions.md:1849-1867 (E-035); docs/progress-log.md:1142-1150 | E-027 rule 4 is still not implemented by the renderer: the Secondary agent-time figure has no "agent time, capped at 20 minutes" label and the report states no pooled at-cap share. **DECISION E-035 (option A) has been recorded: this is carried to T-116**, whose files_write widens to `src/smallbench/report.py` + its test for that change only; T-116's post-review must confirm (a) the label, (b) the pooled count/total/percentage with the "including pilot runs re-scored from the 45-minute pilot cap" clause, (c) a fixture test. Per E-035 rule 1 this does not keep T-115 changes-requested, and no run, value, interval or criterion is affected. The honest pooled share is 55 of 172 effective runs (32.0%), which I independently confirmed (44 time-cap + 11 runs ≥ 20 min without a run cap; 2 of the 55 were the re-scored pilot runs). |
-| F-2 | NOTE (resolved) | FIX-DOC | docs/bench/milestone-conditions.md:67 | Cycle-1 rounding note: fixed in `0f3094a` — now "46.6827 + 0.5247 + 0.5994: 47.8068 GPU hours (47.81 rounded)". Verified against the ledger; closed. |
-| F-3 | NOTE | DECIDE | reports/bench/milestone.md:30-37; E-035 rule 2(d) | R9's "every table states N" is still not in the Sensitivity (B5) table. Rejected in cycle 1 as presentation-only; E-035 rule 2(d) permits it in T-116 only if presentation-only within the renderer. Optional, no data impact. |
-| F-4 | NOTE (resolved) | FIX-DOC | docs/bench/milestone-conditions.md:89 | Cycle-1 mixed-indexing note: fixed in `0f3094a` — now "position 28 (block 29, `copier-org__copier-2646`)". Both indices correct per E-032; closed. |
-| F-5 | NOTE | DECIDE | docs/decisions.md:1867 (E-035 rule 3); data/bench/runs/milestone/raullenchai__rapid-mlx-289__S__{0,1}__a2.json | E-035 rule 3's recording step (pooled facts for the two pre-re-scoring runs, then "record it in milestone-conditions.md") is a T-116-session action as the progress log says; no T-115 action. I confirm the condition it depends on: both are unresolved in the rendered cap-20 analysis. No defect here. |
+| F-1 | MAJOR | FIX-DOC | `reports/bench-report.md:80`; admission table `:87-89`; `data/bench/admission/records.jsonl` | The sentence "The admission address-identity check (R15 d) found no reference-solution line in the problem text" is contradicted by the same report's table (`d` = 13 rejected tasks) and by the records (`checks.d.pass = false`, `leak_count` > 0 on 13 tasks). It is true only for the 64 admitted tasks. Rewrite to say "Every admitted task's problem text passed the R15 d leak check"; nothing else changes. |
+| F-2 | MINOR | FIX-DOC | `reports/bench-report.md:199`; 204 records vs `report.load_records` | "204 records show per-slot context 65536" is the criteria check's count, but only 172 effective records carry `props`; 28 server-health attempts have `props: null` (4 container attempts do have props). The B3 criterion itself is met. Say "172 effective run records show per-slot context 65536 (the 28 attempts whose server never became healthy have no props)". Optionally fix the same loose message in `src/smallbench/criteria.py:125` (not T-116's files_write). |
+| F-3 | MINOR | FIX-DOC | `reports/bench-writeup.md:56-57`; `docs/decisions.md:1533-1565` (E-023) | The write-up presents pilot v1 as thrown away after an "executor-model switch". E-023 superseded it for two configuration faults (compaction never fired; the bridge's 10 s read cut), and D18 makes the executor switch irrelevant to run validity. Replace the clause with E-023's actual reason (the switch may be mentioned separately, if at all). |
+| F-4 | MINOR | FIX-DOC | `docs/upstream/harbor-dsh-agent.md:58`; milestone records | "used for all 204 measured records" overstates it: dsh ran in 172 effective runs; the 32 infrastructure-error attempts (28 no healthy server, 4 container failures) never ran the harness. The linked source (`docs/bench/dsh-agent.md`) states no such count. Say "the 172 effective runs" or "every measured run". |
+| F-5 | MINOR | FIX-DOC | `reports/bench-report.md:154-177`; R10 | R10 says everything other than Δ and the time ratio is "labelled exploratory", but the "Time, tokens, cache and context" section and its two tables carry no exploratory label (the rendered `reports/bench/milestone.md` does). Add "exploratory" to the heading/table caption. |
+| F-6 | NOTE | FIX-DOC | `docs/bench/methodology.md:73` | "2 attempts per arm" mislabels the design: each arm has 2 runs (units) per task, and each unit has up to 2 attempts (first run + one R17 re-run, D14). Say "2 runs per arm, each with up to 2 attempts". |
+| F-7 | MINOR | FIX-DOC | `docs/progress-log.md:1181,1183` | The recorded S3/S5 results do not reproduce: `wc -w reports/bench-writeup.md` is **954** (logged 949), and `check_doc_numbers.py reports/bench-writeup.md` is **16 numbers / 10 sources** (logged 16/9). The committed write-up has not changed since `c17c6a9`. Append a one-line correction (do not rewrite the append-only entry). |
+| F-8 | NOTE | FIX-DOC | `docs/bench/milestone-conditions.md:102-103` | The new E-035 section heading is appended directly after the previous bullet with no blank line. Add the blank line (rendering only). |
 
 ## Task verdict
 
-accepted
+changes-requested
 
-All five acceptance items pass on my own run 4, and every measured number was independently
-reproduced. F-1 is a real, unimplemented planning-chat requirement (E-027 rule 4), but DECISION
-E-035 explicitly makes T-115's closure turn on the review recording it as carried to T-116 with
-acceptance passing — both hold (rule 1). The two cycle-1 NOTE fixes are correct; nothing else
-changed. No re-analysis or re-measure is warranted.
+All seven mechanical acceptance items and every measured value re-derive correctly: the
+results, intervals, variance components, cap share, ledger, admission counts, sets, appendix
+and attribution are sound, and the E-035 renderer change does exactly what it claims (labels,
+55 of 172 share, only `generated_utc` + `cap_share` changed in the analysis JSON). F-1 is a
+real, published-facing contradiction in the benchmark report — the report says the R15 d leak
+check found no leakage while its own table records 13 d-failures — and F-2/F-4 repeat counts the
+records do not support. These are cheap documentation fixes, not re-analysis or re-measurement,
+but they must be fixed before T-117/T-118/T-119 carry the report toward release.
 
 ## What I did not verify
 
-- No measured run was re-executed (none can be, and none need be: records, ledger, snapshots and
-  analysis were re-derived statically). No GPU or exclusive-machine task was in progress, so
-  nothing was deferred.
-- I did not read all 204 records line by line; I aggregated them programmatically and
-  spot-checked field shapes (`infra_kind`, `attempt`, `cap_minutes`, `limit_hit`,
-  `link_samples.counted`, `usage_totals`).
-- The 2026-11-28 21:07 night has no snapshot; its wall/GPU/link values were checked against its
-  20 records and E-032, not a night snapshot. I did not re-verify E-032's preflight/status reset
-  beyond the committed `status.json` (`first_commit 2d8f637`, `COMPLETE`, no excluded units).
-- B2 was checked only through `criteria check B2`; I did not re-open the admission images or the
-  upstream datasets. B5's estimability rule was taken from `stats.py`'s definition.
-- I did not verify transcript/patch data or the T-117 scrub; no transcript is in scope.
-- I did not inspect the T-116 renderer fix (F-1 is a carry, not a T-115 change) and did not
-  re-run pytest/ruff; T-115's acceptance does not include them and T-125 already covered
-  `report.py` and its tests.
+- No measured run was re-executed and no GPU work was done; all runs, ledger lines, admission
+  rows and night snapshots were re-derived statically. No gpu or exclusive-machine task was in
+  progress, so nothing was deferred.
+- `check_doc_numbers.py` proves that a number appears in a named source file, not that the prose
+  meaning is right; I spot-checked the key report numbers against the analysis JSON and records
+  rather than every number in every document.
+- I did not read all 204 run records line by line; I aggregated them programmatically and
+  spot-checked field shapes (`props`, `limit_hit`, `infra_kind`, `cap_minutes`, `attempt`).
+- I did not verify the HDD archive on `/mnt/hdd` itself (outside the repo); I checked the image
+  index's archive sizes/SHA-256 fields, not the files on disk.
+- I did not verify the admitted images against their registries or re-run the admission checks;
+  I checked the recorded admission evidence and re-derived its counts.
+- I did not verify that "nothing has been filed upstream" beyond the repository (no GitHub
+  issue check); I did fetch Harbor's raw `CONTRIBUTING.md` (HTTP 200 on 2026-11-30) and confirm
+  the three guideline points the doc cites.
+- I did not re-run the 262-test bench suite under the exact CI marker beyond the command above,
+  and I did not verify any hardware, driver or link state outside the recorded snapshots.
