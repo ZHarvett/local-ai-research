@@ -1,5 +1,5 @@
 # Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)
-*Version 2.1 · 27 November 2026 (E-030: all 23 cards; T-115 depends on T-123)*
+*Version 2.2 · 30 November 2026 (E-035: T-116 renderer step; all 25 cards)
 
 ## Shared rules
 
@@ -649,19 +649,26 @@ phase: P4
 depends_on: T-115
 lane: 1
 resources: light
-files_read: reports/bench/milestone.md, docs/bench/, docs/decisions.md, data/bench/analysis/, data/bench/admission/, configs/bench/, docs/recon/runner-spike.md, reports/baseline-report.md, README.md, CHANGELOG.md, LICENSE, LICENSE-DATA.md
-files_write: README.md, docs/bench/README.md, docs/bench/ATTRIBUTION.md, docs/bench/methodology.md, reports/bench-report.md, reports/bench-writeup.md, docs/upstream/harbor-dsh-agent.md, CHANGELOG.md, docs/progress-log.md
+files_read: reports/bench/milestone.md, docs/bench/, docs/decisions.md, data/bench/analysis/, data/bench/admission/, configs/bench/, docs/recon/runner-spike.md, reports/baseline-report.md, README.md, CHANGELOG.md, LICENSE, LICENSE-DATA.md, src/smallbench/report.py, tests/bench/test_report.py, data/bench/runs/milestone/
+files_write: README.md, docs/bench/README.md, docs/bench/ATTRIBUTION.md, docs/bench/methodology.md, reports/bench-report.md, reports/bench-writeup.md, docs/upstream/harbor-dsh-agent.md, CHANGELOG.md, docs/progress-log.md, src/smallbench/report.py, tests/bench/test_report.py, reports/bench/milestone.md, data/bench/analysis/milestone.json, docs/bench/milestone-conditions.md
 gates: none
 review: post
 preconditions:
   - cmd: for b in B1 B2 B3 B4 B5 B6; do grep -qE "^$b (PASS|FAIL)" docs/decisions.md || exit 1; done
     expect: exit_code 0
 steps:
-  - S1: Write reports/bench-report.md with sources lines: summary (the two results, in percentage points and as a ratio, with intervals, and what they mean in plain words); setup and provenance (pins, both arms with slot count and per-slot context and the stock deviation of D10, the runner and its version, images by id); the tasks (source and why, D11's label if it applies, admission results, set sizes, the reserved pool); the method by reference to docs/bench/methodology.md, including a plain statement that the cap was chosen by treatment-blinded adaptive selection (D13), so the intervals do not account for choosing the cap from the same data and the results are not an independent fixed-cap validation; the results, with the achieved-design and projected complete-design smallest detectable differences of R9 computed from the completed milestone data; time, tokens per turn, prefill against generation, cache reuse, context reached, VRAM and paging; B1 to B6 with their recorded lines; the pilot decision and the GPU hours used; what the benchmark can and cannot detect; deviations and every escalation decision that touched data. (redo-safe)
-  - S2: Write docs/bench/methodology.md (how a run works, admission, sets, statistics, re-scoring, D13's adaptive cap selection and its caveat, night conditions, the budget, how to run it on another machine or endpoint), docs/bench/README.md (what smallbench is, install, quick start against an OpenAI-compatible endpoint that supports the interface T-109 tested, namely streaming and non-streaming chat completions with tool calls and usage fields as dsh uses them, with configs/bench/endpoints/example.toml, the llama-server extras, the task format, limitations, licence: the repo's MIT LICENSE for code and LICENSE-DATA.md for data), docs/bench/ATTRIBUTION.md (each dataset's licence and attribution, and a table of every admitted task's repository and licence, from the admission records), and reports/bench-writeup.md (GitHub only, at most about 1,500 words: the problem, the approach, the results, what didn't work, limitations), each with a sources line. If the runner is HARBOR, write docs/upstream/harbor-dsh-agent.md: what the dsh agent does, how it differs from Harbor's installed agents, the evidence, and a ready-to-file issue text, after reading Harbor's contribution guidelines (record their URL and date); if the runner is THIN, write that file with one line saying no Harbor agent was built. Nothing is filed. (redo-safe)
-  - S3: In README.md add a "Benchmark" section (what it is, a link to docs/bench/README.md, the results summary with intervals, limitations, licences and attribution) and replace any wording that says the v0.1.0 tag or release is pending with the fact that v0.1.0 is released. In CHANGELOG.md add the v0.2.0 entry. (redo-safe)
-  - S4: Run tools/check_doc_numbers.py on README.md, docs/bench/README.md, docs/bench/methodology.md, reports/bench-report.md and reports/bench-writeup.md, commit, and append the progress-log entry. (redo-safe)
+  - S1: E-035, rule 3 first and then rule 2. (a) From the effective milestone run records in data/bench/runs/milestone/, report the pooled facts, with no arm, on every run that was resolved before R18 re-scoring and whose agent time is at or above 20 minutes: its agent time, its limit_hit value, and how the rendered primary analysis scores it. Record these in docs/bench/milestone-conditions.md. If any such run counts as resolved in any primary figure, stop and escalate before changing anything. (b) In src/smallbench/report.py, label every agent-time table, figure and heading "agent time, capped at 20 minutes". Emit the pooled share of runs recorded at the cap, after R18 re-scoring, as a count, a total and a percentage, followed by the clause "including pilot runs re-scored from the 45-minute pilot cap". Add fixture tests for both to tests/bench/test_report.py. Address review note F-3 only if the change is presentation-only and inside the renderer. (c) Re-render with `uv run python -m smallbench report render milestone`, then diff data/bench/analysis/milestone.json against the previous version: only a new share field and the render timestamp may change. If anything else changes, restore the previous files and escalate. (d) Run tools/check_doc_numbers.py on reports/bench/milestone.md, then re-run T-115's acceptance commands against the new report. Record both results in the progress log and commit. (redo-safe)
+  - S2: Write reports/bench-report.md with sources lines: summary (the two results, in percentage points and as a ratio, with intervals, and what they mean in plain words); setup and provenance (pins, both arms with slot count and per-slot context and the stock deviation of D10, the runner and its version, images by id); the tasks (source and why, D11's label if it applies, admission results, set sizes, the reserved pool); the method by reference to docs/bench/methodology.md, including a plain statement that the cap was chosen by treatment-blinded adaptive selection (D13), so the intervals do not account for choosing the cap from the same data and the results are not an independent fixed-cap validation; the results, with the achieved-design and projected complete-design smallest detectable differences of R9 computed from the completed milestone data; time, tokens per turn, prefill against generation, cache reuse, context reached, VRAM and paging; B1 to B6 with their recorded lines; the pilot decision and the GPU hours used; what the benchmark can and cannot detect; deviations and every escalation decision that touched data. (redo-safe)
+  - S3: Write docs/bench/methodology.md (how a run works, admission, sets, statistics, re-scoring, D13's adaptive cap selection and its caveat, night conditions, the budget, how to run it on another machine or endpoint), docs/bench/README.md (what smallbench is, install, quick start against an OpenAI-compatible endpoint that supports the interface T-109 tested, namely streaming and non-streaming chat completions with tool calls and usage fields as dsh uses them, with configs/bench/endpoints/example.toml, the llama-server extras, the task format, limitations, licence: the repo's MIT LICENSE for code and LICENSE-DATA.md for data), docs/bench/ATTRIBUTION.md (each dataset's licence and attribution, and a table of every admitted task's repository and licence, from the admission records), and reports/bench-writeup.md (GitHub only, at most about 1,500 words: the problem, the approach, the results, what didn't work, limitations), each with a sources line. If the runner is HARBOR, write docs/upstream/harbor-dsh-agent.md: what the dsh agent does, how it differs from Harbor's installed agents, the evidence, and a ready-to-file issue text, after reading Harbor's contribution guidelines (record their URL and date); if the runner is THIN, write that file with one line saying no Harbor agent was built. Nothing is filed. (redo-safe)
+  - S4: In README.md add a "Benchmark" section (what it is, a link to docs/bench/README.md, the results summary with intervals, limitations, licences and attribution) and replace any wording that says the v0.1.0 tag or release is pending with the fact that v0.1.0 is released. In CHANGELOG.md add the v0.2.0 entry. (redo-safe)
+  - S5: Run tools/check_doc_numbers.py on README.md, docs/bench/README.md, docs/bench/methodology.md, reports/bench-report.md and reports/bench-writeup.md, commit, and append the progress-log entry. (redo-safe)
 acceptance:
+  - cmd: uv run pytest -q tests/bench/test_report.py
+    expect: exit_code 0
+  - cmd: uv run python tools/check_doc_numbers.py reports/bench/milestone.md
+    expect: exit_code 0
+  - cmd: grep -q 'agent time, capped at 20 minutes' reports/bench/milestone.md && grep -q 'including pilot runs re-scored from the 45-minute pilot cap' reports/bench/milestone.md
+    expect: exit_code 0
   - cmd: for f in README.md docs/bench/README.md docs/bench/methodology.md reports/bench-report.md reports/bench-writeup.md; do uv run python tools/check_doc_numbers.py "$f" || exit 1; done
     expect: exit_code 0
   - cmd: grep -qiE '^#+ .*Benchmark' README.md && grep -q 'v0.2.0' CHANGELOG.md && test "$(wc -w < reports/bench-writeup.md)" -le 1800 && test -s docs/bench/ATTRIBUTION.md && test -s docs/upstream/harbor-dsh-agent.md
@@ -675,7 +682,7 @@ evidence: reports/bench-report.md, reports/bench-writeup.md, docs/bench/methodol
 estimate: 150m
 decision_rights:
   - may: structure and wording; which figures or tables from the rendered report to include
-  - must_escalate: any number that cannot be traced; any claim that would need a new measurement; any disagreement between the rendered report and the analysis files; any wish to file anything upstream
+  - must_escalate: any number that cannot be traced; any claim that would need a new measurement; any disagreement between the rendered report and the analysis files; any wish to file anything upstream; any renderer change beyond E-035 rule 2(a) to (d); any run that E-035 rule 3 finds counted as resolved
 
 ### T-117 — Scrub, transcript archive and release checks
 id: T-117
@@ -926,3 +933,71 @@ estimate: 60m
 decision_rights:
   - may: the layout of the conditions log
   - must_escalate: the scope decision (always); an ESCALATE or BUDGET status; any review finding that would change code (R14) rather than a document; any wish to change the cap candidates, the pilot rule or a set
+
+### T-124 — Run loader reads the newest admission record
+id: T-124
+title: Run loader reads the newest admission record
+phase: P2
+depends_on: T-122
+lane: 1
+resources: light
+authority: DECISION E-032 rule 1
+files_read: src/smallbench/run/unit.py, src/smallbench/admit/job.py, data/bench/admission/records.jsonl, tests/bench/test_run.py, docs/bench/pilot-conditions.md
+files_write: src/smallbench/run/unit.py, tests/bench/test_run.py, docs/bench/pilot-conditions.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: grep -q "DECISION E-032" docs/decisions.md
+    expect: exit_code 0
+steps:
+  - S1: In src/smallbench/run/unit.py's load_run_task, take the newest admission record per task through the existing latest_records() function (src/smallbench/admit/job.py); nothing else in unit.py changes. Add tests to tests/bench/test_run.py with fixture rows: (i) first rejected, newest admitted -> loads the admitted row; (ii) a single admitted row -> unchanged; (iii) newest rejected -> refused with the same error as now; (iv) two admitted rows -> loads the newest. (redo-safe)
+  - S2: Note the change in docs/bench/pilot-conditions.md and append the progress-log entry; commit. (redo-safe)
+acceptance:
+  - cmd: uv run pytest tests/bench/test_run.py -m "not gpu" -q
+    expect: exit_code 0
+  - cmd: uv run ruff check src/smallbench/run/unit.py tests/bench/test_run.py
+    expect: exit_code 0
+  - cmd: grep -q "latest_records" src/smallbench/run/unit.py
+    expect: exit_code 0
+  - expect: manual "The loader uses latest_records; the four fixture tests exist and pass; nothing else in unit.py changed."
+evidence: tests/bench/test_run.py, src/smallbench/run/unit.py
+estimate: 30m
+decision_rights:
+  - may: test fixture style and the small helper placement
+  - must_escalate: any change beyond load_run_task, or a fixture case that cannot be reproduced
+
+### T-125 — Token-field derivations in the report
+id: T-125
+title: Token-field derivations in the report
+phase: P3
+depends_on: T-123
+lane: 1
+resources: light
+authority: DECISION E-033 rule 1
+files_read: docs/decisions.md, escalations/E-033.md, data/bench/runs/milestone/, src/smallbench/report.py, src/smallbench/stats.py, src/smallbench/criteria.py, src/smallbench/pilot.py, src/smallbench/endpoint/bridge.py, src/smallbench/run/unit.py, tests/bench/test_report.py, data/bench/analysis/milestone.json
+files_write: src/smallbench/report.py, tests/bench/test_report.py, data/bench/analysis/milestone.json, reports/bench/milestone.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: grep -q "DECISION E-033" docs/decisions.md
+    expect: exit_code 0
+steps:
+  - S1: Rule 2 — over every step-level usage entry in the 204 milestone run records, count how many satisfy input + output + cache_read = total. Record the counts in the progress log. If any do not, list how many and one example, and escalate before changing anything. (redo-safe)
+  - S2: Rule 3 — list every place in src/smallbench that derives a quantity from input_tokens, cache_read_tokens or their dsh names, with file:line and formula. Under the disjoint convention: new prompt tokens = input; whole prompt = input + cache_read; cache reuse share = cache_read / (input + cache_read). Fix every wrong derived-field formula in the same task; anything else escalates. (redo-safe)
+  - S3: Rule 4 — tests: (a) a fixture with input 12, cache 40, output 3 and steps 2 gives new 6.0 and generated 1.5; (b) one test per other formula fixed under rule 3; (c) the existing cache-read-0 fixtures still pass. (redo-safe)
+  - S4: Rule 5 — re-render with `report render milestone`, then diff data/bench/analysis/milestone.json against the previous version. Only the fields fixed under rule 3 may change; Δ, the time ratio, the R9 bootstrap and every criterion value must be identical. Record the diff summary in the progress log; if anything else changed, restore the previous files and escalate. (redo-safe)
+acceptance:
+  - cmd: uv run pytest tests/bench/test_report.py -m "not gpu" -q
+    expect: exit_code 0
+  - cmd: uv run ruff check src/smallbench/report.py tests/bench/test_report.py
+    expect: exit_code 0
+  - cmd: uv run python tools/check_doc_numbers.py reports/bench/milestone.md
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench report render milestone
+    expect: exit_code 0
+  - expect: manual "The convention check and the audit list are in the progress log; the fixture (12, 40, 3, 2) gives new 6.0 and generated 1.5; only the derived token fields changed in the analysis diff, and Δ, the time ratio, the R9 bootstrap and every criterion value are identical; no run record, ledger line, outcome, scope or R17 decision changed."
+evidence: src/smallbench/report.py, tests/bench/test_report.py, data/bench/analysis/milestone.json, reports/bench/milestone.md
+estimate: 45m
+decision_rights:
+  - may: test fixture style; the exact form of a corrected formula; fixing a second wrong derived-field formula in the same task when rule 3 finds it
+  - must_escalate: any change beyond a derived-field formula correction; any change to an outcome, a run record, the ledger, the scope or an R17 decision; any analysis value other than the fields fixed under rule 3 changing in the re-render

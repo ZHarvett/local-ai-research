@@ -1866,3 +1866,68 @@ Rule:
    Then re-render. The analysis JSON's values must be identical except for any new share field and the render timestamp. Run check_doc_numbers on the report (it must exit 0), re-run T-115's acceptance commands against the new report, and record the results. T-116's post-review confirms (a) to (c).
 3. The two runs that had resolved before re-scoring. Before T-116 renders, the session reports pooled facts only (no arm): their agent times, their limit_hit values, and how the rendered primary analysis scores them. Under D14 (a run that hits a limit is unresolved) and R18 (resolved only if t <= cap), both must count as unresolved in every primary figure. If the rendered analysis already does that, record it in milestone-conditions.md and continue. If it counts either as resolved, stop and escalate before anything is re-rendered.
 4. E-027 rule 4 is satisfied by the report rendered under rule 2, not by the conditions log.
+
+---
+
+## E-035 addendum — PLAN.md v2.2 (2026-11-30)
+
+PLANNING-CHAT RULING: E-035 addendum, PLAN.md v2.2
+
+This ruling implements E-035 rule 2 and rule 3 as a plan change. It follows the E-030 and E-031 method: the session builds PLAN.md v2.2 from the current v2.1 with a script, using only the replacements below, appends T-124 and T-125 so that no task is deleted, and imports it with the kit's amend under pre-checks, post-checks and rollback. Record this ruling in docs/decisions.md under E-035.
+
+1. Build PLAN.md v2.2 with a script that, before it writes anything, asserts each old string occurs exactly once (inside T-116's card where marked [T-116]):
+
+(a) Version line. The single line beginning "*Version 2.1" becomes:
+*Version 2.2 · 30 November 2026 (E-035: T-116 renderer step; all 25 cards)*
+
+(b) [T-116] Append to the end of the files_read line:
+, src/smallbench/report.py, tests/bench/test_report.py, data/bench/runs/milestone/
+
+(c) [T-116] Replace the old string
+files_write: README.md, docs/bench/README.md, docs/bench/ATTRIBUTION.md, docs/bench/methodology.md, reports/bench-report.md, reports/bench-writeup.md, docs/upstream/harbor-dsh-agent.md, CHANGELOG.md, docs/progress-log.md
+with the new string
+files_write: README.md, docs/bench/README.md, docs/bench/ATTRIBUTION.md, docs/bench/methodology.md, reports/bench-report.md, reports/bench-writeup.md, docs/upstream/harbor-dsh-agent.md, CHANGELOG.md, docs/progress-log.md, src/smallbench/report.py, tests/bench/test_report.py, reports/bench/milestone.md, data/bench/analysis/milestone.json, docs/bench/milestone-conditions.md
+
+(d) [T-116] Renumber the existing steps by replacing these prefixes, in this order:
+"  - S4: Run tools/check_doc_numbers.py" becomes "  - S5: Run tools/check_doc_numbers.py"
+"  - S3: In README.md" becomes "  - S4: In README.md"
+"  - S2: Write docs/bench/methodology.md" becomes "  - S3: Write docs/bench/methodology.md"
+"  - S1: Write reports/bench-report.md" becomes "  - S2: Write reports/bench-report.md"
+
+(e) [T-116] Directly after the line "steps:", insert this one line:
+  - S1: E-035, rule 3 first and then rule 2. (a) From the effective milestone run records in data/bench/runs/milestone/, report the pooled facts, with no arm, on every run that was resolved before R18 re-scoring and whose agent time is at or above 20 minutes: its agent time, its limit_hit value, and how the rendered primary analysis scores it. Record these in docs/bench/milestone-conditions.md. If any such run counts as resolved in any primary figure, stop and escalate before changing anything. (b) In src/smallbench/report.py, label every agent-time table, figure and heading "agent time, capped at 20 minutes". Emit the pooled share of runs recorded at the cap, after R18 re-scoring, as a count, a total and a percentage, followed by the clause "including pilot runs re-scored from the 45-minute pilot cap". Add fixture tests for both to tests/bench/test_report.py. Address review note F-3 only if the change is presentation-only and inside the renderer. (c) Re-render with `uv run python -m smallbench report render milestone`, then diff data/bench/analysis/milestone.json against the previous version: only a new share field and the render timestamp may change. If anything else changes, restore the previous files and escalate. (d) Run tools/check_doc_numbers.py on reports/bench/milestone.md, then re-run T-115's acceptance commands against the new report. Record both results in the progress log and commit. (redo-safe)
+
+(f) [T-116] Directly after the line "acceptance:", insert these six lines:
+  - cmd: uv run pytest -q tests/bench/test_report.py
+    expect: exit_code 0
+  - cmd: uv run python tools/check_doc_numbers.py reports/bench/milestone.md
+    expect: exit_code 0
+  - cmd: grep -q 'agent time, capped at 20 minutes' reports/bench/milestone.md && grep -q 'including pilot runs re-scored from the 45-minute pilot cap' reports/bench/milestone.md
+    expect: exit_code 0
+
+(g) [T-116] Append to the end of the must_escalate line:
+; any renderer change beyond E-035 rule 2(a) to (d); any run that E-035 rule 3 finds counted as resolved
+
+(h) After T-123's card, append the cards for T-124 and T-125 byte-for-byte as they stand in PLAN-ADDED.md now, in id order.
+
+Nothing else changes. T-114's card stays as it is, and PLAN-ADDED.md is not modified.
+
+2. Pre-checks, read-only, using the kit's own parser and hash function:
+(a) every task in the state except T-116 has a parsed card hash in the new plan equal to its stored hash, and that includes T-124 and T-125;
+(b) T-116's hash differs, its status is todo and its steps_done is empty;
+(c) the new plan parses to exactly 25 cards, T-101 to T-125, with no duplicates;
+(d) `git diff -- PLAN.md` shows only the edits in rule 1.
+If any check fails, do not amend. Restore PLAN.md and escalate.
+
+3. Record every task's status, steps_done, review state and depends_on. Commit any pending work, note the commit id, then run the kit's amend on PLAN.md.
+
+4. Post-checks:
+(a) the state has 25 tasks;
+(b) T-116 is ready, or todo, with depends_on [T-115];
+(c) every other task's status, steps_done, review state, depends_on and card hash are identical to the record from step 3;
+(d) the guard reports OK.
+If any check fails, run `git restore --source=<pre-amend commit> -- PLAN.md PROGRESS.md .workflow`, confirm the tree is clean (if anything untracked is left, list it with `git clean -n` and do not delete it), and escalate. Do not retry.
+
+5. Commit with the message "plan: v2.2 (E-035; T-116 renderer step; all 25 cards)", putting the diff stat and the check results in the progress-log entry. Then continue with T-116 as normal.
+
+6. From now on, any card that the planning chat adds through PLAN-ADDED.md must be folded into PLAN.md at the next plan re-issue in the same way, until kit follow-up E-030 rule 7(c) is built.

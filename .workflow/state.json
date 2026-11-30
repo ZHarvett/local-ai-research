@@ -1,5 +1,5 @@
 {
-  "checksum": "6bceb6c21c7edb8adffb770ffe1e46056d96952d6334294beacccb4c16b3e31a",
+  "checksum": "74882c7d228598771a61479990b0a2a75ecd056fabaa1d89c0d19472f1db7d90",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -6044,6 +6044,27 @@
       "seq": 827,
       "task": "T-116",
       "ts": "2026-11-30T18:13:46Z"
+    },
+    {
+      "detail": "card changed; re-acknowledgement required",
+      "event": "plan-changed",
+      "seq": 828,
+      "task": "T-116",
+      "ts": "2026-11-30T18:19:06Z"
+    },
+    {
+      "detail": "sha256 d9e2a5912d5d\u2026",
+      "event": "plan-amended",
+      "seq": 829,
+      "task": null,
+      "ts": "2026-11-30T18:19:06Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 830,
+      "task": "T-116",
+      "ts": "2026-11-30T18:19:06Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6055,7 +6076,7 @@
     "P4"
   ],
   "plan_file": "PLAN.md",
-  "plan_sha256": "c29fd21ad6f9a79f59221b988d8823ddf55aba54ecaf8263040adc16e20ee93a",
+  "plan_sha256": "d9e2a5912d5d5563b14ec8dc1b2a2471ff8e10004453d25a09e552174ea92e33",
   "review_cycles": {
     "T-005": 2,
     "T-007": 1,
@@ -6751,7 +6772,7 @@
       "title": "Measured nights, report and criteria"
     },
     "T-116": {
-      "card_sha256": "0ca8c8b7c2f6bd4a27f049b6d4a90b84aec76bd2b7388918221104b9b7385bbc",
+      "card_sha256": "99cab01a056a2c9e8adc7b3b4ae2b0c5d02df26dedd84c45a9ea36e1cf4cc376",
       "depends_on": [
         "T-115"
       ],
@@ -6764,10 +6785,16 @@
         "reports/bench-writeup.md",
         "docs/upstream/harbor-dsh-agent.md",
         "CHANGELOG.md",
-        "docs/progress-log.md"
+        "docs/progress-log.md",
+        "src/smallbench/report.py",
+        "tests/bench/test_report.py",
+        "reports/bench/milestone.md",
+        "data/bench/analysis/milestone.json",
+        "docs/bench/milestone-conditions.md"
       ],
       "lane": 1,
       "phase": "P4",
+      "plan_changed": true,
       "resources": "light",
       "review": "post",
       "source": "plan",

@@ -1149,3 +1149,13 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **Commands:** `bash scripts/wf-guard.sh` → `guard: OK`; `bash scripts/wf.sh review-disposition T-115 F-1 escalate --reason "E-035 option A decided ..."` → `recorded: T-115 F-1 -> escalate`; `git restore -- PLAN.md` after confirming the plan hash still matches the state.
 - **Open issue for the step lead:** run `/review` in a fresh session for cycle 2 (T-115 is changes-requested; the reviewer opens the cycle itself). Do not claim T-116 until the E-035 rule 2 plan amendment is applied.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-30 — PLAN.md v2.2 (E-035 addendum): T-116 renderer step, all 25 cards
+
+<!-- sources: docs/decisions.md, PLAN.md, PLAN-ADDED.md, .workflow/state.json -->
+
+- **Build (E-035 addendum rule 1):** PLAN.md built from v2.1 by a script (`/tmp/build-plan-v22.py`, outside the repo) that asserted each old string occurs exactly once inside T-116's card, then applied rule 1(a)–(g) and appended T-124 and T-125 byte-for-byte from PLAN-ADDED.md after T-123's card. Nothing else changed (pre-check d).
+- **Pre-checks (rule 2):** (a) every task except T-116 parses to its stored `card_sha256`, including T-124 and T-125; (b) T-116's hash differs, `steps_done` empty, status `ready` (the ruling says `todo`; it had become `ready` when T-115 was accepted, and post-check 4(b) permits either); (c) 25 cards, T-101 to T-125, no duplicates, no validation warnings; (d) only the version line, the T-116 block and the appended cards differ.
+- **Amend (rule 3):** pre-amend commit `8f828db`; `scripts/wf-plan-import.sh PLAN.md --amend` → `plan imported: 25 cards, sha256 d9e2a5912d5d…`.
+- **Post-checks (rule 4):** (a) 25 tasks; (b) T-116 `ready`, `depends_on [T-115]`; (c) no other task's status, steps_done, review state, depends_on or card hash changed; (d) guard OK. Diff stat at commit: `.workflow/state.json` +35/−3, `PLAN.md` 91 lines (83 insertions, 8 deletions), `PROGRESS.md` 8 lines.
+- executor model: deepseek-v4.1-flash-1017
