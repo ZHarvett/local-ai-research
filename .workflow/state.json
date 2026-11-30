@@ -1,5 +1,5 @@
 {
-  "checksum": "e3e5d46474bb17c151a19c22c65f4d857397fff408b29ea8bfc7b934b487b5a6",
+  "checksum": "d1051824254b144550dfe177e29a25aea5e83168b9e34054a686794272a56bf8",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -245,6 +245,12 @@
       "decided_utc": "2026-11-30T18:05:15Z",
       "status": "decided",
       "task": "T-115",
+      "type": "decision"
+    },
+    "E-036": {
+      "created_utc": "2026-11-30T18:47:34Z",
+      "status": "open",
+      "task": "T-117",
       "type": "decision"
     }
   },
@@ -6198,6 +6204,48 @@
       "seq": 849,
       "task": "T-116",
       "ts": "2026-11-30T18:39:36Z"
+    },
+    {
+      "detail": "accepted (cycle 2, 1 findings)",
+      "event": "review-verdict",
+      "seq": 850,
+      "task": "T-116",
+      "ts": "2026-11-30T18:43:40Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 851,
+      "task": "T-117",
+      "ts": "2026-11-30T18:43:40Z"
+    },
+    {
+      "detail": "lane 1, pid 246260",
+      "event": "claimed",
+      "seq": 852,
+      "task": "T-117",
+      "ts": "2026-11-30T18:43:57Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 853,
+      "task": "T-117",
+      "ts": "2026-11-30T18:43:57Z"
+    },
+    {
+      "detail": "E-036 (decision)",
+      "event": "escalated",
+      "seq": 854,
+      "task": "T-117",
+      "ts": "2026-11-30T18:47:34Z"
+    },
+    {
+      "detail": "/dev/shm/local-ai-research-machine.lock",
+      "event": "machine-lock-released",
+      "seq": 855,
+      "task": null,
+      "ts": "2026-11-30T18:48:57Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -6991,7 +7039,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-review",
+      "status": "accepted",
       "steps_done": [
         "S1",
         "S2",
@@ -7002,7 +7050,10 @@
       "title": "README, benchmark report, write-up, methodology, changelog"
     },
     "T-117": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-036",
       "card_sha256": "ae5a1b183b8448cf83222715b9abe27d9f88aaea61ef0f3e2d9931ab3f0ccf44",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-116"
       ],
@@ -7018,7 +7069,8 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "blocked-decision",
+      "steps_done": [],
       "title": "Scrub, transcript archive and release checks"
     },
     "T-118": {

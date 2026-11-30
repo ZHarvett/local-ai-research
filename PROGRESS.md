@@ -25,8 +25,8 @@ files; change them through the scripts only.
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
 | T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-116 | README, benchmark report, write-up, methodology, changelog | in-review ⚠ re-acknowledge (judgement) | 1 | post |
-| T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
+| T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
+| T-117 | Scrub, transcript archive and release checks | blocked-decision | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
@@ -42,11 +42,11 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-036** (decision, task T-117) — open
 
 ## Review queue
 
-- **T-116** README, benchmark report, write-up, methodology, changelog — in-review (cycle 2, max 2)
+_(none)_
 
 ## Lanes
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T18:38:41Z note T-116 — disposition F-5: accept
-- 2026-11-30T18:38:41Z note T-116 — disposition F-6: accept
-- 2026-11-30T18:38:41Z note T-116 — disposition F-7: accept
-- 2026-11-30T18:38:41Z note T-116 — disposition F-8: accept
-- 2026-11-30T18:39:36Z review-opened T-116 — cycle 2
+- 2026-11-30T18:43:40Z ready T-117 — dependencies satisfied
+- 2026-11-30T18:43:57Z claimed T-117 — lane 1, pid 246260
+- 2026-11-30T18:43:57Z started T-117 — lane 1
+- 2026-11-30T18:47:34Z escalated T-117 — E-036 (decision)
+- 2026-11-30T18:48:57Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
