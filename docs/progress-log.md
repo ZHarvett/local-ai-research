@@ -1221,3 +1221,21 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **S2 — checks:** `uv run ruff check` and `uv run ruff format --check` on both changed test files → clean, **2 files already formatted**, exit 0. `git diff --stat` → only `tests/test_wf_loop.py` and `tests/test_wf_step1_fixes.py` (plus this entry; the only other changes are the kit's own `.workflow/state.json` and `PROGRESS.md` bookkeeping). `bash scripts/release-check.sh` → all checks a–k PASS, exit 0.
 - **Acceptance:** all PASS (record: `.workflow/acceptance/T-126.json`).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-30 — T-119: Release v0.2.0 — Step 1 complete
+
+<!-- sources: CHANGELOG.md, reports/bench-report.md, reports/release-notes-v0.2.0.md, docs/step-1-completion-report.md, data/bench/analysis/milestone.json, data/bench/gpu-ledger.jsonl, data/bench/release/transcripts-v0.2.0.sha256, docs/recon/bench-commands.env -->
+
+- **Status:** done (lane 1, light, review: none). Step 1 is complete: v0.2.0 is tagged, released and green on CI. No GPU use, no sudo, no re-run, no re-measure.
+- **S1 (redo-safe) — release notes:** `reports/release-notes-v0.2.0.md` written from the CHANGELOG v0.2.0 entry and the report summary with a `sources:` line; `check_doc_numbers.py` → **26 numbers verified, 5 sources**, exit 0; committed as `4eb1a13`. Confirmed `gh auth status` logged in as ZHarvett (HTTPS, keyring) and `gh repo view ZHarvett/local-ai-research --json visibility` → **PUBLIC**.
+- **S2 — push main:** `git push origin main` fast-forwarded `a4723a3..20dfeb9` (plain push, no force). CI run **46515183265** on `20dfeb9` finished **success** (https://github.com/ZHarvett/local-ai-research/actions/runs/46515183265); no fixes were pushed.
+- **S3 — tag and release:** annotated tag `v0.2.0` on `20dfeb9`, pushed alone (`git push origin v0.2.0`); `gh release create v0.2.0 ... data/bench/release/transcripts-v0.2.0.tar.zst` → https://github.com/ZHarvett/local-ai-research/releases/tag/v0.2.0. Release asset `transcripts-v0.2.0.tar.zst` (40,423,564 bytes) present; its SHA-256 matches `data/bench/release/transcripts-v0.2.0.sha256`; remote `refs/tags/v0.2.0^{}` = `20dfeb9`.
+- **S4 — completion report and log:** `docs/step-1-completion-report.md` now marks B7 and the release-checklist items done with CI run 46515183265 as evidence; `check_doc_numbers.py` → **69 numbers verified, 42 sources**, exit 0. This entry appended; main pushed.
+- **B1 PASS:** 172 effective units, 0 excluded (limit 5%); 32 infrastructure-error attempts, each re-run once.
+- **B2 PASS:** all 64 admitted dev+milestone tasks have a passing R15 admission record.
+- **B3 PASS:** every effective run record shows a `/props` per-slot context of 65,536 tokens.
+- **B4 PASS:** arm T resolved rate 0.407, inside the 20–80% window.
+- **B5 PASS:** measured variance components and both achieved-design and projected complete-design SDD reported (14.14 pp; ratio 1.1716).
+- **B6 PASS:** ledger total 47.81 GPU hours, at most 60.0.
+- **B7 PASS:** v0.2.0 published with green CI on the tagged commit (run 46515183265).
+- executor model: deepseek-v4.1-flash-1017

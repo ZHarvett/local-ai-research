@@ -3,10 +3,10 @@
 <!-- sources: reports/bench-report.md, reports/bench-writeup.md, reports/bench/milestone.md, data/bench/analysis/milestone.json, data/bench/analysis/pilot.json, data/bench/runs/milestone/scope.json, data/bench/runs/milestone/status.json, data/bench/runs/milestone/plan.json, data/bench/admission/records.jsonl, data/bench/sets/dev.json, data/bench/sets/milestone.json, data/bench/sets/reserved.json, data/bench/env/baseline.json, data/bench/gpu-ledger.jsonl, docs/bench/milestone-conditions.md, docs/bench/pilot-decision.md, docs/bench/methodology.md, docs/bench/README.md, docs/bench/design.md, docs/bench/ATTRIBUTION.md, docs/decisions.md, docs/progress-log.md, reports/baseline-report.md, docs/plans/project-plan.md, PLAN.md, README.md, CHANGELOG.md, configs/bench/arms.toml, configs/bench/limits.toml, configs/bench/budget.toml, configs/bench/sources.toml, docs/bench/stock-override.md, docs/recon/runner-spike.md, docs/recon/bench-commands.env, docs/recon/executor-model.txt, data/env/build-info.json, configs/model.toml, configs/harness.toml, pyproject.toml, LICENSE, LICENSE-DATA.md, docs/upstream/harbor-dsh-agent.md -->
 
 > **For the executive (planning) chat.** Step 1 (the benchmark) is measured and complete:
-> the campaign is COMPLETE with 43 of 43 tasks, 0 excluded units and 47.81 GPU hours; B1–B6
-> pass. B7 (the release) is pending T-119. At the time of writing, this report has been reviewed
-> by the planning chat (decision E-038); T-119 (release v0.2.0) is the only todo task; every earlier Step 1 task is done
-> or accepted, except T-114, which T-123 superseded. Full tables: `reports/bench-report.md`;
+> the campaign is COMPLETE with 43 of 43 tasks, 0 excluded units and 47.81 GPU hours; B1–B7
+> pass. v0.2.0 is tagged, released and green on CI (run 46515183265); this release (T-119)
+> completes Step 1. This report has been reviewed by the planning chat (decision E-038); every
+> earlier Step 1 task is done or accepted, except T-114, which T-123 superseded. Full tables: `reports/bench-report.md`;
 > public narrative: `reports/bench-writeup.md`. Every decimal number here is copied from a
 > named repo file (the `sources:` line) or marked `derived:`; `tools/check_doc_numbers.py`
 > verifies this. Date: 2026-11-30. Executor: see `docs/recon/executor-model.txt` (D18).
@@ -68,7 +68,7 @@ agent-time ratio towards 1.0.
 | B4 window | PASS | arm T resolved rate 0.407, inside 20–80% |
 | B5 sensitivity | PASS | variance components and both SDD versions in `reports/bench-report.md` §Sensitivity |
 | B6 budget | PASS | ledger total 47.81 GPU hours, at most 60.0 |
-| B7 release | **PENDING T-119** | this checklist and `scripts/release-check.sh` pass; tag, GitHub release, archive attachment and CI on the tagged commit are T-119's work |
+| B7 release | PASS | v0.2.0 annotated tag on commit `20dfeb9`, GitHub release with `transcripts-v0.2.0.tar.zst` attached, and CI run 46515183265 green on the tagged commit |
 
 The recorded criterion lines are in `docs/decisions.md` under "2026: Step 1 criteria, milestone
 campaign".
@@ -127,9 +127,8 @@ pilot v1's 3.21 hours were already inside the 12.91-hour ledger that E-027 proje
 
 ## 6. Open issues
 
-1. **B7 is not done.** v0.2.0 is untagged: the tag, GitHub release, transcript-archive asset,
-   green CI on the tagged commit and the publish gate are T-119. Rule 5 forbids pushing before
-   T-119.
+1. **B7 is done.** v0.2.0 is tagged and released: the tag, GitHub release, transcript-archive
+   asset and green CI on the tagged commit are in place (run 46515183265).
 2. **The 16,384-token per-response limit** ended 4 of the 28 pilot runs, identically in both
    arms (E-027). It is a known limitation to carry into Step 2b; it was not investigated here.
 3. **Scope.** 43 of the 54 admitted milestone tasks were run; the other 11 and the 115 reserved
@@ -187,14 +186,14 @@ pilot v1's 3.21 hours were already inside the 12.91-hour ledger that E-027 proje
 
 | plan §2 item | status | evidence |
 |---|---|---|
-| Standalone and usable: install path, permissive licence, tagged versioned release with changelog | code/docs done; **tag/release pending T-119** | `docs/bench/README.md` install (`uv sync --frozen`); `LICENSE` (MIT) and `LICENSE-DATA.md` (CC BY 4.0); `CHANGELOG.md` v0.2.0 entry |
+| Standalone and usable: install path, permissive licence, tagged versioned release with changelog | done | v0.2.0 annotated tag and GitHub release; `docs/bench/README.md` install (`uv sync --frozen`); `LICENSE` (MIT) and `LICENSE-DATA.md` (CC BY 4.0); `CHANGELOG.md` v0.2.0 entry |
 | Well documented: problem, how it works, install, configure, use, limitations | done | `README.md` §Benchmark; `docs/bench/README.md`; `docs/bench/methodology.md`; `docs/bench/runbook.md`; limitations in `reports/bench-report.md` and `README.md` |
 | Backed by evidence: results with CIs, exact hardware, configuration, commands, raw data | done | `reports/bench-report.md`; `data/bench/env/baseline.json`; `configs/bench/`; `docs/recon/bench-commands.env`; 204 run records; `data/bench/gpu-ledger.jsonl` |
-| Tested: automated tests and CI before release | local CI green; **GitHub CI on the tag pending T-119** | `BENCH_CI_CMD` exit 0 on 2026-11-30 (1396 passed, 5 deselected); `.github/workflows/ci.yml`; Step 1 commits are not pushed (rule 5) |
+| Tested: automated tests and CI before release | done | GitHub CI run 46515183265 green on the tagged commit; `BENCH_CI_CMD` exit 0 on 2026-11-30 (1396 passed, 5 deselected); `.github/workflows/ci.yml` |
 | Written up: public write-up | done | `reports/bench-writeup.md` (1,278 words) |
 | Good upstream citizenship: follow guidelines, issue/discussion where appropriate, benchmark evidence | prepared, **nothing filed** | `docs/upstream/harbor-dsh-agent.md` gives the issue text and evidence; filing is Zack's decision |
 
-"A step isn't finished until its release is out": T-119 is the remaining work.
+"A step isn't finished until its release is out": v0.2.0 is released.
 
 ## 10. Upstream re-check (read-only, 2026-11-30)
 
