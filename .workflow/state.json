@@ -1,5 +1,5 @@
 {
-  "checksum": "39e9eafdd0ea657fa1c1202c491ec523135724efce03f5408690553d9fb4d7f5",
+  "checksum": "91b7b47a8eb9f4160bb11d041296fd613291eb5570665ced42f312375dceb935",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -6520,6 +6520,20 @@
       "seq": 891,
       "task": "T-119",
       "ts": "2026-11-30T20:41:24Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: escalation E-039 option A",
+      "event": "task-added",
+      "seq": 892,
+      "task": "T-126",
+      "ts": "2026-11-30T20:41:33Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 893,
+      "task": "T-126",
+      "ts": "2026-11-30T20:41:33Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -7582,6 +7596,25 @@
         "S4"
       ],
       "title": "Token-field derivations in the report"
+    },
+    "T-126": {
+      "added_reason": "escalation E-039 option A",
+      "card_sha256": "24962d15565951dcef7bc34aa5ee9133d79e2faea91551e2803b8849804b8d89",
+      "depends_on": [
+        "T-102"
+      ],
+      "files_write": [
+        "tests/test_wf_loop.py",
+        "tests/test_wf_step1_fixes.py",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Loop tests independent of the host git identity"
     }
   },
   "title": "Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)",

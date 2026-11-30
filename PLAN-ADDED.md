@@ -214,3 +214,37 @@ estimate: 45m
 decision_rights:
   - may: test fixture style; the exact form of a corrected formula; fixing a second wrong derived-field formula in the same task when rule 3 finds it
   - must_escalate: any change beyond a derived-field formula correction; any change to an outcome, a run record, the ledger, the scope or an R17 decision; any analysis value other than the fields fixed under rule 3 changing in the re-render
+
+### T-126 — Loop tests independent of the host git identity
+id: T-126
+title: Loop tests independent of the host git identity
+phase: P2
+depends_on: T-102
+lane: 1
+resources: light
+authority: DECISION E-039 rule 1
+files_read: tests/test_wf_loop.py, tests/test_wf_step1_fixes.py, scripts/wf-loop.sh, docs/recon/bench-commands.env, docs/decisions.md
+files_write: tests/test_wf_loop.py, tests/test_wf_step1_fixes.py, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: grep -q "DECISION E-039" docs/decisions.md
+    expect: exit_code 0
+steps:
+  - S1: Rule 2 — in the environment that make_fixture and run_loop build for the loop, set GIT_AUTHOR_NAME=wf-test, GIT_AUTHOR_EMAIL=wf-test@example.invalid, GIT_COMMITTER_NAME=wf-test and GIT_COMMITTER_EMAIL=wf-test@example.invalid. Dummy values only; never a real name or email. Nothing else changes. (redo-safe)
+  - S2: Rule 3 — reproduce the no-identity condition and prove the fix: run the no-identity pytest command from rule 3(a) (exit 0), and once show the two named tests failing under it at the pre-fix commit; run the full BENCH_CI_CMD under the same environment (exit 0), fixing any other test-only, same-cause failure in a test file and listing it; run ruff check and ruff format --check on the changed files; confirm `git diff --stat` lists only files_write paths; run scripts/release-check.sh (exit 0). Record the commands and results in the progress-log entry and commit. (redo-safe)
+acceptance:
+  - cmd: env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 uv run pytest -q tests/test_wf_step1_fixes.py tests/test_wf_loop.py
+    expect: exit_code 0
+  - cmd: env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 bash -c 'source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"'
+    expect: exit_code 0
+  - cmd: uv run ruff check tests/test_wf_loop.py tests/test_wf_step1_fixes.py && uv run ruff format --check tests/test_wf_loop.py tests/test_wf_step1_fixes.py
+    expect: exit_code 0
+  - cmd: bash scripts/release-check.sh
+    expect: exit_code 0
+  - expect: manual "The fixture environment sets the four dummy identity variables; the two named tests fail under the no-identity environment before the change and pass after; no real name or email appears; no file outside files_write changed; T-126 did not push."
+evidence: tests/test_wf_loop.py, tests/test_wf_step1_fixes.py
+estimate: 30m
+decision_rights:
+  - may: where in the fixture the environment is set; test fixture style
+  - must_escalate: any production change (scripts/, src/, .github/); any failure that is not the host-identity kind; any use of a real name or email; any push

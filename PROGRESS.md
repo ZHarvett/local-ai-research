@@ -35,10 +35,11 @@ files; change them through the scripts only.
 | T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-124 | Run loader reads the newest admission record | accepted (judgement) | 1 | post |
 | T-125 | Token-field derivations in the report | accepted (judgement) | 1 | post |
+| T-126 | Loop tests independent of the host git identity | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-126** Loop tests independent of the host git identity
 
 ## Escalation queue
 
@@ -56,8 +57,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T20:11:15Z gate-release T-119 — Zack said go
-- 2026-11-30T20:23:45Z resumed T-119 — from S2
 - 2026-11-30T20:33:54Z escalated T-119 — E-039 (problem)
 - 2026-11-30T20:41:24Z unblocked T-119 — restored to in-progress
 - 2026-11-30T20:41:24Z note T-119 — decision E-039 recorded
+- 2026-11-30T20:41:33Z task-added T-126 — from PLAN-ADDED.md: escalation E-039 option A
+- 2026-11-30T20:41:33Z ready T-126 — dependencies satisfied
