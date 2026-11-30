@@ -1786,3 +1786,30 @@ Scope: closing escalation E-029 only. No plan, state, data or code change.
 Rule:
 1. Record this decision so E-029 is closed. Change nothing else.
 2. If the kit still refuses to record it, write one line in the progress log saying E-029 is closed by E-030, and continue. Do not escalate over E-029 again.
+
+---
+
+## DECISION E-033 (2026-11-30T17:24:00Z)
+
+DECISION E-033
+
+Chosen option: A, with an audit. Fix the renderer so that new tokens per turn = input_tokens / steps, add regression tests with non-zero cache reads, audit every other derived use of the token fields, and re-render the milestone report and analysis from the unchanged run records. Options B, C and D are rejected. No run is repeated and no record changes. The corrected column replaces the current one in the public report.
+
+Reason: dsh reports input, output and cache-read tokens as disjoint counts (input + output + cache read = total), and the bridge documents the same convention, so the renderer subtracts the cache twice. The fix changes one derived, exploratory field. The campaign is COMPLETE, so changing report code cannot affect any measurement. B drops a metric R9 names for no saving. C publishes a number that is known to be wrong. A bug of this kind may not be isolated, which is why the audit is included.
+
+Scope: src/smallbench/report.py and any other derived token metric that the audit finds wrong, their tests, and the re-rendered data/bench/analysis/milestone.json and reports/bench/milestone.md. Run records, the ledger, the outcomes, the scope and the R17 decisions are unchanged.
+
+Rule:
+1. Add T-125, "Token-field derivations in the report", through PLAN-ADDED.md and `bash scripts/wf.sh add-task`, copying the card format from T-124. Its authority is this decision. It writes src/smallbench/report.py, any other src/smallbench file that rule 3 finds wrong, their tests, the re-rendered report and analysis files, and the progress log. Post-review is required. T-115 resumes S2 only after T-125 is accepted.
+2. The convention check, recorded in the progress log. Over every step-level usage entry in the 204 milestone run records, count how many satisfy input + output + cache_read = total. Expected: all of them. If any do not, list how many and an example, and escalate before changing anything.
+3. The audit. List every place in src/smallbench that derives a quantity from input_tokens, cache_read_tokens or their dsh names (report, criteria, pilot, stats and any other), with file:line and the formula. Under the disjoint convention:
+   - new prompt tokens = input;
+   - whole prompt = input + cache_read;
+   - cache reuse share = cache_read / (input + cache_read).
+   Fix any formula that is wrong in the same task, provided the fix only corrects a derived-field formula. Anything else goes to an escalation.
+4. Tests:
+   (a) A fixture with input 12, cache 40, output 3 and steps 2 gives new 6.0 and generated 1.5.
+   (b) One test per other formula fixed under rule 3.
+   (c) The existing cache-read-0 fixtures still pass.
+5. Re-render with `report render milestone`, then diff the analysis JSON against the previous version. Only the fields fixed under rule 3 may change, and Δ, the time ratio, the R9 bootstrap and every criterion value must be identical. Record the diff summary in the progress log. If anything else changed, restore the previous files and escalate.
+6. T-116's write-up and the completion report cite the corrected values. One sentence in milestone-conditions.md notes that the column was corrected under E-033 before release.
