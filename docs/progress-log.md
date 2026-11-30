@@ -1097,3 +1097,8 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **Budget (E-032 rule 6):** 32.38 GPU hours after 28 blocks ≈ 0.93 h per measured block; 15 blocks remain → about 46.3 GPU hours, below the 49.58-hour BUDGET pause and the 60-hour hard cap.
 - **Next:** the measured nights resume at block 29 (copier-org__copier-2646) with the same scope (cap 20, N 43), once Zack closes other apps — the preflight currently reports Chrome running.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-30 — Escalation E-029 closed
+
+- **E-029:** closed by DECISION E-029 (superseded by E-030 as amended by E-031; no action). The kit refused to record it because T-115 is awaiting-gate, not blocked-decision, so per the decision's rule 2 this line closes it. No plan, state, data or code change.
+- executor model: deepseek-v4.1-flash-1017
