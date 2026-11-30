@@ -1,0 +1,117 @@
+[
+  {
+    "task": "T-119",
+    "started_utc": "2026-11-30T21:26:17Z",
+    "git_commit": "5237085d91ba08583561dcab61d34643e789a9d4",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "test \"$(git rev-parse 'v0.2.0^{commit}')\" = \"$(git ls-remote origin 'refs/tags/v0.2.0^{}' | cut -f1)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "gh run list --repo ZHarvett/local-ai-research --commit \"$(git rev-parse 'v0.2.0^{commit}')\" --json conclusion -q '.[0].conclusion'",
+        "exit_code": 0,
+        "output_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "output_bytes": 1,
+        "elapsed_s": 1.0,
+        "verdict": "fail",
+        "reason": "no match for /^success$/"
+      },
+      {
+        "id": "A3",
+        "cmd": "gh release view v0.2.0 --repo ZHarvett/local-ai-research --json assets -q '.assets[].name' | grep -qx 'transcripts-v0.2.0.tar.zst'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "grep -q 'Step 1 complete' docs/progress-log.md && test -z \"$(git status --porcelain -- docs reports)\" && test \"$(git rev-parse HEAD)\" = \"$(git ls-remote origin refs/heads/main | cut -f1)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.6,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "reports/release-notes-v0.2.0.md": {
+        "exists": true,
+        "sha256": "ddcd66ef279e451c200ece4282b9104e1162964547487cc48e06abe22db2c1a6",
+        "bytes": 5552
+      },
+      "docs/step-1-completion-report.md": {
+        "exists": true,
+        "sha256": "0c9d75024e06e34f4eec8a77524f88c0654a6ec0ca2154c9d0a781948c6be1bb",
+        "bytes": 19082
+      }
+    },
+    "finished_utc": "2026-11-30T21:26:20Z",
+    "failures": 1
+  },
+  {
+    "task": "T-119",
+    "started_utc": "2026-11-30T21:32:32Z",
+    "git_commit": "5237085d91ba08583561dcab61d34643e789a9d4",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "test \"$(git rev-parse 'v0.2.0^{commit}')\" = \"$(git ls-remote origin 'refs/tags/v0.2.0^{}' | cut -f1)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "gh run list --repo ZHarvett/local-ai-research --commit \"$(git rev-parse 'v0.2.0^{commit}')\" --json conclusion -q '.[0].conclusion'",
+        "exit_code": 0,
+        "output_sha256": "81b2bd4ea98c8db66554fbc8d7637a1a69a130f331feb732b75caab4c4868fd5",
+        "output_bytes": 8,
+        "elapsed_s": 1.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "gh release view v0.2.0 --repo ZHarvett/local-ai-research --json assets -q '.assets[].name' | grep -qx 'transcripts-v0.2.0.tar.zst'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "grep -q 'Step 1 complete' docs/progress-log.md && test -z \"$(git status --porcelain -- docs reports)\" && test \"$(git rev-parse HEAD)\" = \"$(git ls-remote origin refs/heads/main | cut -f1)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.6,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "reports/release-notes-v0.2.0.md": {
+        "exists": true,
+        "sha256": "ddcd66ef279e451c200ece4282b9104e1162964547487cc48e06abe22db2c1a6",
+        "bytes": 5552
+      },
+      "docs/step-1-completion-report.md": {
+        "exists": true,
+        "sha256": "0c9d75024e06e34f4eec8a77524f88c0654a6ec0ca2154c9d0a781948c6be1bb",
+        "bytes": 19082
+      }
+    },
+    "finished_utc": "2026-11-30T21:32:34Z",
+    "failures": 0
+  }
+]

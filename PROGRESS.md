@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)  
-**Phase:** P4
+**Phase:** -
 
 ## Tasks
 
@@ -28,7 +28,7 @@ files; change them through the scripts only.
 | T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | accepted (judgement) | 1 | post |
 | T-118 | Completion report and planning-chat review | done | 1 | none |
-| T-119 | Release v0.2.0 | in-progress | 1 | none |
+| T-119 | Release v0.2.0 | done | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
@@ -53,12 +53,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 364197 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-11-30T20:45:27Z resumed T-126 — from S2
-- 2026-11-30T20:53:26Z step-done T-126 — S2
-- 2026-11-30T20:59:55Z done T-126 — accept run at 2026-11-30T20:53:26Z
-- 2026-11-30T21:15:40Z review-opened T-126 — cycle 1
-- 2026-11-30T21:15:42Z review-verdict T-126 — accepted (cycle 1, 0 findings)
+- 2026-11-30T21:16:08Z resumed T-119 — from S2
+- 2026-11-30T21:24:52Z step-done T-119 — S2
+- 2026-11-30T21:25:14Z step-done T-119 — S3
+- 2026-11-30T21:26:14Z step-done T-119 — S4
+- 2026-11-30T21:32:36Z done T-119 — accept run at 2026-11-30T21:32:32Z
