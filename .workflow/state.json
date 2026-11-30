@@ -1,5 +1,5 @@
 {
-  "checksum": "819e6a02d8f9839cab6ad605da207364246f36dfb140c1ff9bf91b49cd7e4f8a",
+  "checksum": "74632870baa006078abc60f56c58b935819b847234d99a9664ff2b26057b6c49",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -6450,6 +6450,34 @@
       "seq": 882,
       "task": "T-119",
       "ts": "2026-11-30T20:07:19Z"
+    },
+    {
+      "detail": "lane 1, pid 358749",
+      "event": "claimed",
+      "seq": 883,
+      "task": "T-119",
+      "ts": "2026-11-30T20:07:49Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 884,
+      "task": "T-119",
+      "ts": "2026-11-30T20:07:49Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 885,
+      "task": "T-119",
+      "ts": "2026-11-30T20:09:17Z"
+    },
+    {
+      "detail": "Release v0.2.0. Run `gh auth status`; if it is not logged in, run `gh auth login` (GitHub.com, HTTPS, log in with a browser). Then reply go. Your go confirms that Claude Code may push main to the PUBLIC repo ZHarvett/local-ai-research, push the tag v0.2.0, and create the GitHub release v0.2.0 from reports/release-notes-v0.2.0.md with the transcript archive attached. File docs/upstream/harbor-dsh-agent.md yourself afterwards if you want to.",
+      "event": "gate-wait",
+      "seq": 886,
+      "task": "T-119",
+      "ts": "2026-11-30T20:09:21Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -7313,6 +7341,7 @@
     },
     "T-119": {
       "card_sha256": "d10ce613dff9c308e3cc166ed3e46d26f79ce946b6860e8407bff4f864eb411f",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-118"
       ],
@@ -7321,12 +7350,16 @@
         "docs/step-1-completion-report.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Release v0.2.0. Run `gh auth status`; if it is not logged in, run `gh auth login` (GitHub.com, HTTPS, log in with a browser). Then reply go. Your go confirms that Claude Code may push main to the PUBLIC repo ZHarvett/local-ai-research, push the tag v0.2.0, and create the GitHub release v0.2.0 from reports/release-notes-v0.2.0.md with the transcript archive attached. File docs/upstream/harbor-dsh-agent.md yourself afterwards if you want to.",
       "lane": 1,
       "phase": "P4",
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Release v0.2.0"
     },
     "T-120": {
