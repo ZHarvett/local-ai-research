@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T19:00:19Z resumed T-117 — from S1
 - 2026-11-30T19:11:25Z step-done T-117 — S1
 - 2026-11-30T19:11:25Z step-done T-117 — S2
 - 2026-11-30T19:11:25Z step-done T-117 — S3
 - 2026-11-30T19:11:46Z escalated T-117 — E-037 (problem)
+- 2026-11-30T19:12:36Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
