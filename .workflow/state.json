@@ -1,5 +1,5 @@
 {
-  "checksum": "4a77e74d60d193f1fa1a3ceabe7bd5b7f5258cd99dbd5722f32a6eac0aa70084",
+  "checksum": "bb5178ddceb58c47b8ab733d16d6602dbc51013c6220e56f1a3f688694ecffe9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -239,6 +239,12 @@
       "status": "decided",
       "task": "T-125",
       "type": "problem"
+    },
+    "E-035": {
+      "created_utc": "2026-11-30T18:03:09Z",
+      "status": "open",
+      "task": "T-115",
+      "type": "decision"
     }
   },
   "events": [
@@ -5946,6 +5952,55 @@
       "seq": 814,
       "task": "T-115",
       "ts": "2026-11-30T17:50:56Z"
+    },
+    {
+      "detail": "cycle 1",
+      "event": "review-opened",
+      "seq": 815,
+      "task": "T-115",
+      "ts": "2026-11-30T17:59:47Z"
+    },
+    {
+      "detail": "changes-requested (cycle 1, 4 findings)",
+      "event": "review-verdict",
+      "seq": 816,
+      "task": "T-115",
+      "ts": "2026-11-30T18:01:05Z"
+    },
+    {
+      "detail": "disposition F-1: escalate",
+      "event": "note",
+      "seq": 817,
+      "task": "T-115",
+      "ts": "2026-11-30T18:02:16Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 818,
+      "task": "T-115",
+      "ts": "2026-11-30T18:02:19Z"
+    },
+    {
+      "detail": "disposition F-3: reject",
+      "event": "note",
+      "seq": 819,
+      "task": "T-115",
+      "ts": "2026-11-30T18:02:19Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 820,
+      "task": "T-115",
+      "ts": "2026-11-30T18:02:19Z"
+    },
+    {
+      "detail": "E-035 (decision)",
+      "event": "escalated",
+      "seq": 821,
+      "task": "T-115",
+      "ts": "2026-11-30T18:03:09Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -5974,6 +6029,7 @@
     "T-108": 1,
     "T-110": 1,
     "T-111": 1,
+    "T-115": 1,
     "T-120": 1,
     "T-121": 1,
     "T-122": 2,
@@ -6113,6 +6169,36 @@
         "cycle": 1,
         "finding": "F-5",
         "reason": "NOTE FIX-DOC: an admitted task can be recorded set=null when dev is full and the milestone repository cap blocks it (tested at test_admit.py:332-347). The reading of D12 is defensible and tested, but the case is undocumented. Fix: add a sentence to admission.md documenting the unassigned (set=null) case \u2014 such a task consumes a processed slot and an archive save while joining no set. Cheap doc fix; doing it myself.",
+        "severity": "NOTE"
+      }
+    ],
+    "T-115": [
+      {
+        "action_taken": "escalate",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "E-027 rule 4 is unimplemented on the Secondary agent-time figure: no cap label and no pooled at-cap share. The label and share live in the T-110 renderer (src/smallbench/report.py), outside T-115 files_write; hand-editing the rendered report would be overwritten and is not a durable fix. Escalating the DECIDE finding with options A (fold renderer change into T-116), B (same now under a decision) and C (conditions-doc wording only), recommendation A.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "FIX-DOC done: the Ledger bullet now gives the exact components (46.6827 + 0.5247 + 0.5994) and total 47.8068 (47.81 rounded), so the rounding gap is explicit. check_doc_numbers still passes (21 numbers, 15 sources); no measured number changed.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "reject",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "NOTE only and the review marks it optional. The missing N = 43 line is inherited from the T-110 renderer; reports/bench/milestone.md is a rendered artifact and src/smallbench/report.py is outside T-115 files_write (E-023 rule 6 still governs src/). It must ride with F-1's renderer decision (T-116) rather than be hand-edited now; no number changes.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "FIX-DOC done: the 21:07 night now reads 'stopped at position 28 (block 29, copier-org__copier-2646)', matching the later 'resumed at block 29' and E-032. check_doc_numbers passes.",
         "severity": "NOTE"
       }
     ],
@@ -6582,8 +6668,8 @@
       "title": "Pilot nights and the scope decision"
     },
     "T-115": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "changes-requested",
+      "blocked_reason": "escalation E-035",
       "card_sha256": "7c405151364dee31e77f3280b243f8c9d721c92b66bd3d8cddeee52442c46019",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -6605,7 +6691,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "done",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2",
