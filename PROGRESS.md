@@ -35,7 +35,7 @@ files; change them through the scripts only.
 | T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-124 | Run loader reads the newest admission record | accepted (judgement) | 1 | post |
 | T-125 | Token-field derivations in the report | accepted (judgement) | 1 | post |
-| T-126 | Loop tests independent of the host git identity | done (judgement) | 1 | post |
+| T-126 | Loop tests independent of the host git identity | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -57,8 +57,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T20:45:09Z unblocked T-126 — restored to in-progress
-- 2026-11-30T20:45:09Z note T-126 — decision E-040 recorded
 - 2026-11-30T20:45:27Z resumed T-126 — from S2
 - 2026-11-30T20:53:26Z step-done T-126 — S2
 - 2026-11-30T20:59:55Z done T-126 — accept run at 2026-11-30T20:53:26Z
+- 2026-11-30T21:15:40Z review-opened T-126 — cycle 1
+- 2026-11-30T21:15:42Z review-verdict T-126 — accepted (cycle 1, 0 findings)
