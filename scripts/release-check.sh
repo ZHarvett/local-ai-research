@@ -7,6 +7,13 @@
 #      reports/writeup.md
 #   d) no TODO-T010 placeholders in the publication paths
 #   e) LICENSE and LICENSE-DATA.md exist
+#   f) scrub (identity plus R19 secret patterns) over the Step 1 paths and
+#      over the contents of the transcript archive
+#   g) doc number checks on the Step 1 reports and docs
+#   h) the transcript archive's SHA-256 and its tasks' D17 conditions
+#   i) every dev and milestone task in docs/bench/ATTRIBUTION.md
+#   j) no Co-Authored-By in commits since tag v0.1.0
+#   k) no tracked file over 95,000,000 bytes and no transcript or patch tracked
 # Prints locations only, never matched values. Writes nothing.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -15,15 +22,55 @@ fails=0
 pass() { printf 'PASS: %s\n' "$*"; }
 fail() { printf 'FAIL: %s\n' "$*"; fails=$((fails + 1)); }
 
-# --- a) working-tree scrub check -------------------------------------------
-# SCRUB_CMD already carries "--check data reports docs"; the remaining
-# publication paths from card T-013 are appended.
-# shellcheck source=/dev/null
-source docs/recon/commands.env
-if eval "$SCRUB_CMD configs README.md CHANGELOG.md CLAUDE.md"; then
-    pass "a) scrub check: data reports docs configs README.md CHANGELOG.md CLAUDE.md"
+# --- a) published-set scrub check -------------------------------------------
+# E-036: check a) scans exactly what gets published — the git-tracked files under
+# data reports docs configs README.md CHANGELOG.md CLAUDE.md (including staged
+# files) plus the transcript archive's contents (or its inputs before it is
+# built). gitignored scratch such as data/logs/ is never published and is not
+# scanned. Check f) also scrubs the archive contents; it stays here so this one
+# check covers the whole published set. The account, hostname and home paths;
+# locations only.
+if scrub_out="$(uv run python - <<'PY'
+import os
+import subprocess
+import sys
+import tarfile
+
+from smallpc.scrub import Identity, check_paths, find_in_text
+
+ident = Identity.current()
+raw = subprocess.run(
+    ["git", "ls-files", "-z", "--", "data", "reports", "docs", "configs",
+     "README.md", "CHANGELOG.md", "CLAUDE.md"],
+    capture_output=True, check=True,
+).stdout
+files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\0") if p]
+findings = check_paths(files, ident)
+archive = "data/bench/release/transcripts-v0.2.0.tar.zst"
+if os.path.exists(archive):
+    with tarfile.open(archive, "r:zst") as tf:
+        for member in tf:
+            if not member.isfile():
+                continue
+            data = tf.extractfile(member).read()
+            if b"\0" in data[:4096]:
+                continue
+            for line, kind in find_in_text(data.decode("utf-8", "replace"), ident):
+                findings.append((f"archive:{member.name}", line, kind))
+else:
+    findings.extend(check_paths(["data/bench/transcripts/milestone"], ident))
+for f, line, kind in findings:
+    print(f"{f}:{line}: {kind}")
+print(f"a) published set: {len(files)} tracked file(s) plus archive; "
+      f"{len(findings)} finding(s)")
+sys.exit(1 if findings else 0)
+PY
+)"; then
+    printf '%s\n' "$scrub_out"
+    pass "a) published-set scrub: nothing found"
 else
-    fail "a) scrub check found findings (locations above)"
+    printf '%s\n' "$scrub_out"
+    fail "a) published-set scrub found findings (locations above)"
 fi
 
 # --- b) full-history scan ---------------------------------------------------
@@ -127,6 +174,259 @@ for f in LICENSE LICENSE-DATA.md; do
         fail "e) $f missing"
     fi
 done
+
+# --- f) scrub and R19 secrets ------------------------------------------------
+# The scrub module's identity patterns plus R19's secret patterns (private keys,
+# tokens, KEY=value secrets) over the Step 1 publication paths, and over every
+# text member of the transcript archive. Known fixture/placeholder values and
+# code expressions are not credentials; locations are printed, never values.
+if secrets_out="$(uv run python - <<'PY'
+import os
+import pathlib
+import re
+import sys
+import tarfile
+
+from smallpc.scrub import Identity, find_in_text
+
+PLACEHOLDER = re.compile(r"(?i)(?:dummy|example|placeholder|redacted|changeme|not-real|12345678)")
+CODEY = re.compile(r"[.{}$<>]|^[._]")
+FIXED = {
+    "private-key": re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"),
+    "github-token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})\b"),
+    "aws-access-key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "slack-token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"),
+    "hf-token": re.compile(r"\bhf_[A-Za-z0-9]{30,}\b"),
+}
+AUTH = re.compile(r"(?im)^[ \t]*authorization[ \t]*:[ \t]*(\S.*)$")
+BEARER = re.compile(r"(?i)\bbearer[ \t]+([A-Za-z0-9._~+/=-]{20,})")
+SK_TOKEN = re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")
+KEY_VALUE = re.compile(
+    r"(?i)\b(?:api[_-]?key|secret|token|passwd|password)[ \t]*=[ \t]*[\"']?([A-Za-z0-9._~+/=-]{16,})"
+)
+ROOTS = ["data/bench", "reports/bench", "docs/bench", "configs/bench", "src/smallbench"]
+ARCHIVE = "data/bench/release/transcripts-v0.2.0.tar.zst"
+SKIP = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
+ident = Identity.current()
+findings = []
+scanned = 0
+
+
+def placeholder(value: str) -> bool:
+    return bool(PLACEHOLDER.search(value) or CODEY.search(value))
+
+
+def scan(name: str, data: bytes) -> None:
+    global scanned
+    if b"\0" in data[:4096]:
+        return
+    scanned += 1
+    text = data.decode("utf-8", "replace")
+    for kind, pat in FIXED.items():
+        for m in pat.finditer(text):
+            findings.append((name, text.count("\n", 0, m.start()) + 1, kind))
+    for m in AUTH.finditer(text):
+        if not placeholder(m.group(1)):
+            findings.append((name, text.count("\n", 0, m.start()) + 1, "authorization-header"))
+    for pat in (BEARER, SK_TOKEN, KEY_VALUE):
+        for m in pat.finditer(text):
+            value = m.group(1) if m.groups() else m.group(0)
+            if not placeholder(value):
+                findings.append((name, text.count("\n", 0, m.start()) + 1, "token"))
+    for line, kind in find_in_text(text, ident):
+        findings.append((name, line, kind))
+
+
+for root in ROOTS:
+    p = pathlib.Path(root)
+    files = [p] if p.is_file() else []
+    if p.is_dir():
+        for r, dirs, names in os.walk(p):
+            dirs[:] = [d for d in dirs if d not in SKIP]
+            files.extend(pathlib.Path(r) / n for n in names)
+    for f in files:
+        try:
+            scan(str(f), f.read_bytes())
+        except OSError:
+            pass
+
+if os.path.exists(ARCHIVE):
+    with tarfile.open(ARCHIVE, "r:zst") as tf:
+        for member in tf:
+            if member.isfile():
+                scan(f"archive:{member.name}", tf.extractfile(member).read())
+else:
+    findings.append((ARCHIVE, 0, "missing"))
+
+for name, line, kind in findings:
+    print(f"{name}:{line}: {kind}")
+print(f"f) scanned {scanned} file(s); {len(findings)} finding(s)")
+sys.exit(1 if findings else 0)
+PY
+)"; then
+    printf '%s\n' "$secrets_out"
+    pass "f) scrub and R19 secrets: nothing found"
+else
+    printf '%s\n' "$secrets_out"
+    fail "f) scrub or R19 secret patterns found findings (locations above)"
+fi
+
+# --- g) Step 1 doc number checks --------------------------------------------
+for doc in reports/bench-report.md reports/bench-writeup.md docs/bench/methodology.md \
+    docs/bench/README.md README.md; do
+    if uv run python tools/check_doc_numbers.py "$doc"; then
+        pass "g) doc numbers: $doc"
+    else
+        fail "g) doc numbers: $doc"
+    fi
+done
+
+# --- h) transcript archive SHA-256 and D17 conditions -----------------------
+if archive_out="$(uv run python - <<'PY'
+import hashlib
+import json
+import re
+import sys
+import tarfile
+from pathlib import Path
+
+PERMISSIVE = {
+    "MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0",
+    "ISC", "Unlicense", "0BSD", "Zlib", "PSF-2.0",
+}
+DATASET_OK = {"cc-by-4.0", "cc-by-3.0", "cc-by-2.5", "cc0-1.0"}
+ARCHIVE = Path("data/bench/release/transcripts-v0.2.0.tar.zst")
+SHA_FILE = Path("data/bench/release/transcripts-v0.2.0.sha256")
+problems = []
+if not ARCHIVE.exists() or not SHA_FILE.exists():
+    print("h) archive or sha256 file missing")
+    sys.exit(1)
+tracked = SHA_FILE.read_text().split()[0]
+actual = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
+if tracked != actual:
+    problems.append(f"sha256 mismatch: tracked {tracked[:12]}, actual {actual[:12]}")
+milestone = {
+    t["id"]: t for t in json.loads(Path("data/bench/sets/milestone.json").read_text())["tasks"]
+}
+result = Path("configs/bench/sources.toml").read_text().split("[result]", 1)[1]
+dataset_licence = re.search(r'(?m)^licence\s*=\s*"([^"]+)"', result).group(1).lower()
+qualifying = (
+    {tid for tid, t in milestone.items() if t.get("licence") in PERMISSIVE}
+    if dataset_licence in DATASET_OK
+    else set()
+)
+task_re = re.compile(r"^transcripts-v0\.2\.0/milestone/(?P<task>.+?)__(?:S|T)__\d+__a\d+(?:\.|/)")
+files = 0
+tasks = set()
+with tarfile.open(ARCHIVE, "r:zst") as tf:
+    for member in tf:
+        if not member.isfile():
+            continue
+        files += 1
+        m = task_re.match(member.name)
+        if not m:
+            problems.append(f"unexpected member: {member.name}")
+            continue
+        tasks.add(m.group("task"))
+for tid in sorted(tasks - qualifying):
+    problems.append(f"task fails a D17 condition: {tid}")
+print(f"h) sha256 {actual[:12]} matches; {files} file(s), {len(tasks)} task(s); "
+      f"dataset licence {dataset_licence}; {len(qualifying)} qualifying task(s)")
+for p in problems:
+    print(f"h) {p}")
+sys.exit(1 if problems else 0)
+PY
+)"; then
+    printf '%s\n' "$archive_out"
+    pass "h) transcript archive: sha256 and D17 conditions"
+else
+    printf '%s\n' "$archive_out"
+    fail "h) transcript archive check failed (details above)"
+fi
+
+# --- i) attribution coverage -------------------------------------------------
+if attribution_out="$(uv run python - <<'PY'
+import json
+import sys
+from pathlib import Path
+
+text = Path("docs/bench/ATTRIBUTION.md").read_text()
+missing = []
+total = 0
+for name in ("dev", "milestone"):
+    for task in json.loads(Path(f"data/bench/sets/{name}.json").read_text())["tasks"]:
+        total += 1
+        if f"`{task['id']}`" not in text:
+            missing.append(f"{name}:{task['id']}")
+print(f"i) {total} task(s) in the sets; {len(missing)} missing from ATTRIBUTION.md")
+for m in missing:
+    print(f"i) missing {m}")
+sys.exit(1 if missing else 0)
+PY
+)"; then
+    printf '%s\n' "$attribution_out"
+    pass "i) every dev and milestone task is in ATTRIBUTION.md"
+else
+    printf '%s\n' "$attribution_out"
+    fail "i) attribution coverage failed (tasks above)"
+fi
+
+# --- j) no Co-Authored-By since v0.1.0 --------------------------------------
+if ! git rev-parse -q --verify 'v0.1.0^{commit}' >/dev/null; then
+    fail "j) tag v0.1.0 is missing"
+else
+    coauthor_out="$(git log 'v0.1.0..HEAD' -i --grep='Co-Authored-By' --format='%h %s')" || true
+    if [ -z "$coauthor_out" ]; then
+        pass "j) no Co-Authored-By in commits since v0.1.0"
+    else
+        printf '%s\n' "$coauthor_out"
+        fail "j) Co-Authored-By found since v0.1.0 (commits above)"
+    fi
+fi
+
+# --- k) file-size and tracked-artifact limits -------------------------------
+if sizes_out="$(uv run python - <<'PY'
+import os
+import re
+import subprocess
+import sys
+
+LIMIT = 95_000_000
+paths = [p for p in subprocess.run(
+    ["git", "ls-files", "-z"], capture_output=True, check=True
+).stdout.split(b"\0") if p]
+largest = ("", -1)
+problems = []
+artifacts = 0
+artifact = re.compile(
+    r"(?:^|/)data/bench/transcripts/|__(?:S|T)__\d+__a\d+\.(?:patch|events\.jsonl|debug\.log)$|/\.sessions/"
+)
+for raw in paths:
+    path = raw.decode("utf-8", "surrogateescape")
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        continue
+    if size > largest[1]:
+        largest = (path, size)
+    if size > LIMIT:
+        problems.append(f"over 95,000,000 bytes: {path} ({size})")
+    if artifact.search(path):
+        artifacts += 1
+        problems.append(f"transcript or patch tracked: {path}")
+print(f"k) largest tracked file {largest[1]} byte(s): {largest[0]}; "
+      f"{artifacts} transcript(s) or patch(es) tracked")
+for p in problems:
+    print(f"k) {p}")
+sys.exit(1 if problems else 0)
+PY
+)"; then
+    printf '%s\n' "$sizes_out"
+    pass "k) tracked file sizes and transcript/patch tracking"
+else
+    printf '%s\n' "$sizes_out"
+    fail "k) tracked file size or tracked-artifact check failed (details above)"
+fi
 
 if [ "$fails" -eq 0 ]; then
     echo "release-check: all checks PASS"
