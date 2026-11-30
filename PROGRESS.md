@@ -26,7 +26,7 @@ files; change them through the scripts only.
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
 | T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-117 | Scrub, transcript archive and release checks | blocked-decision | 1 | post |
+| T-117 | Scrub, transcript archive and release checks | in-progress | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
@@ -42,7 +42,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-037** (problem, task T-117) — open
+_(none)_
 
 ## Review queue
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T19:11:25Z step-done T-117 — S1
-- 2026-11-30T19:11:25Z step-done T-117 — S2
 - 2026-11-30T19:11:25Z step-done T-117 — S3
 - 2026-11-30T19:11:46Z escalated T-117 — E-037 (problem)
 - 2026-11-30T19:12:36Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
+- 2026-11-30T19:19:15Z unblocked T-117 — restored to in-progress
+- 2026-11-30T19:19:15Z note T-117 — decision E-037 recorded

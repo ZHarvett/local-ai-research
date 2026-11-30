@@ -1954,3 +1954,25 @@ Rule:
    (b) If the archive inputs are scanned by file list, put the same planted line in a scratch copy of one archive input (in /tmp, never the real file) and confirm the scrub flags it.
 3. Leave the two data/logs job logs as they are. Run release-check.sh again; it must exit 0, and every other check (b to k) must be unchanged.
 4. The changed check is described in one line in docs/bench/release-checks.md (or wherever T-117 documents the checks), and the change goes through T-117's normal post-review. This decision widens T-117's files_write to scripts/release-check.sh and docs/recon/commands.env for this change only.
+
+---
+
+## DECISION E-037 (2026-11-30T19:19:15Z)
+
+DECISION E-037
+
+Chosen option: A. T-117's files_write is widened to exactly src/smallbench/run/unit.py and tests/bench/test_run.py, for a formatting-only change made with the pinned ruff format. The change must be proved formatting-only before it is committed. Options B, C and D are rejected.
+
+Reason: The fix is the change CI itself requires, made by the formatter pinned in uv.lock, and it carries no meaning. A separate card (B) would spend a task and a review cycle, and leave main red, for two re-wrapped lines. C and D weaken or fail the release criterion. The risk of accepting a change under a task that did not write the code is removed by proving the change cannot alter behaviour.
+
+Scope: T-117 S4 and those two files only. The campaign is COMPLETE, so this is not a measurement change under R14 or E-023 rule 6.
+
+Rule:
+1. Run `uv run ruff format src/smallbench/run/unit.py tests/bench/test_run.py`, and nothing else.
+2. Prove it is formatting-only before committing:
+   (a) `git diff --stat` lists only those two files;
+   (b) for each file, the Python AST of the old version (`git show HEAD:<file>`) and of the new version is identical, compared with `ast.dump` with no line or column attributes. Record the comparison command and the result in the progress log;
+   (c) `uv run ruff format --check .` reports nothing else to reformat.
+   If (a), (b) or (c) fails, restore both files with `git restore` and escalate.
+3. Commit with the message "style: ruff format on T-124 files (E-037)". Then rerun BENCH_CI_CMD (it must exit 0) and finish S4 as the card says.
+4. Kit and plan follow-up for after the release: any card that writes Python includes `uv run ruff format --check` on the files it writes in its acceptance. The planning chat applies this to future plans.
