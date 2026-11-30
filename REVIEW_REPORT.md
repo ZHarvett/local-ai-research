@@ -1,75 +1,98 @@
-# Review T-125 (cycle 1)
+# Review T-115 (cycle 1)
 
 ## Model
 
 deepseek-v4.1-flash-1017 — the same model configured for executor and reviewer
-(`.workflow/config.toml: model_note`); reviewed adversarially, every claim re-derived from the
-run records and the committed tree, without the executor's reasoning.
+(`.workflow/config.toml: model_note`); reviewed adversarially, without the executor's
+reasoning: every number re-derived from the run records, the ledger, the analysis JSON and the
+committed tree.
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-125` myself (run 3, HEAD `b67cbf0`, 0 failures). The
-committed HEAD files hash exactly to the executor's run-2 evidence: report.py `3e5491ab960d`,
-test_report.py `3a747d0f1cec`, milestone.json `046238a411d4`, milestone.md `114a3f373f44`.
-(A4 re-renders the analysis, so my working-tree copy now differs from HEAD only in
-`generated_utc`; the committed values were checked separately.)
+Re-ran `bash scripts/wf.sh accept T-115` myself: run 2, start `2026-11-30T17:51:51Z` at HEAD
+`d9c25c7`, **0 failures**. The three evidence files hash exactly to the executor's run-1 record
+(`reports/bench/milestone.md` `114a3f373f44`, `docs/bench/milestone-conditions.md`
+`b0368145aba1`, `data/bench/analysis/milestone.json` `a8ce690947ed`).
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `uv run pytest tests/bench/test_report.py -m "not gpu" -q` → `25 passed in 0.19s`, exit 0. Re-ran independently; also ran `tests/bench -m "not gpu"` → `263 passed in 67.10s`. |
-| A2 | PASS | `uv run ruff check src/smallbench/report.py tests/bench/test_report.py` → `All checks passed!`, exit 0. |
-| A3 | PASS | `uv run python tools/check_doc_numbers.py reports/bench/milestone.md` → `1 numbers verified, 4 sources`, exit 0. E-034 rule 3's other file, `docs/bench/pilot-decision.md`, also exits 0 (`no decimal numbers to check`); `reports/bench/` holds only milestone.md. |
-| A4 | PASS | `uv run python -m smallbench report render milestone` → exit 0. The re-rendered analysis reproduces the committed values exactly (S `1365.300583090379`, T `1546.137164308403`) and changes only `generated_utc`. |
-| A5 | PASS | Each claim re-derived (see below): convention 13,786/13,786; audit complete; fixture 12/40/3/2 → 6.0 and 1.5; analysis diff limited to the two token fields plus the timestamp; no run record, ledger line, outcome, scope or R17 decision changed. |
+| A1 | PASS | `uv run python -m smallbench campaign verify milestone` → exit 0, `VERIFY milestone problems=0` (28 bytes). |
+| A2 | PASS | All six `B<n> PASS` lines are present. I also re-ran each criterion itself: `criteria check --campaign milestone B1..B6` → all six PASS (B1 172 units complete/0 excluded, B2 64 dev+milestone admitted, B3 204 records per-slot 65536, B4 arm T 40.7% in window, B5 both SDD versions stated, B6 47.81 ≤ 60.0). |
+| A3 | PASS | `check_doc_numbers.py` on the report → `1 numbers verified, 4 sources`, exit 0; on the conditions log → `21 numbers verified, 15 sources`, exit 0. |
+| A4 | PASS | `smallbench ledger total` → `GPU_HOURS 47.81` ≤ 60.0. |
+| A5 | PASS | Every number re-derived from `milestone.json` and the 204 records (below); two runs of the decided cap were applied to the pilot data; all six tables carry the slot/context line; no excluded units; within the 43-block campaign there are exactly the 32 R17 re-runs and no other. |
 
-A5 evidence. Over the 204 `data/bench/runs/milestone/*__*__*__a*.json` records:
-13,786 `requests[*].usage` entries, **0** where `inputTokens + outputTokens + cacheReadTokens
-(absent = 0) != totalTokens`; 172 entries omit `cacheReadTokens`. Recomputing from the raw step
-usages over the 172 effective units (the 32 records without `usage_totals` are all
-`infrastructure-error`) gives S 9,365,962/6,860 = `1365.300583090379` and T 10,708,546/6,926 =
-`1546.137164308403`, matching the rendered analysis. A recursive diff of
-`data/bench/analysis/milestone.json` against `4a08a26` (unchanged through `f5aaa84`) reports
-only `/extras/S/new_tokens_per_turn`, `/extras/T/new_tokens_per_turn` and `/generated_utc`;
-Δ, the ratio, the bootstrap and every criterion value are identical. `git diff --name-only
-f5aaa84..b67cbf0` touches no run record, ledger line, scope or R17 decision. The audit in the
-progress log is complete: a recursive grep for `input_tokens`, `cache_read_tokens`,
-`inputTokens`, `cacheReadTokens` and `cached_tokens` in `src/smallbench` finds exactly the six
-cited sites and no others.
+A5 evidence — I re-derived, independently of the `smallbench` code, from the 204 run records
+(grouping units, taking the non-infrastructure attempt, applying R9's cap replacement and R18's
+re-score at 20 min):
 
-Review side effect (disclosure): the wider non-GPU suite includes the Docker-marked end-to-end
-stub test (`tests/bench/test_endpoint.py:511`), which by design appends to the real
-`data/bench/runs/stub/` and refreshes `data/bench/images/index.json`'s `last_used`. My run left
-`data/bench/runs/stub/pandas-dev__pandas-64104__S__14__a1.json` and a refreshed index timestamp
-(the campaign already held indices 12–13 from earlier test runs). This is test residue, not
-T-125 work, and nothing was deleted.
+- Δ = **5.813953 pp**, CI **[−5.813953, 18.604651]**; ratio **1.166667**, CI **[0.851852,
+  1.684211]**; time ratio **0.9741807**, CI **[0.862949, 1.096771]** — all identical to
+  `milestone.json` and the report.
+- R9 bootstrap reproduced exactly (10,000 resamples, seed 20261116, tasks then runs within tasks,
+  independently per arm); `R_S > 0` in 100% of resamples, so the ratio is defined.
+- Variance/SDD reproduced exactly: outcome v_obs 0.109635, w_S 0.093023, w_T 0.104651, v_task
+  0.010797, SE 0.050494, SDD 14.138 pp; ln t 0.098836 / 0.136034 / 0.139118 / 0, SE 0.056564,
+  SDD ratio 1.171609.
+- Per-arm: S 86 runs, rate 0.348837, pass@2 0.441860; T 86 runs, rate 0.406977, pass@2 0.511628.
+- Extras reproduce: S 6,860 turns, 1,365.3 new and 557.2 generated tokens/turn, max context
+  54,371; T 6,926 turns, 1,546.1 / 593.2, max context 56,550 (all 204 records `escalate: false`).
+- Infra: 32 attempts = 28 `server-health` + 4 `container`; 766.0 server-seconds = 0.213 h; every
+  R17 re-run completed as attempt 2 in the same block; 0 of 172 units excluded.
+- **Cap applied to the pilot.** 32 effective runs (the 8 pilot tasks, plan positions 0–7) carry
+  `cap_minutes: 45`; all are re-scored to 20. Exactly 2 resolved pilot runs (raullenchai
+  `rapid-mlx-289` S index 0 at 32.9 min, index 1 at 28.4 min) flip to unresolved at cap 20; the
+  un-rescored Δ would have been 3.49 pp, so the report's 5.81 pp is the re-scored value. A5's
+  "cap applied to every run including the pilot's" is real, not nominal.
+- Ledger reproduced: 244 start/end pairs, no unclosed attempt; 47.8068 h total (milestone
+  46.683, smoke 0.5247, spike 0.5994). Per-night GPU and cumulative "ledger after" (3.209/8.569/
+  12.762/1.304/5.408/12.486/2.944 h; 4.20/12.90/25.66/26.97/32.38/44.86/47.81 h) match the
+  conditions table; the 43 blocks split 7+15+1+5+12+3 over nights 2–7, and the six snapshotted
+  nights plus the 21:07 night reconcile to 216 + 20 = 236 milestone starts.
+- R12: every one of the 4,768 counted link samples in the records is `gen 4, width 8`; the six
+  snapshots carry identical R13 baseline hashes captured 2026-11-24T12:39:29; night 5's 20
+  records give the stated 557 counted samples.
+- Pilot v1 (32 records, commit `5d22204`, executor Qwen4 Max Preview) is in
+  `data/bench/runs/superseded/` and does not enter any result; its max context is 64,893, its
+  ledger hours stay counted. The milestone directory holds exactly 43 tasks × 2 arms × 2 units
+  + 32 R17 a1 attempts = 204 records.
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | NOTE | FIX-DOC | docs/progress-log.md:1106 | The T-125 entry records date, status and key results but omits the `commit` field (and an explicit open-issues line) that §12.5 requires; it was committed inside `b67cbf0`, so it cannot name itself. Optional: append `commit b67cbf0` in the next bookkeeping commit. |
-| F-2 | NOTE | FIX-DOC | reports/bench/milestone.md:64-65 | The corrected `cache_reuse` formula has no visible effect in the milestone report — both arms still show `—` — because no milestone request reports `cache_n` (0 of 14,384). The formula itself is right: on the 39 stub requests that do report it, `prompt_total = prompt_n + cache_n` holds, and the new unit test covers the 70/(30+70) case. Optionally note this in the progress log so the unchanged column is not read as a failed fix. |
+| F-1 | MAJOR | DECIDE | reports/bench/milestone.md:17 and :70; docs/decisions.md:1652 (E-027 rule 4); docs/progress-log.md:1031 | E-027 rule 4 binds "T-115 and every later Step 1 analysis and report": *"Every Step 1 table and figure of agent time is labelled 'agent time, capped at 20 minutes', and the report states the pooled share of runs recorded at the cap."* The Secondary agent-time figure (report:17) carries no such label, and the report states no pooled share — only per-arm `time-cap` counts (22/22, report:70). Under R18 the honest share is **55 of 172 effective runs (32.0%)** whose recorded time equals the 20-minute cap: 44 stopped by the time cap plus 11 that ran ≥20 min without hitting the run cap (2 of the 55 were resolved before re-scoring). T-123's log (progress-log:1031) recorded this requirement "for later reports". Options: **(A, recommended)** fold a small `src/smallbench/report.py` change into T-116 — emit the label on the Secondary heading and the pooled at-cap share (derivable from `extras[*].time_cap_hits`/`n_runs` plus the re-scored count), re-render `reports/bench/milestone.md`, re-run T-115 acceptance; **(B)** do the same now under a decision, since `report.py` is outside T-115's `files_write` and R14/E-023 rule 6 still govern `src/`; **(C)** if the planning chat rules the conditions doc sufficient, add the label and share to `docs/bench/milestone-conditions.md` inline (FIX-DOC) and carry the renderer line to T-116. No data or number changes in any option. |
+| F-2 | NOTE | FIX-DOC | docs/bench/milestone-conditions.md:68 | "46.68 + 0.52 + 0.60: 47.81 GPU hours in total" — the rounded components sum to 47.80. The exact values are 46.6827 + 0.5247 + 0.5994 = 47.8068, so 47.81 is the correct total and the 0.01 gap is rounding. Optional: mark the components `≈` or state the total is unrounded. |
+| F-3 | NOTE | FIX-DOC | reports/bench/milestone.md:30-37 | R9 says "every table states the resulting N"; the Sensitivity (B5) table does not restate N=43 (N is stated in the Results and in the per-arm pass@2 column). Inherited from the T-110 renderer, so optional — fold the `N = 43` line into the same renderer change as F-1 if that path is taken. |
+| F-4 | NOTE | FIX-DOC | docs/bench/milestone-conditions.md:82 and :89 | The same task (`copier-org__copier-2646`) is called "position 28" (0-indexed) and "block 29" (1-indexed); both are correct and match E-032, but the mixed indexing reads as if block 29 skipped a block. Optional: "position 28 (block 29)". |
 
 ## Task verdict
 
-accepted
+changes-requested
+
+All four mechanical acceptance items pass and every measured number was independently
+reproduced, but F-1 is a genuine, narrow, unimplemented planning-chat requirement (E-027 rule 4)
+on T-115 — the report that rule names. Per the T-107 precedent I report it rather than wave it
+through. It is a reporting defect only: no run, outcome, timing, interval, criterion or ledger
+value is wrong, and no re-measure is needed.
 
 ## What I did not verify
 
-- I did not re-derive the correctness of Δ, the time ratio or the R9 bootstrap; I verified only
-  that they are byte-identical before and after T-125. Their correctness belongs to the
-  accepted T-115 review.
-- I did not check that the three new tests fail against the pre-fix code; that they distinguish
-  old from new is reasoned from the diff (`(inp - cache_read) / steps` → `inp / steps`;
-  `cache_n / prompt_n` → `cache_n / (prompt_n + cache_n)`).
-- I re-ran only the non-GPU bench suite; GPU-marked tests were not run (none is relevant to a
-  light report task).
-- I did not audit token derivations outside `src/smallbench` (e.g. `src/smallpc/`, which is
-  Step 0-frozen and out of this card's scope).
-- I did not verify the `cache_n` semantics on a measured llama-server run, because none of the
-  measured records reports `cache_n`; the 39-request check used the stub campaign.
-- The A4 re-render changed only `generated_utc` in the working tree's
-  `data/bench/analysis/milestone.json`; I left it in place (read-only review) rather than
-  restoring it. The committed HEAD evidence the executor recorded is unaffected.
-- I did not inspect the executor's chat reasoning, and no GPU or exclusive-machine work was
-  running, so nothing was deferred.
+- No measured run was re-executed (none can be, and none need be: the raw records, ledger and
+  snapshots were re-derived statically). No GPU or exclusive-machine task was in progress, so
+  nothing was deferred.
+- I did not read all 204 records line by line; I aggregated them programmatically and spot-checked
+  the field shapes (`props`, `link_samples`, `cap_minutes`, `infra_kind`, `attempt`,
+  `block_position`).
+- The 2026-11-28 21:07 night has no snapshot; its wall/GPU/link values were checked against its
+  20 records and E-032, not against a night snapshot. I did not re-verify E-032's preflight/status
+  reset beyond the committed `status.json` (`first_commit 2d8f637`, `COMPLETE`, no excluded units).
+- B2 was checked only through `criteria check B2` (all 64 dev+milestone tasks' latest admission
+  records carry `verdict: admitted` and all seven R15 checks); I did not re-open the admission
+  images or the upstream datasets.
+- I did not verify the transcript/patch data or the T-117 scrub; no transcript is in scope here.
+- I did not check the renderer fix path in F-1 (it is a recommendation, not a change), nor the
+  E-033/E-034 correctness question beyond confirming the final rendered values match the analysis
+  JSON (T-125's review covers those).
+- I did not re-run the full pytest/ruff suites; T-115's acceptance does not include them and T-125
+  already covered `report.py` and its tests.
