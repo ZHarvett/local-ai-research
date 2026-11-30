@@ -65,7 +65,7 @@ whole night (E-032) and no counted sample was a violation. <!-- derived: counted
 
 ## Ledger
 
-- Milestone work 46.68 GPU hours, smoke work 0.52, spike work 0.60: 47.81 GPU hours in total, <!-- derived: summed from data/bench/gpu-ledger.jsonl by campaign/what -->
+- Milestone work 46.6827 GPU hours, smoke work 0.5247, spike work 0.5994: 47.8068 GPU hours in total (47.81 rounded), <!-- derived: summed from data/bench/gpu-ledger.jsonl by campaign/what -->
   below the 60.0-hour hard cap (B6). <!-- derived: summed from data/bench/gpu-ledger.jsonl by campaign/what -->
 - The ledger holds a start and an end line for every attempt; no attempt is unclosed.
 
@@ -79,7 +79,7 @@ whole night (E-032) and no counted sample was a violation. <!-- derived: counted
   deepseek-v4.1-flash-1017, the current line in `docs/recon/executor-model.txt`. T-121 calibrated
   the reviewer after the switch. The switch does not touch either measured arm (D18).
 - **The 2026-11-28 21:07 night stopped on a stale admission row.** It completed five blocks
-  (positions 23 to 27) and stopped at position 28 (`copier-org__copier-2646`) with
+  (positions 23 to 27) and stopped at position 28 (block 29, `copier-org__copier-2646`) with
   `has no admitted record`, because the run loader read the first admission row rather than the
   newest. It wrote no final CAMPAIGN line, so it also wrote no snapshot and left `status.json` at
   RUNNING with the previous night's stop reason. E-032 handled it: T-124 changed `load_run_task`
