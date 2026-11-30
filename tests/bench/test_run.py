@@ -829,6 +829,9 @@ def test_loader_refuses_newest_rejected_record(bench_root, loader_rows):
 
 def test_loader_two_admitted_records_loads_newest(bench_root, loader_rows):
     loader_rows(
-        [_admission_rec(OTHER, "admitted", "sha256:a1"), _admission_rec(OTHER, "admitted", "sha256:a2")]
+        [
+            _admission_rec(OTHER, "admitted", "sha256:a1"),
+            _admission_rec(OTHER, "admitted", "sha256:a2"),
+        ]
     )
     assert unit.load_run_task(OTHER, "milestone", bench_root)["image_id"] == "sha256:a2"

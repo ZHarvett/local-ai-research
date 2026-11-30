@@ -166,9 +166,7 @@ def load_run_task(task_id: str, campaign: str, root: Path = REPO_ROOT) -> dict:
     if spike.get("instance_id") == task_id:
         image, image_id = spike["docker_image"], spike["image_id"]
     else:
-        rec = next(
-            (r for r in latest_records(read_records()) if r["task"] == task_id), None
-        )
+        rec = next((r for r in latest_records(read_records()) if r["task"] == task_id), None)
         if campaign != "smoke" and (rec is None or rec["verdict"] != "admitted"):
             raise ValueError(f"task {task_id} has no admitted record (R15/B2)")
         task = next(t for t in load_tasks() if t.id == task_id)
