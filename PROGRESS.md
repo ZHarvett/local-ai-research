@@ -24,7 +24,7 @@ files; change them through the scripts only.
 | T-112 | Start the admission job | done | 1 | none |
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | in-progress ⚠ re-acknowledge | 1 | post |
+| T-115 | Measured nights, report and criteria | blocked-decision ⚠ re-acknowledge | 1 | post |
 | T-116 | README, benchmark report, write-up, methodology, changelog | todo | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
@@ -41,7 +41,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-033** (problem, task T-115) — open
 
 ## Review queue
 
@@ -55,8 +55,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-29T12:14:30Z review-verdict T-124 — accepted (cycle 1, 2 findings)
-- 2026-11-30T17:15:53Z gate-release T-115 — Zack said go
-- 2026-11-30T17:16:59Z blocked T-115 — close E-029
 - 2026-11-30T17:17:01Z unblocked T-115 — restored to in-progress
 - 2026-11-30T17:17:01Z note T-115 — decision E-029 recorded
+- 2026-11-30T17:17:16Z resumed T-115 — from S1
+- 2026-11-30T17:17:26Z step-done T-115 — S1
+- 2026-11-30T17:19:26Z escalated T-115 — E-033 (problem)
