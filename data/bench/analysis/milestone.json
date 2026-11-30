@@ -1,0 +1,156 @@
+{
+ "schema": 1,
+ "campaign": "milestone",
+ "generated_utc": "2026-11-30T17:17:28+00:00",
+ "cap_minutes": 20.0,
+ "scope_n_tasks": 43,
+ "status": "COMPLETE",
+ "result_label": "Results (R10): only the primary difference and the secondary time ratio.",
+ "comparison": {
+  "n_tasks_total": 43,
+  "n_included": 43,
+  "excluded_tasks": [],
+  "arms": {
+   "S": {
+    "n_runs": 86,
+    "rate": 0.3488372093023256,
+    "pass_at_2": {
+     "value": 0.4418604651162791,
+     "n_tasks": 43
+    }
+   },
+   "T": {
+    "n_runs": 86,
+    "rate": 0.4069767441860465,
+    "pass_at_2": {
+     "value": 0.5116279069767442,
+     "n_tasks": 43
+    }
+   }
+  },
+  "delta": {
+   "pp": 5.813953488372093,
+   "ci_pp": [
+    -5.813953488372093,
+    18.6046511627907
+   ]
+  },
+  "ratio": {
+   "value": 1.1666666666666667,
+   "ci": [
+    0.8518518518518517,
+    1.6842105263157894
+   ]
+  },
+  "time_ratio": {
+   "value": 0.9741806983819971,
+   "ci": [
+    0.8629494447805484,
+    1.096771113426883
+   ]
+  },
+  "variance": {
+   "outcome": {
+    "estimable": true,
+    "reason": null,
+    "v_obs": 0.10963455149501662,
+    "w_S": 0.09302325581395349,
+    "w_T": 0.10465116279069768,
+    "v_task": 0.010797342192691045,
+    "se_ach": 0.050493967287610186,
+    "se_proj": 0.05049396728761018,
+    "sdd_ach": 14.13831084053085,
+    "sdd_proj": 14.138310840530849,
+    "sdd_units": "percentage points"
+   },
+   "ln_t": {
+    "estimable": true,
+    "reason": null,
+    "v_obs": 0.09883610609358104,
+    "w_S": 0.13603447361742835,
+    "w_T": 0.13911843957747425,
+    "v_task": 0.0,
+    "se_ach": 0.05656370284034184,
+    "se_proj": 0.05656370284034184,
+    "sdd_ach": 1.1716094103073356,
+    "sdd_proj": 1.1716094103073356,
+    "sdd_units": "ratio"
+   }
+  },
+  "bootstrap": {
+   "resamples": 10000,
+   "seed": 20261116,
+   "rs_positive_fraction": 1.0
+  }
+ },
+ "context": {
+  "S": {
+   "total_slots": [
+    4
+   ],
+   "n_ctx_slot": [
+    65536
+   ],
+   "n_props": 86
+  },
+  "T": {
+   "total_slots": [
+    1
+   ],
+   "n_ctx_slot": [
+    65536
+   ],
+   "n_props": 86
+  }
+ },
+ "extras": {
+  "S": {
+   "n_runs": 86,
+   "turns": 6860,
+   "new_tokens_per_turn": -24476.666763848396,
+   "generated_tokens_per_turn": 557.2145772594752,
+   "prompt_n": 10434190,
+   "predicted_n": 4325414,
+   "prefill_ms": 14932921.420000022,
+   "generation_ms": 56064804.329999946,
+   "cache_reuse": null,
+   "max_context_tokens": 54371,
+   "near_context_share": 0.0,
+   "peak_vram_mib": 14973.0,
+   "majflt_growth": 884655,
+   "vmswap_growth_kib": 81354020,
+   "pswpin_growth": 2232547,
+   "time_cap_hits": 22,
+   "request_cap_hits": 3
+  },
+  "T": {
+   "n_runs": 86,
+   "turns": 6926,
+   "new_tokens_per_turn": -24235.46347097892,
+   "generated_tokens_per_turn": 593.1775916835114,
+   "prompt_n": 11730684,
+   "predicted_n": 4729174,
+   "prefill_ms": 10573371.840000018,
+   "generation_ms": 60404690.24000017,
+   "cache_reuse": null,
+   "max_context_tokens": 56550,
+   "near_context_share": 0.0,
+   "peak_vram_mib": 15303.0,
+   "majflt_growth": 1067143,
+   "vmswap_growth_kib": 11285316,
+   "pswpin_growth": 1247750,
+   "time_cap_hits": 22,
+   "request_cap_hits": 3
+  }
+ },
+ "excluded_units": [],
+ "infra_attempts": {
+  "count": 32,
+  "server_seconds": 766.0,
+  "by_kind": {
+   "container": 4,
+   "server-health": 28
+  }
+ },
+ "blinding_note": "Treatment-blinded adaptive cap selection (D13): the cap was chosen from pooled data that also enter the results, so the ordinary intervals do not account for the uncertainty of choosing the cap from the same data; the results are not an independent fixed-cap validation. Results are on the milestone set, not a held-out evaluation (D12)."
+}
