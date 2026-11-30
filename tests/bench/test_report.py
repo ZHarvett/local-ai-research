@@ -153,6 +153,34 @@ def test_results_labelled_and_extras_exploratory(tmp_path):
     assert "<!-- sources:" in md
 
 
+def test_new_tokens_per_turn_is_uncached_input_over_steps():
+    # E-033 rule 4a: input 12, cache 40, output 3, steps 2 -> new 6.0, generated 1.5
+    r = rec("t0", "S", 0)
+    r["usage_totals"] = {
+        "steps": 2,
+        "input_tokens": 12,
+        "output_tokens": 3,
+        "cache_read_tokens": 40,
+    }
+    e = report.extras_by_arm([r])["S"]
+    assert e["new_tokens_per_turn"] == 6.0
+    assert e["generated_tokens_per_turn"] == 1.5
+
+
+def test_new_tokens_per_turn_with_zero_cache_reads():
+    # E-033 rule 4c: the existing cache-read-0 fixtures keep their values.
+    e = report.extras_by_arm([rec("t0", "S", 0)])["S"]
+    assert e["new_tokens_per_turn"] == 100.0
+    assert e["generated_tokens_per_turn"] == 50.0
+
+
+def test_cache_reuse_is_share_of_whole_prompt():
+    # E-033 rule 4b: prompt_n and cache_n are disjoint, so the share divides by their sum.
+    r = rec("t0", "S", 0)
+    r["requests"] = [{"prompt_n": 30, "cache_n": 70}]
+    assert report.extras_by_arm([r])["S"]["cache_reuse"] == 0.7
+
+
 def test_excluded_units_and_infra_separate(tmp_path):
     records = block("t0", [("resolved", 600.0)] * 4)
     records += [

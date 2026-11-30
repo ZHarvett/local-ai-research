@@ -1102,3 +1102,23 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 
 - **E-029:** closed by DECISION E-029 (superseded by E-030 as amended by E-031; no action). The kit refused to record it because T-115 is awaiting-gate, not blocked-decision, so per the decision's rule 2 this line closes it. No plan, state, data or code change.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-30 — T-125: token-field derivations in the report — all acceptance PASS
+
+<!-- sources: docs/decisions.md (E-033, E-034), data/bench/runs/milestone/, src/smallbench/report.py, src/smallbench/run/unit.py, src/smallbench/endpoint/bridge.py, data/bench/analysis/milestone.json, reports/bench/milestone.md, .workflow/acceptance/T-125.json -->
+
+- **Status:** done (lane 1, light, review: post), authority DECISION E-033 rule 1, widened by E-034 rule 1 for the sources line. No run record, ledger line, outcome, scope or R17 decision changed; no GPU use.
+- **S1 (E-033 rule 2) convention check:** over the 204 milestone run records (`data/bench/runs/milestone/*__*__*__a*.json`, 13,786 step-level `requests[*].usage` entries), `input + output + cache_read = total` holds in **13,786 of 13,786**; 0 exceptions, so no escalation (`cacheReadTokens` absent is counted as 0; 172 entries omit it).
+- **S2 (E-033 rule 3) audit** — every derivation from `input_tokens`, `cache_read_tokens` or the dsh names:
+  - `src/smallbench/run/unit.py:249-255 usage_totals` — raw sums of dsh `inputTokens`, `outputTokens`, `cacheReadTokens`; no derived formula (source of the convention).
+  - `src/smallbench/endpoint/bridge.py:63-65 cached_tokens` — `prompt_tokens_details.cached_tokens`; no derived formula.
+  - `src/smallbench/endpoint/bridge.py:77-79 usage_totals` — `input_tokens = prompt_tokens − cached_tokens`, `cache_read_tokens = cached_tokens`; correct under the disjoint convention.
+  - `src/smallbench/endpoint/bridge.py:88-94 request_record` — `prompt_n = prompt_tokens − cached_tokens`, `cache_n = cached_tokens`; correct.
+  - `src/smallbench/report.py:110,134 new_tokens_per_turn` — was `(input − cache_read) / steps`; **fixed** to `input / steps`.
+  - `src/smallbench/report.py:112-122,140 cache_reuse` — was `cache_n / prompt_n`; **fixed** to `cache_n / (prompt_n + cache_n)`.
+  - No other derivation in `criteria.py`, `pilot.py` or `stats.py` (grep found none; `stats.py` only defines the 2.80 constant). No second wrong formula beyond these two.
+- **S3 (E-033 rule 4) tests** in `tests/bench/test_report.py`: (a) fixture input 12, cache 40, output 3, steps 2 → `new_tokens_per_turn` 6.0 and `generated_tokens_per_turn` 1.5; (b) `test_cache_reuse_is_share_of_whole_prompt` (prompt_n 30, cache_n 70 → 0.7); (c) `test_new_tokens_per_turn_with_zero_cache_reads` keeps the existing 100.0 / 50.0 fixtures. `pytest tests/bench/test_report.py -m "not gpu" -q` → 25 passed.
+- **S4 (E-033 rule 5) re-render diff** (`report render milestone`, against HEAD): only `generated_utc` (render timestamp), the two corrected fields — S `-24476.666763848396` → `1365.300583090379`, T `-24235.46347097892` → `1546.137164308403` — plus the E-034 sources line and footnote. Δ, the time ratio, the R9 bootstrap and every criterion value are byte-identical; no run record, ledger, outcome, scope or R17 change.
+- **E-034 (rules 1-4):** sources line `data/bench/runs/milestone/, data/bench/runs/milestone/scope.json, data/bench/analysis/milestone.json, data/bench/gpu-ledger.jsonl` → `data/bench/runs/milestone/scope.json, data/bench/analysis/milestone.json, data/bench/gpu-ledger.jsonl, src/smallbench/stats.py`; footnote added under the per-turn token table: "New tokens per turn = the agent's uncached prompt tokens per step (dsh usage); auxiliary requests such as compaction summaries are counted in server totals, not here." E-034 rule 3 checks: `reports/bench/milestone.md` → 1 number verified, 4 sources, exit 0; `docs/bench/pilot-decision.md` → no decimal numbers to check, exit 0. No rendered file remains failing.
+- **Acceptance:** run 2 (`.workflow/acceptance/T-125.json`), **0 failures**: A1 pytest 25 passed, A2 ruff clean, A3 `check_doc_numbers` exit 0, A4 render exit 0, A5 judgement satisfied by this entry.
+- executor model: deepseek-v4.1-flash-1017

@@ -1,6 +1,6 @@
 # Benchmark report: milestone
 
-<!-- sources: data/bench/runs/milestone/, data/bench/runs/milestone/scope.json, data/bench/analysis/milestone.json, data/bench/gpu-ledger.jsonl -->
+<!-- sources: data/bench/runs/milestone/scope.json, data/bench/analysis/milestone.json, data/bench/gpu-ledger.jsonl, src/smallbench/stats.py -->
 
 - Campaign status: COMPLETE; decided cap: 20 min; scope N: 43; included tasks: 43. <!-- derived: data/bench/analysis/milestone.json -->
 - Results (R10): only the primary difference and the secondary time ratio. <!-- derived: data/bench/analysis/milestone.json -->
@@ -61,9 +61,10 @@ Context beside this table — S: slots=4, per-slot ctx=65536; T: slots=1, per-sl
 
 | arm | runs | turns | new tok/turn | gen tok/turn | prefill ms | gen ms | cache reuse |
 |---|---|---|---|---|---|---|---|
-| S | 86 | 6860 | -24476.7 | 557.2 | 14932921 | 56064804 | — | <!-- derived: data/bench/analysis/milestone.json -->
-| T | 86 | 6926 | -24235.5 | 593.2 | 10573372 | 60404690 | — | <!-- derived: data/bench/analysis/milestone.json -->
+| S | 86 | 6860 | 1365.3 | 557.2 | 14932921 | 56064804 | — | <!-- derived: data/bench/analysis/milestone.json -->
+| T | 86 | 6926 | 1546.1 | 593.2 | 10573372 | 60404690 | — | <!-- derived: data/bench/analysis/milestone.json -->
 
+New tokens per turn = the agent's uncached prompt tokens per step (dsh usage); auxiliary requests such as compaction summaries are counted in server totals, not here.
 Context beside this table — S: slots=4, per-slot ctx=65536; T: slots=1, per-slot ctx=65536.
 
 | arm | max context | near-65536 share | peak VRAM MiB | majflt | vmswap KiB | pswpin | time-cap | req-cap |

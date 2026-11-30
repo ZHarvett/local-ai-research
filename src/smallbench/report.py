@@ -109,7 +109,6 @@ def extras_by_arm(valid: list[dict]) -> dict:
         steps = sum(int(u.get("steps") or 0) for u in usage)
         inp = sum(int(u.get("input_tokens") or 0) for u in usage)
         outp = sum(int(u.get("output_tokens") or 0) for u in usage)
-        cache_read = sum(int(u.get("cache_read_tokens") or 0) for u in usage)
         prompt_n = predicted_n = cache_n = cache_reqs = 0
         prompt_ms = predicted_ms = 0.0
         for r in rs:
@@ -132,13 +131,15 @@ def extras_by_arm(valid: list[dict]) -> dict:
         out[arm] = {
             "n_runs": len(rs),
             "turns": steps,
-            "new_tokens_per_turn": (inp - cache_read) / steps if steps else None,
+            "new_tokens_per_turn": inp / steps if steps else None,
             "generated_tokens_per_turn": outp / steps if steps else None,
             "prompt_n": prompt_n,
             "predicted_n": predicted_n,
             "prefill_ms": prompt_ms,
             "generation_ms": predicted_ms,
-            "cache_reuse": cache_n / prompt_n if prompt_n and cache_reqs else None,
+            "cache_reuse": cache_n / (prompt_n + cache_n)
+            if prompt_n + cache_n and cache_reqs
+            else None,
             "max_context_tokens": max(ctxs) if ctxs else None,
             "near_context_share": near / len(ctxs) if ctxs else None,
             "peak_vram_mib": max(vram) if vram else None,
@@ -224,8 +225,9 @@ def render_report(a: dict) -> str:
     lines = [
         f"# Benchmark report: {campaign}",
         "",
-        f"<!-- sources: data/bench/runs/{campaign}/, data/bench/runs/{campaign}/scope.json, "
-        f"data/bench/analysis/{campaign}.json, data/bench/gpu-ledger.jsonl -->",
+        f"<!-- sources: data/bench/runs/{campaign}/scope.json, "
+        f"data/bench/analysis/{campaign}.json, data/bench/gpu-ledger.jsonl, "
+        f"src/smallbench/stats.py -->",
         "",
         f"- Campaign status: {a['status']}; decided cap: {a['cap_minutes']:.0f} min; "
         f"scope N: {a['scope_n_tasks']}; included tasks: {comp['n_included']}. {d}",
@@ -351,7 +353,13 @@ def render_report(a: dict) -> str:
             f"{_fmt(e['generated_tokens_per_turn'], 1)} | {_fmt(e['prefill_ms'], 0)} | "
             f"{_fmt(e['generation_ms'], 0)} | {_fmt(e['cache_reuse'], 3)} | {d}"
         )
-    lines += ["", _context_line(a), ""]
+    lines += [
+        "",
+        "New tokens per turn = the agent's uncached prompt tokens per step (dsh usage); "
+        "auxiliary requests such as compaction summaries are counted in server totals, not here.",
+        _context_line(a),
+        "",
+    ]
     lines += [
         "| arm | max context | near-65536 share | peak VRAM MiB | majflt | vmswap KiB | "
         "pswpin | time-cap | req-cap |",

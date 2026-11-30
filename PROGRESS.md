@@ -34,7 +34,7 @@ files; change them through the scripts only.
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
 | T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-124 | Run loader reads the newest admission record | accepted (judgement) | 1 | post |
-| T-125 | Token-field derivations in the report | in-progress (judgement) | 1 | post |
+| T-125 | Token-field derivations in the report | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T17:28:34Z step-done T-125 — S3
 - 2026-11-30T17:28:55Z step-done T-125 — S4
 - 2026-11-30T17:30:01Z escalated T-125 — E-034 (problem)
 - 2026-11-30T17:33:50Z unblocked T-125 — restored to in-progress
 - 2026-11-30T17:33:50Z note T-125 — decision E-034 recorded
+- 2026-11-30T17:36:01Z done T-125 — accept run at 2026-11-30T17:35:46Z
