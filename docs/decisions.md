@@ -2097,3 +2097,17 @@ Rule:
    (e) scripts/release-check.sh exits 0.
 4. After T-126 is accepted, run `bash scripts/wf.sh resume T-119 --confirm`. T-119 S2 then pushes main and waits for CI on the new HEAD, as its card says. This decision authorises the re-push. If the kit asks for the public-release gate again, the session asks Zack for "go" and does not treat the earlier release as void. If CI is green, T-119 continues with S3 and S4 unchanged. If CI is red for any reason, escalate. Do not push fixes.
 5. T-126 is folded into PLAN.md at the next plan re-issue (E-035 addendum rule 6). Add a kit follow-up next to the E-030 rule 7 list: the kit's own commits should not depend on the host git identity.
+
+---
+
+## DECISION E-040 (2026-11-30T20:45:09Z)
+
+DECISION E-040
+
+Chosen option: A — make tests/test_wf_step1_fixes.py self-contained with an import fallback, as T-122 did for test_harness.py.
+
+Reason: Decided by driver under rule 9. (a) the brief names option A with high confidence; (b) the change is test-only, reversible, and inside T-126's files_write, using the exact pattern T-122 already accepted; (c) it touches no measurement data, criteria, rules R8-R19, plan card, dependency or gate, no scrub/release/publish step, nothing outside the repo, no git history, secret or frozen file; (d) no option is described as irreversible or costly to undo.
+
+Scope: the sibling import in tests/test_wf_step1_fixes.py only. T-126's recorded acceptance commands stay unchanged.
+
+Rule: In tests/test_wf_step1_fixes.py change the bare sibling import to fall back — try `from test_wf_loop import ...`, except ModuleNotFoundError: `from tests.test_wf_loop import ...` — and change nothing else. Then re-run T-126 acceptance A1 and the full BENCH_CI_CMD under the no-identity environment, ruff check and ruff format --check on the changed files, and scripts/release-check.sh; record the results, commit the task work, and continue T-126 to acceptance and post-review.

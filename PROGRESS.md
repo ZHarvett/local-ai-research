@@ -35,11 +35,11 @@ files; change them through the scripts only.
 | T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-124 | Run loader reads the newest admission record | accepted (judgement) | 1 | post |
 | T-125 | Token-field derivations in the report | accepted (judgement) | 1 | post |
-| T-126 | Loop tests independent of the host git identity | ready | 1 | post |
+| T-126 | Loop tests independent of the host git identity | in-progress | 1 | post |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-126** Loop tests independent of the host git identity
+_(none)_
 
 ## Escalation queue
 
@@ -53,12 +53,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 364197 | - | - |
 
 ## Last events
 
-- 2026-11-30T20:33:54Z escalated T-119 — E-039 (problem)
-- 2026-11-30T20:41:24Z unblocked T-119 — restored to in-progress
-- 2026-11-30T20:41:24Z note T-119 — decision E-039 recorded
-- 2026-11-30T20:41:33Z task-added T-126 — from PLAN-ADDED.md: escalation E-039 option A
-- 2026-11-30T20:41:33Z ready T-126 — dependencies satisfied
+- 2026-11-30T20:41:54Z started T-126 — lane 1
+- 2026-11-30T20:44:33Z step-done T-126 — S1
+- 2026-11-30T20:44:33Z escalated T-126 — E-040 (assumption-mismatch)
+- 2026-11-30T20:45:09Z unblocked T-126 — restored to in-progress
+- 2026-11-30T20:45:09Z note T-126 — decision E-040 recorded

@@ -1,5 +1,5 @@
 {
-  "checksum": "91b7b47a8eb9f4160bb11d041296fd613291eb5570665ced42f312375dceb935",
+  "checksum": "50112fc610fcfa4031ff8a4169abf82b97c0cb082b3168e6e2e6f89c89f8b913",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -274,6 +274,13 @@
       "status": "decided",
       "task": "T-119",
       "type": "problem"
+    },
+    "E-040": {
+      "created_utc": "2026-11-30T20:44:33Z",
+      "decided_utc": "2026-11-30T20:45:09Z",
+      "status": "decided",
+      "task": "T-126",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -6534,6 +6541,48 @@
       "seq": 893,
       "task": "T-126",
       "ts": "2026-11-30T20:41:33Z"
+    },
+    {
+      "detail": "lane 1, pid 364197",
+      "event": "claimed",
+      "seq": 894,
+      "task": "T-126",
+      "ts": "2026-11-30T20:41:52Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 895,
+      "task": "T-126",
+      "ts": "2026-11-30T20:41:54Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 896,
+      "task": "T-126",
+      "ts": "2026-11-30T20:44:33Z"
+    },
+    {
+      "detail": "E-040 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 897,
+      "task": "T-126",
+      "ts": "2026-11-30T20:44:33Z"
+    },
+    {
+      "detail": "restored to in-progress",
+      "event": "unblocked",
+      "seq": 898,
+      "task": "T-126",
+      "ts": "2026-11-30T20:45:09Z"
+    },
+    {
+      "detail": "decision E-040 recorded",
+      "event": "note",
+      "seq": 899,
+      "task": "T-126",
+      "ts": "2026-11-30T20:45:09Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -7599,7 +7648,10 @@
     },
     "T-126": {
       "added_reason": "escalation E-039 option A",
+      "blocked_from": null,
+      "blocked_reason": null,
       "card_sha256": "24962d15565951dcef7bc34aa5ee9133d79e2faea91551e2803b8849804b8d89",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-102"
       ],
@@ -7613,7 +7665,10 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Loop tests independent of the host git identity"
     }
   },
