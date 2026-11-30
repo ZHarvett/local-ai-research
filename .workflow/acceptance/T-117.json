@@ -1,0 +1,69 @@
+[
+  {
+    "task": "T-117",
+    "started_utc": "2026-11-30T19:28:06Z",
+    "git_commit": "59faf4a91b69f05c677f955f00c4433ee409e30f",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "bash scripts/release-check.sh",
+        "exit_code": 0,
+        "output_sha256": "b4473c8f923efa385c8aed6f453c568f170f2d269b07ac3fe5c4c12553571e2d",
+        "output_bytes": 2238,
+        "elapsed_s": 46.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "shellcheck scripts/release-check.sh",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "source docs/recon/bench-commands.env && eval \"$BENCH_CI_CMD\"",
+        "exit_code": 0,
+        "output_sha256": "55fbd3f358013e07b9915b54cd2f057ce7d0b589e2767a1c7807d6bc7c5465e0",
+        "output_bytes": 6799,
+        "elapsed_s": 329.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -s docs/recon/scrub-report-step1.md && test \"$(cut -d' ' -f1 data/bench/release/transcripts-v0.2.0.sha256)\" = \"$(sha256sum data/bench/release/transcripts-v0.2.0.tar.zst | cut -d' ' -f1)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Every Step 0 check in release-check.sh is still there and unchanged; the new checks cover the transcript archive's contents; the archive holds only tasks that meet both D17 conditions; the report contains no matched value; the script is read-only."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/scrub-report-step1.md": {
+        "exists": true,
+        "sha256": "41e0b864d707bad99a2320ea809f01a55fce90d14bb15ca1a1212273dcc1a647",
+        "bytes": 7200
+      },
+      "scripts/release-check.sh": {
+        "exists": true,
+        "sha256": "af769df6c9254da6527e7f27177f02f5e495127d213ba45a31cb46cfd02d2643",
+        "bytes": 16510
+      },
+      "data/bench/release/transcripts-v0.2.0.sha256": {
+        "exists": true,
+        "sha256": "2bb792d93b0709bd4645e65db0879c3f505fe0ada6204d3c2cf7480a656ed072",
+        "bytes": 93
+      }
+    },
+    "finished_utc": "2026-11-30T19:34:22Z",
+    "failures": 0
+  }
+]
