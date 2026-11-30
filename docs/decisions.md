@@ -1931,3 +1931,26 @@ If any check fails, run `git restore --source=<pre-amend commit> -- PLAN.md PROG
 5. Commit with the message "plan: v2.2 (E-035; T-116 renderer step; all 25 cards)", putting the diff stat and the check results in the progress-log entry. Then continue with T-116 as normal.
 
 6. From now on, any card that the planning chat adds through PLAN-ADDED.md must be folded into PLAN.md at the next plan re-issue in the same way, until kit follow-up E-030 rule 7(c) is built.
+
+---
+
+## DECISION E-036 (2026-11-30T19:00:08Z)
+
+DECISION E-036
+
+Chosen option: B, modified so that coverage is kept. Check a) is scoped to exactly what gets published: the git-tracked files under its current paths, plus everything that goes into a release asset (the transcript archive). The two scratch logs are neither moved nor edited. Options A and C are rejected.
+
+Reason: Check a) exists to stop identity leaking into published material. data/logs/ is gitignored and never published, so scanning it gives false alarms that come back with every test run (option A would have to be repeated at T-119), and editing logs to pass a check (option C) is the wrong habit. Narrowing to tracked files alone would weaken the check, because the transcript archive is built from untracked files and is published. So the published set must include the archive's inputs. Scoped that way, check a) covers everything a reader can download and nothing else.
+
+Scope: scripts/release-check.sh check a) (and its SCRUB_CMD in docs/recon/commands.env, if that is where the paths live). The smallpc.scrub module is unchanged. This holds for this and every later release.
+
+Rule:
+1. Check a) scans:
+   (a) every file listed by `git ls-files -- data reports docs configs README.md CHANGELOG.md CLAUDE.md`, including staged files;
+   (b) every file that goes into any release asset, at minimum the transcript archive's input files, or its extracted contents if the archive has already been built.
+   If one of the new checks f to k already scrubs the archive's contents, record which check, and still include (b) in check a) so that a single check covers the whole published set.
+2. Prove the narrowed check still catches a finding, and record the proof in the progress log:
+   (a) Create a scratch file under docs/ containing the account name and stage it with git add (no commit). Check a) must FAIL and name that file. Then unstage it, delete it, and confirm the tree is clean.
+   (b) If the archive inputs are scanned by file list, put the same planted line in a scratch copy of one archive input (in /tmp, never the real file) and confirm the scrub flags it.
+3. Leave the two data/logs job logs as they are. Run release-check.sh again; it must exit 0, and every other check (b to k) must be unchanged.
+4. The changed check is described in one line in docs/bench/release-checks.md (or wherever T-117 documents the checks), and the change goes through T-117's normal post-review. This decision widens T-117's files_write to scripts/release-check.sh and docs/recon/commands.env for this change only.
