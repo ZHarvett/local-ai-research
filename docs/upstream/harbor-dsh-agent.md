@@ -1,6 +1,6 @@
 # A dsh agent for Harbor: what this project runs and what an upstream issue would say
 
-<!-- sources: pyproject.toml, configs/bench/arms.toml, docs/bench/dsh-agent.md, docs/recon/runner-spike.md, docs/recon/bench-commands.env, src/smallbench/run/harbor.py, src/smallbench/agents/dsh.py, .venv/lib/python3.14/site-packages/harbor/agents/nop.py, data/bench/runs/milestone/plan.json -->
+<!-- sources: pyproject.toml, configs/bench/arms.toml, docs/bench/dsh-agent.md, docs/recon/runner-spike.md, docs/recon/bench-commands.env, src/smallbench/run/harbor.py, src/smallbench/agents/dsh.py, data/bench/runs/milestone/plan.json -->
 
 Recorded 2026-11-30. Executor: see docs/recon/executor-model.txt (D18).
 
