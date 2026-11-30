@@ -1832,3 +1832,14 @@ Rule:
 3. Run tools/check_doc_numbers.py over every rendered file under reports/bench/ and over docs/bench/pilot-decision.md, and record the results in the progress log. Any other file that fails for the same reason is fixed by re-rendering, if it comes from this renderer. Otherwise it is listed as a follow-up for T-117's release checks.
 4. The report's per-turn token table gets one footnote: "New tokens per turn = the agent's uncached prompt tokens per step (dsh usage); auxiliary requests such as compaction summaries are counted in server totals, not here."
 5. T-116's write-up and the completion report cite S 1,365.3 and T 1,546.1. As always, the cited source is the rendered analysis JSON, never this decision.
+
+---
+
+## 2026: Step 1 criteria, milestone campaign
+
+B1 PASS
+B2 PASS
+B3 PASS
+B4 PASS
+B5 PASS
+B6 PASS
