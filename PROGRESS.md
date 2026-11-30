@@ -25,7 +25,7 @@ files; change them through the scripts only.
 | T-113 | Admission result and the campaign plan | done | 1 | none |
 | T-114 | Pilot nights and the scope decision | superseded | 1 | post |
 | T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-116 | README, benchmark report, write-up, methodology, changelog | changes-requested ⚠ re-acknowledge (judgement) | 1 | post |
+| T-116 | README, benchmark report, write-up, methodology, changelog | in-review ⚠ re-acknowledge (judgement) | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | todo | 1 | post |
 | T-118 | Completion report and planning-chat review | todo | 1 | none |
 | T-119 | Release v0.2.0 | todo | 1 | none |
@@ -46,7 +46,7 @@ _(none)_
 
 ## Review queue
 
-- **T-116** README, benchmark report, write-up, methodology, changelog — changes-requested (cycle 1, max 2)
+- **T-116** README, benchmark report, write-up, methodology, changelog — in-review (cycle 2, max 2)
 
 ## Lanes
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T18:38:41Z note T-116 — disposition F-4: accept
 - 2026-11-30T18:38:41Z note T-116 — disposition F-5: accept
 - 2026-11-30T18:38:41Z note T-116 — disposition F-6: accept
 - 2026-11-30T18:38:41Z note T-116 — disposition F-7: accept
 - 2026-11-30T18:38:41Z note T-116 — disposition F-8: accept
+- 2026-11-30T18:39:36Z review-opened T-116 — cycle 2
