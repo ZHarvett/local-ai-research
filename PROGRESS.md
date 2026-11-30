@@ -34,10 +34,11 @@ files; change them through the scripts only.
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
 | T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-124 | Run loader reads the newest admission record | accepted (judgement) | 1 | post |
+| T-125 | Token-field derivations in the report | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-125** Token-field derivations in the report
 
 ## Escalation queue
 
@@ -55,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T17:17:16Z resumed T-115 — from S1
-- 2026-11-30T17:17:26Z step-done T-115 — S1
-- 2026-11-30T17:19:26Z escalated T-115 — E-033 (problem)
 - 2026-11-30T17:24:01Z unblocked T-115 — restored to in-progress
 - 2026-11-30T17:24:01Z note T-115 — decision E-033 recorded
+- 2026-11-30T17:24:22Z resumed T-115 — from S2
+- 2026-11-30T17:26:10Z task-added T-125 — from PLAN-ADDED.md: DECISION E-033 rule 1
+- 2026-11-30T17:26:10Z ready T-125 — dependencies satisfied

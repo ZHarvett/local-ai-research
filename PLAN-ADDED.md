@@ -178,3 +178,39 @@ estimate: 30m
 decision_rights:
   - may: test fixture style and the small helper placement
   - must_escalate: any change beyond load_run_task, or a fixture case that cannot be reproduced
+
+### T-125 — Token-field derivations in the report
+id: T-125
+title: Token-field derivations in the report
+phase: P3
+depends_on: T-123
+lane: 1
+resources: light
+authority: DECISION E-033 rule 1
+files_read: docs/decisions.md, escalations/E-033.md, data/bench/runs/milestone/, src/smallbench/report.py, src/smallbench/stats.py, src/smallbench/criteria.py, src/smallbench/pilot.py, src/smallbench/endpoint/bridge.py, src/smallbench/run/unit.py, tests/bench/test_report.py, data/bench/analysis/milestone.json
+files_write: src/smallbench/report.py, tests/bench/test_report.py, data/bench/analysis/milestone.json, reports/bench/milestone.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: grep -q "DECISION E-033" docs/decisions.md
+    expect: exit_code 0
+steps:
+  - S1: Rule 2 — over every step-level usage entry in the 204 milestone run records, count how many satisfy input + output + cache_read = total. Record the counts in the progress log. If any do not, list how many and one example, and escalate before changing anything. (redo-safe)
+  - S2: Rule 3 — list every place in src/smallbench that derives a quantity from input_tokens, cache_read_tokens or their dsh names, with file:line and formula. Under the disjoint convention: new prompt tokens = input; whole prompt = input + cache_read; cache reuse share = cache_read / (input + cache_read). Fix every wrong derived-field formula in the same task; anything else escalates. (redo-safe)
+  - S3: Rule 4 — tests: (a) a fixture with input 12, cache 40, output 3 and steps 2 gives new 6.0 and generated 1.5; (b) one test per other formula fixed under rule 3; (c) the existing cache-read-0 fixtures still pass. (redo-safe)
+  - S4: Rule 5 — re-render with `report render milestone`, then diff data/bench/analysis/milestone.json against the previous version. Only the fields fixed under rule 3 may change; Δ, the time ratio, the R9 bootstrap and every criterion value must be identical. Record the diff summary in the progress log; if anything else changed, restore the previous files and escalate. (redo-safe)
+acceptance:
+  - cmd: uv run pytest tests/bench/test_report.py -m "not gpu" -q
+    expect: exit_code 0
+  - cmd: uv run ruff check src/smallbench/report.py tests/bench/test_report.py
+    expect: exit_code 0
+  - cmd: uv run python tools/check_doc_numbers.py reports/bench/milestone.md
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench report render milestone
+    expect: exit_code 0
+  - expect: manual "The convention check and the audit list are in the progress log; the fixture (12, 40, 3, 2) gives new 6.0 and generated 1.5; only the derived token fields changed in the analysis diff, and Δ, the time ratio, the R9 bootstrap and every criterion value are identical; no run record, ledger line, outcome, scope or R17 decision changed."
+evidence: src/smallbench/report.py, tests/bench/test_report.py, data/bench/analysis/milestone.json, reports/bench/milestone.md
+estimate: 45m
+decision_rights:
+  - may: test fixture style; the exact form of a corrected formula; fixing a second wrong derived-field formula in the same task when rule 3 finds it
+  - must_escalate: any change beyond a derived-field formula correction; any change to an outcome, a run record, the ledger, the scope or an R17 decision; any analysis value other than the fields fixed under rule 3 changing in the re-render
