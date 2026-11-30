@@ -1,0 +1,69 @@
+[
+  {
+    "task": "T-115",
+    "started_utc": "2026-11-30T17:50:33Z",
+    "git_commit": "1901f21e07cc7c3bb29806457664218782a1e5d5",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench campaign verify milestone",
+        "exit_code": 0,
+        "output_sha256": "874604806f0dcd32b715656c0d3ebc1ea70f7b8efacfb2b165830bb17a12c7d3",
+        "output_bytes": 28,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "for b in B1 B2 B3 B4 B5 B6; do grep -qE \"^$b (PASS|FAIL)\" docs/decisions.md || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python tools/check_doc_numbers.py reports/bench/milestone.md && uv run python tools/check_doc_numbers.py docs/bench/milestone-conditions.md",
+        "exit_code": 0,
+        "output_sha256": "af6e19d45a0dc9f1ddc02a0de298d7c862ab254cbee2c108a078b0b010b02769",
+        "output_bytes": 164,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python -m smallbench ledger total | python3 -c \"import sys; assert float(sys.stdin.read().split()[1]) <= 60.0\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Every number in reports/bench/milestone.md traces to data/bench/analysis/milestone.json; only \u0394 and the time ratio are called results; intervals are the R9 bootstrap; the decided cap is applied to every run including the pilot's; the slot count and per-slot context stand beside every table; excluded units are listed with their reason; nothing was re-run beyond R17."
+      }
+    ],
+    "evidence_files": {
+      "reports/bench/milestone.md": {
+        "exists": true,
+        "sha256": "114a3f373f4440480193fd09302d0f89be3ca7bc0673556ed20f4ac55b485790",
+        "bytes": 4240
+      },
+      "docs/bench/milestone-conditions.md": {
+        "exists": true,
+        "sha256": "b0368145aba16f6d8cf5f261eb710300cf1c2d5a1093cac1e467655b7d37ab9e",
+        "bytes": 9766
+      },
+      "data/bench/analysis/milestone.json": {
+        "exists": true,
+        "sha256": "a8ce690947ede889b8260d2c60d760b32826682b7e537a1ae6d82137428516d7",
+        "bytes": 3619
+      }
+    },
+    "finished_utc": "2026-11-30T17:50:33Z",
+    "failures": 0
+  }
+]
