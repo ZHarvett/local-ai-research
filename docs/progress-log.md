@@ -1209,3 +1209,15 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **Release check:** `bash scripts/release-check.sh` exit 0, checks a–k PASS (history scan 528 commits, 0 beyond allowlist; f scanned 7,545 files, 0 findings; h archive SHA-256 matches; i 64 set tasks, 0 missing; j no Co-Authored-By; k no transcript or patch tracked).
 - **Acceptance:** A1–A3 PASS (record: `.workflow/acceptance/T-118.json`).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-11-30 — T-126: loop tests independent of the host git identity — all acceptance PASS
+
+<!-- sources: tests/test_wf_loop.py, tests/test_wf_step1_fixes.py, docs/recon/bench-commands.env, escalations/E-039.md, escalations/E-040.md, docs/decisions.md -->
+
+- **Status:** S1–S2 (lane 1, light, review: post). No GPU use, no sudo, no push; T-119 stays blocked until this task is accepted (E-039 rule 4).
+- **S1 (E-039 rule 2):** `tests/test_wf_loop.py::make_fixture`'s loop environment now sets `GIT_AUTHOR_NAME=wf-test`, `GIT_AUTHOR_EMAIL=wf-test@example.invalid`, `GIT_COMMITTER_NAME=wf-test`, `GIT_COMMITTER_EMAIL=wf-test@example.invalid` (dummy values only; no real name or email). `run_loop` merges that environment; nothing in `scripts/` or `.github/` changed.
+- **S2 — pre-fix reproduction (E-039 rule 3(a)):** the pre-fix tree (HEAD `298dff7`, exported with `git archive` to `/tmp`) run under the no-identity environment (`env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1`) with `pytest -q tests/ -k "bookkeeping_churn or bookkeeping_commit_names"` → **2 failed, 1399 deselected**, both failing with `wf-loop: STOP — bookkeeping commit failed`, `Author identity unknown` and `fatal: unable to auto-detect email address` (host identity details omitted). The pre-fix commit's explicit-file-path command fails at collection (`ModuleNotFoundError: No module named 'test_wf_loop'`), which is E-040's separate cause.
+- **S2 — fix and acceptance:** E-040 rule applied in `tests/test_wf_step1_fixes.py`: the sibling import is now `try: from test_wf_loop import (...)` with `except ModuleNotFoundError: from tests.test_wf_loop import (...)`, nothing else changed. The card's recorded command `... uv run pytest -q tests/test_wf_step1_fixes.py tests/test_wf_loop.py` under the no-identity environment → **65 passed**, exit 0. The full `BENCH_CI_CMD` under the same environment (`source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"`) → **1396 passed, 5 deselected in 328.06s**, exit 0; no other same-cause failure occurred.
+- **S2 — checks:** `uv run ruff check` and `uv run ruff format --check` on both changed test files → clean, **2 files already formatted**, exit 0. `git diff --stat` → only `tests/test_wf_loop.py` and `tests/test_wf_step1_fixes.py` (plus this entry; the only other changes are the kit's own `.workflow/state.json` and `PROGRESS.md` bookkeeping). `bash scripts/release-check.sh` → all checks a–k PASS, exit 0.
+- **Acceptance:** all PASS (record: `.workflow/acceptance/T-126.json`).
+- executor model: deepseek-v4.1-flash-1017

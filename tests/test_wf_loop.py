@@ -133,6 +133,12 @@ def make_fixture(
         "WF_LOOP_CLAUDE_ARGS": "",
         "WF_LOOP_SESSION_TIMEOUT_MIN": "1",
         "FAKE_CLAUDE_CALLS": str(tmp_path / "calls.jsonl"),
+        # The loop's own bookkeeping commit uses the host identity; give the loop a
+        # dummy one so the tests do not depend on the host having a git identity.
+        "GIT_AUTHOR_NAME": "wf-test",
+        "GIT_AUTHOR_EMAIL": "wf-test@example.invalid",
+        "GIT_COMMITTER_NAME": "wf-test",
+        "GIT_COMMITTER_EMAIL": "wf-test@example.invalid",
     }
     env.pop("WF_CONFIG", None)
     return repo, env

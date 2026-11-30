@@ -1,0 +1,64 @@
+[
+  {
+    "task": "T-126",
+    "started_utc": "2026-11-30T20:53:26Z",
+    "git_commit": "298dff70312fe590331dcf4b7914ce5bf15fc1ad",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 uv run pytest -q tests/test_wf_step1_fixes.py tests/test_wf_loop.py",
+        "exit_code": 0,
+        "output_sha256": "7367b3ca6ab106567003c10fe2ae6e92e67f832c72c2e3605ed359523520e1cb",
+        "output_bytes": 99,
+        "elapsed_s": 8.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 bash -c 'source docs/recon/bench-commands.env && eval \"$BENCH_CI_CMD\"'",
+        "exit_code": 0,
+        "output_sha256": "d96e7cba2c778e5e869cf5338a0aee51d79b8a87d048f518cb04e4f4a3e97c22",
+        "output_bytes": 6799,
+        "elapsed_s": 329.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run ruff check tests/test_wf_loop.py tests/test_wf_step1_fixes.py && uv run ruff format --check tests/test_wf_loop.py tests/test_wf_step1_fixes.py",
+        "exit_code": 0,
+        "output_sha256": "afa20b27dacc9bf0aba3c1d265964c21e04ab42f6e39e2dd4769718ceded003a",
+        "output_bytes": 45,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "bash scripts/release-check.sh",
+        "exit_code": 0,
+        "output_sha256": "771cb5c28e0556decbd333dbf92203fd9d7870f6fbc0ebd9b37154c45403546b",
+        "output_bytes": 2238,
+        "elapsed_s": 46.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "The fixture environment sets the four dummy identity variables; the two named tests fail under the no-identity environment before the change and pass after; no real name or email appears; no file outside files_write changed; T-126 did not push."
+      }
+    ],
+    "evidence_files": {
+      "tests/test_wf_loop.py": {
+        "exists": true,
+        "sha256": "561cc1913390dfa289ff8f6bf4c127cd363a7d082e56961ba8c67eb46b2694ed",
+        "bytes": 21852
+      },
+      "tests/test_wf_step1_fixes.py": {
+        "exists": true,
+        "sha256": "d9c6d5f5fdc56d33723804b8da54d10e897ea4568f9f92eb1a00d204e20128c8",
+        "bytes": 22567
+      }
+    },
+    "finished_utc": "2026-11-30T20:59:51Z",
+    "failures": 0
+  }
+]

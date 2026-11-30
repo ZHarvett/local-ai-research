@@ -17,16 +17,29 @@ import sys
 from pathlib import Path
 
 from conftest import REPO
-from test_wf_loop import (
-    accept_review_code,
-    calls,
-    make_fixture,
-    mutation,
-    prompts,
-    run_loop,
-    set_status_code,
-    task,
-)
+
+try:
+    from test_wf_loop import (
+        accept_review_code,
+        calls,
+        make_fixture,
+        mutation,
+        prompts,
+        run_loop,
+        set_status_code,
+        task,
+    )
+except ModuleNotFoundError:  # T-122 pattern: works under `pytest tests/...` too
+    from tests.test_wf_loop import (
+        accept_review_code,
+        calls,
+        make_fixture,
+        mutation,
+        prompts,
+        run_loop,
+        set_status_code,
+        task,
+    )
 
 WF = REPO / "scripts" / "_wf.py"
 LOOP = REPO / "scripts" / "wf-loop.sh"
