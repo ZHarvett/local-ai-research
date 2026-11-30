@@ -1,5 +1,5 @@
 {
-  "checksum": "7e2ae60368afe89ca640f48d29a79054ee1962d6c3b8deee800a3822b7b5a489",
+  "checksum": "5df56eb7b1b97656d77188188a06d987c3e3466ae59e00104d212a2571d42678",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -267,6 +267,12 @@
       "status": "decided",
       "task": "T-118",
       "type": "decision"
+    },
+    "E-039": {
+      "created_utc": "2026-11-30T20:33:54Z",
+      "status": "open",
+      "task": "T-119",
+      "type": "problem"
     }
   },
   "events": [
@@ -6492,6 +6498,13 @@
       "seq": 888,
       "task": "T-119",
       "ts": "2026-11-30T20:23:45Z"
+    },
+    {
+      "detail": "E-039 (problem)",
+      "event": "escalated",
+      "seq": 889,
+      "task": "T-119",
+      "ts": "2026-11-30T20:33:54Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -7354,6 +7367,8 @@
       "title": "Completion report and planning-chat review"
     },
     "T-119": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-039",
       "card_sha256": "d10ce613dff9c308e3cc166ed3e46d26f79ce946b6860e8407bff4f864eb411f",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -7370,7 +7385,7 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1"
       ],
