@@ -153,6 +153,49 @@ def test_results_labelled_and_extras_exploratory(tmp_path):
     assert "<!-- sources:" in md
 
 
+def test_report_labels_agent_time_items(tmp_path):
+    # E-035 rule 2(a)/(d): every agent-time heading and table carries the label, and the
+    # Sensitivity table restates N (fail-closed fixture, cap 20).
+    records = block("t0", [("resolved", 600.0)] * 4)
+    make_campaign(
+        tmp_path,
+        records=records,
+        milestone=["t0"],
+        scope={"cap_minutes": 20, "n_tasks": 1},
+    )
+    report.analyze_campaign("milestone", root=tmp_path)
+    md = (tmp_path / "reports" / "bench" / "milestone.md").read_text()
+    assert (
+        "### Secondary: agent-time ratio (exp of mean ln t difference; "
+        "agent time, capped at 20 minutes)" in md
+    )
+    assert "The ln_t row is agent time, capped at 20 minutes; N = 1 included tasks." in md
+
+
+def test_report_states_pooled_cap_share(tmp_path):
+    # E-035 rule 2(b): after R18, 2 of 4 effective runs have no time left above the 20-min cap.
+    records = block(
+        "t0",
+        [
+            ("resolved", 600.0),
+            ("unresolved", 1200.0),
+            ("resolved", 1800.0),
+            ("unresolved", 600.0),
+        ],
+    )
+    make_campaign(
+        tmp_path,
+        records=records,
+        milestone=["t0"],
+        scope={"cap_minutes": 20, "n_tasks": 1},
+    )
+    a = report.analyze_campaign("milestone", root=tmp_path)
+    assert a["cap_share"] == {"at_cap": 2, "n_runs": 4, "share": 0.5}
+    md = (tmp_path / "reports" / "bench" / "milestone.md").read_text()
+    assert "2 of 4 effective runs (50.0%)" in md
+    assert "including pilot runs re-scored from the 45-minute pilot cap" in md
+
+
 def test_new_tokens_per_turn_is_uncached_input_over_steps():
     # E-033 rule 4a: input 12, cache 40, output 3, steps 2 -> new 6.0, generated 1.5
     r = rec("t0", "S", 0)

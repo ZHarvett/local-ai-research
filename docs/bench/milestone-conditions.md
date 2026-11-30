@@ -100,3 +100,12 @@ whole night (E-032) and no counted sample was a violation. <!-- derived: counted
   below the window. <!-- derived: read from the run records and the superseded records -->
 - **Report correction.** The report's per-turn token columns were corrected under E-033 before
   release, and the sources line under E-034; no measured outcome, timing or ledger value changed.
+## Runs resolved before re-scoring with agent time at or above 20 minutes (E-035 rule 3)
+
+Two effective runs were resolved before R18 re-scoring and had an agent time of at least 20
+minutes. Both are units of one milestone task, `raullenchai__rapid-mlx-289` (plan position 7),
+indexes 0 and 1, recorded under the 45-minute pilot cap; neither hit a limit.
+
+- Index 0: agent time 1974 s (32.9 min), `limit_hit` null; re-scored at the decided 20-minute cap (R18) it is unresolved, with agent time capped to 20.0 min. <!-- derived: effective milestone run record raullenchai__rapid-mlx-289 index 0, R18 re-score at 20 min -->
+- Index 1: agent time 1707 s (28.5 min), `limit_hit` null; re-scored at the decided 20-minute cap (R18) it is unresolved, with agent time capped to 20.0 min. <!-- derived: effective milestone run record raullenchai__rapid-mlx-289 index 1, R18 re-score at 20 min -->
+- Rendered primary analysis: both count as unresolved in every primary figure. The report's resolved rates (0.349 and 0.407) correspond to 65 resolved effective runs of 172 pooled; the pre-re-scoring outcomes would have given 67, so neither run enters any primary figure as resolved. <!-- derived: data/bench/analysis/milestone.json arms rates 30/86 and 35/86; pre-re-scoring outcomes 32/86 and 35/86 -->

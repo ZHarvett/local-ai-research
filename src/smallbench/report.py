@@ -30,6 +30,9 @@ BLINDING_NOTE = (
     "choosing the cap from the same data; the results are not an independent fixed-cap "
     "validation. Results are on the milestone set, not a held-out evaluation (D12)."
 )
+# E-035 rule 2: the fixed Step 1 wording for every agent-time table, figure and heading.
+CAP_LABEL = "agent time, capped at 20 minutes"
+PILOT_RESCORE_CLAUSE = "including pilot runs re-scored from the 45-minute pilot cap"
 
 
 def load_records(runs_dir: Path) -> list[dict]:
@@ -152,6 +155,21 @@ def extras_by_arm(valid: list[dict]) -> dict:
     return out
 
 
+def cap_share(valid: list[dict], cap_minutes: float) -> dict:
+    """E-035 rule 2(b): pooled share of effective runs recorded at the cap after R18.
+
+    R9's agent time t is compared with the decided cap, so a time-cap run counts as recorded at
+    the cap even when its raw agent_seconds stopped fractionally below it.
+    """
+    cap_s = float(cap_minutes) * 60.0
+    at_cap = sum(1 for r in valid if stats.agent_time(r) >= cap_s)
+    return {
+        "at_cap": at_cap,
+        "n_runs": len(valid),
+        "share": at_cap / len(valid) if valid else None,
+    }
+
+
 def analyze_campaign(campaign: str, root: Path = REPO_ROOT) -> dict:
     runs_dir = root / "data" / "bench" / "runs" / campaign
     records = load_records(runs_dir)
@@ -176,6 +194,7 @@ def analyze_campaign(campaign: str, root: Path = REPO_ROOT) -> dict:
         "comparison": comparison,
         "context": context_by_arm(valid),
         "extras": extras_by_arm(valid),
+        "cap_share": cap_share(valid, scope["cap_minutes"]),
         "excluded_units": excluded,
         "infra_attempts": {
             "count": len(infra),
@@ -257,7 +276,11 @@ def render_report(a: dict) -> str:
             lines.append(
                 f"Ratio R_T / R_S = {ratio['value']:.3f}, 95% CI {_ci(ratio['ci'], 3)}. {d}"
             )
-    lines += ["", "### Secondary: agent-time ratio (exp of mean ln t difference)", ""]
+    lines += [
+        "",
+        f"### Secondary: agent-time ratio (exp of mean ln t difference; {CAP_LABEL})",
+        "",
+    ]
     tr = comp["time_ratio"]
     if tr is None:
         lines.append(f"No included task: the time ratio is not defined. {d}")
@@ -266,7 +289,12 @@ def render_report(a: dict) -> str:
             f"**Time ratio = {tr['value']:.3f}**, 95% CI {_ci(tr['ci'], 3)} "
             f"(N = {comp['n_included']}). {d}"
         )
+    cs = a["cap_share"]
+    pct = "—" if cs["share"] is None else f"{cs['share']:.1%}"
     lines += [
+        "",
+        f"Pooled share of runs recorded at the cap ({CAP_LABEL}): {cs['at_cap']} of "
+        f"{cs['n_runs']} effective runs ({pct}), {PILOT_RESCORE_CLAUSE}. {d}",
         "",
         "## Per-arm summary (exploratory; R_a feeds the primary result)",
         "",
@@ -309,6 +337,8 @@ def render_report(a: dict) -> str:
                     f"{_fmt(c['sdd_proj'], nd)} | {d}"
                 )
         lines += [
+            "",
+            f"The ln_t row is {CAP_LABEL}; N = {comp['n_included']} included tasks. {d}",
             "",
             "SDD = 2.80 × SE (one two-sided 5% test at 80% power). Outcome SDD in percentage "
             "points; ln t SDD as a ratio. There is no detection target (B5).",

@@ -14,9 +14,11 @@ Treatment-blinded adaptive cap selection (D13): the cap was chosen from pooled d
 **Δ = 5.81 pp**, 95% CI [-5.81, 18.60] (N = 43 included tasks). <!-- derived: data/bench/analysis/milestone.json -->
 Ratio R_T / R_S = 1.167, 95% CI [0.852, 1.684]. <!-- derived: data/bench/analysis/milestone.json -->
 
-### Secondary: agent-time ratio (exp of mean ln t difference)
+### Secondary: agent-time ratio (exp of mean ln t difference; agent time, capped at 20 minutes)
 
 **Time ratio = 0.974**, 95% CI [0.863, 1.097] (N = 43). <!-- derived: data/bench/analysis/milestone.json -->
+
+Pooled share of runs recorded at the cap (agent time, capped at 20 minutes): 55 of 172 effective runs (32.0%), including pilot runs re-scored from the 45-minute pilot cap. <!-- derived: data/bench/analysis/milestone.json -->
 
 ## Per-arm summary (exploratory; R_a feeds the primary result)
 
@@ -33,6 +35,8 @@ Context beside this table — S: slots=4, per-slot ctx=65536; T: slots=1, per-sl
 |---|---|---|---|---|---|---|---|---|
 | outcome | 0.11 | 0.09 | 0.10 | 0.01 | 0.05 | 0.05 | 14.14 | 14.14 | <!-- derived: data/bench/analysis/milestone.json -->
 | ln_t | 0.0988 | 0.1360 | 0.1391 | 0.0000 | 0.0566 | 0.0566 | 1.1716 | 1.1716 | <!-- derived: data/bench/analysis/milestone.json -->
+
+The ln_t row is agent time, capped at 20 minutes; N = 43 included tasks. <!-- derived: data/bench/analysis/milestone.json -->
 
 SDD = 2.80 × SE (one two-sided 5% test at 80% power). Outcome SDD in percentage points; ln t SDD as a ratio. There is no detection target (B5).
 
