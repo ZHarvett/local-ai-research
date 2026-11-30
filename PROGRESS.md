@@ -28,7 +28,7 @@ files; change them through the scripts only.
 | T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
 | T-117 | Scrub, transcript archive and release checks | accepted (judgement) | 1 | post |
 | T-118 | Completion report and planning-chat review | done | 1 | none |
-| T-119 | Release v0.2.0 | blocked-decision | 1 | none |
+| T-119 | Release v0.2.0 | in-progress | 1 | none |
 | T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
 | T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
 | T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
@@ -42,7 +42,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-039** (problem, task T-119) — open
+_(none)_
 
 ## Review queue
 
@@ -56,8 +56,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T20:09:17Z step-done T-119 — S1
-- 2026-11-30T20:09:21Z gate-wait T-119 — Release v0.2.0. Run `gh auth status`; if it is not logged in, run `gh auth login` (GitHub.com, HTTPS, log in with a browser). Then reply go. Your go confirms that Claude Code may push main to the PUBLIC repo ZHarvett/local-ai-research, push the tag v0.2.0, and create the GitHub release v0.2.0 from reports/release-notes-v0.2.0.md with the transcript archive attached. File docs/upstream/harbor-dsh-agent.md yourself afterwards if you want to.
 - 2026-11-30T20:11:15Z gate-release T-119 — Zack said go
 - 2026-11-30T20:23:45Z resumed T-119 — from S2
 - 2026-11-30T20:33:54Z escalated T-119 — E-039 (problem)
+- 2026-11-30T20:41:24Z unblocked T-119 — restored to in-progress
+- 2026-11-30T20:41:24Z note T-119 — decision E-039 recorded

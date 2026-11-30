@@ -2067,3 +2067,33 @@ C7. §6 item 8. Replace the parenthesised list with "(recorded in `docs/decision
 C8. §6 item 5. Make it match the R5 outcome: either state the computed shares, or say "not reported in this release; computable from dsh usage in a later step".
 
 After applying these edits, S4 records this decision, re-runs the checks in rule 0, appends the progress-log entry and commits. T-119 then proceeds.
+
+---
+
+## DECISION E-039 (2026-11-30T20:41:24Z)
+
+DECISION E-039
+
+Chosen option: A, in the test fixture only, as a new card T-126. scripts/wf-loop.sh and .github/workflows/ci.yml are not changed. Once T-126 is accepted, T-119 resumes at S2 with `bash scripts/wf.sh resume T-119 --confirm`. Options B, C and D are rejected.
+
+Reason: The failure is a test that relies on the host having a git identity, not a defect in the kit or the release. Fixing the fixture makes the tests behave the same on every host and leaves production behaviour alone. B would only hide the dependence on GitHub, and contributors without a global identity would still see red. C mixes a code change into the release card after its public gate. D breaks B7. A separate small card keeps T-119 a pure release task.
+
+Scope: the loop-test fixture (tests/test_wf_loop.py, and tests/test_wf_step1_fixes.py only if it builds its own environment), plus T-119's resume. T-119's public-release gate, already released by Zack on 2026-11-30, stays released.
+
+Rule:
+1. Add T-126, "Loop tests independent of the host git identity", through PLAN-ADDED.md and `bash scripts/wf.sh add-task`, copying the card format from T-125. Its authority is this decision. Post-review is required. T-126 does not push.
+   files_write: tests/test_wf_loop.py, tests/test_wf_step1_fixes.py (only if needed), docs/progress-log.md.
+2. The change: the environment that make_fixture and run_loop build for the loop sets
+   GIT_AUTHOR_NAME=wf-test, GIT_AUTHOR_EMAIL=wf-test@example.invalid,
+   GIT_COMMITTER_NAME=wf-test and GIT_COMMITTER_EMAIL=wf-test@example.invalid.
+   These are dummy values. Never use Zack's real name or email. Nothing else changes.
+3. Acceptance, each item a recorded command:
+   (a) Reproduce the CI condition on this machine, by running in an environment with no git identity:
+   `env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 uv run pytest -q tests/test_wf_step1_fixes.py tests/test_wf_loop.py`
+   It must exit 0. Also show, once, that the two named tests fail under the same environment at the commit before T-126, so the reproduction is proved.
+   (b) The full BENCH_CI_CMD under the same no-identity environment must exit 0. If any other test fails for the same cause, fix it in the same way, provided the fix is test-only and in a test file, and list each one. Any other kind of failure goes to an escalation.
+   (c) `uv run ruff check` and `uv run ruff format --check` on the changed files.
+   (d) `git diff --stat` lists only files in T-126's files_write.
+   (e) scripts/release-check.sh exits 0.
+4. After T-126 is accepted, run `bash scripts/wf.sh resume T-119 --confirm`. T-119 S2 then pushes main and waits for CI on the new HEAD, as its card says. This decision authorises the re-push. If the kit asks for the public-release gate again, the session asks Zack for "go" and does not treat the earlier release as void. If CI is green, T-119 continues with S3 and S4 unchanged. If CI is red for any reason, escalate. Do not push fixes.
+5. T-126 is folded into PLAN.md at the next plan re-issue (E-035 addendum rule 6). Add a kit follow-up next to the E-030 rule 7 list: the kit's own commits should not depend on the host git identity.
