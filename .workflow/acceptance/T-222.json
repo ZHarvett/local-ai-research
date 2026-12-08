@@ -1,0 +1,36 @@
+[
+  {
+    "task": "T-222",
+    "started_utc": "2026-12-08T20:34:29Z",
+    "git_commit": "8513830cc84a27cc35b7a21ead2ba36d9503e450",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "shellcheck scripts/step2-archive-ornith.sh && uv run pytest -q tests/test_step2_archive_ornith.py && uv run ruff check tests/test_step2_archive_ornith.py && uv run ruff format --check tests/test_step2_archive_ornith.py",
+        "exit_code": 0,
+        "output_sha256": "153b4a38069cae4d691baa0d1c3138c874fe2b8839e5d6a906d3f35899c70a81",
+        "output_bytes": 143,
+        "elapsed_s": 0.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "bash scripts/step2-archive-ornith.sh --dry-run | grep -q 'local-ai-model-archive/ornith/'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "tests/test_step2_archive_ornith.py": {
+        "exists": true,
+        "sha256": "e9b166262cd4317cccd4919af7b0ed356ecaeadc039236a42443166481c59e2e",
+        "bytes": 7206
+      }
+    },
+    "finished_utc": "2026-12-08T20:34:29Z",
+    "failures": 0
+  }
+]
