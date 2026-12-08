@@ -1,0 +1,37 @@
+# Pass-through policy: the proxy in passthrough mode never applies this table.
+# It is still read for the compaction classifier and the error patterns, so the
+# turn class is computed identically in both arms (R22, D31).
+#
+# The level names and the switching outcome are placeholders: T-215 fills the
+# template-valid level set and the switching outcome from the pinned build.
+
+effort_field = "none"
+budget_field = "none"
+switching = "unknown"
+compaction_purpose = "compaction"
+levels = ["high", "medium", "low"]
+error_patterns = ["(?im)^error", "(?i)traceback", "(?i)command not found"]
+
+[classes.first]
+level = "high"
+budget = "none"
+
+[classes.compaction]
+level = "high"
+budget = "none"
+
+[classes.error]
+level = "high"
+budget = "none"
+
+[classes.repeat]
+level = "high"
+budget = "none"
+
+[classes.success]
+level = "high"
+budget = "none"
+
+[classes.other]
+level = "high"
+budget = "none"

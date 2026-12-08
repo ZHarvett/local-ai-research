@@ -1,0 +1,33 @@
+# Example policy, used by the tests only. Not a measurement configuration.
+# The level names are illustrative; T-215 records the template-valid set.
+
+effort_field = "reasoning_effort"
+budget_field = "reasoning_budget"
+switching = "cache-safe"
+compaction_purpose = "compaction"
+levels = ["high", "medium", "low"]
+error_patterns = ["(?im)^error", "(?i)traceback", "(?i)command not found"]
+
+[classes.first]
+level = "high"
+budget = "none"
+
+[classes.compaction]
+level = "low"
+budget = 2048
+
+[classes.error]
+level = "medium"
+budget = 4096
+
+[classes.repeat]
+level = "low"
+budget = 1024
+
+[classes.success]
+level = "medium"
+budget = "none"
+
+[classes.other]
+level = "high"
+budget = "none"
