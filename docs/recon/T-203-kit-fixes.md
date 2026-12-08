@@ -179,3 +179,7 @@ after the fix).
 
 - S1: start hash recorded (`docs/recon/T-203-start.txt`); this document and
   `tests/test_wf_step2_fixes.py` written; pre-fix run: 14 failed, 5 passed.
+- S2: fixes 1-4 in `scripts/_wf.py` (`--drop` and added-card keep, PLAN.md hash
+  and source for re-issued added cards, `unblock-to-todo`, `step-reset`).
+  7/7 problem tests pass; `tests/test_wf_step1_fixes.py` and
+  `tests/test_wf_loop.py` still pass.

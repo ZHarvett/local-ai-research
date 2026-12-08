@@ -1,0 +1,89 @@
+{
+  "checksum": "145d19db5d958f84ceb9f7451c544aaea33beacf8899c2ef3b8a55a9c1f98838",
+  "events": [
+    {
+      "detail": "lane 2, pid 16806",
+      "event": "claimed",
+      "seq": 0,
+      "task": "T-203",
+      "ts": "2026-12-08T17:34:29Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "started",
+      "seq": 1,
+      "task": "T-203",
+      "ts": "2026-12-08T17:34:29Z"
+    },
+    {
+      "detail": "lane 2; reverted: T-203",
+      "event": "lane-released",
+      "seq": 2,
+      "task": null,
+      "ts": "2026-12-08T17:35:37Z"
+    },
+    {
+      "detail": "lane 2, pid 18722",
+      "event": "claimed",
+      "seq": 3,
+      "task": "T-203",
+      "ts": "2026-12-08T17:45:29Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "started",
+      "seq": 4,
+      "task": "T-203",
+      "ts": "2026-12-08T17:45:31Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 5,
+      "task": "T-203",
+      "ts": "2026-12-08T17:54:33Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 6,
+      "task": "T-203",
+      "ts": "2026-12-08T17:55:19Z"
+    }
+  ],
+  "lane": 2,
+  "tasks": {
+    "T-203": {
+      "card_sha256": "383af6e09c6573673704b229b7fb45dca0344f2b2a1d6642ffc039524cfcd8c5",
+      "claimed_by_lane": 2,
+      "depends_on": [],
+      "files_write": [
+        "scripts/_wf.py",
+        "scripts/wf.sh",
+        "scripts/wf-loop.sh",
+        "scripts/wf-plan-import.sh",
+        "scripts/wf-decision.sh",
+        "scripts/wf-escalate.sh",
+        "scripts/wf-guard.sh",
+        "workflow-kit/",
+        "tests/test_wf_step2_fixes.py",
+        "docs/WORKFLOW.md",
+        "docs/recon/T-203-start.txt",
+        "docs/recon/T-203-kit-fixes.md",
+        ".claude/commands/"
+      ],
+      "lane": 2,
+      "phase": "P0",
+      "resources": "light",
+      "review": "post",
+      "source": "plan",
+      "status": "in-progress",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
+      "title": "Kit fixes queued after Step 1"
+    }
+  },
+  "version": 1
+}

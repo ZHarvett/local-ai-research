@@ -1191,8 +1191,11 @@ def cmd_plan_import(repo: Path, args: argparse.Namespace) -> None:
     existing = state_path(repo).is_file()
     amend = args.amend
     reset = list(getattr(args, "reset", []) or [])
+    drop = list(getattr(args, "drop", []) or [])
     if reset and not amend:
         die("--reset requires --amend")
+    if drop and not amend:
+        die("--drop requires --amend")
     if existing:
         state = load_state(repo)
         eff = effective_tasks(repo, state)
@@ -1203,7 +1206,7 @@ def cmd_plan_import(repo: Path, args: argparse.Namespace) -> None:
                 f"re-issue with --amend if this is a re-issued plan"
             )
         if amend:
-            _amend_state(repo, state, plan, path, reset)
+            _amend_state(repo, state, plan, path, reset, drop)
         else:
             die("state already exists; use --amend to re-issue a plan")
     else:
@@ -1258,7 +1261,9 @@ def _card_hash(card: dict) -> str:
     ).hexdigest()
 
 
-def _amend_state(repo: Path, state: dict, plan: dict, path: Path, reset: list) -> None:
+def _amend_state(
+    repo: Path, state: dict, plan: dict, path: Path, reset: list, drop: list
+) -> None:
     new_hash = plan_file_hash(Path(path))
     if new_hash == state.get("plan_sha256"):
         die("plan unchanged; nothing to amend")
@@ -1269,6 +1274,13 @@ def _amend_state(repo: Path, state: dict, plan: dict, path: Path, reset: list) -
         old = old_tasks.get(tid)
         if old is None or old.get("card_sha256") == _card_hash(plan["cards"][tid]):
             die("--reset " + tid + ": card unchanged, nothing to reset")
+    for tid in drop:
+        if tid in plan["cards"]:
+            die("--drop " + tid + ": card is present in the plan; remove it there instead")
+        if tid not in old_tasks:
+            die("--drop " + tid + ": not in the state")
+        if old_tasks[tid].get("source") != "added":
+            die("--drop " + tid + ": not a card added with add-task")
     for tid in plan["order"]:
         card = plan["cards"][tid]
         new_card_hash = _card_hash(card)
@@ -1277,6 +1289,12 @@ def _amend_state(repo: Path, state: dict, plan: dict, path: Path, reset: list) -
             state["tasks"][tid] = _task_from_card(card, new_card_hash)
             append_event(state, "plan-added", tid, "new card in amended plan")
         elif old.get("card_sha256") == new_card_hash:
+            # E-031: a card present in PLAN.md is governed by PLAN.md. An added
+            # card's stored hash and source came from PLAN-ADDED.md (add-task);
+            # leave them there and a PLAN-ADDED.md re-issue would shadow PLAN.md.
+            if old.get("source") == "added":
+                old["card_sha256"] = new_card_hash
+                old["source"] = "plan"
             continue  # unchanged card: keep its status
         else:
             if old["status"] in ACTIVE_STATUSES + ("in-review", "changes-requested"):
@@ -1307,6 +1325,18 @@ def _amend_state(repo: Path, state: dict, plan: dict, path: Path, reset: list) -
                     state, "plan-changed", tid, "card changed; re-acknowledgement required"
                 )
     for tid in [t for t in old_tasks if t not in plan["cards"]]:
+        if tid in drop:
+            if old_tasks[tid]["status"] not in TERMINAL_STATUSES:
+                append_event(state, "plan-removed", tid, "dropped by --drop")
+            del state["tasks"][tid]
+            continue
+        if old_tasks[tid].get("source") == "added":
+            # E-030: a card added with add-task that the new PLAN.md omits is
+            # kept unless --drop names it. The kit never deletes added work.
+            append_event(
+                state, "plan-added-kept", tid, "added card absent from PLAN.md; kept"
+            )
+            continue
         if old_tasks[tid]["status"] not in TERMINAL_STATUSES:
             append_event(state, "plan-removed", tid, "card no longer in plan")
         del state["tasks"][tid]
@@ -1666,6 +1696,31 @@ def cmd_step_done(repo: Path, args: argparse.Namespace) -> None:
         detail=step + (f": {args.note}" if args.note else ""),
     )
     print(f"{tid} {step} recorded; next: {remaining[0] if remaining else 'acceptance'}")
+
+
+def cmd_step_reset(repo: Path, args: argparse.Namespace) -> None:
+    """E-026: remove S<n> and every later step from steps_done, naming the decision."""
+    tid, step = args.task, args.step
+    if not re.fullmatch(r"S\d+", step):
+        die(f"{step} is not a step id (expected S<n>)")
+    if not re.fullmatch(r"E-\d+", args.decision):
+        die(f"--decision must look like E-NNN, got {args.decision!r}")
+    owner, owner_lane, task = find_task(repo, tid)
+    foreign_lane = owner_lane is not None and not in_main(repo)
+    if foreign_lane and lane_of_worktree(repo) != owner_lane:
+        die("this session runs in a worktree; only tasks owned by this lane may be changed here")
+    if task["status"] not in ("in-progress", "blocked-decision"):
+        die(f"task {tid} is {task['status']}; step-reset needs in-progress or blocked-decision")
+    steps = [s["id"] for s in card_steps(repo, tid)]
+    if step not in steps:
+        die(f"task {tid} has no step {step} (steps: {', '.join(steps)})")
+    earlier = set(steps[: steps.index(step)])
+    done = list(task.get("steps_done") or [])
+    task["steps_done"] = [s for s in done if s in earlier]
+    removed = [s for s in done if s not in earlier]
+    append_event(owner, "step-reset", tid, f"from {step} (decision {args.decision})")
+    save_owner(repo, owner, owner_lane)
+    print(f"{tid} steps from {step} reset (removed: {', '.join(removed) or 'none'})")
 
 
 def cmd_gate_wait(repo: Path, args: argparse.Namespace) -> None:
@@ -2117,6 +2172,30 @@ def cmd_unblock(repo: Path, args: argparse.Namespace) -> None:
         detail=detail,
     )
     print(f"{args.task} unblocked -> {restore}")
+
+
+def cmd_unblock_to_todo(repo: Path, args: argparse.Namespace) -> None:
+    """E-030: blocked-decision -> todo, naming the decision that allows it.
+
+    blocked-decision -> todo is deliberately outside TRANSITIONS, so a plain
+    unblock cannot reach it without a decision; like restore-status this
+    command writes the status directly and records the evidence event."""
+    tid = args.task
+    if not re.fullmatch(r"E-\d+", args.decision):
+        die(f"--decision must look like E-NNN, got {args.decision!r}")
+    owner, owner_lane, task = find_task(repo, tid)
+    foreign_lane = owner_lane is not None and not in_main(repo)
+    if foreign_lane and lane_of_worktree(repo) != owner_lane:
+        die("this session runs in a worktree; only tasks owned by this lane may be changed here")
+    if task["status"] != "blocked-decision":
+        die(f"task {tid} is {task['status']}, not blocked-decision")
+    task["status"] = "todo"
+    task["blocked_from"] = None
+    task["blocked_reason"] = None
+    append_event(owner, "unblocked-to-todo", tid, f"decision {args.decision}")
+    recompute_ready(owner, repo, owner_lane)
+    save_owner(repo, owner, owner_lane)
+    print(f"{tid} unblocked -> {task['status']} (decision {args.decision})")
 
 
 def cmd_restore_status(repo: Path, args: argparse.Namespace) -> None:
@@ -2675,12 +2754,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("plan")
     s.add_argument("--amend", action="store_true")
     s.add_argument("--reset", action="append", default=[], metavar="T-NNN")
+    s.add_argument("--drop", action="append", default=[], metavar="T-NNN")
     s.set_defaults(fn=cmd_plan_import)
 
     s = sp("plan-import", "import (or --amend re-issue) PLAN.md")
     s.add_argument("plan")
     s.add_argument("--amend", action="store_true")
     s.add_argument("--reset", action="append", default=[], metavar="T-NNN")
+    s.add_argument("--drop", action="append", default=[], metavar="T-NNN")
     s.set_defaults(fn=cmd_plan_import)
 
     s = sp("plan-check", "validate a plan file without touching state")
@@ -2716,6 +2797,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("step")
     s.add_argument("--note", default="")
     s.set_defaults(fn=cmd_step_done)
+
+    s = sp("step-reset", "remove S<n> and every later step from steps_done (in-progress/blocked)")
+    s.add_argument("task")
+    s.add_argument("step")
+    s.add_argument("--decision", required=True, metavar="E-NNN")
+    s.set_defaults(fn=cmd_step_reset)
 
     s = sp("precheck", "run the card's preconditions (mismatch: STOP and report)")
     s.add_argument("task")
@@ -2767,6 +2854,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("task")
     s.add_argument("--to", metavar="STATUS", default=None)
     s.set_defaults(fn=cmd_unblock)
+
+    s = sp("unblock-to-todo", "blocked-decision -> todo, naming the decision that allows it")
+    s.add_argument("task")
+    s.add_argument("--decision", required=True, metavar="E-NNN")
+    s.set_defaults(fn=cmd_unblock_to_todo)
 
     s = sp(
         "restore-status",
