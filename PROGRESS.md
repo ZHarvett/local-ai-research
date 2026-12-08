@@ -17,7 +17,7 @@ files; change them through the scripts only.
 | T-205 | Pinned llama.cpp builds beside b12208 | accepted (judgement) | 1 | post |
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | done | 3 | none |
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | accepted (judgement) | 1 | post |
-| T-208 | Tier B: the generation job | done (judgement) | 3 | post |
+| T-208 | Tier B: the generation job | accepted (judgement) | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | todo | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | todo | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | todo | 3 | post |
@@ -59,8 +59,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-08T22:02:18Z step-done T-208 — S4
-- 2026-12-08T22:23:33Z step-done T-208 — S5
 - 2026-12-08T22:24:00Z done T-208 — accept run at 2026-12-08T22:23:33Z
 - 2026-12-08T22:35:53Z lane-merged — lane 3
 - 2026-12-08T22:35:53Z ready T-228 — dependencies satisfied
+- 2026-12-08T22:44:25Z review-opened T-208 — cycle 1
+- 2026-12-08T22:44:28Z review-verdict T-208 — accepted (cycle 1, 7 findings)
