@@ -37,11 +37,11 @@ files; change them through the scripts only.
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
-| T-228 | First light: Qwen4 on the newest build (not evidence) | todo | 1 | none |
+| T-228 | First light: Qwen4 on the newest build (not evidence) | ready | 1 | none |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-228** First light: Qwen4 on the newest build (not evidence)
 
 ## Escalation queue
 
@@ -56,12 +56,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
-| 3 | - | yes | T-206, T-208 |
 
 ## Last events
 
-- 2026-12-08T22:02:18Z step-done T-208 — S2
-- 2026-12-08T22:02:18Z step-done T-208 — S3
 - 2026-12-08T22:02:18Z step-done T-208 — S4
 - 2026-12-08T22:23:33Z step-done T-208 — S5
 - 2026-12-08T22:24:00Z done T-208 — accept run at 2026-12-08T22:23:33Z
+- 2026-12-08T22:35:53Z lane-merged — lane 3
+- 2026-12-08T22:35:53Z ready T-228 — dependencies satisfied
