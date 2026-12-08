@@ -14,9 +14,9 @@ files; change them through the scripts only.
 | T-202 | Recon (read-only, plus the fallback canary) | done | 1 | none |
 | T-203 | Kit fixes queued after Step 1 | accepted (judgement) | 2 | post |
 | T-204 | Step 1 re-derivations: per-request usage and the creation-month table | accepted (judgement) | 2 | post |
-| T-205 | Pinned llama.cpp builds beside b12208 | done (judgement) | 1 | post |
+| T-205 | Pinned llama.cpp builds beside b12208 | accepted (judgement) | 1 | post |
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | ready | 3 | none |
-| T-207 | effortctl skeleton: the pass-through proxy with full logging | ready | 1 | post |
+| T-207 | effortctl skeleton: the pass-through proxy with full logging | in-progress | 1 | post |
 | T-208 | Tier B: the generation job | ready | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | todo | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | todo | 2 | post |
@@ -41,7 +41,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-207** effortctl skeleton: the pass-through proxy with full logging
 - lane 2: **T-222** Ornith archive script
 - lane 3: **T-206** Download Qwen4-35B-A3B, check its MTP heads and record its pin
 - lane 3: **T-208** Tier B: the generation job
@@ -58,12 +57,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 448965 | - | - |
 
 ## Last events
 
-- 2026-12-08T19:48:22Z started T-205 — lane 1
-- 2026-12-08T19:53:05Z step-done T-205 — S1
-- 2026-12-08T19:53:05Z step-done T-205 — S2
-- 2026-12-08T19:53:05Z step-done T-205 — S3
-- 2026-12-08T19:53:23Z done T-205 — accept run at 2026-12-08T19:53:18Z
+- 2026-12-08T19:56:40Z review-opened T-205 — cycle 1
+- 2026-12-08T19:56:41Z review-verdict T-205 — accepted (cycle 1, 3 findings)
+- 2026-12-08T19:57:16Z claimed T-207 — lane 1, pid 448965
+- 2026-12-08T19:57:18Z started T-207 — lane 1
+- 2026-12-08T19:59:41Z step-done T-207 — S1
