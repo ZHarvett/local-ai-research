@@ -1,0 +1,64 @@
+[
+  {
+    "task": "T-201",
+    "started_utc": "2026-12-08T16:55:56Z",
+    "git_commit": "b96e9b9b076116ed251c9c24f0f5d81facc59ce9",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "grep -qx '## Step 2 planning decisions (planning chat, 8 December 2026)' docs/decisions.md && grep -q '^- Decision point 1 (model): ' docs/decisions.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "! grep -q '^### T-' PLAN-ADDED.md && cmp -s docs/plans/archive/step-1-PLAN-v2.2.md <(git show step-1-final:PLAN.md) && cmp -s docs/plans/archive/step-1-PLAN-ADDED.md <(git show step-1-final:PLAN-ADDED.md)",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "for p in 'third_party/llama.cpp-b*/' 'third_party/llama.cpp-scout-*/' 'models/qwen4/' 'data/bench/cache/hf/' 'data/bench/cache/uv-tools/' 'data/bench/cache/tierb-job/' 'data/bench/cache/step2-series/'; do grep -qxF \"$p\" .gitignore || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "grep -q 'T-201' docs/progress-log.md && test -z \"$(git status --porcelain -- CLAUDE.md docs .gitignore)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/decisions.md": {
+        "exists": true,
+        "sha256": "0732257a8ae59d6e7a3a92e1d768ca644a730df259f36ba30acfb9bfdfd9dc28",
+        "bytes": 233516
+      },
+      "docs/progress-log.md": {
+        "exists": true,
+        "sha256": "934b39f4a0df595cb08b358c492ff1c8c43a5eddae1486d304b97faf615b0b2e",
+        "bytes": 297979
+      },
+      ".gitignore": {
+        "exists": true,
+        "sha256": "79585b051153f0ef720d40ca771edcb1a1148ae3d2396cba328e3bfa0d32a2ea",
+        "bytes": 830
+      }
+    },
+    "finished_utc": "2026-12-08T16:55:56Z",
+    "failures": 0
+  }
+]
