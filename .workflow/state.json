@@ -1,5 +1,5 @@
 {
-  "checksum": "2b924ee1a186e1afb534a86bbf6a0f2d369195e86aa8f60457eba95b6843b837",
+  "checksum": "7480db9e8b234888abe769c44b93e29a02537ca142ba41d9b0777a2dc994f349",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -7304,6 +7304,48 @@
       "seq": 1002,
       "task": "T-222",
       "ts": "2026-12-08T19:47:51Z"
+    },
+    {
+      "detail": "lane 1, pid 442716",
+      "event": "claimed",
+      "seq": 1003,
+      "task": "T-205",
+      "ts": "2026-12-08T19:48:15Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1004,
+      "task": "T-205",
+      "ts": "2026-12-08T19:48:22Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1005,
+      "task": "T-205",
+      "ts": "2026-12-08T19:53:05Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1006,
+      "task": "T-205",
+      "ts": "2026-12-08T19:53:05Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1007,
+      "task": "T-205",
+      "ts": "2026-12-08T19:53:05Z"
+    },
+    {
+      "detail": "accept run at 2026-12-08T19:53:18Z",
+      "event": "done",
+      "seq": 1008,
+      "task": "T-205",
+      "ts": "2026-12-08T19:53:23Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -7715,6 +7757,7 @@
     },
     "T-205": {
       "card_sha256": "a1b785b5b9d941cb10c6e19c9ef1b9349b02b0f0e52404840a9e0bcb8e3874c3",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-202"
       ],
@@ -7732,7 +7775,12 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3"
+      ],
       "title": "Pinned llama.cpp builds beside b12208"
     },
     "T-206": {

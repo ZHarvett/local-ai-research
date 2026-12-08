@@ -1,0 +1,64 @@
+[
+  {
+    "task": "T-205",
+    "started_utc": "2026-12-08T19:53:18Z",
+    "git_commit": "862f5d5424317bfaaa58a1b33b9cf6db774c1a56",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "shellcheck scripts/build-llama-pinned.sh && { [ ! -f scripts/launch-server-step2.sh ] || shellcheck scripts/launch-server-step2.sh; }",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run pytest -q tests/test_build_llama_pinned.py && { [ ! -f scripts/launch-server-step2.sh ] || uv run pytest -q tests/test_launch_server_step2.py; }",
+        "exit_code": 0,
+        "output_sha256": "5da601a1926d006b3e9492abfdac918458de65d8a2fd162f3976b05d33bd35a8",
+        "output_bytes": 196,
+        "elapsed_s": 1.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run ruff check tests/test_build_llama_pinned.py && uv run ruff format --check tests/test_build_llama_pinned.py && { [ ! -f tests/test_launch_server_step2.py ] || { uv run ruff check tests/test_launch_server_step2.py && uv run ruff format --check tests/test_launch_server_step2.py; }; }",
+        "exit_code": 0,
+        "output_sha256": "ac62af93d309caeab4e1a14e44fcdce30309e22686cbaa0aa5524761b4e4c1cb",
+        "output_bytes": 88,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "bash scripts/build-llama-pinned.sh b12999 --dry-run | grep -q 'third_party/llama.cpp-b12999' && test -z \"$(git status --porcelain -- scripts/launch-server.sh scripts/build-llama.sh data/env/build-info.json third_party)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "The script can never write to the b12208 tree or data/env/build-info.json; Step 0's CMake flags are reused exactly; binary selection needs no Step 0 change; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/build.md": {
+        "exists": true,
+        "sha256": "8aca1f5a45ef020adfdad8eaaf2d0fc01aee6da1bfa08be8b9f1ae329df3626b",
+        "bytes": 8339
+      },
+      "tests/test_build_llama_pinned.py": {
+        "exists": true,
+        "sha256": "aa116fa215b21d5f5352f1e7f9caf6c2cde436daccb3b2ccc22d699377b889cd",
+        "bytes": 3408
+      }
+    },
+    "finished_utc": "2026-12-08T19:53:20Z",
+    "failures": 0
+  }
+]

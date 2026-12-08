@@ -14,7 +14,7 @@ files; change them through the scripts only.
 | T-202 | Recon (read-only, plus the fallback canary) | done | 1 | none |
 | T-203 | Kit fixes queued after Step 1 | accepted (judgement) | 2 | post |
 | T-204 | Step 1 re-derivations: per-request usage and the creation-month table | accepted (judgement) | 2 | post |
-| T-205 | Pinned llama.cpp builds beside b12208 | ready | 1 | post |
+| T-205 | Pinned llama.cpp builds beside b12208 | done (judgement) | 1 | post |
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | ready | 3 | none |
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | ready | 1 | post |
 | T-208 | Tier B: the generation job | ready | 3 | post |
@@ -41,7 +41,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-205** Pinned llama.cpp builds beside b12208
 - lane 1: **T-207** effortctl skeleton: the pass-through proxy with full logging
 - lane 2: **T-222** Ornith archive script
 - lane 3: **T-206** Download Qwen4-35B-A3B, check its MTP heads and record its pin
@@ -63,8 +62,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-08T19:47:51Z ready T-205 — dependencies satisfied
-- 2026-12-08T19:47:51Z ready T-206 — dependencies satisfied
-- 2026-12-08T19:47:51Z ready T-207 — dependencies satisfied
-- 2026-12-08T19:47:51Z ready T-208 — dependencies satisfied
-- 2026-12-08T19:47:51Z ready T-222 — dependencies satisfied
+- 2026-12-08T19:48:22Z started T-205 — lane 1
+- 2026-12-08T19:53:05Z step-done T-205 — S1
+- 2026-12-08T19:53:05Z step-done T-205 — S2
+- 2026-12-08T19:53:05Z step-done T-205 — S3
+- 2026-12-08T19:53:23Z done T-205 — accept run at 2026-12-08T19:53:18Z
