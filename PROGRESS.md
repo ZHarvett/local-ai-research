@@ -13,7 +13,7 @@ files; change them through the scripts only.
 | T-201 | Housekeeping after the Step 2 import | done | 1 | none |
 | T-202 | Recon (read-only, plus the fallback canary) | in-progress | 1 | none |
 | T-203 | Kit fixes queued after Step 1 | accepted (judgement) | 2 | post |
-| T-204 | Step 1 re-derivations: per-request usage and the creation-month table | done (judgement) | 2 | post |
+| T-204 | Step 1 re-derivations: per-request usage and the creation-month table | accepted (judgement) | 2 | post |
 | T-205 | Pinned llama.cpp builds beside b12208 | todo | 1 | post |
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | todo | 3 | none |
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | todo | 1 | post |
@@ -60,8 +60,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-08T19:13:47Z step-done T-204 — S1
-- 2026-12-08T19:15:45Z step-done T-204 — S2
 - 2026-12-08T19:21:22Z step-done T-204 — S3
 - 2026-12-08T19:21:30Z step-done T-204 — S4
 - 2026-12-08T19:21:34Z done T-204 — accept run at 2026-12-08T19:21:30Z
+- 2026-12-08T19:26:55Z review-opened T-204 — cycle 1
+- 2026-12-08T19:26:56Z review-verdict T-204 — accepted (cycle 1, 2 findings)
