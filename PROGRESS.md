@@ -57,12 +57,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
-| 2 | - | yes | T-222 |
 
 ## Last events
 
-- 2026-12-08T20:31:31Z migrated-to-lane T-222 — lane 2
 - 2026-12-08T20:31:33Z started T-222 — lane 2
 - 2026-12-08T20:34:09Z step-done T-222 — S1
 - 2026-12-08T20:34:29Z step-done T-222 — S2
 - 2026-12-08T20:34:31Z done T-222 — accept run at 2026-12-08T20:34:29Z
+- 2026-12-08T20:35:21Z lane-merged — lane 2
