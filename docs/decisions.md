@@ -2111,3 +2111,10 @@ Reason: Decided by driver under rule 9. (a) the brief names option A with high c
 Scope: the sibling import in tests/test_wf_step1_fixes.py only. T-126's recorded acceptance commands stay unchanged.
 
 Rule: In tests/test_wf_step1_fixes.py change the bare sibling import to fall back — try `from test_wf_loop import ...`, except ModuleNotFoundError: `from tests.test_wf_loop import ...` — and change nothing else. Then re-run T-126 acceptance A1 and the full BENCH_CI_CMD under the no-identity environment, ruff check and ruff format --check on the changed files, and scripts/release-check.sh; record the results, commit the task work, and continue T-126 to acceptance and post-review.
+
+## Step 2 planning decisions (planning chat, 8 December 2026)
+
+- Decision point 1 (model): the model under test switches from Ornith-1.5-35B-A3B to Qwen4-35B-A3B on Zack's judgement, without a head-to-head; no public benchmark compares the two models. Ornith with llama.cpp b12208 stays the fallback until both Step 2 gates pass (PLAN.md D33).
+- Step 2 is reasoning control (effortctl, working name), chosen over the prefix-cache doctor and leaner output from Step 1's agent-time upper bounds; an in-step decision point (PLAN.md D32) re-checks the choice on Qwen4.
+- Import: clean break by amend to plan v3 (cards T-201 to T-228); Step 1's PLAN.md and PLAN-ADDED.md are archived under docs/plans/archive/; T-126's kit record is dropped, while its code, tests and progress-log entry remain.
+- Step 1 addendum: the pass-rate-by-creation-month table of E-018 rule 4 is published with Step 2's release (T-204, T-224).

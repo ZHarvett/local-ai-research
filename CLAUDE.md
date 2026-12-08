@@ -3,9 +3,9 @@
 Repository (absolute path): `/mnt/data/local-ai-research` (256 GB SK hynix NVMe, mounted at `/mnt/data`).
 
 ## Project
-Measured baseline for running Ornith-1.5-35B-A3B (Q4 GGUF, MoE) with mainline llama.cpp on a
+Measured baseline for running Qwen4-35B-A3B (Q4 GGUF, MoE) with mainline llama.cpp on a
 16 GB RTX 5060 Ti PC: stock vs tuned server configs at 32K/64K/128K context, with OpenCode and
-dsh harnesses. Step 0 = baseline setup, ending in a tagged v0.1.0.
+dsh harnesses. Step 2 = reasoning control (effortctl), ending in a tagged v0.3.0.
 Plans: `docs/plans/project-plan.md` (whole project), `docs/plans/step-0-baseline.md` (Step 0 reference).
 
 ## Every session starts by

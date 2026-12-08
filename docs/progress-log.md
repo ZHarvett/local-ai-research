@@ -1239,3 +1239,20 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **B6 PASS:** ledger total 47.81 GPU hours, at most 60.0.
 - **B7 PASS:** v0.2.0 published with green CI on the tagged commit (run 46515183265).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-08 — T-201: housekeeping after the Step 2 import — all acceptance PASS
+
+<!-- sources: docs/decisions.md, docs/plans/archive/step-1-PLAN-v2.2.md, docs/plans/archive/step-1-PLAN-ADDED.md, docs/plans/project-plan.md, .gitignore, CLAUDE.md -->
+
+- **Status:** done (lane 1, light, review: none). No GPU use, no sudo, no download, no push. Files written: `docs/decisions.md`, `.gitignore`, `CLAUDE.md`, `docs/progress-log.md`.
+- **S1 — import housekeeping (read-only):** `cmp -s docs/plans/archive/step-1-PLAN-v2.2.md <(git show step-1-final:PLAN.md)` → byte-identical; the same for `step-1-PLAN-ADDED.md` against `step-1-final:PLAN-ADDED.md` → byte-identical. `grep -c '^### T-' PLAN-ADDED.md` → 0 (exit 1, no task cards). `grep -n '^### Step 2: reasoning control (effortctl)' docs/plans/project-plan.md` → line 210. All checks pass; no escalation.
+- **S2 — decisions.md:** appended the section `## Step 2 planning decisions (planning chat, 8 December 2026)` with the card's four lines verbatim (decision point 1, Step 2 choice, import, Step 1 addendum).
+- **S3 — .gitignore:** added a `# Step 2` block with the seven missing exact lines: `third_party/llama.cpp-b*/`, `third_party/llama.cpp-scout-*/`, `models/qwen4/`, `data/bench/cache/hf/`, `data/bench/cache/uv-tools/`, `data/bench/cache/tierb-job/`, `data/bench/cache/step2-series/`. The eighth, `data/bench/release/*.tar.zst`, was already present exactly (line 42) and was not duplicated.
+- **S4 — CLAUDE.md, three lines changed (lines 6–8), nothing else; no hard rule's wording changed.** Before:
+  `Measured baseline for running Ornith-1.5-35B-A3B (Q4 GGUF, MoE) with mainline llama.cpp on a` / `16 GB RTX 5060 Ti PC: stock vs tuned server configs at 32K/64K/128K context, with OpenCode and` / `dsh harnesses. Step 0 = baseline setup, ending in a tagged v0.1.0.`
+  After:
+  `Measured baseline for running Qwen4-35B-A3B (Q4 GGUF, MoE) with mainline llama.cpp on a` / `16 GB RTX 5060 Ti PC: stock vs tuned server configs at 32K/64K/128K context, with OpenCode and` / `dsh harnesses. Step 2 = reasoning control (effortctl), ending in a tagged v0.3.0.`
+  No line names the pinned llama.cpp build or the dsh version, so there was nothing to update for D22 or the unchanged dsh pin 0.2.1-rc.5.
+- **S5 — commit:** work committed as `T-201: housekeeping after the Step 2 import`; this entry is in that commit.
+- **Acceptance:** all PASS (see the card's four commands; A1 section present, A2 archives and no `### T-` lines, A3 the seven patterns, A4 `T-201` in this log and a clean tree for the three files).
+- executor model: deepseek-v4.1-flash-1017
