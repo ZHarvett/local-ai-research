@@ -56,12 +56,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | pid 12405 | - | - |
-| 2 | - | yes | T-203 |
 
 ## Last events
 
-- 2026-12-08T17:57:44Z step-done T-203 — S4
 - 2026-12-08T18:11:30Z step-done T-203 — S5
 - 2026-12-08T18:18:28Z done T-203 — accept run at 2026-12-08T18:12:17Z
 - 2026-12-08T19:01:48Z review-opened T-203 — cycle 1
 - 2026-12-08T19:01:58Z review-verdict T-203 — accepted (cycle 1, 2 findings)
+- 2026-12-08T19:05:03Z lane-merged — lane 2
