@@ -1,5 +1,5 @@
 {
-  "checksum": "17a6cb7a45c64abdb4f03346c3090065afe3e47e8906810d7661e7385df23131",
+  "checksum": "fb372f2dd6c4d3730640dc0c7b91c7896646a8e19a88ec7d63fa5b400fe0f811",
   "events": [
     {
       "detail": "lane 3, pid 654897",
@@ -56,6 +56,48 @@
       "seq": 7,
       "task": "T-206",
       "ts": "2026-12-08T21:41:30Z"
+    },
+    {
+      "detail": "lane 3, pid 662620",
+      "event": "claimed",
+      "seq": 8,
+      "task": "T-208",
+      "ts": "2026-12-08T21:42:17Z"
+    },
+    {
+      "detail": "lane 3",
+      "event": "started",
+      "seq": 9,
+      "task": "T-208",
+      "ts": "2026-12-08T21:42:18Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 10,
+      "task": "T-208",
+      "ts": "2026-12-08T21:48:06Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 11,
+      "task": "T-208",
+      "ts": "2026-12-08T22:02:18Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 12,
+      "task": "T-208",
+      "ts": "2026-12-08T22:02:18Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 13,
+      "task": "T-208",
+      "ts": "2026-12-08T22:02:18Z"
     }
   ],
   "lane": 3,
@@ -86,6 +128,36 @@
         "S5"
       ],
       "title": "Download Qwen4-35B-A3B, check its MTP heads and record its pin"
+    },
+    "T-208": {
+      "card_sha256": "9f670c6ddcd5dce0d1615c3e4dec0f88772ebdde0499e1b314063fde86f360a2",
+      "claimed_by_lane": 3,
+      "depends_on": [
+        "T-202"
+      ],
+      "files_write": [
+        "src/smallbench/tierb/",
+        "src/smallbench/commands/tierb.py",
+        "src/smallbench/images/",
+        "tests/bench/test_tierb.py",
+        "tests/bench/test_tierb_images.py",
+        "docs/recon/step2/swe-smith.md",
+        "docs/recon/step2/tierb-job.txt",
+        "docs/bench/step2/tierb-method.md"
+      ],
+      "lane": 3,
+      "phase": "P1",
+      "resources": "light",
+      "review": "post",
+      "source": "plan",
+      "status": "in-progress",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "Tier B: the generation job"
     }
   },
   "version": 1
