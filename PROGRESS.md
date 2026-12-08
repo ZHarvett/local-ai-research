@@ -10,8 +10,8 @@ files; change them through the scripts only.
 
 | id | title | status | lane | review |
 |---|---|---|---|---|
-| T-201 | Housekeeping after the Step 2 import | in-progress | 1 | none |
-| T-202 | Recon (read-only, plus the fallback canary) | todo | 1 | none |
+| T-201 | Housekeeping after the Step 2 import | done | 1 | none |
+| T-202 | Recon (read-only, plus the fallback canary) | ready | 1 | none |
 | T-203 | Kit fixes queued after Step 1 | ready | 2 | post |
 | T-204 | Step 1 re-derivations: per-request usage and the creation-month table | ready | 2 | post |
 | T-205 | Pinned llama.cpp builds beside b12208 | todo | 1 | post |
@@ -41,6 +41,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
+- lane 1: **T-202** Recon (read-only, plus the fallback canary)
 - lane 2: **T-203** Kit fixes queued after Step 1
 - lane 2: **T-204** Step 1 re-derivations: per-request usage and the creation-month table
 
@@ -56,12 +57,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 10892 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-08T16:51:52Z ready T-201 — dependencies satisfied
-- 2026-12-08T16:51:52Z ready T-203 — dependencies satisfied
-- 2026-12-08T16:51:52Z ready T-204 — dependencies satisfied
-- 2026-12-08T16:54:43Z claimed T-201 — lane 1, pid 10892
-- 2026-12-08T16:54:45Z started T-201 — lane 1
+- 2026-12-08T16:55:54Z step-done T-201 — S3
+- 2026-12-08T16:55:54Z step-done T-201 — S4
+- 2026-12-08T16:55:54Z step-done T-201 — S5
+- 2026-12-08T16:55:57Z done T-201 — accept run at 2026-12-08T16:55:56Z
+- 2026-12-08T16:55:57Z ready T-202 — dependencies satisfied
