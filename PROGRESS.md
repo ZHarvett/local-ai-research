@@ -11,8 +11,8 @@ files; change them through the scripts only.
 | id | title | status | lane | review |
 |---|---|---|---|---|
 | T-201 | Housekeeping after the Step 2 import | done | 1 | none |
-| T-202 | Recon (read-only, plus the fallback canary) | ready | 1 | none |
-| T-203 | Kit fixes queued after Step 1 | ready | 2 | post |
+| T-202 | Recon (read-only, plus the fallback canary) | in-progress | 1 | none |
+| T-203 | Kit fixes queued after Step 1 | done (judgement) | 2 | post |
 | T-204 | Step 1 re-derivations: per-request usage and the creation-month table | ready | 2 | post |
 | T-205 | Pinned llama.cpp builds beside b12208 | todo | 1 | post |
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | todo | 3 | none |
@@ -41,8 +41,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-202** Recon (read-only, plus the fallback canary)
-- lane 2: **T-203** Kit fixes queued after Step 1
 - lane 2: **T-204** Step 1 re-derivations: per-request usage and the creation-month table
 
 ## Escalation queue
@@ -57,12 +55,13 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 12405 | - | - |
+| 2 | - | yes | T-203 |
 
 ## Last events
 
-- 2026-12-08T16:55:54Z step-done T-201 — S3
-- 2026-12-08T16:55:54Z step-done T-201 — S4
-- 2026-12-08T16:55:54Z step-done T-201 — S5
-- 2026-12-08T16:55:57Z done T-201 — accept run at 2026-12-08T16:55:56Z
-- 2026-12-08T16:55:57Z ready T-202 — dependencies satisfied
+- 2026-12-08T17:55:19Z step-done T-203 — S2
+- 2026-12-08T17:57:08Z step-done T-203 — S3
+- 2026-12-08T17:57:44Z step-done T-203 — S4
+- 2026-12-08T18:11:30Z step-done T-203 — S5
+- 2026-12-08T18:18:28Z done T-203 — accept run at 2026-12-08T18:12:17Z

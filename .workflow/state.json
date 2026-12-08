@@ -1,5 +1,5 @@
 {
-  "checksum": "e42bad71730ffb4f89ebd8b8906bd5d472e67086360bad8172640a4727222cef",
+  "checksum": "6b4c34b56b4bca8241690966fd3121b3cbfc8606ced84b2c68d016e93bbf9aa5",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -7010,6 +7010,55 @@
       "seq": 960,
       "task": "T-202",
       "ts": "2026-12-08T16:55:57Z"
+    },
+    {
+      "detail": "lane 1, pid 12405",
+      "event": "claimed",
+      "seq": 961,
+      "task": "T-202",
+      "ts": "2026-12-08T16:56:25Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 962,
+      "task": "T-202",
+      "ts": "2026-12-08T16:56:27Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 963,
+      "task": "T-202",
+      "ts": "2026-12-08T17:01:19Z"
+    },
+    {
+      "detail": "Recon, with a 2-minute GPU check that loads Ornith once. Reply go when the PC isn't running a game or a big compile.",
+      "event": "gate-wait",
+      "seq": 964,
+      "task": "T-202",
+      "ts": "2026-12-08T17:01:22Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 965,
+      "task": "T-202",
+      "ts": "2026-12-08T17:34:06Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "migrated-to-lane",
+      "seq": 966,
+      "task": "T-203",
+      "ts": "2026-12-08T17:34:29Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "migrated-to-lane",
+      "seq": 967,
+      "task": "T-203",
+      "ts": "2026-12-08T17:45:29Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -7346,6 +7395,7 @@
     },
     "T-202": {
       "card_sha256": "9de384182b41a0fcdcc32ab3f20789e6fb39a0883395b24775c1bb1214f8e693",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-201"
       ],
@@ -7353,12 +7403,16 @@
         "docs/recon/T-202.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Recon, with a 2-minute GPU check that loads Ornith once. Reply go when the PC isn't running a game or a big compile.",
       "lane": 1,
       "phase": "P0",
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Recon (read-only, plus the fallback canary)"
     },
     "T-203": {
@@ -7384,7 +7438,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "todo",
       "title": "Kit fixes queued after Step 1"
     },
     "T-204": {
