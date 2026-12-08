@@ -1,0 +1,179 @@
+{
+  "checksum": "698cfc3e9d615414c7854e6dc7fbe66ad0909c571a83061f7443c988e42a8f99",
+  "events": [
+    {
+      "detail": "lane 3, pid 654897",
+      "event": "claimed",
+      "seq": 0,
+      "task": "T-206",
+      "ts": "2026-12-08T20:35:36Z"
+    },
+    {
+      "detail": "lane 3",
+      "event": "started",
+      "seq": 1,
+      "task": "T-206",
+      "ts": "2026-12-08T20:35:37Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 2,
+      "task": "T-206",
+      "ts": "2026-12-08T20:38:35Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 3,
+      "task": "T-206",
+      "ts": "2026-12-08T21:38:58Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 4,
+      "task": "T-206",
+      "ts": "2026-12-08T21:39:55Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 5,
+      "task": "T-206",
+      "ts": "2026-12-08T21:39:56Z"
+    },
+    {
+      "detail": "S5",
+      "event": "step-done",
+      "seq": 6,
+      "task": "T-206",
+      "ts": "2026-12-08T21:41:07Z"
+    },
+    {
+      "detail": "accept run at 2026-12-08T21:41:07Z",
+      "event": "done",
+      "seq": 7,
+      "task": "T-206",
+      "ts": "2026-12-08T21:41:30Z"
+    },
+    {
+      "detail": "lane 3, pid 662620",
+      "event": "claimed",
+      "seq": 8,
+      "task": "T-208",
+      "ts": "2026-12-08T21:42:17Z"
+    },
+    {
+      "detail": "lane 3",
+      "event": "started",
+      "seq": 9,
+      "task": "T-208",
+      "ts": "2026-12-08T21:42:18Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 10,
+      "task": "T-208",
+      "ts": "2026-12-08T21:48:06Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 11,
+      "task": "T-208",
+      "ts": "2026-12-08T22:02:18Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 12,
+      "task": "T-208",
+      "ts": "2026-12-08T22:02:18Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 13,
+      "task": "T-208",
+      "ts": "2026-12-08T22:02:18Z"
+    },
+    {
+      "detail": "S5",
+      "event": "step-done",
+      "seq": 14,
+      "task": "T-208",
+      "ts": "2026-12-08T22:23:33Z"
+    },
+    {
+      "detail": "accept run at 2026-12-08T22:23:33Z",
+      "event": "done",
+      "seq": 15,
+      "task": "T-208",
+      "ts": "2026-12-08T22:24:00Z"
+    }
+  ],
+  "lane": 3,
+  "tasks": {
+    "T-206": {
+      "card_sha256": "9297d0752ae234189602b3f186774e40c832563d09f268ff339611eca3eb360f",
+      "claimed_by_lane": 3,
+      "depends_on": [
+        "T-202"
+      ],
+      "files_write": [
+        "configs/bench/step2/model.toml",
+        "docs/recon/step2/model.md",
+        "docs/recon/step2/head-check.md",
+        "docs/recon/step2/model-download.txt"
+      ],
+      "lane": 3,
+      "phase": "P0",
+      "resources": "light",
+      "review": "none",
+      "source": "plan",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "title": "Download Qwen4-35B-A3B, check its MTP heads and record its pin"
+    },
+    "T-208": {
+      "card_sha256": "9f670c6ddcd5dce0d1615c3e4dec0f88772ebdde0499e1b314063fde86f360a2",
+      "claimed_by_lane": 3,
+      "depends_on": [
+        "T-202"
+      ],
+      "files_write": [
+        "src/smallbench/tierb/",
+        "src/smallbench/commands/tierb.py",
+        "src/smallbench/images/",
+        "tests/bench/test_tierb.py",
+        "tests/bench/test_tierb_images.py",
+        "docs/recon/step2/swe-smith.md",
+        "docs/recon/step2/tierb-job.txt",
+        "docs/bench/step2/tierb-method.md"
+      ],
+      "lane": 3,
+      "phase": "P1",
+      "resources": "light",
+      "review": "post",
+      "source": "plan",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "title": "Tier B: the generation job"
+    }
+  },
+  "version": 1
+}

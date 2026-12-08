@@ -1,0 +1,64 @@
+[
+  {
+    "task": "T-206",
+    "started_utc": "2026-12-08T21:41:07Z",
+    "git_commit": "ea612a51cc9f3467196b7e4a3179fef1b96e4382",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "python3 -c \"import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); assert m['repo']=='unsloth/Qwen4-35B-A3B-GGUF' and m['revision'] and m['files'] and m['ple_tensors']\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "R=$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\") && python3 -c \"import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); fs=m['files']+([m['mtp_head']] if 'mtp_head' in m else []); print('\\n'.join(f['sha256']+'  '+f['path'] for f in fs))\" | (cd \"$R\" && sha256sum -c --quiet)",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 20.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "F=docs/recon/step2/head-check.md && grep -qE '^CONTROL (PASS|FAIL) ' $F && grep -qE '^HEAD builtin (OFFICIAL|NOT-OFFICIAL|INCONCLUSIVE)$' $F && grep -qE '^HEAD q8 (OFFICIAL|NOT-OFFICIAL|INCONCLUSIVE)$' $F && { ! grep -qE '^HEAD builtin NOT-OFFICIAL$' $F || grep -qE '^HEAD builtin-pre OFFICIAL$' $F || grep -qE '^Resolved by decision E-[0-9]+' $F; } && { ! grep -qE '^(CONTROL FAIL|HEAD .*INCONCLUSIVE$)' $F || grep -qE '^Resolved by decision E-[0-9]+' $F; }",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/recon/step2/model.md && uv run python tools/check_doc_numbers.py docs/recon/step2/head-check.md && test -z \"$(git status --porcelain -- models)\"",
+        "exit_code": 0,
+        "output_sha256": "c41c02cfaee623182c757ba6c2568816f32a55c98ffab6bd2c841e9a341fc058",
+        "output_bytes": 155,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/model.md": {
+        "exists": true,
+        "sha256": "64f1c6ac28b0a22cba9c9b933263cce8ea17e7421400e13905821f9fb28cf571",
+        "bytes": 16601
+      },
+      "docs/recon/step2/head-check.md": {
+        "exists": true,
+        "sha256": "51d2a78d042dfb7c389ef684ed882b3056c01889d27591d219e6bf56de80e917",
+        "bytes": 15842
+      },
+      "configs/bench/step2/model.toml": {
+        "exists": true,
+        "sha256": "f33f37b658e9d47ba5d8e2995625573942276f4bc6eebd07ce3c883e4430d055",
+        "bytes": 2491
+      }
+    },
+    "finished_utc": "2026-12-08T21:41:28Z",
+    "failures": 0
+  }
+]

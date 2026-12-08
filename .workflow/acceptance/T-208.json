@@ -1,0 +1,74 @@
+[
+  {
+    "task": "T-208",
+    "started_utc": "2026-12-08T22:23:33Z",
+    "git_commit": "710c15ff459491c00835e523e40ea98ffca529d8",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_tierb.py tests/bench/test_tierb_images.py tests/bench -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "967bc2a741f971458db757c8aba28922e870b295ca5fd896376aab9c5e453340",
+        "output_bytes": 434,
+        "elapsed_s": 7.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench tierb status | grep -cE '^TIERB (RUNNING|COMPLETE) processed=[0-9]+ validated=[0-9]+ rejected=[0-9]+ reason=[A-Za-z0-9_-]+$'",
+        "exit_code": 0,
+        "output_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "output_bytes": 2,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench && uv run python tools/check_doc_numbers.py docs/bench/step2/tierb-method.md && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)",
+        "exit_code": 0,
+        "output_sha256": "5da4cb11d7b6df5033c855e4045cbdd6fe64de0c4ba49cdc388ea94645fd31fe",
+        "output_bytes": 129,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "grep -qE '^commit [0-9a-f]{40}$' docs/recon/step2/tierb-job.txt && test -z \"$(git status --porcelain -- data)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Only dev and milestone images are used and the reserved pool is never read; every Tier B image has a single-commit repository with no other ref and no other copy of the unmutated code; every R31 check the job applies has a test with a candidate built to fail it; the job runs from a fixed copy of its code, writes only to its gitignored directory, bounds every operation to 10 minutes and checks for GPU work before each; no Step 1 test file changed; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/tierb-method.md": {
+        "exists": true,
+        "sha256": "139f0701e5458d4a3cde4b2f6802affc035659d385b6eb8bbfaafbe023ee9438",
+        "bytes": 8433
+      },
+      "docs/recon/step2/swe-smith.md": {
+        "exists": true,
+        "sha256": "9ea26f71de5e17338e936b682504ca572f27472de39d383f56d982ce6c789a21",
+        "bytes": 5295
+      },
+      "docs/recon/step2/tierb-job.txt": {
+        "exists": true,
+        "sha256": "dc283a6aafbdde7064e408aa452a2c495a485e700b4d1125e13ca4ab87b6ca15",
+        "bytes": 216
+      },
+      "tests/bench/test_tierb.py": {
+        "exists": true,
+        "sha256": "be0a3e4e38512ef34771bf47d6a6edbd036b97b1c191f881f8d6bc2327391955",
+        "bytes": 28391
+      }
+    },
+    "finished_utc": "2026-12-08T22:23:42Z",
+    "failures": 0
+  }
+]

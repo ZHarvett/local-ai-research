@@ -1,0 +1,51 @@
+# T-206 S2 — Qwen4-35B-A3B download
+
+Started 2026-12-08 (detached through `scripts/run-detached.sh`, main checkout).
+
+- job: `qwen4-download-20261208T203947Z`
+- job directory: `data/logs/jobs/qwen4-download-20261208T203947Z/`
+- log: `data/logs/jobs/qwen4-download-20261208T203947Z/job.log`
+- revision: `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`
+- destination: `models/qwen4/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/` (main checkout, gitignored)
+- caches: `data/bench/cache/hf/` (HF_HOME, HF_HUB_CACHE, XDG_CACHE_HOME), `data/bench/cache/uv/`, `data/bench/cache/tmp/`
+
+First attempt, `qwen4-download-20261208T203900Z`, was stopped after its log showed
+`Ignoring --include since filenames have been explicitly set`: the second pattern had been
+parsed as a positional filename, so only the MTP file was being fetched (23,911,386 bytes
+written to an `.incomplete` file, no file completed). The restarted job names all three
+files positionally; the MTP file resumes from the partial bytes in the destination's
+`.cache/huggingface/download/` directory. No file was downloaded twice to completion.
+
+Files requested:
+
+```text
+UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf   24719106144
+UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf   11520258240
+MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf                           2006805984
+```
+
+Space before the download: 120,581,132,288 bytes available on `/mnt/data`
+(required: 38,246,170,368 + 20,000,000,000 = 58,246,170,368).
+
+## Result
+
+The job ended `state=done`, exit code 0, at 2026-12-08T21:38:13Z. Files in
+`models/qwen4/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/`:
+
+```text
+UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf   24719106144
+  sha256  df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6  (matches LFS)
+UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf   11520258240
+  sha256  419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4  (matches LFS)
+MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf                           2006805984
+  sha256  09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6  (matches LFS)
+```
+
+`find . -type l` prints nothing (local-directory mode, no symlinks into a cache).
+
+No second copy: `data/bench/cache/hf/` is 124 MB after the download, and the destination's
+own `.cache/huggingface/` is 44 KB. The 23,911,386-byte `.incomplete` left by the aborted
+first attempt was removed; no completed file was downloaded twice.
+
+Free space after the download: 81,987,473,408 bytes on `/mnt/data`, above the 20 GB
+minimum of E-022.
