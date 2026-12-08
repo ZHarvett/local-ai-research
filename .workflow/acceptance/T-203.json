@@ -1,0 +1,73 @@
+[
+  {
+    "task": "T-203",
+    "started_utc": "2026-12-08T18:12:17Z",
+    "git_commit": "20a829d5330c5e0d8a54f5f5741cbd7896dee81d",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/test_wf_step2_fixes.py tests/test_wf_step1_fixes.py && { [ ! -d workflow-kit/tests ] || uv run pytest -q workflow-kit/tests; }",
+        "exit_code": 0,
+        "output_sha256": "2ef91c560d09aae868671ccdb9969995596b624ef3ed7aa444ba81ea4f6bb47b",
+        "output_bytes": 280,
+        "elapsed_s": 29.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "source docs/recon/commands.env && eval \"$CI_CMD\"",
+        "exit_code": 0,
+        "output_sha256": "9d53ad85e07f4630b5a4ceb77b84c7d37b755a693261f614bed39951e5a3a4e4",
+        "output_bytes": 6906,
+        "elapsed_s": 331.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "shellcheck scripts/wf.sh scripts/wf-loop.sh scripts/wf-escalate.sh scripts/wf-decision.sh scripts/wf-plan-import.sh scripts/wf-guard.sh && uv run ruff check scripts/_wf.py tests/test_wf_step2_fixes.py && uv run ruff format --check tests/test_wf_step2_fixes.py",
+        "exit_code": 0,
+        "output_sha256": "ce04ce92b16073000b77c97a42c00b98b96305692d9d5ed4dcfa5a9ca9ea62d6",
+        "output_bytes": 44,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "S=$(cat docs/recon/T-203-start.txt) && for f in _wf.py wf.sh wf-loop.sh wf-escalate.sh wf-decision.sh wf-plan-import.sh wf-guard.sh; do for c in $(git ls-files workflow-kit | grep \"/$f\\$\"); do if [ \"$(git rev-parse \"$S:scripts/$f\")\" = \"$(git rev-parse \"$S:$c\")\" ]; then cmp -s \"scripts/$f\" \"$c\" || exit 1; fi; done; done",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "grep -q 'plan-added-kept' scripts/_wf.py && grep -q 'step-reset' scripts/wf.sh scripts/_wf.py && grep -q 'unblock-to-todo' scripts/wf.sh scripts/_wf.py && test -s docs/recon/T-203-kit-fixes.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "Fixes 1 to 8 are present, each with a test that failed before the fix; fixes 9 and 10 are present or recorded as deferred with a reason; only the files in files_write changed; no existing state transition became illegal; the live .workflow/ state was not touched; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/T-203-kit-fixes.md": {
+        "exists": true,
+        "sha256": "98e60a0fdd2a02b6027a5cd153a933dd9befb909dc1b6c01236f777b684b509d",
+        "bytes": 12994
+      },
+      "tests/test_wf_step2_fixes.py": {
+        "exists": true,
+        "sha256": "d8b338d1675f9546ca984796ae5b907d6618c16cb1e505e4aa7b560c63ed6778",
+        "bytes": 16480
+      }
+    },
+    "finished_utc": "2026-12-08T18:18:18Z",
+    "failures": 0
+  }
+]
