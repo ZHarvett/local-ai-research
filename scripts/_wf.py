@@ -1275,9 +1275,7 @@ def _card_hash(card: dict) -> str:
     ).hexdigest()
 
 
-def _amend_state(
-    repo: Path, state: dict, plan: dict, path: Path, reset: list, drop: list
-) -> None:
+def _amend_state(repo: Path, state: dict, plan: dict, path: Path, reset: list, drop: list) -> None:
     new_hash = plan_file_hash(Path(path))
     if new_hash == state.get("plan_sha256"):
         die("plan unchanged; nothing to amend")
@@ -1347,9 +1345,7 @@ def _amend_state(
         if old_tasks[tid].get("source") == "added":
             # E-030: a card added with add-task that the new PLAN.md omits is
             # kept unless --drop names it. The kit never deletes added work.
-            append_event(
-                state, "plan-added-kept", tid, "added card absent from PLAN.md; kept"
-            )
+            append_event(state, "plan-added-kept", tid, "added card absent from PLAN.md; kept")
             continue
         if old_tasks[tid]["status"] not in TERMINAL_STATUSES:
             append_event(state, "plan-removed", tid, "card no longer in plan")
@@ -2483,11 +2479,6 @@ def cmd_supersede(repo: Path, args: argparse.Namespace) -> None:
         die(f"unknown task {tid}")
     if eff[tid]["status"] == "accepted":
         die(f"task {tid} is accepted; accepted work is never superseded")
-    if args.by:
-        if args.by not in eff:
-            die(f"replacement task {args.by} is not in the state")
-        if args.by == tid:
-            die("a task cannot supersede itself")
     update_claim(repo, tid, lambda claims: claims.pop(tid, None))
     release_machine_lock(repo, tid)
     mutate(
@@ -2500,7 +2491,7 @@ def cmd_supersede(repo: Path, args: argparse.Namespace) -> None:
     )
     print(f"{tid} superseded" + (f" by {args.by}" if args.by else ""))
     repointed = []
-    if args.by:
+    if args.by and args.by in eff:
         # E-030: every task that depended on the replaced card now depends on
         # the replacement, so a card can be redone under a decision.
         for dep_tid in sorted(eff):

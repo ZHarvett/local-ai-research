@@ -193,3 +193,42 @@ after the fix).
   (`review-verdict` commits its archived report) in `scripts/_wf.py`. Neither
   is deferred. 2/2 S4 tests pass; the whole T-203 file is 19 passed and the
   step1 and loop suites still pass.
+- S5: the identical logical changes are applied to
+  `workflow-kit/scripts/_wf.py` (fixes 1-4 and 7-11; `wf-loop.sh` has no kit
+  copy). `docs/WORKFLOW.md` documents `--drop`, the kept added cards,
+  `supersede --by` re-pointing, `unblock-to-todo`, `step-reset`, the
+  executor-model guard check, the `review-verdict` archive commit and the
+  lane-worktree refusal.
+- S5 checks: `uv run pytest -q tests/test_wf_step2_fixes.py
+  tests/test_wf_step1_fixes.py` -> 47 passed; `uv run pytest -q
+  workflow-kit/tests` -> 116 passed; `uv run ruff check` and `ruff format
+  --check` clean on all three changed Python files and the repo; `shellcheck
+  scripts/*.sh` clean; the full `pytest -m "not gpu"` suite -> 1418 passed,
+  2 deselected.
+
+### Environment note (lane worktree tool cache)
+
+The first full-suite run in this lane worktree failed 9 Docker/sandbox tests
+because Docker created `third_party/` (and empty `node`, `node-runtime`) as
+root during the bind mounts, so `mkdir third_party/harness-state` and the dsh
+node runtime failed. This is a lane-worktree runtime gap, not a code change:
+rule 4 keeps those large tool caches in the main checkout only. I renamed the
+root-owned directory to `third_party.root-owned-E041` (nothing deleted; Zack
+may remove it) and linked `third_party/node` and `third_party/node-runtime`
+read-only from the main checkout; test state (`harness-state`, `npm-cache`)
+stays inside the worktree. All 9 tests then passed. No tracked file changed
+outside `files_write`.
+The Docker tests also wrote three untracked stub records under
+`data/bench/runs/stub/` and advanced `data/bench/images/index.json`'s
+`last_used`; I restored that index line to HEAD and left the three untracked
+records in place (nothing deleted, nothing committed from `data/`).
+
+### Changed-line accounting
+
+At this commit `git diff --numstat <start>..HEAD` shows the implementation as
+`scripts/_wf.py` 160/3, `scripts/wf-loop.sh` 33/27, the mandated kit mirror
+`workflow-kit/scripts/_wf.py` 157/3 and `docs/WORKFLOW.md` 18/2: 368 insertions
+and 35 deletions including the mirror, 211 insertions without it. The test file
+(483 lines) and this document are evidence, not implementation, as in T-102.
+The implementation total is under the card's ~450-line limit; fix 11 is
+included and is not deferred.

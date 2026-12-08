@@ -34,7 +34,14 @@ except ModuleNotFoundError:  # works under `pytest tests/...` too (E-040 pattern
     )
 
 try:
-    from test_wf_step1_fixes import BRIEF, REPLY, dead_pid, loop_fixture, opened_event, verdict_event
+    from test_wf_step1_fixes import (
+        BRIEF,
+        REPLY,
+        dead_pid,
+        loop_fixture,
+        opened_event,
+        verdict_event,
+    )
 except ModuleNotFoundError:  # works under `pytest tests/...` too (E-040 pattern)
     from tests.test_wf_step1_fixes import (
         BRIEF,

@@ -34,7 +34,8 @@ Shared runtime state (untracked, visible from every worktree) sits in
 ## Session start
 
 1. `bash scripts/wf-guard.sh` — plan hash, state checksums, PROGRESS.md render,
-   stale locks. Any failure: stop and report, do not repair by hand.
+   stale locks, and the `docs/recon/executor-model.txt` shape (E-025: exactly
+   one line, no `=`, no spaces at either end). Any failure: stop and report, do not repair by hand.
 2. `bash scripts/wf.sh status` — the current picture.
 3. If blocked-decision items exist, show them first (`escalations/`, decisions
    are recorded by `wf-decision.sh` after Zack pastes the reply).
@@ -92,6 +93,10 @@ T-102): an in-progress task with no live claim pid — for example right after
 T-NNN` and continues that task only, but only when the first incomplete step is
 marked redo-safe. Otherwise the loop stops and asks for a manual resume.
 
+Rewinding recorded steps when a decision says so: `wf.sh step-reset T-xxx S<n>
+--decision E-NNN` removes S<n> and every later step from `steps_done` (only for
+a task that is in-progress or blocked-decision) and records the decision.
+
 ## Review (`/review [T-xxx]`, read-only)
 
 - Prints the model it runs as, then sees the card, the acceptance evidence and
@@ -100,6 +105,7 @@ marked redo-safe. Otherwise the loop stops and asks for a manual resume.
   exclusive-machine task is in progress; DEFERS heavy ones it cannot run.
 - Writes `REVIEW_REPORT.md` (latest) and archives it via
   `wf.sh review-verdict T-xxx <verdict> --report-file REVIEW_REPORT.md`.
+  `review-verdict` commits the archived report itself (`T-xxx: review report cycle N`).
 - Verdicts per acceptance item: PASS, FAIL, DEFERRED, ESCALATE. Task verdicts:
   accepted, changes-requested, blocked-decision.
 - Findings carry severity (BLOCKER, MAJOR, MINOR, NOTE), an evidence pointer and
@@ -135,6 +141,8 @@ when none is open. A problem report (unexpected
 error, assumption mismatch, tool bug) uses the same brief with the matching
 type. Never fix a bug in the tooling you are using for measurements without
 escalating first.
+A task that must return to the start despite being blocked is moved with
+`wf.sh unblock-to-todo T-xxx --decision E-NNN`; the event names the decision.
 
 ## Lanes
 
@@ -146,6 +154,9 @@ so `PROGRESS.md` never conflicts between branches. When a lane's work is
 finished, `wf.sh merge-lanes N` merges the branch into main, folds the lane
 file into the state, and removes the worktree. A crashed lane session is freed
 with `wf.sh lane-release N` (its active tasks revert to ready).
+A lane worktree path counts as present only if `git worktree list` records it
+and the directory exists; an unregistered non-empty directory is refused (the
+kit never cleans it up) and must be moved or removed by Zack (E-041).
 
 ## Locks
 
@@ -177,4 +188,9 @@ chat). A changed card that is done or accepted keeps its status and steps_done
 and records a `plan-changed-kept` event; `--reset T-NNN` (repeatable) resets
 exactly the named tasks to todo as before. Changed todo/ready cards reset as
 before; active or in-review cards still refuse the amend. The amend also
-updates the state's title and plan_file (T-102).
+updates the state's title and plan_file (T-102). A card added with `add-task`
+that the new PLAN.md omits is kept (`plan-added-kept`) unless `--drop T-NNN`
+(repeatable) names it; a card present in PLAN.md takes its stored hash and
+source from PLAN.md (E-030/E-031). `wf.sh supersede T-xxx --by T-yyy`
+re-points every task that depended on T-xxx to T-yyy, with one
+`dependency-repointed` event per task (E-030).
