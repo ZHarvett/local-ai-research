@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)  
-**Phase:** P0
+**Phase:** P1
 
 ## Tasks
 
@@ -15,9 +15,9 @@ files; change them through the scripts only.
 | T-203 | Kit fixes queued after Step 1 | accepted (judgement) | 2 | post |
 | T-204 | Step 1 re-derivations: per-request usage and the creation-month table | accepted (judgement) | 2 | post |
 | T-205 | Pinned llama.cpp builds beside b12208 | accepted (judgement) | 1 | post |
-| T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | ready | 3 | none |
+| T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | done | 3 | none |
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | accepted (judgement) | 1 | post |
-| T-208 | Tier B: the generation job | ready | 3 | post |
+| T-208 | Tier B: the generation job | done (judgement) | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | todo | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | todo | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | todo | 3 | post |
@@ -41,8 +41,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 3: **T-206** Download Qwen4-35B-A3B, check its MTP heads and record its pin
-- lane 3: **T-208** Tier B: the generation job
+_(none)_
 
 ## Escalation queue
 
@@ -57,11 +56,12 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
+| 3 | - | yes | T-206, T-208 |
 
 ## Last events
 
-- 2026-12-08T20:31:33Z started T-222 — lane 2
-- 2026-12-08T20:34:09Z step-done T-222 — S1
-- 2026-12-08T20:34:29Z step-done T-222 — S2
-- 2026-12-08T20:34:31Z done T-222 — accept run at 2026-12-08T20:34:29Z
-- 2026-12-08T20:35:21Z lane-merged — lane 2
+- 2026-12-08T22:02:18Z step-done T-208 — S2
+- 2026-12-08T22:02:18Z step-done T-208 — S3
+- 2026-12-08T22:02:18Z step-done T-208 — S4
+- 2026-12-08T22:23:33Z step-done T-208 — S5
+- 2026-12-08T22:24:00Z done T-208 — accept run at 2026-12-08T22:23:33Z
