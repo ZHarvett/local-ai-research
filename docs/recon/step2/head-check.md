@@ -178,3 +178,107 @@ If the control fails, both heads are INCONCLUSIVE and the session escalates.
   escalates rather than removing it.
 - A clear mismatch with written evidence that the head was trained separately -> NOT-OFFICIAL.
   No such evidence exists at the time of writing.
+## 8. Result
+
+The positive control was run first, on the main file:
+
+```text
+CONTROL PASS cos=1.0000 relerr=0.0063
+```
+
+Range reads totalled 123,577,656 bytes (well under the 1,000,000,000-byte limit), cached under
+`data/bench/cache/hf/t206-ranges/`. The official tensors are BF16; the built-in head stores the
+projections at Q5_K, the indexer projections at BF16 and the norms at F32; the separate head
+uses Q8_0, BF16 and F32 in the same pattern.
+
+### (a) Built-in head (main file, `blk.40.*`)
+
+```text
+TENSOR blk.40.indexer.q_proj.weight BF16 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.k_proj.weight BF16 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.attn_q.weight Q5_K cos=0.9990 relerr=0.0444 PASS
+TENSOR blk.40.attn_k.weight Q5_K cos=0.9987 relerr=0.0501 PASS
+TENSOR blk.40.attn_v.weight Q5_K cos=0.9987 relerr=0.0505 PASS
+TENSOR blk.40.attn_output.weight Q5_K cos=0.9992 relerr=0.0408 PASS
+TENSOR blk.40.attn_q_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.attn_k_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.q_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.k_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.eh_proj.weight Q5_K cos=0.9993 relerr=0.0375 PASS
+TENSOR blk.40.nextn.enorm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hnorm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hc_head_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hc_head_down.weight Q5_K cos=0.9991 relerr=0.0429 PASS
+TENSOR blk.40.nextn.hc_head_up.weight Q5_K cos=0.9990 relerr=0.0457 PASS
+TENSOR blk.40.hc_attn_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.hc_attn_down_inject.weight Q5_K cos=0.9991 relerr=0.0430 PASS
+TENSOR blk.40.hc_attn_up.weight Q5_K cos=0.9992 relerr=0.0397 PASS
+TENSOR blk.40.hc_ffn_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.hc_ffn_down_inject.weight Q5_K cos=0.9990 relerr=0.0455 PASS
+TENSOR blk.40.hc_ffn_up.weight Q5_K cos=0.9990 relerr=0.0455 PASS
+TENSOR blk.40.ffn_gate_inp.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.ffn_gate_shexp.weight Q5_K cos=0.9988 relerr=0.0484 PASS
+TENSOR blk.40.ffn_up_shexp.weight Q5_K cos=0.9988 relerr=0.0480 PASS
+TENSOR blk.40.ffn_down_shexp.weight Q5_K cos=0.9991 relerr=0.0428 PASS
+TENSOR blk.40.ffn_gate_inp_shexp.weight F32 cos=1.0000 relerr=0.0000 PASS
+```
+
+All 27 compared tensors pass. The three routed-expert tensors were not compared
+(`ffn_gate_exps`, `ffn_up_exps`, `ffn_down_exps`); they are stored fused and would add
+gigabytes of range reads with no information about the head's origin. No compared tensor is
+outside its type's limit.
+
+### (b) Separate head (`MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf`)
+
+```text
+TENSOR blk.40.indexer.q_proj.weight BF16 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.k_proj.weight BF16 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.attn_q.weight Q8_0 cos=1.0000 relerr=0.0073 PASS
+TENSOR blk.40.attn_k.weight Q8_0 cos=1.0000 relerr=0.0087 PASS
+TENSOR blk.40.attn_v.weight Q8_0 cos=1.0000 relerr=0.0089 PASS
+TENSOR blk.40.attn_output.weight Q8_0 cos=1.0000 relerr=0.0064 PASS
+TENSOR blk.40.attn_q_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.attn_k_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.q_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.k_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.eh_proj.weight Q8_0 cos=0.9999 relerr=0.0109 PASS
+TENSOR blk.40.nextn.enorm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hnorm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hc_head_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hc_head_down.weight Q8_0 cos=1.0000 relerr=0.0069 PASS
+TENSOR blk.40.nextn.hc_head_up.weight Q8_0 cos=1.0000 relerr=0.0081 PASS
+TENSOR blk.40.hc_attn_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.hc_attn_down_inject.weight Q8_0 cos=1.0000 relerr=0.0068 PASS
+TENSOR blk.40.hc_attn_up.weight Q8_0 cos=1.0000 relerr=0.0063 PASS
+TENSOR blk.40.hc_ffn_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.hc_ffn_down_inject.weight Q8_0 cos=1.0000 relerr=0.0074 PASS
+TENSOR blk.40.hc_ffn_up.weight Q8_0 cos=1.0000 relerr=0.0080 PASS
+TENSOR blk.40.ffn_gate_inp.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.ffn_gate_shexp.weight Q8_0 cos=1.0000 relerr=0.0085 PASS
+TENSOR blk.40.ffn_up_shexp.weight Q8_0 cos=1.0000 relerr=0.0084 PASS
+TENSOR blk.40.ffn_down_shexp.weight Q8_0 cos=1.0000 relerr=0.0069 PASS
+TENSOR blk.40.ffn_gate_inp_shexp.weight F32 cos=1.0000 relerr=0.0000 PASS
+```
+
+All 27 compared tensors pass, with errors inside the Q8_0 and BF16 limits of section 5.
+
+### (c) Judgement
+
+```text
+HEAD builtin OFFICIAL
+HEAD q8 OFFICIAL
+```
+
+Reasons for the built-in head: the positive control passes; every compared non-expert MTP
+tensor matches the official BF16 values within its GGUF type's error; the official card's
+7 December update note, the official commit `e45bb952` that changed exactly the three
+safetensors shards holding these tensors, Unsloth's note that it applied that official update,
+and both repositories' discussions all say the head is Qwen's. Nothing in the written evidence
+says otherwise.
+
+Reasons for the separate head: the same control and the same per-tensor result, against the
+standalone file that `MTP/README.md` calls "the official Qwen4-35B-A3B MTP ... layer".
+
+The Q8_0 file also carries `token_embd.weight` and `output.weight`; those are the trunk's
+shared embeddings, not MTP-head tensors, and are not part of this judgement. They were in the
+32-name intersection only because the standalone file includes them.
