@@ -11,13 +11,13 @@ files; change them through the scripts only.
 | id | title | status | lane | review |
 |---|---|---|---|---|
 | T-201 | Housekeeping after the Step 2 import | done | 1 | none |
-| T-202 | Recon (read-only, plus the fallback canary) | in-progress | 1 | none |
+| T-202 | Recon (read-only, plus the fallback canary) | done | 1 | none |
 | T-203 | Kit fixes queued after Step 1 | accepted (judgement) | 2 | post |
 | T-204 | Step 1 re-derivations: per-request usage and the creation-month table | accepted (judgement) | 2 | post |
-| T-205 | Pinned llama.cpp builds beside b12208 | todo | 1 | post |
-| T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | todo | 3 | none |
-| T-207 | effortctl skeleton: the pass-through proxy with full logging | todo | 1 | post |
-| T-208 | Tier B: the generation job | todo | 3 | post |
+| T-205 | Pinned llama.cpp builds beside b12208 | ready | 1 | post |
+| T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | ready | 3 | none |
+| T-207 | effortctl skeleton: the pass-through proxy with full logging | ready | 1 | post |
+| T-208 | Tier B: the generation job | ready | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | todo | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | todo | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | todo | 3 | post |
@@ -31,7 +31,7 @@ files; change them through the scripts only.
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
-| T-222 | Ornith archive script | todo | 2 | none |
+| T-222 | Ornith archive script | ready | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
@@ -41,7 +41,11 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-205** Pinned llama.cpp builds beside b12208
+- lane 1: **T-207** effortctl skeleton: the pass-through proxy with full logging
+- lane 2: **T-222** Ornith archive script
+- lane 3: **T-206** Download Qwen4-35B-A3B, check its MTP heads and record its pin
+- lane 3: **T-208** Tier B: the generation job
 
 ## Escalation queue
 
@@ -55,12 +59,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 12405 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-08T19:21:30Z step-done T-204 — S4
-- 2026-12-08T19:21:34Z done T-204 — accept run at 2026-12-08T19:21:30Z
-- 2026-12-08T19:26:55Z review-opened T-204 — cycle 1
-- 2026-12-08T19:26:56Z review-verdict T-204 — accepted (cycle 1, 2 findings)
-- 2026-12-08T19:27:49Z lane-merged — lane 2
+- 2026-12-08T19:47:51Z ready T-205 — dependencies satisfied
+- 2026-12-08T19:47:51Z ready T-206 — dependencies satisfied
+- 2026-12-08T19:47:51Z ready T-207 — dependencies satisfied
+- 2026-12-08T19:47:51Z ready T-208 — dependencies satisfied
+- 2026-12-08T19:47:51Z ready T-222 — dependencies satisfied

@@ -1,0 +1,60 @@
+[
+  {
+    "task": "T-202",
+    "started_utc": "2026-12-08T19:47:47Z",
+    "git_commit": "1261099467b0df646d80f885c041071aa0caa2d3",
+    "items": [
+      {
+        "id": "A1",
+        "verdict": "pass",
+        "path": "/mnt/data/local-ai-research/docs/recon/T-202.md",
+        "sha256": "b2b451a0d257257fcbc68f27833b8c4d0fb3a286153604b3c9731a77a94b0419"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -cE '^\\| A(4[0-9]|5[0-9]|6[01]) \\| (PASS|FAIL|INFO) \\|' docs/recon/T-202.md",
+        "exit_code": 0,
+        "output_sha256": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+        "output_bytes": 3,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -qE '^canary_seconds=[0-9]+$' docs/recon/T-202.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "grep -qE '^Result: all assumptions PASS|^Resolved by decision E-[0-9]+' docs/recon/T-202.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "test -z \"$(git status --porcelain -- src configs scripts data tests)\" && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/T-202.md": {
+        "exists": true,
+        "sha256": "b2b451a0d257257fcbc68f27833b8c4d0fb3a286153604b3c9731a77a94b0419",
+        "bytes": 26464
+      }
+    },
+    "finished_utc": "2026-12-08T19:47:47Z",
+    "failures": 0
+  }
+]

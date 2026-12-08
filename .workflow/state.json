@@ -1,5 +1,5 @@
 {
-  "checksum": "0ec1b4a585e24178d7b18ce5291400e7dc7076b5a268291fb6cb48c1e916db3d",
+  "checksum": "2b924ee1a186e1afb534a86bbf6a0f2d369195e86aa8f60457eba95b6843b837",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -7234,6 +7234,76 @@
       "seq": 992,
       "task": null,
       "ts": "2026-12-08T19:27:49Z"
+    },
+    {
+      "detail": "from S2",
+      "event": "resumed",
+      "seq": 993,
+      "task": "T-202",
+      "ts": "2026-12-08T19:45:10Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 994,
+      "task": "T-202",
+      "ts": "2026-12-08T19:47:28Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 995,
+      "task": "T-202",
+      "ts": "2026-12-08T19:47:42Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 996,
+      "task": "T-202",
+      "ts": "2026-12-08T19:47:47Z"
+    },
+    {
+      "detail": "accept run at 2026-12-08T19:47:47Z",
+      "event": "done",
+      "seq": 997,
+      "task": "T-202",
+      "ts": "2026-12-08T19:47:51Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 998,
+      "task": "T-205",
+      "ts": "2026-12-08T19:47:51Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 999,
+      "task": "T-206",
+      "ts": "2026-12-08T19:47:51Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1000,
+      "task": "T-207",
+      "ts": "2026-12-08T19:47:51Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1001,
+      "task": "T-208",
+      "ts": "2026-12-08T19:47:51Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1002,
+      "task": "T-222",
+      "ts": "2026-12-08T19:47:51Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -7586,9 +7656,12 @@
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "in-progress",
+      "status": "done",
       "steps_done": [
-        "S1"
+        "S1",
+        "S2",
+        "S3",
+        "S4"
       ],
       "title": "Recon (read-only, plus the fallback canary)"
     },
@@ -7659,7 +7732,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Pinned llama.cpp builds beside b12208"
     },
     "T-206": {
@@ -7678,7 +7751,7 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Download Qwen4-35B-A3B, check its MTP heads and record its pin"
     },
     "T-207": {
@@ -7699,7 +7772,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "effortctl skeleton: the pass-through proxy with full logging"
     },
     "T-208": {
@@ -7722,7 +7795,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Tier B: the generation job"
     },
     "T-209": {
@@ -8061,7 +8134,7 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Ornith archive script"
     },
     "T-223": {
