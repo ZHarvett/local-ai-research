@@ -13,7 +13,7 @@ files; change them through the scripts only.
 | T-201 | Housekeeping after the Step 2 import | done | 1 | none |
 | T-202 | Recon (read-only, plus the fallback canary) | in-progress | 1 | none |
 | T-203 | Kit fixes queued after Step 1 | accepted (judgement) | 2 | post |
-| T-204 | Step 1 re-derivations: per-request usage and the creation-month table | ready | 2 | post |
+| T-204 | Step 1 re-derivations: per-request usage and the creation-month table | done (judgement) | 2 | post |
 | T-205 | Pinned llama.cpp builds beside b12208 | todo | 1 | post |
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | todo | 3 | none |
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | todo | 1 | post |
@@ -41,7 +41,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 2: **T-204** Step 1 re-derivations: per-request usage and the creation-month table
+_(none)_
 
 ## Escalation queue
 
@@ -56,11 +56,12 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | pid 12405 | - | - |
+| 2 | - | yes | T-204 |
 
 ## Last events
 
-- 2026-12-08T18:11:30Z step-done T-203 — S5
-- 2026-12-08T18:18:28Z done T-203 — accept run at 2026-12-08T18:12:17Z
-- 2026-12-08T19:01:48Z review-opened T-203 — cycle 1
-- 2026-12-08T19:01:58Z review-verdict T-203 — accepted (cycle 1, 2 findings)
-- 2026-12-08T19:05:03Z lane-merged — lane 2
+- 2026-12-08T19:13:47Z step-done T-204 — S1
+- 2026-12-08T19:15:45Z step-done T-204 — S2
+- 2026-12-08T19:21:22Z step-done T-204 — S3
+- 2026-12-08T19:21:30Z step-done T-204 — S4
+- 2026-12-08T19:21:34Z done T-204 — accept run at 2026-12-08T19:21:30Z
