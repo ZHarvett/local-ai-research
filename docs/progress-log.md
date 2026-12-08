@@ -1256,3 +1256,33 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **S5 — commit:** work committed as `T-201: housekeeping after the Step 2 import`; this entry is in that commit.
 - **Acceptance:** all PASS (see the card's four commands; A1 section present, A2 archives and no `### T-` lines, A3 the seven patterns, A4 `T-201` in this log and a clean tree for the three files).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-08 — T-202: recon (read-only, plus the fallback canary) — all acceptance PASS
+
+<!-- sources: docs/recon/T-202.md, docs/recon/bench-commands.env, docs/recon/commands.env, docs/decisions.md, data/env/build-info.json, data/bench/env/baseline.json, data/bench/images/index.json, configs/model.toml, configs/machine.toml, configs/harness.toml, configs/bench/server/tuned-64k.toml, scripts/launch-server.sh, scripts/stop-server.sh, docs/recon/executor-model.txt -->
+
+- **Status:** done (lane 1, review: none). No sudo, no container, no push; the only GPU use was the gated A45 canary.
+- **S1 — session start:** recorded HEAD 7e46d0b5, the last eight commits, origin (public GitHub), tags, 7 commits ahead of origin, `wf.sh status` (T-201 to T-228), no open escalations, and the executor model deepseek-v4.1-flash-1017.
+- **S2 — A40 to A61:** checked one by one with command output or file:line evidence in `docs/recon/T-202.md` section 2: 14 PASS, 8 INFO (A47, A51, A52, A53, A54, A55, A59, A60), 0 FAIL. A45's canary: after the E-019 idle check printed `4, 8`, the b12208 server with `configs/bench/server/tuned-64k.toml` and Ornith started under the GPU lock on port 8080 with logs under `/tmp`; `/health` ok, `/props` a 65,536-token slot and build b12208-57d04820d, one 64-token completion returned `canary`, SIGINT stop exit 0; `canary_seconds=16`.
+- **S3 — summary table:** `docs/recon/T-202.md` ends with the 22-row assumption table and `Result: all assumptions PASS`; this entry is in the commit.
+- **S4:** not applicable — no assumption FAILed, so no escalation.
+- **Acceptance:** all PASS (record: `.workflow/acceptance/T-202.json`).
+- executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-08 — T-203: kit fixes queued after Step 1 (lane 2, summarised from its commits)
+
+<!-- sources: docs/recon/T-203-kit-fixes.md, scripts/_wf.py, scripts/wf.sh, tests/test_wf_step2_fixes.py -->
+
+- **Status:** accepted (lane 2, review: 1 cycle). Kit-only changes; no measurement data and no Step 1 code changed.
+- **What changed:** eleven queued kit defects fixed with regression tests in `tests/test_wf_step2_fixes.py`: `plan-import --amend` keeps added cards, added cards get a fresh hash and source, `unblock-to-todo` and `step-reset` added, the loop's last review cycle, the stranded-task scan order, an `executor-model.txt` shape check, `supersede` re-points dependents, a task-less decision event note, review commands commit their own artifacts, and the lane-worktree check for an existing directory (E-041 rule).
+- **Acceptance:** A1–A6 PASS (targeted tests, full CI, shellcheck and ruff, mirror identity with `workflow-kit/`); evidence `docs/recon/T-203-kit-fixes.md`.
+- executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-08 — T-204: Step 1 re-derivations: per-request usage and the creation-month table (lane 2, summarised from its commits)
+
+<!-- sources: docs/recon/usage-attachment.md, reports/bench-addendum-months.md, data/bench/analysis/step1-usage-rematched.jsonl, data/bench/analysis/step1-months.json, tests/bench/test_usage_match.py, tests/bench/test_months.py -->
+
+- **Status:** accepted (lane 2, review: 1 cycle). Read-only over Step 1 records; no Step 1 record, analysis file or test file changed.
+- **What changed:** reproduced the order-based usage-attachment bug (166 of 172 effective runs disagree; 12,623 of 13,786 attached usages) in `docs/recon/usage-attachment.md`; added `src/smallbench/usage_match.py`, `src/smallbench/months.py` and the `step1extra` command group; wrote `step1-usage-rematched.jsonl` and `step1-months.json`; produced `reports/bench-addendum-months.md`.
+- **Acceptance:** A1–A5 PASS (new tests with non-zero cache reads, ruff, `check_doc_numbers.py`, Step 1 files unchanged); evidence in the two reports.
+- executor model: deepseek-v4.1-flash-1017
