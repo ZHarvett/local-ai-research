@@ -3,43 +3,47 @@
 Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
-**Plan:** Step 1: the benchmark (runner, Tier A tasks, stock vs tuned with plain dsh, release v0.2.0)  
-**Phase:** -
+**Plan:** Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)  
+**Phase:** P0
 
 ## Tasks
 
 | id | title | status | lane | review |
 |---|---|---|---|---|
-| T-101 | Recon (read-only) | done | 1 | none |
-| T-102 | Kit fixes for unattended running | accepted (judgement) | 2 | post |
-| T-103 | Docker Engine (Zack installs, this card verifies) | done | 1 | none |
-| T-104 | Tier A source inventory | done | 1 | none |
-| T-105 | Package skeleton, configs, ledger and CI | done | 1 | none |
-| T-106 | Runner spike: images, isolation, dsh in a container | done | 1 | none |
-| T-107 | Tasks, image manager and admission validator | accepted (judgement) | 1 | post |
-| T-108 | Run executor, dsh agent and smoke runs | accepted (judgement) | 1 | post |
-| T-109 | Any OpenAI-compatible endpoint | done | 1 | none |
-| T-110 | Statistics, pilot analysis, reports and criteria | accepted (judgement) | 2 | post |
-| T-111 | Campaign and the night script | accepted (judgement) | 1 | post |
-| T-112 | Start the admission job | done | 1 | none |
-| T-113 | Admission result and the campaign plan | done | 1 | none |
-| T-114 | Pilot nights and the scope decision | superseded | 1 | post |
-| T-115 | Measured nights, report and criteria | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-116 | README, benchmark report, write-up, methodology, changelog | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-117 | Scrub, transcript archive and release checks | accepted (judgement) | 1 | post |
-| T-118 | Completion report and planning-chat review | done | 1 | none |
-| T-119 | Release v0.2.0 | done | 1 | none |
-| T-120 | E-022 storage gates and re-run-aware admission accounting | accepted | 1 | post |
-| T-121 | Reviewer calibration after the executor switch | accepted (judgement) | 1 | post |
-| T-122 | Bridge read timeout and dsh compaction for the 64K window | accepted (judgement) | 1 | post |
-| T-123 | Pilot v2 nights and the scope decision | accepted ⚠ re-acknowledge (judgement) | 1 | post |
-| T-124 | Run loader reads the newest admission record | accepted (judgement) | 1 | post |
-| T-125 | Token-field derivations in the report | accepted (judgement) | 1 | post |
-| T-126 | Loop tests independent of the host git identity | accepted (judgement) | 1 | post |
+| T-201 | Housekeeping after the Step 2 import | ready | 1 | none |
+| T-202 | Recon (read-only, plus the fallback canary) | todo | 1 | none |
+| T-203 | Kit fixes queued after Step 1 | ready | 2 | post |
+| T-204 | Step 1 re-derivations: per-request usage and the creation-month table | ready | 2 | post |
+| T-205 | Pinned llama.cpp builds beside b12208 | todo | 1 | post |
+| T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | todo | 3 | none |
+| T-207 | effortctl skeleton: the pass-through proxy with full logging | todo | 1 | post |
+| T-208 | Tier B: the generation job | todo | 3 | post |
+| T-209 | Step 2 run executor: arms B and E with the proxy in the path | todo | 1 | post |
+| T-210 | Continuous sessions: start, graceful stop, health check and watchdog | todo | 2 | post |
+| T-211 | Step 2 statistics, pilot rule, shares, report and criteria | todo | 3 | post |
+| T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | todo | 2 | post |
+| T-213 | Scouting with dsh on the newest build (daytime; never evidence) | todo | 1 | none |
+| T-214 | Pin day: llama.cpp tag, model re-check and canary | todo | 1 | none |
+| T-215 | Official recon on the pinned build | todo | 1 | post |
+| T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
+| T-217 | Speed gate | todo | 1 | none |
+| T-218 | Dev smoke runs, the decision point and policy v1 | todo | 1 | post |
+| T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
+| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
+| T-221 | Pilot, quality gate and scope | todo | 1 | post |
+| T-222 | Ornith archive script | todo | 2 | none |
+| T-223 | Measured campaign, report and criteria | todo | 1 | post |
+| T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
+| T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
+| T-226 | Completion report and planning-chat review | todo | 1 | none |
+| T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
+| T-228 | First light: Qwen4 on the newest build (not evidence) | todo | 1 | none |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-201** Housekeeping after the Step 2 import
+- lane 2: **T-203** Kit fixes queued after Step 1
+- lane 2: **T-204** Step 1 re-derivations: per-request usage and the creation-month table
 
 ## Escalation queue
 
@@ -57,8 +61,8 @@ _(none)_
 
 ## Last events
 
-- 2026-11-30T21:16:08Z resumed T-119 — from S2
-- 2026-11-30T21:24:52Z step-done T-119 — S2
-- 2026-11-30T21:25:14Z step-done T-119 — S3
-- 2026-11-30T21:26:14Z step-done T-119 — S4
-- 2026-11-30T21:32:36Z done T-119 — accept run at 2026-11-30T21:32:32Z
+- 2026-12-08T16:51:52Z plan-removed T-119 — card no longer in plan
+- 2026-12-08T16:51:52Z plan-amended — sha256 b96b8fd935d4…
+- 2026-12-08T16:51:52Z ready T-201 — dependencies satisfied
+- 2026-12-08T16:51:52Z ready T-203 — dependencies satisfied
+- 2026-12-08T16:51:52Z ready T-204 — dependencies satisfied
