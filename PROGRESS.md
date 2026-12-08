@@ -16,7 +16,7 @@ files; change them through the scripts only.
 | T-204 | Step 1 re-derivations: per-request usage and the creation-month table | accepted (judgement) | 2 | post |
 | T-205 | Pinned llama.cpp builds beside b12208 | accepted (judgement) | 1 | post |
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | ready | 3 | none |
-| T-207 | effortctl skeleton: the pass-through proxy with full logging | done (judgement) | 1 | post |
+| T-207 | effortctl skeleton: the pass-through proxy with full logging | accepted (judgement) | 1 | post |
 | T-208 | Tier B: the generation job | ready | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | todo | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | todo | 2 | post |
@@ -31,7 +31,7 @@ files; change them through the scripts only.
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
-| T-222 | Ornith archive script | ready | 2 | none |
+| T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
@@ -41,7 +41,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 2: **T-222** Ornith archive script
 - lane 3: **T-206** Download Qwen4-35B-A3B, check its MTP heads and record its pin
 - lane 3: **T-208** Tier B: the generation job
 
@@ -58,11 +57,12 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
+| 2 | - | yes | T-222 |
 
 ## Last events
 
-- 2026-12-08T19:56:41Z review-verdict T-205 — accepted (cycle 1, 3 findings)
-- 2026-12-08T19:57:16Z claimed T-207 — lane 1, pid 448965
-- 2026-12-08T19:57:18Z started T-207 — lane 1
-- 2026-12-08T19:59:41Z step-done T-207 — S1
-- 2026-12-08T20:17:50Z done T-207 — accept run at 2026-12-08T20:12:11Z
+- 2026-12-08T20:31:31Z migrated-to-lane T-222 — lane 2
+- 2026-12-08T20:31:33Z started T-222 — lane 2
+- 2026-12-08T20:34:09Z step-done T-222 — S1
+- 2026-12-08T20:34:29Z step-done T-222 — S2
+- 2026-12-08T20:34:31Z done T-222 — accept run at 2026-12-08T20:34:29Z

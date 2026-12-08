@@ -60,5 +60,67 @@
     },
     "finished_utc": "2026-12-08T20:17:45Z",
     "failures": 0
+  },
+  {
+    "task": "T-207",
+    "started_utc": "2026-12-08T20:19:12Z",
+    "git_commit": "1c3715a3b730374940cc5959676a7dbd6a8595eb",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "source docs/recon/bench-commands.env && eval \"$BENCH_CI_CMD\"",
+        "exit_code": 0,
+        "output_sha256": "0bf6bbf85cc6965c5d51f7269dba3cbb1a39735b3acb61cd6da58ec55eca0712",
+        "output_bytes": 7743,
+        "elapsed_s": 314.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run --package effortctl pytest -q effortctl/tests",
+        "exit_code": 0,
+        "output_sha256": "370ee849db1f94943d84286d7efab9332568180b6fcdb5782fa94d8712272184",
+        "output_bytes": 113,
+        "elapsed_s": 0.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run ruff check effortctl && uv run ruff format --check effortctl",
+        "exit_code": 0,
+        "output_sha256": "a1810519e3303d83feed4a24a60e2d6622251eaa15778ae20bce4cd312511362",
+        "output_bytes": 46,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run --package effortctl effortctl serve --help | grep -q -- '--reattach-reasoning' && uv run --package effortctl effortctl serve --help | grep -q -- '--strip-sampling' && test -x effortctl/scripts/rename.sh && test -s effortctl/docs/dependencies.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Pass-through forwarding is byte-identical in tests for both streaming and non-streaming replies when no flag is set; there is no read or total timeout upstream; Authorization is never logged; the policy can change only the effort and budget fields; the three flags change only what D23 and R30 allow; the rename script works on a copy; the project and command names are defined in one place; every new dependency is at least 7 days old and permissively licensed; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "effortctl/docs/design.md": {
+        "exists": true,
+        "sha256": "93d1db264c7a997649e743e2ed4182c7177bd546e68fc855fa6c53234a294bee",
+        "bytes": 11269
+      },
+      "effortctl/docs/dependencies.md": {
+        "exists": true,
+        "sha256": "686b40587319a4738b4ae076b9bf4fd2b9fdd5ad5d0e7448e621e9ae7b51e667",
+        "bytes": 1739
+      }
+    },
+    "finished_utc": "2026-12-08T20:24:27Z",
+    "failures": 0
   }
 ]
