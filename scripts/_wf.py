@@ -2102,6 +2102,10 @@ def cmd_review_verdict(repo: Path, args: argparse.Namespace) -> None:
     archive = repo / "reviews" / tid / f"r{cycle}-REVIEW_REPORT.md"
     archive.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(report, archive)
+    rel = archive.relative_to(repo)
+    if _git(repo, "status", "--porcelain", "--", str(rel), check=False):
+        _git(repo, "add", "--", str(rel))
+        _git(repo, "commit", "-q", "-m", f"{tid}: review report cycle {cycle}", "--", str(rel))
     # T-018: a blocked-decision verdict returns to changes-requested when unblocked
     # (the status /address-review works from); record it so unblock has a target.
     extra = {"blocked_from": "changes-requested"} if verdict == "blocked-decision" else None
@@ -2161,6 +2165,12 @@ def cmd_review_disposition(repo: Path, args: argparse.Namespace) -> None:
 
 
 def append_event_note(repo: Path, tid: str, note: str) -> None:
+    if not tid or tid == "-":
+        # E-031: a task-less decision has no task record to hang the note on.
+        state = load_state(repo)
+        append_event(state, "note", None, note)
+        save_owner(repo, state, None)
+        return
     owner, lane, _ = find_task(repo, tid)
     append_event(owner, "note", tid, note)
     save_owner(repo, owner, lane)

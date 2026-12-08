@@ -189,3 +189,7 @@ after the fix).
   (`ensure_lane_worktree` refuses an unregistered stale path, `scripts/_wf.py`).
   Fix 5 needed no code change (present since T-102). 8/8 S3 tests pass; the
   step1 and loop suites still pass.
+- S4: fix 9 (task-less decision note, `append_event_note`) and fix 10
+  (`review-verdict` commits its archived report) in `scripts/_wf.py`. Neither
+  is deferred. 2/2 S4 tests pass; the whole T-203 file is 19 passed and the
+  step1 and loop suites still pass.
