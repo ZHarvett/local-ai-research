@@ -46,7 +46,7 @@ Qwen4ExpTextModel.modify_tensors:
                                           blk.40.indexer.q_proj.weight, blk.40.indexer.k_proj.weight
   indexer.q_layernorm / k_layernorm    -> +1 -> blk.40.indexer.q_norm / k_norm
   all other *.norm.weight              -> +1 (Qwen3NextModel.modify_tensors inherited rule)
-  nextn.enorm / nextn.hnorm            -> unchanged (names do not end with norm.weight)
+  nextn.enorm / nextn.hnorm            -> +1 (the renamed names end with norm.weight)
 
 _LinearAttentionVReorderBase:
   applies only to names containing "linear_attn." and when
@@ -73,8 +73,8 @@ mtp.layers.0.self_attn.indexer.index_qk_proj    -> blk.40.indexer.q_proj.weight 
 mtp.layers.0.self_attn.indexer.q_layernorm      -> blk.40.indexer.q_norm.weight      +1
 mtp.layers.0.self_attn.indexer.k_layernorm      -> blk.40.indexer.k_norm.weight      +1
 mtp.fc_embedding.weight + mtp.fc_hidden.weight  -> blk.40.nextn.eh_proj.weight        cat(dim=1)
-mtp.pre_fc_norm_embedding.weight                -> blk.40.nextn.enorm.weight         identity
-mtp.pre_fc_norm_hidden.weight                   -> blk.40.nextn.hnorm.weight         identity
+mtp.pre_fc_norm_embedding.weight                -> blk.40.nextn.enorm.weight         +1
+mtp.pre_fc_norm_hidden.weight                   -> blk.40.nextn.hnorm.weight         +1
 mtp.hyper_connection_mixer.hc_norm.weight       -> blk.40.nextn.hc_head_norm.weight  +1
 mtp.hyper_connection_mixer.input_mix_weight_down-> blk.40.nextn.hc_head_down.weight  identity
 mtp.hyper_connection_mixer.input_mix_weight_up  -> blk.40.nextn.hc_head_up.weight    identity
@@ -98,6 +98,17 @@ Not compared: the two routed-expert tensors (`mtp.layers.0.mlp.experts.down_proj
 information about the head's origin; every other MTP tensor is compared.
 
 n_q = indexer_n_heads x indexer_head_dim = 4 x 128 = 512, from the official `config.json`.
+
+## 2a. Amendment before the final comparison
+
+After the method commit `e5ed83e` and before any head verdict, the first read of the separate
+Q8_0 head showed the two `nextn` norms did not match under the identity transform. Re-reading
+the converter explains why: after the remapper the names are `enorm.weight` and `hnorm.weight`,
+and both end in `norm.weight`, so the inherited rule adds 1. The mapping above is corrected to
+`+1` for those two tensors; the preview showed that `+1` gives an exact match. No threshold and
+no decision rule changed. The comparison also treats tensors with the same number of elements
+but a different GGUF rank (for example an official `[1, 2048]` stored as `[2048]`) as equal in
+content and compares their flattened values.
 
 ## 3. Range-read protocol and budget
 
