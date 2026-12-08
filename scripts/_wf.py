@@ -620,6 +620,20 @@ def guard(repo: Path, quiet: bool = False) -> list[str]:
                 "(hand edit, or a command failed before rendering). Restore with: "
                 "bash scripts/wf-progress.sh render"
             )
+        model = repo / "docs" / "recon" / "executor-model.txt"
+        if model.is_file():
+            lines = model.read_text(encoding="utf-8").splitlines()
+            if not (
+                len(lines) == 1
+                and lines[0]
+                and lines[0] == lines[0].strip()
+                and "=" not in lines[0]
+            ):
+                problems.append(
+                    "docs/recon/executor-model.txt breaks the E-025 shape rule: "
+                    "exactly one non-empty line, no '=' and no leading or trailing "
+                    f"spaces (found {len(lines)} line(s))"
+                )
     for lane in lane_numbers(repo):
         mirror = load_lane(repo, lane, from_mirror=True)
         if mirror is None:
@@ -1540,12 +1554,39 @@ def cmd_claim(repo: Path, args: argparse.Namespace) -> None:
     print(f"claimed {tid} (lane 1); next: wf.sh start {tid}")
 
 
+def _registered_worktrees(repo: Path) -> set[Path]:
+    """The real paths git records in `worktree list --porcelain` (E-041)."""
+    paths = set()
+    for line in _git(repo, "worktree", "list", "--porcelain").splitlines():
+        if line.startswith("worktree "):
+            paths.add(Path(line[len("worktree ") :]).resolve())
+    return paths
+
+
+def _empty_dir(path: Path) -> bool:
+    try:
+        return path.is_dir() and next(path.iterdir(), None) is None
+    except OSError:
+        return False
+
+
 def ensure_lane_worktree(repo: Path, lane: int) -> Path:
     """Lanes 2+ work in their own worktree + branch (created from main HEAD)."""
     if lane == 1:
         return repo
     worktree = worktree_for_lane(repo, lane)
-    if not worktree.is_dir():
+    registered = worktree.resolve() in _registered_worktrees(repo)
+    if registered and worktree.is_dir():
+        pass  # case a: a registered worktree is used as today
+    else:
+        # E-041: never adopt, move or delete a directory the kit did not create.
+        if not registered and worktree.exists() and not _empty_dir(worktree):
+            die(
+                f"lane {lane} worktree path {worktree} exists but is not a registered "
+                f"git worktree; it must be moved or removed by Zack (it may be "
+                f"root-owned). Nothing was changed."
+            )
+        # case b: absent or empty, and (case d) registered but missing: add as before.
         branch = f"lane-{lane}"
         branches = _git(repo, "branch", "--format=%(refname:short)").splitlines()
         if branch in branches:
@@ -2432,6 +2473,11 @@ def cmd_supersede(repo: Path, args: argparse.Namespace) -> None:
         die(f"unknown task {tid}")
     if eff[tid]["status"] == "accepted":
         die(f"task {tid} is accepted; accepted work is never superseded")
+    if args.by:
+        if args.by not in eff:
+            die(f"replacement task {args.by} is not in the state")
+        if args.by == tid:
+            die("a task cannot supersede itself")
     update_claim(repo, tid, lambda claims: claims.pop(tid, None))
     release_machine_lock(repo, tid)
     mutate(
@@ -2443,6 +2489,24 @@ def cmd_supersede(repo: Path, args: argparse.Namespace) -> None:
         detail=f"by {args.by or 'nothing'}" + (f": {args.reason}" if args.reason else ""),
     )
     print(f"{tid} superseded" + (f" by {args.by}" if args.by else ""))
+    repointed = []
+    if args.by:
+        # E-030: every task that depended on the replaced card now depends on
+        # the replacement, so a card can be redone under a decision.
+        for dep_tid in sorted(eff):
+            if tid not in eff[dep_tid].get("depends_on", []):
+                continue
+            new_deps = [args.by if dep == tid else dep for dep in eff[dep_tid]["depends_on"]]
+            mutate(
+                repo,
+                dep_tid,
+                extra=dict(depends_on=new_deps),
+                event="dependency-repointed",
+                detail=f"{tid} -> {args.by}",
+            )
+            repointed.append(dep_tid)
+    if repointed:
+        print(f"re-pointed dependents to {args.by}: {', '.join(repointed)}")
 
 
 # --------------------------------------------------------------------- lanes

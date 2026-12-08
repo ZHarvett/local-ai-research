@@ -382,35 +382,41 @@ elif blocked:
     decision = act("stop", tid, reason=f"blocked-decision {tid}: {tasks[tid].get('blocked_reason', '')}", exit_code=1)
 else:
     stranded = [t for t in sorted(tasks) if tasks[t].get("status") in ("claimed", "in-progress")]
-    if stranded:
+
+    def resumable(tid):
+        claim = claims.get(tid) or {}
+        return (
+            tasks[tid].get("status") == "in-progress"
+            and not (claim and pid_alive(claim.get("pid", 0)))
+            and first_pending_redo_safe(tid, set(tasks[tid].get("steps_done") or []))
+        )
+
+    # T-203 fix 6: prefer a task the loop can resume, so a lower-id claimed
+    # or not-redo-safe task does not block a resumable one.
+    ready_resume = [tid for tid in stranded if resumable(tid)]
+    if ready_resume:
+        tid = ready_resume[0]
+        lane = lane_of(tid)
+        prompt = (
+            "You are a workflow-kit executor session. Run "
+            "`bash scripts/wf.sh resume %s` and continue that task only, "
+            "from the step it prints; do not pick another task." % tid
+        )
+        if lane > 1:
+            prompt += (
+                " Work in the lane worktree at .workflow/worktrees/lane-%d,"
+                " with absolute paths." % lane
+            )
+        decision = act("resume", tid, lane=lane, prompt=prompt)
+    elif stranded:
         tid = stranded[0]
         t = tasks[tid]
-        claim = claims.get(tid) or {}
-        live = bool(claim) and pid_alive(claim.get("pid", 0))
-        if (
-            t.get("status") == "in-progress"
-            and not live
-            and first_pending_redo_safe(tid, set(t.get("steps_done") or []))
-        ):
-            lane = lane_of(tid)
-            prompt = (
-                "You are a workflow-kit executor session. Run "
-                "`bash scripts/wf.sh resume %s` and continue that task only, "
-                "from the step it prints; do not pick another task." % tid
-            )
-            if lane > 1:
-                prompt += (
-                    " Work in the lane worktree at .workflow/worktrees/lane-%d,"
-                    " with absolute paths." % lane
-                )
-            decision = act("resume", tid, lane=lane, prompt=prompt)
-        else:
-            decision = act(
-                "stop",
-                tid,
-                reason="no ready tasks; %s left %s — resume manually" % (tid, t.get("status")),
-                exit_code=1,
-            )
+        decision = act(
+            "stop",
+            tid,
+            reason="no ready tasks; %s left %s — resume manually" % (tid, t.get("status")),
+            exit_code=1,
+        )
     else:
         decision = act("stop", reason="idle — no ready tasks and no due reviews", exit_code=0)
 

@@ -183,3 +183,9 @@ after the fix).
   and source for re-issued added cards, `unblock-to-todo`, `step-reset`).
   7/7 problem tests pass; `tests/test_wf_step1_fixes.py` and
   `tests/test_wf_loop.py` still pass.
+- S3: fix 6 (stranded scan prefers a resumable task, `scripts/wf-loop.sh`),
+  fix 7 (guard executor-model shape, `scripts/_wf.py`), fix 8 (supersede
+  re-points dependents, `scripts/_wf.py`) and E-041's fix 11
+  (`ensure_lane_worktree` refuses an unregistered stale path, `scripts/_wf.py`).
+  Fix 5 needed no code change (present since T-102). 8/8 S3 tests pass; the
+  step1 and loop suites still pass.
