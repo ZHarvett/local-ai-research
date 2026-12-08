@@ -1,0 +1,74 @@
+[
+  {
+    "task": "T-204",
+    "started_utc": "2026-12-08T19:21:30Z",
+    "git_commit": "f6370c01b76bfd07101323f1e658a69b202067ac",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_usage_match.py tests/bench/test_months.py",
+        "exit_code": 0,
+        "output_sha256": "05f719ef099e58af8fafe59d888eb1b75c86aaeb988db05d45df4dbd1af3b1cb",
+        "output_bytes": 98,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench/usage_match.py src/smallbench/months.py src/smallbench/commands/step1extra.py tests/bench/test_usage_match.py tests/bench/test_months.py && uv run ruff format --check src/smallbench/usage_match.py src/smallbench/months.py src/smallbench/commands/step1extra.py tests/bench/test_usage_match.py tests/bench/test_months.py",
+        "exit_code": 0,
+        "output_sha256": "cd7f41cf1ad5ba8b6263217889865f18d2b85df5ad631a05d6d321f51fd1b7b2",
+        "output_bytes": 45,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python tools/check_doc_numbers.py reports/bench-addendum-months.md && uv run python tools/check_doc_numbers.py docs/recon/usage-attachment.md",
+        "exit_code": 0,
+        "output_sha256": "479f40d8dc7d66e18a557071b932350c1ba2e9f2b1cf275b1a9b463a7827c9fe",
+        "output_bytes": 162,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -s data/bench/analysis/step1-usage-rematched.jsonl && test -s data/bench/analysis/step1-months.json && test -z \"$(git status --porcelain -- data/bench/runs data/bench/analysis/milestone.json)\" && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No Step 1 record, analysis file or test file changed; the re-match and the month table follow the card's definitions; the re-scored totals reproduce R_S and R_T and the un-re-scored table reproduces the analysis's month table; fixtures have non-zero cache reads; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/usage-attachment.md": {
+        "exists": true,
+        "sha256": "7a937ad87f19a20d5932bb6d6d2ac5426131fdf4f13185a17af13fa3a5b88014",
+        "bytes": 4267
+      },
+      "reports/bench-addendum-months.md": {
+        "exists": true,
+        "sha256": "25f5045ea2f57043ccfc8800e375013dc7e7eb4a9e1850e091b8b8221f2814c7",
+        "bytes": 2793
+      },
+      "tests/bench/test_usage_match.py": {
+        "exists": true,
+        "sha256": "ebd2b18af3a22ce6d16271e91937791b0fdbfc97e6512d29b10ed216dca684cd",
+        "bytes": 4720
+      },
+      "tests/bench/test_months.py": {
+        "exists": true,
+        "sha256": "5b4fa6e6a1e8fa29af6e0083da4d8bdc61da9a4d9a31b71958f4a0afa4216109",
+        "bytes": 6537
+      }
+    },
+    "finished_utc": "2026-12-08T19:21:30Z",
+    "failures": 0
+  }
+]
