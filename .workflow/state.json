@@ -1,5 +1,5 @@
 {
-  "checksum": "5f6d4c4f11120e56986323c4a6c3a517261d3a1642365188ba7911aed02b3a1f",
+  "checksum": "b999ad199edfa63aea208822c61340f0eae8948a774793f177b4fd098301dd3f",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -7605,6 +7605,83 @@
       "seq": 1045,
       "task": "T-208",
       "ts": "2026-12-08T22:44:28Z"
+    },
+    {
+      "detail": "lane 1, pid 740307",
+      "event": "claimed",
+      "seq": 1046,
+      "task": "T-228",
+      "ts": "2026-12-08T22:57:36Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1047,
+      "task": "T-228",
+      "ts": "2026-12-08T22:57:36Z"
+    },
+    {
+      "detail": "First light: Qwen4's first run on this PC (about 30 minutes of GPU use after a 10-minute build; nothing measured here is evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
+      "event": "gate-wait",
+      "seq": 1048,
+      "task": "T-228",
+      "ts": "2026-12-08T22:58:04Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1049,
+      "task": "T-228",
+      "ts": "2026-12-08T23:04:50Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1050,
+      "task": "T-228",
+      "ts": "2026-12-09T09:55:05Z"
+    },
+    {
+      "detail": "from S2",
+      "event": "resumed",
+      "seq": 1051,
+      "task": "T-228",
+      "ts": "2026-12-09T09:55:14Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1052,
+      "task": "T-228",
+      "ts": "2026-12-09T10:06:44Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1053,
+      "task": "T-228",
+      "ts": "2026-12-09T10:06:44Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1054,
+      "task": "T-228",
+      "ts": "2026-12-09T10:06:44Z"
+    },
+    {
+      "detail": "accept run at 2026-12-09T10:06:46Z",
+      "event": "done",
+      "seq": 1055,
+      "task": "T-228",
+      "ts": "2026-12-09T10:06:49Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1056,
+      "task": "T-209",
+      "ts": "2026-12-09T10:06:49Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -8143,7 +8220,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Step 2 run executor: arms B and E with the proxy in the path"
     },
     "T-210": {
@@ -8569,6 +8646,7 @@
     },
     "T-228": {
       "card_sha256": "20cad8ede7a73babf794e928908c160722aac7bef3497d351a843f660d5780ea",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-205",
         "T-206"
@@ -8578,12 +8656,19 @@
         "data/env/step2/",
         "docs/progress-log.md"
       ],
+      "gate_message": "First light: Qwen4's first run on this PC (about 30 minutes of GPU use after a 10-minute build; nothing measured here is evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
       "lane": 1,
       "phase": "P1",
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "First light: Qwen4 on the newest build (not evidence)"
     }
   },
