@@ -1,0 +1,164 @@
+[
+  {
+    "task": "T-211",
+    "started_utc": "2026-12-09T12:52:30Z",
+    "git_commit": "e0015152392ae9d36b32b0f660b1b318f6e9707c",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_step2_stats.py tests/bench/test_step2_censoring.py tests/bench/test_step2_pilot.py tests/bench/test_step2_report.py tests/bench -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "9a412b2a5f06758e6b474e6730ec8e5c44df5a6f624dd952a5fadf6ec17498bc",
+        "output_bytes": 595,
+        "elapsed_s": 26.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)",
+        "exit_code": 0,
+        "output_sha256": "ccb5c277e2a6770bb1a138445ee1e155213807716c559b365f05032e3c302a27",
+        "output_bytes": 47,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench step2 render-check",
+        "exit_code": 0,
+        "output_sha256": "1513832b57b555eb9f2919be7c243c53259fe30f00fb90296f244e5b99cef94a",
+        "output_bytes": 33,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/bench/step2/statistics.md && test -z \"$(git status --porcelain -- pyproject.toml uv.lock src/smallpc)\"",
+        "exit_code": 0,
+        "output_sha256": "4c3f935a9ca7607cac324ec7e8a7c15f7986d1c10f830a64a8b5bbb89a728f61",
+        "output_bytes": 82,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "uv run python -m smallbench step2 pilot-analyze --help | grep -qi 'series' && uv run python -m smallbench step2 criteria check --help | grep -q 'B11' && uv run python -m smallbench step2 devcheck --help >/dev/null",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "R9, R18, R20, R21, R25's margin, R26, R34 and D32 are implemented word for word with known-answer tests; the pilot outputs are blind; only the time ratio and \u0394 are called results; fixtures are realistic; no new dependency; Step 1's render and tests are unchanged; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/statistics.md": {
+        "exists": true,
+        "sha256": "2b52d83fb3c0086f18c4a352f3634f5b3ccdf9306364ace4f4750bfb832793d2",
+        "bytes": 13793
+      },
+      "tests/bench/test_step2_stats.py": {
+        "exists": true,
+        "sha256": "79a5da11baf4d2a054a9977b49719e5981945e52f93513d435a9a94b03cc6dbe",
+        "bytes": 4494
+      },
+      "tests/bench/test_step2_censoring.py": {
+        "exists": true,
+        "sha256": "46b33869952d38ba7912b1b461d640350a4e2849b82e398a042c6d3ad4c70767",
+        "bytes": 4722
+      },
+      "tests/bench/test_step2_pilot.py": {
+        "exists": true,
+        "sha256": "d2a06cd472e944e440075dadc604e5af888f044ad0f63317f4f0818f9a9dc773",
+        "bytes": 7280
+      }
+    },
+    "finished_utc": "2026-12-09T12:52:57Z",
+    "failures": 0
+  },
+  {
+    "task": "T-211",
+    "started_utc": "2026-12-09T13:08:12Z",
+    "git_commit": "9b362d27f3e6e10661fea1c43491f57e426520ee",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_step2_stats.py tests/bench/test_step2_censoring.py tests/bench/test_step2_pilot.py tests/bench/test_step2_report.py tests/bench -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "8b7cf510ea0c6914dd4673c61c7f7bce8effd3797a38f10299ecabe454f1abde",
+        "output_bytes": 595,
+        "elapsed_s": 26.8,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)",
+        "exit_code": 0,
+        "output_sha256": "ccb5c277e2a6770bb1a138445ee1e155213807716c559b365f05032e3c302a27",
+        "output_bytes": 47,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench step2 render-check",
+        "exit_code": 0,
+        "output_sha256": "1513832b57b555eb9f2919be7c243c53259fe30f00fb90296f244e5b99cef94a",
+        "output_bytes": 33,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/bench/step2/statistics.md && test -z \"$(git status --porcelain -- pyproject.toml uv.lock src/smallpc)\"",
+        "exit_code": 0,
+        "output_sha256": "4c3f935a9ca7607cac324ec7e8a7c15f7986d1c10f830a64a8b5bbb89a728f61",
+        "output_bytes": 82,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "uv run python -m smallbench step2 pilot-analyze --help | grep -qi 'series' && uv run python -m smallbench step2 criteria check --help | grep -q 'B11' && uv run python -m smallbench step2 devcheck --help >/dev/null",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "R9, R18, R20, R21, R25's margin, R26, R34 and D32 are implemented word for word with known-answer tests; the pilot outputs are blind; only the time ratio and \u0394 are called results; fixtures are realistic; no new dependency; Step 1's render and tests are unchanged; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/statistics.md": {
+        "exists": true,
+        "sha256": "3bb57459a219dc647c98ff039be4a5f731899d7e0c5f4f4d58f9fd2bee1e3851",
+        "bytes": 13793
+      },
+      "tests/bench/test_step2_stats.py": {
+        "exists": true,
+        "sha256": "79a5da11baf4d2a054a9977b49719e5981945e52f93513d435a9a94b03cc6dbe",
+        "bytes": 4494
+      },
+      "tests/bench/test_step2_censoring.py": {
+        "exists": true,
+        "sha256": "46b33869952d38ba7912b1b461d640350a4e2849b82e398a042c6d3ad4c70767",
+        "bytes": 4722
+      },
+      "tests/bench/test_step2_pilot.py": {
+        "exists": true,
+        "sha256": "f859536c78531e5cc60f8f2d0ddb83c97f7ad30927a86e92b67d2fa0c6855bfe",
+        "bytes": 7557
+      }
+    },
+    "finished_utc": "2026-12-09T13:08:39Z",
+    "failures": 0
+  }
+]

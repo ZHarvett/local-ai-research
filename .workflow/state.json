@@ -1,5 +1,5 @@
 {
-  "checksum": "06ebd967f6f46d02ffebd91334cd44c898bfb5395092305d7fb19c3b5c7a4684",
+  "checksum": "e609b36a8dab89af5c9d5be5ce31fca26cc14918eef74cd56cfac560ea18896d",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8193,6 +8193,76 @@
       "seq": 1129,
       "task": null,
       "ts": "2026-12-09T12:51:46Z"
+    },
+    {
+      "detail": "cycle 1",
+      "event": "review-opened",
+      "seq": 1130,
+      "task": "T-211",
+      "ts": "2026-12-09T13:03:41Z"
+    },
+    {
+      "detail": "changes-requested (cycle 1, 8 findings)",
+      "event": "review-verdict",
+      "seq": 1131,
+      "task": "T-211",
+      "ts": "2026-12-09T13:03:43Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1132,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:20Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 1133,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:20Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 1134,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:20Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 1135,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:20Z"
+    },
+    {
+      "detail": "disposition F-5: accept",
+      "event": "note",
+      "seq": 1136,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:20Z"
+    },
+    {
+      "detail": "disposition F-6: accept",
+      "event": "note",
+      "seq": 1137,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:20Z"
+    },
+    {
+      "detail": "disposition F-7: accept",
+      "event": "note",
+      "seq": 1138,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:21Z"
+    },
+    {
+      "detail": "disposition F-8: accept",
+      "event": "note",
+      "seq": 1139,
+      "task": "T-211",
+      "ts": "2026-12-09T13:05:21Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -8239,6 +8309,7 @@
     "T-208": 1,
     "T-209": 1,
     "T-210": 2,
+    "T-211": 1,
     "T-212": 2
   },
   "review_dispositions": {
@@ -8571,6 +8642,64 @@
         "finding": "F-9",
         "reason": "FIX-CODE accepted: remove the dead sessions.redact(); keep block_interrupted, which R27 names, and document it in the runbook.",
         "severity": "NOTE"
+      }
+    ],
+    "T-211": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "R20 makes the time ratio the primary result and \u0394 the guard; relabel statistics.md and the rendered report headings and ordering.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "Put the derived marker on every numeric table row so check_doc_numbers verifies the generated reports.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "Require every R15/R31 check key to be present and pass in B9; add the missing-check test.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "D35: filter the campaign analysis to scope-reduced.json's blocks and name the decision in the report.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-5",
+        "reason": "B12: flag arm E when its resolved rate is outside 20-80%, in the report and the criteria reason.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-6",
+        "reason": "Print the card's exact PASS line: B<n> PASS with no reason on success.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-7",
+        "reason": "Add R9's infrastructure-error and exploratory extras tables (tokens, prefill/generation, context, VRAM, caps) from existing record fields.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-8",
+        "reason": "Add the missing above-80% quality-gate pause test.",
+        "severity": "MINOR"
       }
     ],
     "T-212": [
@@ -8933,7 +9062,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "done",
+      "status": "changes-requested",
       "title": "Step 2 statistics, pilot rule, shares, report and criteria"
     },
     "T-212": {
