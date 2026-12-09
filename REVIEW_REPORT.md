@@ -1,4 +1,4 @@
-# Review T-211 (cycle 1)
+# Review T-211 (cycle 2)
 
 ## Model
 
@@ -6,69 +6,67 @@ deepseek-v4.1-flash-1017 (the same model line the config records for executor an
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-211` myself (run 1, failures 0) and ran the light
-commands directly. No acceptance item is heavy: T-213 (lane 1, GPU, in progress) has no
-bearing here, so nothing was DEFERRED.
+Re-ran `bash scripts/wf.sh accept T-211` myself (run 4, failures 0). All items are light
+CPU work; T-213 (lane 1, GPU scouting) is in progress but T-211 has no heavy item, so nothing
+was DEFERRED and no GPU state was touched. `wf.sh review-open T-211` correctly refused with
+"in-review": cycle 2 had already been opened by `/address-review` after the MAJOR fixes
+(state event `review-opened`, seq 1140).
 
 | item | verdict | note |
 |---|---|---|
-| A1 `pytest -q <four new files> tests/bench -m "not gpu and not docker"` | PASS | `wf.sh accept` A1 PASS; the four new files alone: `44 passed in 1.47s`. |
-| A2 `ruff check`, `ruff format --check`, `git diff --quiet step-1-final -- <Step 1 tests>` | PASS | `All checks passed!`; `118 files already formatted`; test-file diff exit 0. Step 1's tests are unchanged. |
-| A3 `step2 render-check` | PASS | `RENDER-CHECK identical ignored=1`, matches `^RENDER-CHECK identical ignored=[0-9]+$`. |
-| A4 `check_doc_numbers statistics.md` + clean frozen deps | PASS | `5 numbers verified, 13 sources`; `git status --porcelain -- pyproject.toml uv.lock src/smallpc` empty. |
-| A5 pilot-analyze/criteria/devcheck `--help` | PASS | All three greps satisfied. |
-| A6 manual (R9/R18/R20/R21/R25/R26/R34/D32 word for word; blindness; only ratio+Δ results; realistic fixtures; no new dependency; Step 1 unchanged; every item tested) | FAIL | R20's primary/guard designation is reversed in both the doc and the generated report (F-1); the generated report fails `check_doc_numbers` (F-2); B9 passes an admission record with no checks (F-3); the report ignores `scope-reduced.json` (F-4); B12's arm-E flag is missing (F-5); the criteria PASS line is not the card's exact output (F-6); R9's infra/extra reporting is incomplete (F-7); the pilot quality-gate upper bound is untested (F-8). Blinding, the six D32 shares, the EM censoring fit, the pilot cap/margin/Tier B rules and the no-new-dependency/Step-1-unchanged claims held. |
-
-Note: the executor's own `.workflow/acceptance/T-211.json` was absent from the merged tree
-(`git log --all -- .workflow/acceptance/T-211.json` is empty); my `wf.sh accept` created run 1,
-which is untracked. `wf.sh done` requires a record, so one existed in the lane-3 worktree but
-was never committed. Not a code defect, but the task's acceptance evidence is regenerable
-only because the reviewer re-ran it.
+| A1 `pytest -q <four new files> tests/bench -m "not gpu and not docker"` | PASS | `wf.sh accept` A1 PASS; run directly: `493 passed, 3 deselected in 26.61s`. The four new files alone: `50 passed in 2.14s`. |
+| A2 `ruff check`, `ruff format --check`, `git diff --quiet step-1-final -- <Step 1 tests>` | PASS | `All checks passed!`; `118 files already formatted`; the Step 1 test-file diff exits 0 (no existing test changed). |
+| A3 `step2 render-check` | PASS | `RENDER-CHECK identical ignored=1`, matches the card's regex. |
+| A4 `check_doc_numbers statistics.md` + frozen paths clean | PASS | `check_doc_numbers: docs/bench/step2/statistics.md: 5 numbers verified, 13 sources`; `git status --porcelain -- pyproject.toml uv.lock src/smallpc` empty. (The `step-1-final` diff on `uv.lock` is T-207's, not this task's; `git diff` of T-211's commits has neither file.) |
+| A5 pilot-analyze/criteria/devcheck `--help` | PASS | `series` in pilot-analyze usage; `B11` in criteria help; devcheck help exits 0. |
+| A6 manual (R9/R18/R20/R21/R25/R26/R34/D32 word for word; blindness; only ratio+Δ results; realistic fixtures; no new dependency; Step 1 unchanged; every item tested) | PASS | Every cycle-1 finding is fixed and re-derived (below). The reversal is gone in both doc and report, the rendered reports now pass the real `check_doc_numbers.py`, B9 rejects missing checks, reduced scope is applied, B12's E flag, bare `PASS`, the R9 infra/extras tables and the 80% pause test are present. |
 
 ## Findings
 
-| id | severity | action | evidence | required action |
-|---|---|---|---|---|
-| F-1 | MAJOR | FIX-CODE | `docs/bench/step2/statistics.md:33-35`; `src/smallbench/step2/report.py:362,390` | R20 says "The primary result is the agent-time ratio E/B on Tier A … The guard is Δ"; T-223's manual criterion repeats "the time ratio (primary) and Δ (guard)". The doc labels Δ "primary" and the time ratio "secondary", and the rendered report headings say `## Primary: Δ …` / `### Secondary: agent-time ratio`. Relabel in both: time ratio = primary result, Δ = guard. |
-| F-2 | MAJOR | FIX-CODE | `src/smallbench/step2/report.py:372-381,401-410,435-437` (and the other table-row appends); `tools/check_doc_numbers.py` | Generating the report from the test fixture and running `check_doc_numbers` gives `32 of 47 numbers unverified` (s2-milestone) and `34 of 47` (s2-tierb); e.g. `| outcome | 0.12 | 0.25 | …` fails. Rule 1 requires every number to trace, and T-223's acceptance runs `check_doc_numbers.py` on both reports. Table rows carry the derived marker only on the line after the table; put `{d}` on every numeric row (or on the table header isn't enough). |
-| F-3 | MAJOR | FIX-CODE | `src/smallbench/step2/criteria.py:36-42,106,115`; test gap `tests/bench/test_step2_report.py:384` | `_all_pass(None)` returns `True`, so a B9 record `{"task": "b0", "verdict": "admitted"}` with zero checks passes. Demonstrated: `criteria.check("B9", …)` returned `(True, '6 Tier A and 2 Tier B tasks admitted')`. Require every R15/R31 check key to be present and passing (e.g. `.get(c) or {}` with an explicit `"pass"` test), and add the missing-check test. |
-| F-4 | MAJOR | FIX-CODE | `src/smallbench/step2/report.py:225-226,275-276,557-559` | D35: `scope-reduced.json` "replaces scope.json's block count for status, verify, the criteria and the reports". `analyze_campaign` loads every record of the campaign and only notes that a reduction exists; after `set-scope --reduce-to-done`, partial runs from dropped blocks would enter the headline analysis, while `criteria` B8 uses `in_scope_blocks()`. Filter tasks/records to the reduced blocks for the campaign and name the decision id in the note. |
-| F-5 | MINOR | FIX-CODE | `src/smallbench/step2/criteria.py:198-210`; `src/smallbench/step2/report.py` per-arm table | B12: "Arm E is reported and flagged if outside [20%, 80%]". The report shows E's rate but nothing flags it when outside, and `check_b12` only checks B. Add the flag (report line and/or criteria reason). |
-| F-6 | MINOR | FIX-CODE | `src/smallbench/step2/cli_analysis.py:95` | The card says the command prints one line, `B<n> PASS` or `B<n> FAIL <reason>`. The implementation prints `B8 PASS 32 units complete, 0 excluded`. Print the bare `PASS` word on success. |
-| F-7 | MINOR | FIX-CODE | `src/smallbench/step2/report.py` (no infra section; `_per_arm_extras` at 160-200) | R20 applies R9 as written, which reports infrastructure-error attempts' count and server time separately and lists per-step new/generated tokens, prefill vs generation time, max context/near-65,536 share, VRAM/paging and time/request-cap hits. The new report has none of these (the Step 1 report has an "Infrastructure-error attempts" and "Exploratory extras" table). T-223's conditions log lists infra errors and re-runs but not their server time. Add the Step-1-style tables; the record fields already exist. |
-| F-8 | MINOR | FIX-CODE | `tests/bench/test_step2_pilot.py:143` | The card asks for tests of "every pause condition". Only the quality gate's below-25% direction is tested; the above-80% direction (and its `quality-gate` reason) is untested. Add the upper-bound case. |
+No BLOCKER, MAJOR or MINOR findings remain. The eight cycle-1 findings were checked one by
+one, against the code and by execution:
 
-Judgement calls recorded rather than raised as findings: `s2-pilot.json` carries extra
-context keys beyond D35 (`pilot.py:211-219`) — additive and documented as consumer-ignored,
-so likely acceptable, but D35 is a frozen interface and this was a decision the card did not
-explicitly grant; the censoring bootstrap prints a CI from the converged subset even when
-`not_estimable` is true (edge case); `stats.outcome`'s undefined-ratio message says "arm B's
-resolved rate is 0" for the n=0 case (edge case); the `context_overflow` fixture is asserted
-not to appear in the report rather than to be handled in a specific way.
+| cycle-1 id | state | evidence |
+|---|---|---|
+| F-1 MAJOR | fixed | `docs/bench/step2/statistics.md:33-36` labels the time ratio primary and Δ the guard; `src/smallbench/step2/report.py:404,419` render `## Primary: agent-time ratio E / B` and `## Guard: Δ`; test asserts both and that the old `### Secondary:` heading is gone (`tests/bench/test_step2_report.py:315-317`). |
+| F-2 MAJOR | fixed | Every numeric report line carries `<!-- derived: data/bench/analysis/<campaign>.json -->`. I rendered both fixture reports and ran the real tool: both exit 0 (no unmarked decimal remains). Regression test runs the tool on both rendered reports (`tests/bench/test_step2_report.py:839`). |
+| F-3 MAJOR | fixed | `criteria.py:36-42` now requires a present, explicitly-true value; `check_b9` requires every letter in `abcdefg`/`abcdefghi` (`criteria.py:107,116`), so `{}` and a missing key both fail. Test `tests/bench/test_step2_report.py:399`. |
+| F-4 MAJOR | fixed | `report.py:262-266` filters the campaign's records to `scope-reduced.json`'s blocks (same per-campaign shape as `series.in_scope_blocks`) and names the decision in the report. Test `tests/bench/test_step2_report.py:769` asserts 3 included tasks and `E-099` in the text. |
+| F-5 MINOR | fixed | Report prints a bold B12 flag when arm E is outside 20-80% (`report.py` B12 block) and `check_b12` adds the E note (`criteria.py:206-215`). Test `tests/bench/test_step2_report.py:790`. |
+| F-6 MINOR | fixed | `cli_analysis.py:95-99` prints exactly `B<n> PASS` on success and `B<n> FAIL <reason>` otherwise. |
+| F-7 MINOR | fixed | New "Infrastructure-error attempts" (count, server seconds, by kind) and "R9 extras" (turns, new/gen tok per turn, prefill/gen ms, cache reuse, max context/near-65536, VRAM/paging, cap hits) sections, mirroring Step 1's renderer; the record fields exist (`record.py`, `run/unit.py:telemetry_summary`). Test `tests/bench/test_step2_report.py:808`. |
+| F-8 MINOR | fixed | `test_pause_quality_gate_above_80_percent` (`tests/bench/test_step2_pilot.py:150`) asserts the upper bound pauses with `quality-gate`. |
+
+Two non-blocking notes (not findings, no action required this cycle):
+
+- `docs/bench/step2/statistics.md:39` reads "if `R_B > 0` and `R_B > 0` in at least 99% of the
+  bootstrap resamples"; the intended reading is the point estimate positive plus the resampled
+  positive fraction ≥ 99%, which is what `stats.py` implements. Terse, not contradictory.
+- `data/bench/analysis/s2-pilot.json` still carries additive context keys beyond D35
+  (`pilot.py` result dict). This was the cycle-1 judgement call, is documented as
+  consumer-ignored, and is unchanged; D35's listed keys are all present.
 
 ## Task verdict
 
-changes-requested
+accepted
 
 ## What I did not verify
 
-- No real campaign or pilot data exists yet. The report, pilot, shares and criteria paths
-  were exercised through the test fixtures and static reading; I did not render any real
-  `s2-milestone.json`/`s2-tierb.json`/`s2-pilot.json`. The creation-month table's 54-task id
-  coverage against `data/bench/sources/pool-2026.json` was checked; its rendering was not.
-- The censoring EM fit was re-derived by reading, and its 200-replication recovery test was
-  run; I did not run a larger Monte Carlo or stress its 500-iteration/1e-8 convergence limit
-  on realistic campaign sizes.
-- I ran the four new test files (44 passed) and each mechanical acceptance command; I relied
-  on `wf.sh accept` for the wider `tests/bench -m "not gpu and not docker"` run rather than
-  re-running the full suite a second time.
-- T-213 (lane 1, GPU scouting) is in progress. T-211's acceptance items are all CPU, so no
-  heavy item was deferred and no GPU work was run. I did not inspect T-213 or the lane merge.
-- The future Tier B admission record written by T-220 was not checked against B9's expected
-  shape beyond the card's "every R31 check, the verdict" wording; T-220 may use different key
-  names/verdict values. B9 is also broken for missing checks (F-3) independently of that.
-- I did not run a real llama-server, so the request-field names used by the shares/pilot/
-  report are checked against T-209's record builder and the proxy design doc, not observed
-  values.
-- I did not verify the origin of the missing executor acceptance record (the lane-3 worktree
-  is gone); I only established that it is not in any commit.
+- No real campaign, pilot or dev data exists yet. The report, pilot, shares, devcheck and
+  criteria paths were exercised through the test fixtures; I rendered both fixture reports and
+  ran the real `check_doc_numbers.py` on them, but did not render real campaign files.
+- Did not run a real llama-server. The request/record field names used by the report and shares
+  (`prompt_n`, `cache_n`, `t_first_reasoning_delta`, `dsh_usages.inputTokens`, telemetry keys)
+  were checked against `src/smallbench/step2/record.py`, `run.py` and `run/unit.py`, not
+  observed on a live run.
+- Did not stress the EM fit on campaign-sized data beyond the committed 200-replication
+  recovery test; the 10,000-resample bootstrap was exercised only at the reduced resample
+  counts the tests pass in.
+- T-213 (lane 1, GPU) is in progress. It has no bearing on T-211's CPU-only acceptance, and I
+  did not inspect it or its lane merge.
+- Did not verify T-220's future admission-record key names against B9 beyond the fixture
+  convention (`checks[c] = {"pass": true}` for a-g / a-i); T-220 writes those records.
+- Did not read the executor's reasoning (by design, and it was not available).
+- Did not reconstruct the earlier missing-acceptance-record history; I only confirmed the
+  record is now committed (bookkeeping commits `09c0509`, `80a789b`) and that my `wf.sh accept`
+  run 4 appended to it.
