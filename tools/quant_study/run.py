@@ -506,19 +506,24 @@ def run_config(config: dict, resume: bool) -> dict:
     return summary
 
 
+def remove_config_files(config_dir: pathlib.Path) -> None:
+    """Remove a configuration's files, never following symlinks out of the study dir."""
+    if not config_dir.is_dir() or config_dir.is_symlink():
+        return
+    for path in config_dir.iterdir():
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink(missing_ok=True)
+
+
 def cleanup(config: dict) -> None:
     cid = config["id"]
     if cid in ("C1", "C2"):
         return
-    config_dir = MODELS / cid
-    if config_dir.exists():
-        for path in config_dir.iterdir():
-            path.unlink(missing_ok=True)
+    remove_config_files(MODELS / cid)
     if cid == "C3":
-        c2_dir = MODELS / "C2"
-        if c2_dir.exists():
-            for path in c2_dir.iterdir():
-                path.unlink(missing_ok=True)
+        remove_config_files(MODELS / "C2")
 
 
 def main() -> int:

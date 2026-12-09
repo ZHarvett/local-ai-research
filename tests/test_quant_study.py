@@ -9,7 +9,7 @@ from conftest import REPO
 
 sys.path.insert(0, str(REPO / "tools"))
 
-from quant_study import corpus, cruxeval, kld, report  # noqa: E402
+from quant_study import corpus, cruxeval, kld, report, run  # noqa: E402
 
 KLD_FIXTURE = """
 ====== Perplexity statistics ======
@@ -126,3 +126,35 @@ def test_report_table_renders_derived_rate():
     table = report.render_table([dict(config="C1", decode_mtp_on=60.0)])
     assert "C1" in table
     assert "27.78" in table
+
+
+def test_cleanup_removes_directories_and_keeps_symlink_targets(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "MODELS", tmp_path / "quant-study")
+    models = tmp_path / "quant-study"
+    outside = tmp_path / "baseline.gguf"
+    outside.write_text("keep")
+    nested = models / "C6" / "UD-IQ3_XXS"
+    nested.mkdir(parents=True)
+    (nested / "trunk.gguf").write_text("trunk")
+    (nested / "engram.gguf").symlink_to(outside)
+    c1 = models / "C1"
+    c1.mkdir(parents=True)
+    (c1 / "keep.gguf").write_text("keep")
+
+    run.cleanup({"id": "C6"})
+    assert not (models / "C6" / "UD-IQ3_XXS").exists()
+    assert not list((models / "C6").iterdir())
+    assert outside.read_text() == "keep"
+    assert (c1 / "keep.gguf").exists()
+
+    c2 = models / "C2"
+    c2.mkdir(parents=True)
+    (c2 / "trunk.gguf").write_text("trunk")
+    c3 = models / "C3"
+    c3.mkdir(parents=True)
+    (c3 / "trunk.gguf").symlink_to(c2 / "trunk.gguf")
+
+    run.cleanup({"id": "C3"})
+    assert not list(c2.iterdir())
+    assert not list(c3.iterdir())
+    assert outside.read_text() == "keep"
