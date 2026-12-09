@@ -1,0 +1,7 @@
+# Step 2 quiet check (D34), read by scripts/step2-campaign.sh before a session starts.
+# Docker idle and Sunshine are allowed: the check looks at CPU load only, never at
+# process names. A session start refuses when the mean CPU busy fraction over the window
+# is above the threshold.
+cpu_outside_max_fraction = 0.50
+window_seconds = 60
+sample_seconds = 5

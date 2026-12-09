@@ -1,0 +1,27 @@
+# Step 2 series (D30, D35), declared before any Step 2 data.
+# A series is a plan-ordered set of blocks. A block is one stop-request unit and one
+# pilot/scope unit. Dev series run one dev task per block; s2-measured uses R27's blocks
+# (4 runs per Tier A task, 2 per arm, or 2 runs at 1 per arm for Tier B).
+
+[s2-devsmoke]
+set = "data/bench/sets/dev.json"
+arms = ["B"]
+runs_per_arm = 1
+kind = "devsmoke"
+cap_limits_key = "devsmoke_cap_minutes"
+
+[s2-devpolicy]
+set = "data/bench/sets/dev.json"
+arms = ["E"]
+runs_per_arm = 1
+kind = "policy"
+cap_limits_key = "devsmoke_cap_minutes"
+
+[s2-measured]
+campaigns = ["s2-milestone", "s2-tierb"]
+kinds = ["milestone", "tierb"]   # aligned with campaigns; pilot blocks use pilot_kind
+pilot_blocks = 8                 # R26: the first 8 s2-milestone blocks are the pilot
+pilot_kind = "pilot"
+pilot_cap_limits_key = "pilot_cap_minutes"
+runs_per_arm = 2                 # R27; Tier B follows scope.json when it exists
+tierb_runs_per_arm_default = 2   # before a scope is set
