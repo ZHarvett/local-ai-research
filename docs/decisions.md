@@ -2155,3 +2155,24 @@ Rule:
 4. Continue T-213 S3 and S4. S3 records which effort level dsh sends; if it is unsupported (e.g. medium), point to D23's enforce_effort fallback, which is pre-decided.
 5. scouting.md records the S1 and S2 findings from the brief. Its decision section says "none" unless S3 finds something new. R29's one-level outcome is pre-decided; the Q8_0 head failing at 7424 MiB is a finding for T-216.
 6. No loader or other code change. Any other run-unit failure is a new escalation.
+
+---
+
+## DECISION E-042 (2026-12-09T13:44:00Z)
+
+DECISION E-042
+Chosen option: A - add the worktree check as fix 11 of T-203; no new card.
+Reason: The bug is in scripts/_wf.py, a file T-203 already owns (files_write), in the lane-2 worktree, with its tests in T-203's own test file, so a separate card would add a dependency, an add-task and a re-issue risk for no benefit. T-203 has not started its steps yet. The live problem is already solved by hand (Zack removed the stale directory and lane-2 is a registered worktree), so nothing is blocked; this decision only stops the kit from running commands in an empty or stale directory in future. The kit must never delete anything itself, so the fix refuses instead of cleaning up.
+Scope: T-203 may add one fix, numbered 11, inside its existing files_write (scripts/_wf.py, the identical change in any workflow-kit/ copy, tests/test_wf_step2_fixes.py, docs/WORKFLOW.md, docs/recon/T-203-kit-fixes.md). PLAN.md is not edited; this decision is the authority for fix 11. Nothing else about T-203 changes: fixes 1 to 10, the 450-line limit, the acceptance commands and the post review all stand.
+Rule:
+1. The stale lane-2 directory is already gone and `git worktree list` shows it registered, so no lane-2 command is needed first. If T-203 is waiting on its precondition, re-run it and go on; if T-203 has already passed it, just add fix 11 under these rules.
+2. In S1, add to docs/recon/T-203-kit-fixes.md the problem "(11) ensure_lane_worktree treats an existing directory as a registered worktree". Re-read the code and give the file:line evidence from the current code (the escalation cited scripts/_wf.py:1518; do not trust that number). Write a failing test that reproduces it on a temporary repository and temporary state copy.
+3. In S3 or S4 (the smallest place that fits), fix it as follows. A lane worktree path counts as present only if it appears in `git worktree list --porcelain` (compare resolved real paths) and the directory exists. Then:
+   a. registered and present: behave exactly as today;
+   b. not registered and the path does not exist, or is an empty directory: run `git worktree add` as today;
+   c. not registered and the path exists and is not an empty directory (or is a file): stop with a non-zero exit and one clear message that names the path, says it is not a registered worktree, and says it must be moved or removed by Zack (it may be root-owned). Do not run any command in that directory, do not change the state, and never delete, move or chmod anything;
+   d. registered but the directory is missing: leave today's behaviour unchanged (out of scope).
+4. The tests, all in tests/test_wf_step2_fixes.py with temporary repositories and the dummy git identity of E-039, never the live .workflow/: case a (a normal registered worktree is untouched and no `git worktree add` runs), case b (an empty directory is added), case c (a non-empty stale directory fails with the message, its contents are untouched and the state file is unchanged), and that the new message names the path. Case c must fail on the code before the fix.
+5. If fix 11 would need more than about 60 changed lines, or would change any behaviour not listed in step 3, leave it out and record it in docs/recon/T-203-kit-fixes.md as deferred with the reason, as S4 does for fixes 9 and 10. A deferral is not an escalation. It counts towards the 450-line limit if kept.
+6. Apply S5's rules to it as to every other fix (the workflow-kit/ copy if one exists, docs/WORKFLOW.md, the whole kit test set, ruff, shellcheck). Tell the T-203 reviewer in the review brief that fix 11 is authorized by E-041, so it is checked against this rule and not against the card's list of ten.
+7. Do not run `sudo`, do not delete anything outside the repo and do not touch the live .workflow/ state in doing this. If any stale directory like this one turns up for another lane before T-203 lands, escalate with its path and `ls -la` output; Zack removes it by hand.
