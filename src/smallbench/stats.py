@@ -61,13 +61,15 @@ def effective_attempt(attempts: Sequence[Mapping[str, Any]]) -> Mapping[str, Any
 
 
 def _task_arrays(
-    tasks: Mapping[str, Mapping[str, Sequence[Mapping[str, Any]]]], included: list[str]
+    tasks: Mapping[str, Mapping[str, Sequence[Mapping[str, Any]]]],
+    included: list[str],
+    arms: tuple[str, str],
 ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], dict[str, np.ndarray]]:
     """Per-arm outcome and ln-t matrices (N x max runs, padded) and valid-run counts."""
     outcomes: dict[str, np.ndarray] = {}
     logs: dict[str, np.ndarray] = {}
     counts: dict[str, np.ndarray] = {}
-    for arm in ARMS:
+    for arm in arms:
         rows = [[float(r["resolved"]) for r in tasks[i].get(arm, [])] for i in included]
         lt = [[math.log(r["t"]) for r in tasks[i].get(arm, [])] for i in included]
         n = np.array([len(r) for r in rows], dtype=int)
@@ -87,6 +89,7 @@ def _bootstrap(
     counts: dict[str, np.ndarray],
     resamples: int,
     seed: int,
+    arms: tuple[str, str],
 ) -> dict:
     """The two-level percentile bootstrap of R9.
 
@@ -94,12 +97,12 @@ def _bootstrap(
     valid runs with replacement, independently per arm (a single run is resampled as itself).
     One run draw carries both its outcome and its ln t.
     """
-    n_tasks = outcomes["S"].shape[0]
+    n_tasks = outcomes[arms[0]].shape[0]
     rng = np.random.default_rng(seed)
     task_idx = rng.integers(0, n_tasks, size=(resamples, n_tasks))
     p_star: dict[str, np.ndarray] = {}
     m_star: dict[str, np.ndarray] = {}
-    for arm in ARMS:
+    for arm in arms:
         n_drawn = counts[arm][task_idx]  # (resamples, n_tasks): each sampled task's n_ia
         width = outcomes[arm].shape[1]
         run_idx = rng.integers(0, n_drawn[..., None], size=(resamples, n_tasks, width))
@@ -108,11 +111,11 @@ def _bootstrap(
         gathered_l = logs[arm][task_idx[..., None], run_idx]
         p_star[arm] = ((gathered_o * keep).sum(axis=2) / n_drawn).mean(axis=1)
         m_star[arm] = ((gathered_l * keep).sum(axis=2) / n_drawn).mean(axis=1)
-    delta_pp = (p_star["T"] - p_star["S"]) * 100.0
-    rs_positive = p_star["S"] > 0.0
+    delta_pp = (p_star[arms[1]] - p_star[arms[0]]) * 100.0
+    rs_positive = p_star[arms[0]] > 0.0
     with np.errstate(divide="ignore", invalid="ignore"):
-        ratio_star = np.where(rs_positive, p_star["T"] / p_star["S"], np.nan)
-    time_ratio_star = np.exp(m_star["T"] - m_star["S"])
+        ratio_star = np.where(rs_positive, p_star[arms[1]] / p_star[arms[0]], np.nan)
+    time_ratio_star = np.exp(m_star[arms[1]] - m_star[arms[0]])
     return {
         "delta_pp": delta_pp,
         "ratio": ratio_star,
@@ -129,35 +132,37 @@ def _ci(values: np.ndarray) -> list[float] | None:
     return [float(lo), float(hi)]
 
 
-def _components(values: dict[str, list[list[float]]], included: list[str]) -> dict:
+def _components(
+    values: dict[str, list[list[float]]], included: list[str], arms: tuple[str, str]
+) -> dict:
     """R9's variance decomposition on one scale (outcomes or ln t)."""
     out: dict[str, Any] = {"estimable": False, "reason": None}
-    n = {a: np.array([len(values[a][k]) for k in range(len(included))]) for a in ARMS}
-    for a in ARMS:
+    n = {a: np.array([len(values[a][k]) for k in range(len(included))]) for a in arms}
+    for a in arms:
         if not (n[a] == 2).any():
             out["reason"] = f"no included task has 2 valid runs in arm {a}"
             return out
     if len(included) < 2:
         out["reason"] = "fewer than 2 included tasks"
         return out
-    means = {a: np.array([np.mean(v) for v in values[a]]) for a in ARMS}
-    d = means["T"] - means["S"]
+    means = {a: np.array([np.mean(v) for v in values[a]]) for a in arms}
+    d = means[arms[1]] - means[arms[0]]
     v_obs = float(np.var(d, ddof=1))
     w = {
         a: float(
             np.mean([np.var(values[a][k], ddof=1) for k in range(len(included)) if n[a][k] == 2])
         )
-        for a in ARMS
+        for a in arms
     }
-    noise = w["T"] / n["T"] + w["S"] / n["S"]
+    noise = w[arms[1]] / n[arms[1]] + w[arms[0]] / n[arms[0]]
     v_task = max(0.0, v_obs - float(noise.mean()))
     se_ach = math.sqrt(float((v_task + noise).sum())) / len(included)
-    se_proj = math.sqrt((v_task + (w["T"] + w["S"]) / 2.0) / len(included))
+    se_proj = math.sqrt((v_task + (w[arms[1]] + w[arms[0]]) / 2.0) / len(included))
     out.update(
         estimable=True,
         v_obs=v_obs,
-        w_S=w["S"],
-        w_T=w["T"],
+        w_S=w[arms[0]],
+        w_T=w[arms[1]],
         v_task=v_task,
         se_ach=se_ach,
         se_proj=se_proj,
@@ -167,22 +172,24 @@ def _components(values: dict[str, list[list[float]]], included: list[str]) -> di
 
 def variance_components(
     tasks: Mapping[str, Mapping[str, Sequence[Mapping[str, Any]]]],
+    *,
+    arms: tuple[str, str] = ARMS,
 ) -> dict:
     """B5: the R9 decomposition on outcomes (SE and SDD in percentage points) and on ln t
     (SE on the log scale, SDD as a ratio exp(2.80 x SE)). Not estimable when no included task
     has 2 valid runs in an arm, or with fewer than 2 included tasks."""
-    included = sorted(i for i in tasks if all(tasks[i].get(a) for a in ARMS))
+    included = sorted(i for i in tasks if all(tasks[i].get(a) for a in arms))
     scales = {
         "outcome": {
-            a: [[float(r["resolved"]) for r in tasks[i].get(a, [])] for i in included] for a in ARMS
+            a: [[float(r["resolved"]) for r in tasks[i].get(a, [])] for i in included] for a in arms
         },
         "ln_t": {
-            a: [[math.log(r["t"]) for r in tasks[i].get(a, [])] for i in included] for a in ARMS
+            a: [[math.log(r["t"]) for r in tasks[i].get(a, [])] for i in included] for a in arms
         },
     }
     out: dict[str, Any] = {}
     for name, values in scales.items():
-        comp = _components(values, included)
+        comp = _components(values, included, arms)
         if comp["estimable"]:
             if name == "outcome":
                 comp["sdd_ach"] = POWER_Z * comp["se_ach"] * 100.0
@@ -201,10 +208,11 @@ def analyze(
     *,
     resamples: int = BOOTSTRAP_RESAMPLES,
     seed: int = BOOTSTRAP_SEED,
+    arms: tuple[str, str] = ARMS,
 ) -> dict:
     """The full R9 comparison. ``tasks[task][arm]`` = valid runs {"resolved", "t"} (re-scored)."""
     all_tasks = sorted(tasks)
-    included = [i for i in all_tasks if all(tasks[i].get(a) for a in ARMS)]
+    included = [i for i in all_tasks if all(tasks[i].get(a) for a in arms)]
     n = len(included)
     out: dict[str, Any] = {
         "n_tasks_total": len(all_tasks),
@@ -214,10 +222,10 @@ def analyze(
         "delta": None,
         "ratio": None,
         "time_ratio": None,
-        "variance": variance_components(tasks),
+        "variance": variance_components(tasks, arms=arms),
         "bootstrap": {"resamples": resamples, "seed": seed},
     }
-    for arm in ARMS:
+    for arm in arms:
         runs = [r for i in all_tasks for r in tasks[i].get(arm, [])]
         two = [tasks[i][arm] for i in all_tasks if len(tasks[i].get(arm, [])) == 2]
         out["arms"][arm] = {
@@ -241,16 +249,16 @@ def analyze(
     if n == 0:
         out["bootstrap"]["rs_positive_fraction"] = None
         return out
-    outcomes, logs, counts = _task_arrays(tasks, included)
+    outcomes, logs, counts = _task_arrays(tasks, included, arms)
     # matrices are zero-padded to the widest task; divide by the actual valid-run counts
-    p = {a: outcomes[a].sum(axis=1) / counts[a] for a in ARMS}
-    m = {a: logs[a].sum(axis=1) / counts[a] for a in ARMS}
-    boot = _bootstrap(outcomes, logs, counts, resamples, seed)
+    p = {a: outcomes[a].sum(axis=1) / counts[a] for a in arms}
+    m = {a: logs[a].sum(axis=1) / counts[a] for a in arms}
+    boot = _bootstrap(outcomes, logs, counts, resamples, seed, arms)
     out["bootstrap"]["rs_positive_fraction"] = boot["rs_positive_fraction"]
-    delta_pp = float((p["T"].mean() - p["S"].mean()) * 100.0)
+    delta_pp = float((p[arms[1]].mean() - p[arms[0]].mean()) * 100.0)
     out["delta"] = {"pp": delta_pp, "ci_pp": _ci(boot["delta_pp"])}
-    rs = float(p["S"].mean())
-    rt = float(p["T"].mean())
+    rs = float(p[arms[0]].mean())
+    rt = float(p[arms[1]].mean())
     if rs > 0.0 and boot["rs_positive_fraction"] >= RATIO_MIN_POSITIVE_FRACTION:
         out["ratio"] = {"value": rt / rs, "ci": _ci(boot["ratio"])}
     else:
@@ -264,7 +272,7 @@ def analyze(
             ),
         }
     out["time_ratio"] = {
-        "value": math.exp(float((m["T"] - m["S"]).mean())),
+        "value": math.exp(float((m[arms[1]] - m[arms[0]]).mean())),
         "ci": _ci(boot["time_ratio"]),
     }
     return out

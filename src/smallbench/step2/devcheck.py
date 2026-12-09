@@ -1,0 +1,206 @@
+"""T-219's dev policy check (T-211 S3): the DEVCHECK line.
+
+A turn class is limited when the policy gives it a level below ``arms.toml``'s
+``effort_level`` or any budget other than ``none``. A limited class is judged when each arm
+has at least 10 main replies in it, and reduced when arm E's mean reasoning tokens per main
+reply is below arm B's; limited classes with fewer replies are counted as insufficient and
+left out of m. The check PASSes on T-219 S2's five conditions.
+"""
+
+from __future__ import annotations
+
+import tomllib
+from collections.abc import Mapping
+from pathlib import Path
+from types import SimpleNamespace
+
+from . import series as series_mod
+
+MIN_REPLIES = 10
+LEVEL_RANK = {"low": 0, "medium": 1, "high": 2, "xhigh": 3}
+SOLVED_SLACK = 2
+TURN_CLASSES = ("first", "compaction", "error", "repeat", "success", "other")
+BUDGETS = ("none", 1024, 2048, 4096, 8192, 12288)
+
+
+def load_policy_file(path: Path):
+    """The D31 policy file's fields, read directly (effortctl is a separate project)."""
+    data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
+
+    def field(name):
+        value = data.get(name)
+        return None if value in (None, "none") else value
+
+    levels = data.get("levels") or []
+    if not levels:
+        raise ValueError(f"{path}: levels must be a non-empty list")
+    table = data.get("classes") or {}
+    if set(table) != set(TURN_CLASSES):
+        raise ValueError(f"{path}: classes must be exactly {list(TURN_CLASSES)}")
+    classes = {}
+    for name in TURN_CLASSES:
+        entry = table[name]
+        if entry.get("level") not in levels:
+            raise ValueError(f"{path}: classes.{name}.level {entry.get('level')!r} not valid")
+        if entry.get("budget") not in BUDGETS:
+            raise ValueError(f"{path}: classes.{name}.budget {entry.get('budget')!r} not valid")
+        classes[name] = (entry["level"], entry["budget"])
+    return SimpleNamespace(
+        effort_field=field("effort_field"),
+        budget_field=field("budget_field"),
+        switching=data.get("switching"),
+        levels=tuple(levels),
+        classes=classes,
+    )
+
+
+def _load_policy(path: Path):
+    return load_policy_file(path)
+
+
+def _records(root: Path, data_root: Path, series: str) -> list[dict]:
+    cfg = series_mod.load_series(root).get(series)
+    campaigns = series_mod.campaigns_of(cfg, series) if cfg else [series]
+    return series_mod.load_records(data_root, campaigns)
+
+
+def _main_replies(records: list[dict], turn_class: str) -> list[float]:
+    out = []
+    for r in records:
+        for request in r.get("requests") or []:
+            if request.get("kind") == "main" and request.get("turn_class") == turn_class:
+                tokens = request.get("reasoning_tokens")
+                if tokens is not None:
+                    out.append(float(tokens))
+    return out
+
+
+def _main_count(records: list[dict], turn_class: str) -> int:
+    return sum(
+        1
+        for r in records
+        for request in r.get("requests") or []
+        if request.get("kind") == "main" and request.get("turn_class") == turn_class
+    )
+
+
+def _effective(records: list[dict]) -> list[dict]:
+    units = series_mod.units_map(records)
+    out = []
+    for key in sorted(units):
+        eff = series_mod.effective_attempt(units[key])
+        if eff is not None:
+            out.append(eff)
+    return out
+
+
+def _expected(policy, effort_level: str, turn: str):
+    level, budget = policy.classes[turn]
+    if policy.effort_field is None:
+        expected_level = None
+    elif policy.switching == "cache-safe":
+        expected_level = level
+    else:
+        expected_level = effort_level
+    expected_budget = None if policy.budget_field is None or budget == "none" else budget
+    return expected_level, expected_budget
+
+
+def _normalize(value):
+    return None if value in (None, "", "none") else value
+
+
+def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None = None) -> dict:
+    data_root = Path(data_root or root)
+    arms = tomllib.loads((Path(root) / "configs/bench/step2/arms.toml").read_text())
+    effort_level = str(arms.get("effort_level") or "high")
+    policy_path = (Path(root) / arms["arms"]["E"]["policy"]).resolve()
+    policy = _load_policy(policy_path)
+    effective_b = _effective(_records(root, data_root, series_b))
+    effective_e = _effective(_records(root, data_root, series_e))
+    records_b, records_e = effective_b, effective_e
+
+    config_errors = 0
+    for records in (records_b, records_e):
+        for r in records:
+            config_errors += sum(
+                1
+                for q in r.get("requests") or []
+                if q.get("kind") in ("main", "compaction")
+                and q.get("status_class") == "configuration_error"
+            )
+
+    mismatches = 0
+    for r in records_e:
+        for q in r.get("requests") or []:
+            turn = q.get("turn_class")
+            if turn not in policy.classes:
+                mismatches += 1
+                continue
+            level, budget = _expected(policy, effort_level, turn)
+            matches = _normalize(q.get("effort")) == _normalize(level) and _normalize(
+                q.get("budget")
+            ) == _normalize(budget)
+            if not matches:
+                mismatches += 1
+
+    limited = [
+        name
+        for name, (level, budget) in policy.classes.items()
+        if LEVEL_RANK.get(level, -1) < LEVEL_RANK.get(effort_level, -1) or budget != "none"
+    ]
+    judged = 0
+    reduced = 0
+    insufficient = 0
+    for name in limited:
+        if _main_count(records_b, name) < MIN_REPLIES or _main_count(records_e, name) < MIN_REPLIES:
+            insufficient += 1
+            continue
+        judged += 1
+        mean_b = _main_replies(records_b, name)
+        mean_e = _main_replies(records_e, name)
+        if mean_e and mean_b and sum(mean_e) / len(mean_e) < sum(mean_b) / len(mean_b):
+            reduced += 1
+
+    limit_b = sum(1 for r in _effective(records_b) if r.get("turn_end_reason") == "max-tokens")
+    limit_e = sum(1 for r in _effective(records_e) if r.get("turn_end_reason") == "max-tokens")
+    solved_b = sum(1 for r in _effective(records_b) if r.get("outcome") == "resolved")
+    solved_e = sum(1 for r in _effective(records_e) if r.get("outcome") == "resolved")
+    agent_b = sum(float(r.get("agent_seconds") or 0.0) for r in _effective(records_b))
+    agent_e = sum(float(r.get("agent_seconds") or 0.0) for r in _effective(records_e))
+    time_ratio = agent_e / agent_b if agent_b else 0.0
+
+    passed = (
+        config_errors == 0
+        and mismatches == 0
+        and judged >= 1
+        and reduced == judged
+        and limit_e <= limit_b
+        and solved_e >= solved_b - SOLVED_SLACK
+    )
+    return {
+        "config_errors": config_errors,
+        "policy_mismatches": mismatches,
+        "classes_reduced": reduced,
+        "classes_judged": judged,
+        "classes_insufficient": insufficient,
+        "limit_replies_B": limit_b,
+        "limit_replies_E": limit_e,
+        "solved_B": solved_b,
+        "solved_E": solved_e,
+        "time_ratio": time_ratio,
+        "verdict": "PASS" if passed else "FAIL",
+    }
+
+
+def print_line(result: Mapping) -> str:
+    return (
+        f"DEVCHECK config_errors={result['config_errors']} "
+        f"policy_mismatches={result['policy_mismatches']} "
+        f"classes_reduced={result['classes_reduced']}/{result['classes_judged']} "
+        f"classes_insufficient={result['classes_insufficient']} "
+        f"limit_replies_B={result['limit_replies_B']} "
+        f"limit_replies_E={result['limit_replies_E']} "
+        f"solved_B={result['solved_B']} solved_E={result['solved_E']} "
+        f"time_ratio={result['time_ratio']:.3f} verdict={result['verdict']}"
+    )
