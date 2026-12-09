@@ -1,0 +1,36 @@
+[
+  {
+    "task": "T-228",
+    "started_utc": "2026-12-09T10:06:46Z",
+    "git_commit": "2f765ed800dba38fd94117897abbcdf7fa783803",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "head -n 1 docs/recon/step2/first-light.md | grep -q 'not evidence' && grep -qE '^FIRST-LIGHT median_tps=[0-9]+\\.[0-9] band=(CONTINUE|PAUSE|FALLBACK)$' docs/recon/step2/first-light.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/recon/step2/first-light.md && grep -qE '^first_light_seconds=[0-9]+$' docs/recon/step2/first-light.md && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "93856670e7a40fce0efbd21dcf00549f731855a982f2b677dff9471036b795b3",
+        "output_bytes": 82,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/first-light.md": {
+        "exists": true,
+        "sha256": "6e6342805d5f8b18faf2d04da6e7ab7caf40265eb133bfa46ef93b5f6c0abda3",
+        "bytes": 8787
+      }
+    },
+    "finished_utc": "2026-12-09T10:06:46Z",
+    "failures": 0
+  }
+]

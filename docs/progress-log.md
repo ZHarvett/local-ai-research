@@ -1309,3 +1309,42 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **S5 — CI:** `BENCH_CI_CMD` gained `uv run --package effortctl pytest -q effortctl/tests` and `shellcheck effortctl/scripts/rename.sh`; the root `ci.yml` gained the effortctl test step and the same shellcheck path. `BENCH_CI_CMD` exits 0: 1439 root tests passed, 39 effortctl tests passed, ruff check, ruff format check and shellcheck all clean.
 - **Acceptance:** all PASS (record: `.workflow/acceptance/T-207.json`).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-08 — T-206: download Qwen4-35B-A3B, check its MTP heads and record its pin (lane 3, summarised from its commits)
+
+<!-- sources: docs/recon/step2/model.md, docs/recon/step2/head-check.md, docs/recon/step2/model-download.txt, configs/bench/step2/model.toml -->
+
+- **Status:** done (lane 3, review: post). Downloads only (D28); no GPU use and no measurement data.
+- **What changed:** pinned `unsloth/Qwen4-35B-A3B-GGUF` revision `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c` (the 7 December 2026 MTP update): the two UD-Q4_K_XL shards (24,719,106,144 + 11,520,258,240 bytes) and the separate Q8_0 MTP head (2,006,805,984 bytes), all matching their LFS SHA-256, into `models/qwen4/<revision>/` with no second copy. The head rule was applied with its method and match criterion committed before any verdict (`e5ed83e`, corrected in `58f0edf`): the positive control passed (cos 1.0000, relerr 0.0063) and both heads are OFFICIAL (27 non-expert tensors each; built-in Q5_K relerr 0.0375 to 0.0505, Q8_0 0.0063 to 0.0109; BF16/F32 exact; 123,577,656 bytes of range reads, below the 1 GB limit). `configs/bench/step2/model.toml` records the pin, the single PLE tensor `per_layer_token_embd.weight`, the D21 thinking-mode sampling and the effort default `high`.
+- **Acceptance:** PASS (record: `.workflow/acceptance/T-206.json`).
+- executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-08 — T-208: Tier B: the generation job (lane 3, summarised from its commits)
+
+<!-- sources: docs/bench/step2/tierb-method.md, docs/recon/step2/swe-smith.md, docs/recon/step2/tierb-job.txt, src/smallbench/tierb/, src/smallbench/images/tierb.py, tests/bench/test_tierb.py, tests/bench/test_tierb_images.py -->
+
+- **Status:** accepted (lane 3, review: 1 cycle). No GPU use; the job sleeps while any GPU work runs.
+- **What changed:** S1 found SWE-smith unusable as an isolated tool (registered profiles, a network clone of its own mirror, no profile for 51 of 52 candidate repositories), so `Result: BUILD`: a standard-library AST mutator in `src/smallbench/tierb/mutate.py` with D25's change kinds. `smallbench tierb run` walks the dev and milestone repositories with a permissive licence in the seed-20261208 shuffle order, mutates inside the admitted images, keeps a candidate when 1 to 50 tests fail reproducibly in 3 reruns (at most 2 per repository), builds a history-free single-root-commit image through the new `build_tierb` image-manager function, applies the R31 (a) to (c), (e) to (h) checks including the whole-filesystem restored-block search, and writes the candidate directory plus one records line under `data/bench/cache/tierb-job/`; every test-suite, container and image operation is bounded to 10 minutes and checks for the GPU lock, an unexpired GPU-busy flag, llama-server, an effortctl proxy or a series session first. Status and heartbeat lines, resume and stale detection are in `docs/bench/step2/tierb-method.md`. The job runs from the archived code copy (commit `44e472d44f5d79dd4ee863901c288f79b9f474ad`), started as job `t208-tierb-20261208T220248Z` at 2026-12-08T22:03:02Z.
+- **Acceptance:** PASS (tests with fake docker and containers for every R31 check, the seed order, resume, the 10-minute limits and the GPU-work guard; Step 1 tests unchanged; ruff and format clean; record: `.workflow/acceptance/T-208.json`).
+- executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-08 — T-222: Ornith archive script (lane 2, summarised from its commits)
+
+<!-- sources: scripts/step2-archive-ornith.sh, tests/test_step2_archive_ornith.py, configs/model.toml -->
+
+- **Status:** done (lane 2, review: none). The script is for Zack to run at T-223's gate; no session ran it for real and nothing was moved.
+- **What changed:** `scripts/step2-archive-ornith.sh [--dry-run]` refuses unless both D33 gates passed (the speed-gate result line and the quality-gate decision line), `/mnt/hdd` is mounted, no series session or llama-server runs, the source exists and the HDD has room. It copies Ornith's GGUF to `/mnt/hdd/local-ai-model-archive/ornith/<revision>/`, checks the copy with sha256sum against `configs/model.toml`, removes the SSD copy only on a match, writes `docs/recon/step2/ornith-archive.txt` (source and archive paths with `~`, size, both checks, revision, free space, restore instructions), and ends with `ARCHIVE OK <sha256>` or `ARCHIVE FAILED <reason>` with nothing removed. `tests/test_step2_archive_ornith.py` covers a matching copy, a corrupted copy, every refusal and `--dry-run` on a fake file under `/tmp`.
+- **Acceptance:** PASS (shellcheck, the test, ruff and format; record: `.workflow/acceptance/T-222.json`).
+- executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-09 — T-228: first light: Qwen4 on the newest build (not evidence) — all acceptance PASS
+
+<!-- sources: docs/recon/step2/first-light.md, data/env/step2/build-info-scout-b13085.json, data/env/step2/first-light-results.json, data/env/step2/first-light-props.json, configs/bench/step2/model.toml, configs/bench/server/tuned-64k.toml -->
+
+- **Status:** done (lane 1, review: none). Nothing measured here is evidence (D22); no push.
+- **S1:** built the newest b-tag of the day, b13085 (commit `aa16847d7c49c1094d076dc8e1cdd2413b485a98`), into `third_party/llama.cpp-scout-b13085/` with `scripts/build-llama-pinned.sh b13085 --scout`, detached through `scripts/run-detached.sh`; 379 s, binary SHA-256 `609d273f76ee06f77aec33107b12464dacad26cea261684e2578e710f72e817b`, nvcc 13.5 V13.5.79.
+- **S2:** wrote the provisional config in `data/bench/cache/scratch/` (context 65,536, one slot, `-cmoe`, tuned expert cache, batch/ubatch 4,096, f16 KV, `-fa on`, cache-ram 2,048 MiB, MTP depth 1 with the built-in head). The Step 0 renderer has no fields for `-ot`, `--lazy-mode`, `--jinja` or sampling flags, so those four went through llama-server's documented `LLAMA_ARG_*` environment interface; this is recorded as a deviation in `docs/recon/step2/first-light.md` and T-209 must formalise it. After the E-019 idle check read `4, 8` and the E-022 storage gate passed, the server started through `STEP2_LAUNCH_CMD` under the GPU lock: 9,472 MiB failed at the MTP draft context (1,316.83 MiB allocation), 8,448 MiB loaded but died in the first 32K request, and 7,424 MiB ran the full workload.
+- **S3:** `/props` reports build b13085-aa16847d7, one slot, 65,536 tokens, and `chat_template_caps` with `supports_reasoning_effort` true and levels `low`, `high`, `xhigh` (`minimal`, `medium`, `max` rejected). The load log creates the MTP draft context and the draft acceptance is 0.735/0.774/0.740 (mean length 1.74/1.77/1.74). Peak VRAM was 15,850 MiB used / 61 MiB free during the failed attempt; the successful 7,424 MiB attempt held 15,250 MiB used / 661 MiB free. Server RSS was 25,119,300 kB before and 26,106,616 kB after the three requests; swap growth 0 kB; major page faults 6 before and 357 after. The three 32,768-token prompts (32,836 tokens with the template) decoded at 72.924, 78.778 and 76.119 tok/s; median 76.1, forecast band CONTINUE (>=60.0), not a gate result.
+- **S4:** `first_light_seconds=147` (all five server starts: 17 + 14 + 8 + 17 + 91). The median is above 40.0, so no escalation. Commit and this entry.
+- **Acceptance:** A1 and A2 PASS (`check_doc_numbers.py`: 4 numbers verified, 6 sources; no llama-server left running; record: `.workflow/acceptance/T-228.json`).
+- executor model: deepseek-v4.1-flash-1017
