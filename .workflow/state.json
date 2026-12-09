@@ -1,5 +1,5 @@
 {
-  "checksum": "64345697d628cd9109034974b1992f80d1840aab2c6ee3ff43b4eaf3a7570933",
+  "checksum": "d48ca9ccaf075b125ec3802b8a5cbeb01a6254e70bf9800124e8b3e6837e051a",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8333,6 +8333,41 @@
       "seq": 1148,
       "task": "T-213",
       "ts": "2026-12-09T13:41:43Z"
+    },
+    {
+      "detail": "from S3",
+      "event": "resumed",
+      "seq": 1149,
+      "task": "T-213",
+      "ts": "2026-12-09T13:44:03Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1150,
+      "task": "T-213",
+      "ts": "2026-12-09T14:25:14Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1151,
+      "task": "T-213",
+      "ts": "2026-12-09T14:25:14Z"
+    },
+    {
+      "detail": "accept run at 2026-12-09T14:25:49Z",
+      "event": "done",
+      "seq": 1152,
+      "task": "T-213",
+      "ts": "2026-12-09T14:25:51Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1153,
+      "task": "T-214",
+      "ts": "2026-12-09T14:25:51Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -9177,10 +9212,12 @@
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "in-progress",
+      "status": "done",
       "steps_done": [
         "S1",
-        "S2"
+        "S2",
+        "S3",
+        "S4"
       ],
       "title": "Scouting with dsh on the newest build (daytime; never evidence)"
     },
@@ -9205,7 +9242,7 @@
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "todo",
+      "status": "ready",
       "title": "Pin day: llama.cpp tag, model re-check and canary"
     },
     "T-215": {

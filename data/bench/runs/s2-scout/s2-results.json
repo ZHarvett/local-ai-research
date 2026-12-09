@@ -1,0 +1,221 @@
+{
+ "template": {
+  "reasoning_effort_lines": [
+   {
+    "line": 98,
+    "text": "{%- set reasoning_effort = reasoning_effort | default(none) -%}"
+   },
+   {
+    "line": 99,
+    "text": "{%- if reasoning_effort is not none and reasoning_effort not in ('xhigh', 'high', 'low', 'off') -%}"
+   },
+   {
+    "line": 100,
+    "text": "    {{- raise_exception('Unexpected reasoning effort ' ~ reasoning_effort ~ '. Supported efforts are xhigh, high, low and off.') -}}"
+   },
+   {
+    "line": 103,
+    "text": "    {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}"
+   },
+   {
+    "line": 105,
+    "text": "    {%- if reasoning_effort == 'off' -%}"
+   },
+   {
+    "line": 106,
+    "text": "        {{- raise_exception('Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.') -}}"
+   },
+   {
+    "line": 108,
+    "text": "    {%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}"
+   },
+   {
+    "line": 110,
+    "text": "    {%- if reasoning_effort is not none and reasoning_effort != 'off' -%}"
+   },
+   {
+    "line": 111,
+    "text": "        {{- raise_exception('Conflicting thinking settings: enable_thinking=false with reasoning_effort=' ~ reasoning_effort ~ '.') -}}"
+   }
+  ],
+  "thinking_lines": [
+   {
+    "line": 94,
+    "text": "{%- set enable_thinking = enable_thinking | default(none) -%}"
+   },
+   {
+    "line": 95,
+    "text": "{%- if enable_thinking is not none and enable_thinking is not boolean -%}"
+   },
+   {
+    "line": 96,
+    "text": "    {{- raise_exception('Unexpected enable_thinking ' ~ enable_thinking ~ '. Expected true, false or none.') -}}"
+   },
+   {
+    "line": 102,
+    "text": "{%- if enable_thinking is none -%}"
+   },
+   {
+    "line": 104,
+    "text": "{%- elif enable_thinking -%}"
+   },
+   {
+    "line": 106,
+    "text": "        {{- raise_exception('Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.') -}}"
+   },
+   {
+    "line": 111,
+    "text": "        {{- raise_exception('Conflicting thinking settings: enable_thinking=false with reasoning_effort=' ~ reasoning_effort ~ '.') -}}"
+   },
+   {
+    "line": 115,
+    "text": "{%- set preserve_thinking = preserve_thinking | default(true) -%}"
+   },
+   {
+    "line": 116,
+    "text": "{%- if preserve_thinking is not none and preserve_thinking is not boolean -%}"
+   },
+   {
+    "line": 117,
+    "text": "    {{- raise_exception('Unexpected preserve_thinking ' ~ preserve_thinking ~ '. Expected true, false or none.') -}}"
+   },
+   {
+    "line": 119,
+    "text": "{%- set preserve_thinking = true if preserve_thinking is none else preserve_thinking -%}"
+   },
+   {
+    "line": 175,
+    "text": "{#- with preserve_thinking=false, reasoning survives only on and after the last user turn -#}"
+   },
+   {
+    "line": 177,
+    "text": "{%- if not preserve_thinking -%}"
+   },
+   {
+    "line": 189,
+    "text": "        {%- if not preserve_thinking and loop.index0 < ns.last_user -%}"
+   },
+   {
+    "line": 201,
+    "text": "        {{- '<think>' + reasoning + '</think>' + content -}}"
+   },
+   {
+    "line": 216,
+    "text": "    {{- '<think>' -}}"
+   },
+   {
+    "line": 218,
+    "text": "        {{- '</think>' -}}"
+   }
+  ],
+  "total_lines": 220
+ },
+ "caps": {
+  "build_info": "b13085-aa16847d7",
+  "chat_template_caps": {
+   "supports_object_arguments": true,
+   "supports_parallel_tool_calls": true,
+   "supports_preserve_reasoning": true,
+   "supports_reasoning_effort": true,
+   "supports_string_content": true,
+   "supports_system_role": true,
+   "supports_tool_calls": true,
+   "supports_tools": true,
+   "supports_typed_content": true,
+   "reasoning_effort_levels": [
+    "low",
+    "high",
+    "xhigh"
+   ],
+   "reasoning_effort_rejected": [
+    "minimal",
+    "medium",
+    "max"
+   ]
+  }
+ },
+ "conversation_y": [
+  {
+   "level": "high",
+   "prompt_n": 51,
+   "cache_n": 0,
+   "predicted_n": 128
+  },
+  {
+   "level": "high",
+   "prompt_n": 32,
+   "cache_n": 47,
+   "predicted_n": 128
+  },
+  {
+   "level": "high",
+   "prompt_n": 27,
+   "cache_n": 75,
+   "predicted_n": 128
+  }
+ ],
+ "conversation_x": [
+  {
+   "level": "high",
+   "prompt_n": 4,
+   "cache_n": 47,
+   "predicted_n": 128
+  },
+  {
+   "level": "low",
+   "prompt_n": 79,
+   "cache_n": 0,
+   "predicted_n": 128
+  },
+  {
+   "level": "high",
+   "prompt_n": 4,
+   "cache_n": 98,
+   "predicted_n": 128
+  }
+ ],
+ "switch": {
+  "x_levels": [
+   "high",
+   "low",
+   "high"
+  ],
+  "y_levels": [
+   "high",
+   "high",
+   "high"
+  ],
+  "turn2_ratio": 0.0,
+  "turn3_ratio": 1.3066666666666666,
+  "cache_safe": false
+ },
+ "conversation_budget": [
+  {
+   "level": "high",
+   "prompt_n": 4,
+   "cache_n": 47,
+   "predicted_n": 128
+  },
+  {
+   "level": "high",
+   "prompt_n": 4,
+   "cache_n": 75,
+   "predicted_n": 128
+  },
+  {
+   "level": "high",
+   "prompt_n": 4,
+   "cache_n": 98,
+   "predicted_n": 128
+  }
+ ],
+ "budget": {
+  "field": "reasoning_budget_tokens",
+  "value": 2048,
+  "prompt_identical": true,
+  "turn2_ratio": 1.5957446808510638,
+  "turn3_ratio": 1.3066666666666666,
+  "cache_ok": true,
+  "verdict": "OK"
+ }
+}

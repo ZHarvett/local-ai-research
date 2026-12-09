@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)  
-**Phase:** P1
+**Phase:** P2
 
 ## Tasks
 
@@ -22,8 +22,8 @@ files; change them through the scripts only.
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | accepted (judgement) | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | accepted (judgement) | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
-| T-213 | Scouting with dsh on the newest build (daytime; never evidence) | in-progress | 1 | none |
-| T-214 | Pin day: llama.cpp tag, model re-check and canary | todo | 1 | none |
+| T-213 | Scouting with dsh on the newest build (daytime; never evidence) | done | 1 | none |
+| T-214 | Pin day: llama.cpp tag, model re-check and canary | ready | 1 | none |
 | T-215 | Official recon on the pinned build | todo | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
 | T-217 | Speed gate | todo | 1 | none |
@@ -41,7 +41,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
 
 ## Escalation queue
 
@@ -59,8 +59,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T13:26:53Z step-done T-213 — S2
-- 2026-12-09T13:27:14Z escalated T-213 — E-041 (assumption-mismatch)
-- 2026-12-09T13:28:57Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
-- 2026-12-09T13:41:43Z unblocked T-213 — restored to in-progress
-- 2026-12-09T13:41:43Z note T-213 — decision E-041 recorded
+- 2026-12-09T13:44:03Z resumed T-213 — from S3
+- 2026-12-09T14:25:14Z step-done T-213 — S3
+- 2026-12-09T14:25:14Z step-done T-213 — S4
+- 2026-12-09T14:25:51Z done T-213 — accept run at 2026-12-09T14:25:49Z
+- 2026-12-09T14:25:51Z ready T-214 — dependencies satisfied
