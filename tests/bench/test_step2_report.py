@@ -714,3 +714,36 @@ def test_devcheck_policy_mismatch_fails(tmp_path):
     result = devcheck.compute("s2-devsmoke", "s2-devpolicy", root=root, data_root=root)
     assert result["policy_mismatches"] == 12
     assert result["verdict"] == "FAIL"
+
+
+def test_tier_b_one_run_per_arm_borrows_tier_a_variances(tmp_path):
+    root = _good_root(tmp_path)
+    scope_path = root / "data/bench/runs/s2-measured/scope.json"
+    scope = json.loads(scope_path.read_text(encoding="utf-8"))
+    scope["tierb_runs_per_arm"] = 1
+    scope_path.write_text(json.dumps(scope), encoding="utf-8")
+    report.analyze_campaign(
+        "s2-milestone",
+        root=root,
+        data_root=root,
+        aft_resamples=20,
+        share_resamples=50,
+        bootstrap_resamples=100,
+    )
+    tierb = report.analyze_campaign(
+        "s2-tierb",
+        root=root,
+        data_root=root,
+        aft_resamples=20,
+        share_resamples=50,
+        bootstrap_resamples=100,
+    )
+    variance = tierb["comparison"]["variance"]
+    assert variance["borrowed"] == "within-task variances borrowed from Tier A"
+    assert variance["outcome"]["estimable"] is True
+    assert tierb["secondary"] is True
+    assert "Secondary result (Tier B)." in (root / "reports/step2/s2-tierb.md").read_text(
+        encoding="utf-8"
+    )
+    passed, reason = criteria.check("B13", "s2-measured", root, data_root=root)
+    assert passed, reason
