@@ -1,0 +1,12 @@
+# Step 2 run, cap and watchdog limits (D35). Limits only, never measurements.
+pilot_cap_minutes = 45            # R26: the pilot runs at 45 minutes
+cap_candidates = [20, 30, 45]     # R26: T-221 chooses the cap from these
+smoke_cap_minutes = 20            # provisional; T-218 sets the smoke cap
+devsmoke_cap_minutes = 45         # provisional; T-218 sets the dev smoke cap
+max_requests = 200                # R27: a run stops at 200 completion requests
+runs_per_arm = 2                  # R27; T-221 may set Tier B to 1 (R26)
+overhead_minutes = 6              # provisional; T-215 sets O by D14's rule
+watchdog_no_progress_minutes = 10 # provisional; T-215 sets W from recon data (W >= 10)
+watchdog_grace_minutes = 2        # provisional; T-215 sets G from recon data
+root_min_free_gb = 10             # E-022
+data_min_free_gb = 20             # E-022

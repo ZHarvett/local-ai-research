@@ -1,0 +1,22 @@
+# Step 2 arms (D23, D35). Declared before any Step 2 data.
+# The proxy's mode is the only difference between the arms; every other key is shared.
+effort_level = "high"          # D23: the baseline level, Zack's choice of 8 December 2026
+reattach_reasoning = false     # R30; T-215 records the outcome
+enforce_effort = false         # D23 fallback; T-213/T-215 turn it on if dsh cannot ask
+strip_sampling = false         # D23 fallback; T-213/T-215 turn it on if dsh sends sampling
+effort_field = ""              # T-215 sets the wire field name
+budget_field = ""              # T-215 sets the wire field name ("" until then)
+
+[arms.B]
+server_config = "configs/bench/step2/server/qwen4-64k.toml"
+harness = "dsh"
+harness_version = "0.2.1-rc.5"
+proxy_mode = "passthrough"
+policy = "effortctl/policies/passthrough.toml"
+
+[arms.E]
+server_config = "configs/bench/step2/server/qwen4-64k.toml"
+harness = "dsh"
+harness_version = "0.2.1-rc.5"
+proxy_mode = "policy"
+policy = ""                    # T-218 writes the first policy

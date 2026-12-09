@@ -1,5 +1,5 @@
 {
-  "checksum": "b999ad199edfa63aea208822c61340f0eae8948a774793f177b4fd098301dd3f",
+  "checksum": "39e48f58ffd18203a8f93855a8703a822b8a95a8b47926aa37f9e91f1e653126",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -7682,6 +7682,55 @@
       "seq": 1056,
       "task": "T-209",
       "ts": "2026-12-09T10:06:49Z"
+    },
+    {
+      "detail": "lane 1, pid 780763",
+      "event": "claimed",
+      "seq": 1057,
+      "task": "T-209",
+      "ts": "2026-12-09T10:07:31Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1058,
+      "task": "T-209",
+      "ts": "2026-12-09T10:07:32Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1059,
+      "task": "T-209",
+      "ts": "2026-12-09T10:11:13Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1060,
+      "task": "T-209",
+      "ts": "2026-12-09T10:14:13Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1061,
+      "task": "T-209",
+      "ts": "2026-12-09T10:14:13Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1062,
+      "task": "T-209",
+      "ts": "2026-12-09T10:22:54Z"
+    },
+    {
+      "detail": "accept run at 2026-12-09T10:23:12Z",
+      "event": "done",
+      "seq": 1063,
+      "task": "T-209",
+      "ts": "2026-12-09T10:28:55Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -8191,6 +8240,7 @@
     },
     "T-209": {
       "card_sha256": "46d2389467df8b2dbfd309a824321c47379d0c5eb48c42dbdf8ea8d5f676562d",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-206",
         "T-207",
@@ -8220,7 +8270,13 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "Step 2 run executor: arms B and E with the proxy in the path"
     },
     "T-210": {

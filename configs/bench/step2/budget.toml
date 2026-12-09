@@ -1,0 +1,17 @@
+# Step 2 GPU budget (D26), declared 8 December 2026, before any Step 2 data.
+# Every line of data/bench/gpu-ledger-step2.jsonl carries a kind in one of these lists.
+# Counted kinds feed the 80.0 GPU-hour hard cap; uncounted kinds are logged and reported but
+# do not count towards it, and each has its own cap (reaching it stops the work and escalates).
+hard_cap_hours = 80.0
+soft_target_hours = 65.0
+pilot_max_hours = 20.0
+counted = ["pilot", "milestone", "tierb"]
+
+[uncounted]
+recon = 4.0
+scouting = 4.0
+gate = 1.0
+probe = 6.0
+devsmoke = 9.0
+policy = 9.0
+setup = 0.5

@@ -1,0 +1,41 @@
+# Step 2 dsh profile patch, rendered by src/smallbench/step2/harness.py; do not edit the output.
+# Step 0's template plus the reasoning setting A51 found (model reasoningEfforts + profile
+# reasoning) so dsh asks for the D23 level on every request. The endpoint (HOST:PORT) is the
+# proxy's port: the container's bridge maps it to effortctl, never directly to llama-server.
+# A51 found dsh sends no sampling fields by default, so D21's sampling stays the server default.
+- id: llm-pi-ai
+  config:
+    providers:
+      "@@PROVIDER_ID@@":
+        displayName: llama.cpp (local)
+        api: openai-completions
+        baseURL: "http://@@HOST@@:@@PORT@@/v1"
+        apiKeyEnv: DSH_LOCAL_API_KEY
+        reasoning: high
+        models:
+          - id: "@@MODEL_ID@@"
+            name: "@@MODEL_ID@@"
+            contextWindow: @@CONTEXT@@
+            maxTokens: @@OUTPUT@@
+            reasoningEfforts:
+              low: low
+              high: high
+              xhigh: xhigh
+- id: agent-default-model
+  config:
+    provider: "@@PROVIDER_ID@@"
+    model: "@@MODEL_ID@@"
+# E-023 rule 1b: the default headroom (65,536) equals the whole 64K window, so no pressure can build.
+- id: compaction-basic
+  config:
+    auto: true
+    thresholdRatio: 0.8
+    headroomTokens: @@COMPACTION_HEADROOM@@
+- id: tool-web
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: web-fetch-http
+  disabled: true

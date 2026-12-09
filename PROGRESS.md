@@ -18,7 +18,7 @@ files; change them through the scripts only.
 | T-206 | Download Qwen4-35B-A3B, check its MTP heads and record its pin | done | 3 | none |
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | accepted (judgement) | 1 | post |
 | T-208 | Tier B: the generation job | accepted (judgement) | 3 | post |
-| T-209 | Step 2 run executor: arms B and E with the proxy in the path | ready | 1 | post |
+| T-209 | Step 2 run executor: arms B and E with the proxy in the path | done (judgement) | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | todo | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | todo | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | todo | 2 | post |
@@ -41,7 +41,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-209** Step 2 run executor: arms B and E with the proxy in the path
+_(none)_
 
 ## Escalation queue
 
@@ -59,8 +59,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T10:06:44Z step-done T-228 — S2
-- 2026-12-09T10:06:44Z step-done T-228 — S3
-- 2026-12-09T10:06:44Z step-done T-228 — S4
-- 2026-12-09T10:06:49Z done T-228 — accept run at 2026-12-09T10:06:46Z
-- 2026-12-09T10:06:49Z ready T-209 — dependencies satisfied
+- 2026-12-09T10:11:13Z step-done T-209 — S1
+- 2026-12-09T10:14:13Z step-done T-209 — S2
+- 2026-12-09T10:14:13Z step-done T-209 — S3
+- 2026-12-09T10:22:54Z step-done T-209 — S4
+- 2026-12-09T10:28:55Z done T-209 — accept run at 2026-12-09T10:23:12Z

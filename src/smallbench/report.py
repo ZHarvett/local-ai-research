@@ -170,7 +170,7 @@ def cap_share(valid: list[dict], cap_minutes: float) -> dict:
     }
 
 
-def analyze_campaign(campaign: str, root: Path = REPO_ROOT) -> dict:
+def analyze_campaign(campaign: str, root: Path = REPO_ROOT, out_dir: Path | None = None) -> dict:
     runs_dir = root / "data" / "bench" / "runs" / campaign
     records = load_records(runs_dir)
     scope = read_scope(runs_dir)
@@ -206,10 +206,10 @@ def analyze_campaign(campaign: str, root: Path = REPO_ROOT) -> dict:
         },
         "blinding_note": BLINDING_NOTE,
     }
-    analysis_dir = root / "data" / "bench" / "analysis"
+    analysis_dir = out_dir if out_dir is not None else root / "data" / "bench" / "analysis"
     analysis_dir.mkdir(parents=True, exist_ok=True)
     (analysis_dir / f"{campaign}.json").write_text(json.dumps(a, indent=1) + "\n", encoding="utf-8")
-    report_dir = root / "reports" / "bench"
+    report_dir = out_dir if out_dir is not None else root / "reports" / "bench"
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / f"{campaign}.md").write_text(render_report(a), encoding="utf-8")
     print(
