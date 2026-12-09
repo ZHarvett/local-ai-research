@@ -60,7 +60,9 @@ def evaluate(
         return "storage"
     if snapshot.server_error:
         return "server-error"
-    if snapshot.phase in ("starting", "agent", "post"):
+    # In the post phase the proxy and the server are stopped on purpose (run-unit stops the
+    # proxy first, then the server, then evaluates), so a dead process is not a trigger there.
+    if snapshot.phase in ("starting", "agent"):
         if not snapshot.server_alive:
             return "server-died"
         if not snapshot.proxy_alive:
@@ -155,7 +157,7 @@ class AttemptProbe:
     def _agent_started(self) -> bool:
         log = self.attempt_dir / "proxy.jsonl"
         try:
-            return log.exists() and bool(log.read_text(encoding="utf-8").strip())
+            return log.stat().st_size > 0
         except OSError:
             return False
 

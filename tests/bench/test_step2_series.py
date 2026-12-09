@@ -1066,3 +1066,21 @@ def test_measured_series_refuses_an_absent_baseline(repo: Path):
     assert state(repo, "s2-measured")["status"] == "ESCALATE"
     assert state(repo, "s2-measured")["reason"] == "escalate-identity"
     assert executor.calls == []
+
+
+def test_watchdog_ignores_the_expected_post_run_stops():
+    base = dict(
+        phase="post",
+        server_alive=False,
+        proxy_alive=False,
+        progress_age_s=0,
+        agent_elapsed_s=None,
+        root_free_gb=100,
+        data_free_gb=100,
+    )
+    args = dict(cap_minutes=20, no_progress_minutes=10, grace_minutes=2)
+    assert watchdog.evaluate(watchdog.Snapshot(**base), **args) is None
+    assert (
+        watchdog.evaluate(watchdog.Snapshot(**{**base, "progress_age_s": 601}), **args)
+        == "no-progress"
+    )

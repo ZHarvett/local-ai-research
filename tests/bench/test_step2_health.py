@@ -236,4 +236,5 @@ def test_hours_and_projection_lines(tmp_path):
     (state / "runner.pid").write_text(f"{os.getpid()}\n")
     result = run_health(root, path=f"{fake_bin(tmp_path)}:/usr/bin:/bin", series="s2-devsmoke")
     assert "HOURS counted=1.00/80.00 uncounted=0.50 remaining=79.00" in result.stdout
+    assert "UNCOUNTED probe used=0.50 remaining=5.50 cap=6.00" in result.stdout
     assert "ETA projected_total_hours=42.50 pause_threshold_hours=70.00" in result.stdout

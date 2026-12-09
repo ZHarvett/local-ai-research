@@ -259,10 +259,10 @@ def speed_gate_median(root: Path) -> float | None:
     return float(match[1]) if match else None
 
 
-def ledger_hours(root: Path, counted_kinds: list[str]) -> tuple[float, float, float]:
+def ledger_hours(root: Path, counted_kinds: list[str]) -> tuple[float, float, dict]:
     path = root / LEDGER_REL
     if not path.exists():
-        return 0.0, 0.0, 0.0
+        return 0.0, 0.0, {}
     ends = {}
     records = []
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -276,6 +276,7 @@ def ledger_hours(root: Path, counted_kinds: list[str]) -> tuple[float, float, fl
         if rec.get("op") == "end":
             ends[rec["id"]] = rec["seconds"]
     counted = uncounted = 0.0
+    per_kind: dict[str, float] = {}
     for rec in records:
         if rec.get("op") == "add":
             seconds = float(rec.get("seconds") or 0)
@@ -283,11 +284,14 @@ def ledger_hours(root: Path, counted_kinds: list[str]) -> tuple[float, float, fl
             seconds = float(ends.get(rec["id"], float(rec.get("reserve_minutes") or 0) * 60))
         else:
             continue
-        if rec.get("kind") in counted_kinds:
+        kind = rec.get("kind")
+        if kind is not None:
+            per_kind[kind] = per_kind.get(kind, 0.0) + seconds
+        if kind in counted_kinds:
             counted += seconds
-        elif rec.get("kind") is not None:
+        elif kind is not None:
             uncounted += seconds
-    return counted / 3600.0, uncounted / 3600.0, (counted + uncounted) / 3600.0
+    return counted / 3600.0, uncounted / 3600.0, per_kind
 
 
 def budget(root: Path) -> dict:
@@ -333,7 +337,7 @@ def redact(text: str) -> str:
 def collect(root: Path, series: str | None) -> dict:
     budget_cfg = budget(root)
     counted_kinds = list(budget_cfg.get("counted", []))
-    counted, uncounted, _total = ledger_hours(root, counted_kinds)
+    counted, uncounted, per_kind = ledger_hours(root, counted_kinds)
     report = {
         "series": series,
         "status": {},
@@ -355,6 +359,8 @@ def collect(root: Path, series: str | None) -> dict:
             "counted": counted,
             "uncounted": uncounted,
             "hard_cap": float(budget_cfg.get("hard_cap_hours") or 80.0),
+            "per_kind": per_kind,
+            "uncounted_caps": dict(budget_cfg.get("uncounted", {})),
         },
         "projection": {},
     }
@@ -501,6 +507,16 @@ def format_report(report: dict) -> list[str]:
         f"HOURS counted={counted:.2f}/{hard:.2f} uncounted={hours.get('uncounted', 0.0):.2f} "
         f"remaining={max(0.0, hard - counted):.2f}"
     )
+    per_kind = hours.get("per_kind") or {}
+    caps = hours.get("uncounted_caps") or {}
+    for kind in sorted(per_kind):
+        if kind in caps:
+            used = per_kind[kind] / 3600.0
+            cap = float(caps[kind])
+            lines.append(
+                f"UNCOUNTED {kind} used={used:.2f} remaining={max(0.0, cap - used):.2f} "
+                f"cap={cap:.2f}"
+            )
     projection = report.get("projection") or {}
     lines.append(
         "ETA projected_total_hours={} pause_threshold_hours={}".format(
