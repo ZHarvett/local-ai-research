@@ -20,7 +20,7 @@ files; change them through the scripts only.
 | T-208 | Tier B: the generation job | accepted (judgement) | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | accepted (judgement) | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | accepted (judgement) | 2 | post |
-| T-211 | Step 2 statistics, pilot rule, shares, report and criteria | changes-requested (judgement) | 3 | post |
+| T-211 | Step 2 statistics, pilot rule, shares, report and criteria | in-review (judgement) | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | in-progress | 1 | none |
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | todo | 1 | none |
@@ -49,7 +49,7 @@ _(none)_
 
 ## Review queue
 
-- **T-211** Step 2 statistics, pilot rule, shares, report and criteria — changes-requested (cycle 1, max 2)
+- **T-211** Step 2 statistics, pilot rule, shares, report and criteria — in-review (cycle 2, max 2)
 
 ## Lanes
 
@@ -59,8 +59,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T13:05:20Z note T-211 — disposition F-4: accept
 - 2026-12-09T13:05:20Z note T-211 — disposition F-5: accept
 - 2026-12-09T13:05:20Z note T-211 — disposition F-6: accept
 - 2026-12-09T13:05:21Z note T-211 — disposition F-7: accept
 - 2026-12-09T13:05:21Z note T-211 — disposition F-8: accept
+- 2026-12-09T13:09:49Z review-opened T-211 — cycle 2
