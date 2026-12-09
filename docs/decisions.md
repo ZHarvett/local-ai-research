@@ -2139,3 +2139,19 @@ Rule:
 5. If fix 11 would need more than about 60 changed lines, or would change any behaviour not listed in step 3, leave it out and record it in docs/recon/T-203-kit-fixes.md as deferred with the reason, as S4 does for fixes 9 and 10. A deferral is not an escalation. It counts towards the 450-line limit if kept.
 6. Apply S5's rules to it as to every other fix (the workflow-kit/ copy if one exists, docs/WORKFLOW.md, the whole kit test set, ruff, shellcheck). Tell the T-203 reviewer in the review brief that fix 11 is authorized by E-041, so it is checked against this rule and not against the card's list of ten.
 7. Do not run `sudo`, do not delete anything outside the repo and do not touch the live .workflow/ state in doing this. If any stale directory like this one turns up for another lane before T-203 lands, escalate with its path and `ls -la` output; Zack removes it by hand.
+
+---
+
+## DECISION E-041 (2026-12-09T13:41:43Z)
+
+DECISION E-041
+Chosen option: A - create dev-set copies as the set manifests of the three uncounted campaigns, all now, in T-213; no code change and no card edit.
+Reason: The loader finds a campaign's tasks in data/bench/sets/<campaign without the s2- prefix>.json, and s2-scout, s2-recon and s2-probe have no such file. The manifests only name the 10 dev tasks already admitted and reserved by D24 for scouting, recon, the probe and policy work, so they admit nothing and measure nothing. Option A keeps every card's declared output paths, changes no code or frozen card text, and fixes T-215 and T-216 before they hit the same wall.
+Scope: T-213 may create exactly three files, data/bench/sets/scout.json, recon.json and probe.json, in one commit. This decision is the authority for them; PLAN.md is not edited. T-215 and T-216 only read them, and their post reviewers are told E-041 authorizes the files.
+Rule:
+1. Read loader.py:37-59 and the keys of dev.json first. Each new file is a copy of dev.json (same 10 tasks, same order). Set any set-name or sha256 key the way the existing code requires, and list each difference from a byte-for-byte copy in the progress log. If anything more is needed, escalate.
+2. Before the commit, all must pass (otherwise delete the three files and escalate): (a) grep src/ and tools/ for code that reads every file in data/bench/sets/ or checks that sets are disjoint; (b) `uv run python -m smallbench sets verify` gives the same output before and after; (c) tests/bench pass; (d) `git diff --quiet step-1-final -- data/bench/sets/dev.json data/bench/sets/milestone.json data/bench/sets/reserved.json` exits 0; (e) the loader loads pandas-dev__pandas-64104 first for s2-scout, s2-recon and s2-probe, as for s2-dev.
+3. Commit message: `T-213: set manifests for the scout, recon and probe campaigns`, no attribution lines. Runs on these sets are never evidence (D24, R20).
+4. Continue T-213 S3 and S4. S3 records which effort level dsh sends; if it is unsupported (e.g. medium), point to D23's enforce_effort fallback, which is pre-decided.
+5. scouting.md records the S1 and S2 findings from the brief. Its decision section says "none" unless S3 finds something new. R29's one-level outcome is pre-decided; the Q8_0 head failing at 7424 MiB is a finding for T-216.
+6. No loader or other code change. Any other run-unit failure is a new escalation.

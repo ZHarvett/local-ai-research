@@ -1,5 +1,5 @@
 {
-  "checksum": "cf4c19a47b4346c6727c292fcdcae3d58a2a04734ac06701b76d5cb38392261d",
+  "checksum": "64345697d628cd9109034974b1992f80d1840aab2c6ee3ff43b4eaf3a7570933",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -280,6 +280,13 @@
       "decided_utc": "2026-11-30T20:45:09Z",
       "status": "decided",
       "task": "T-126",
+      "type": "assumption-mismatch"
+    },
+    "E-041": {
+      "created_utc": "2026-12-09T13:27:14Z",
+      "decided_utc": "2026-12-09T13:41:43Z",
+      "status": "decided",
+      "task": "T-213",
       "type": "assumption-mismatch"
     }
   },
@@ -8270,6 +8277,62 @@
       "seq": 1140,
       "task": "T-211",
       "ts": "2026-12-09T13:09:49Z"
+    },
+    {
+      "detail": "accepted (cycle 2, 0 findings)",
+      "event": "review-verdict",
+      "seq": 1141,
+      "task": "T-211",
+      "ts": "2026-12-09T13:16:22Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1142,
+      "task": "T-213",
+      "ts": "2026-12-09T13:16:45Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1143,
+      "task": "T-213",
+      "ts": "2026-12-09T13:26:53Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1144,
+      "task": "T-213",
+      "ts": "2026-12-09T13:26:53Z"
+    },
+    {
+      "detail": "E-041 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 1145,
+      "task": "T-213",
+      "ts": "2026-12-09T13:27:14Z"
+    },
+    {
+      "detail": "/dev/shm/local-ai-research-machine.lock",
+      "event": "machine-lock-released",
+      "seq": 1146,
+      "task": null,
+      "ts": "2026-12-09T13:28:57Z"
+    },
+    {
+      "detail": "restored to in-progress",
+      "event": "unblocked",
+      "seq": 1147,
+      "task": "T-213",
+      "ts": "2026-12-09T13:41:43Z"
+    },
+    {
+      "detail": "decision E-041 recorded",
+      "event": "note",
+      "seq": 1148,
+      "task": "T-213",
+      "ts": "2026-12-09T13:41:43Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -9069,7 +9132,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-review",
+      "status": "accepted",
       "title": "Step 2 statistics, pilot rule, shares, report and criteria"
     },
     "T-212": {
@@ -9093,6 +9156,8 @@
       "title": "Probe tools: speed, MTP check, switching, leak and overhead tests"
     },
     "T-213": {
+      "blocked_from": null,
+      "blocked_reason": null,
       "card_sha256": "eeddd73ff4a3073488c9a141397b053dce8d40c466f9acbc759318328b21dba2",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -9113,7 +9178,10 @@
       "review": "none",
       "source": "plan",
       "status": "in-progress",
-      "steps_done": [],
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Scouting with dsh on the newest build (daytime; never evidence)"
     },
     "T-214": {

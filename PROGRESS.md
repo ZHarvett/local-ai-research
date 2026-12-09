@@ -20,7 +20,7 @@ files; change them through the scripts only.
 | T-208 | Tier B: the generation job | accepted (judgement) | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | accepted (judgement) | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | accepted (judgement) | 2 | post |
-| T-211 | Step 2 statistics, pilot rule, shares, report and criteria | in-review (judgement) | 3 | post |
+| T-211 | Step 2 statistics, pilot rule, shares, report and criteria | accepted (judgement) | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | in-progress | 1 | none |
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | todo | 1 | none |
@@ -49,18 +49,18 @@ _(none)_
 
 ## Review queue
 
-- **T-211** Step 2 statistics, pilot rule, shares, report and criteria — in-review (cycle 2, max 2)
+_(none)_
 
 ## Lanes
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 882692 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-09T13:05:20Z note T-211 — disposition F-5: accept
-- 2026-12-09T13:05:20Z note T-211 — disposition F-6: accept
-- 2026-12-09T13:05:21Z note T-211 — disposition F-7: accept
-- 2026-12-09T13:05:21Z note T-211 — disposition F-8: accept
-- 2026-12-09T13:09:49Z review-opened T-211 — cycle 2
+- 2026-12-09T13:26:53Z step-done T-213 — S2
+- 2026-12-09T13:27:14Z escalated T-213 — E-041 (assumption-mismatch)
+- 2026-12-09T13:28:57Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
+- 2026-12-09T13:41:43Z unblocked T-213 — restored to in-progress
+- 2026-12-09T13:41:43Z note T-213 — decision E-041 recorded
