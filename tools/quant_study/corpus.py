@@ -115,4 +115,9 @@ def build_corpus(base: str, proxy_paths: list[str], out_path: str | pathlib.Path
     out = pathlib.Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
-    return {"sha256": sha256_text(text), "chars": len(text), "pieces": details}
+    return {
+        "sha256": sha256_text(text),
+        "chars": len(text),
+        "tokens": sum(item["to_tokens"] for item in details),
+        "pieces": details,
+    }

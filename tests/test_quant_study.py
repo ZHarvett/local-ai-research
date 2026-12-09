@@ -53,11 +53,11 @@ def test_parse_kld_summary_rejects_missing_field():
 def test_base_size_estimate_and_chunk_shortening():
     vocab = 160_000
     tokens = 32_768
-    assert kld.estimate_base_bytes(vocab, tokens) == vocab * 8 * 4095 * 2
+    assert kld.estimate_base_bytes(vocab, tokens) == vocab * 8 * 2047 * 2
     short, size, changed = kld.fit_tokens(tokens, vocab, free_bytes=50 * 1024**3)
     assert short == tokens and not changed and size == kld.estimate_base_bytes(vocab, tokens)
     short, size, changed = kld.fit_tokens(tokens, vocab, free_bytes=32 * 1024**3)
-    assert changed and short == 4_096 and short % 4096 == 0
+    assert changed and short == 12_288 and short % 4096 == 0
     assert size <= 2 * 1024**3
 
 

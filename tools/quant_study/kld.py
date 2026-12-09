@@ -30,8 +30,12 @@ def parse_summary(text: str) -> dict:
 
 
 def scored_tokens(n_tokens: int, context: int = CONTEXT) -> int:
-    """Evaluation tokens of n_tokens scored in whole context-sized chunks."""
-    return (n_tokens // context) * (context - 1)
+    """Tokens llama-perplexity scores for n_tokens in whole context chunks.
+
+    The tool scores the second half of each chunk (first = n_ctx/2), so each chunk
+    contributes context/2 - 1 scored tokens.
+    """
+    return (n_tokens // context) * (context // 2 - 1)
 
 
 def estimate_base_bytes(vocab: int, n_tokens: int, context: int = CONTEXT) -> int:
