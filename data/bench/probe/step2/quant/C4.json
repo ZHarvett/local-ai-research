@@ -1,0 +1,390 @@
+{
+  "id": "C4",
+  "fit": true,
+  "model": "/mnt/data/local-ai-research/models/qwen4/quant-study/C4/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+  "engram": "/mnt/data/local-ai-research/models/qwen4/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+  "built_in_head": "Q4_K",
+  "cache_mib": 7168,
+  "load_s": 2.28,
+  "attempts": [
+    {
+      "cache": 12288,
+      "outcome": "start-fail",
+      "error": "ata/local-ai-research/models/qwen4/quant-study/C4/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf'\n0.09.021.726 I srv    operator(): operator(): cleaning up before exit...\n0.09.021.988 E srv  server_run_i: exiting due to model loading error\nlaunch-server-step2.sh: error: server exited with code 1 before becoming healthy (/mnt/data/local-ai-research/data/logs/quant-C4-c12288-mtpon-20261209T195609Z)",
+      "min_free_mib": 13853,
+      "sample_index": 0
+    },
+    {
+      "cache": 11264,
+      "outcome": "start-fail",
+      "error": "ata/local-ai-research/models/qwen4/quant-study/C4/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf'\n0.00.921.721 I srv    operator(): operator(): cleaning up before exit...\n0.00.922.045 E srv  server_run_i: exiting due to model loading error\nlaunch-server-step2.sh: error: server exited with code 1 before becoming healthy (/mnt/data/local-ai-research/data/logs/quant-C4-c11264-mtpon-20261209T195619Z)",
+      "min_free_mib": 15773,
+      "sample_index": 21
+    },
+    {
+      "cache": 10240,
+      "outcome": "start-fail",
+      "error": "esult: failed to create MTP context\n0.01.059.289 E srv    load_model: failed to create MTP context\n0.01.059.304 I srv    operator(): operator(): cleaning up before exit...\n0.01.059.710 E srv  server_run_i: exiting due to model loading error\nlaunch-server-step2.sh: error: server exited with code 1 before becoming healthy (/mnt/data/local-ai-research/data/logs/quant-C4-c10240-mtpon-20261209T195622Z)",
+      "min_free_mib": 559,
+      "sample_index": 25
+    },
+    {
+      "cache": 9216,
+      "outcome": "workload-fail",
+      "error": "RemoteDisconnected('Remote end closed connection without response')",
+      "min_free_mib": 21,
+      "sample_index": 30
+    },
+    {
+      "cache": 8192,
+      "outcome": "ok",
+      "load_s": 2.29,
+      "run_dir": "/mnt/data/local-ai-research/data/logs/quant-C4-c8192-mtpon-20261209T195629Z",
+      "pid": 1059216,
+      "prompt": {
+        "source_tokens": 89412,
+        "prompt_tokens": 32768,
+        "instruction": "The text above is source code from a C++ project. Make one small code change: in the last file shown, add a bounds check to the function that copies bytes. Reply with a unified diff and one sentence saying why."
+      },
+      "ledger_id": "6543fa62f58647d3a98dc290c75076db",
+      "warmup": {
+        "predicted_per_second": 91.15364226649845,
+        "prompt_ms": 19697.109
+      },
+      "min_free_mib": 365,
+      "sample_index": 40
+    },
+    {
+      "cache": 7168,
+      "outcome": "ok",
+      "load_s": 2.28,
+      "run_dir": "/mnt/data/local-ai-research/data/logs/quant-C4-c7168-mtpon-20261209T195655Z",
+      "pid": 1059438,
+      "prompt": {
+        "source_tokens": 89412,
+        "prompt_tokens": 32768,
+        "instruction": "The text above is source code from a C++ project. Make one small code change: in the last file shown, add a bounds check to the function that copies bytes. Reply with a unified diff and one sentence saying why."
+      },
+      "ledger_id": "e9db72af5d3341eeadbda2e67d4975cb",
+      "warmup": {
+        "predicted_per_second": 84.35769492090449,
+        "prompt_ms": 19706.796
+      },
+      "min_free_mib": 1393,
+      "sample_index": 91
+    }
+  ],
+  "prompt": {
+    "source_tokens": 89412,
+    "prompt_tokens": 32768,
+    "instruction": "The text above is source code from a C++ project. Make one small code change: in the last file shown, add a bounds check to the function that copies bytes. Reply with a unified diff and one sentence saying why."
+  },
+  "speed": [
+    {
+      "elapsed_s": 22.403,
+      "predicted_per_second": 100.90564933038875,
+      "prompt_ms": 16475.512,
+      "predicted_ms": 5916.418,
+      "prompt_n": 32836,
+      "predicted_n": 598,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 16475.512,
+        "prompt_per_token_ms": 0.5017514922645876,
+        "prompt_per_second": 1993.0184870734217,
+        "predicted_n": 598,
+        "predicted_ms": 5916.418,
+        "predicted_per_token_ms": 9.910247906197654,
+        "predicted_per_second": 100.90564933038875,
+        "draft_n": 347,
+        "draft_n_accepted": 251
+      },
+      "usage": {
+        "completion_tokens": 598,
+        "prompt_tokens": 32836,
+        "total_tokens": 33434,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 1798,
+      "reasoning_chars": 569,
+      "majflt_delta": 0,
+      "swap_kb_delta": 0
+    },
+    {
+      "elapsed_s": 24.357,
+      "predicted_per_second": 100.50738000173935,
+      "prompt_ms": 16664.694,
+      "predicted_ms": 7681.028,
+      "prompt_n": 32836,
+      "predicted_n": 773,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 16664.694,
+        "prompt_per_token_ms": 0.5075129126568401,
+        "prompt_per_second": 1970.3932157410152,
+        "predicted_n": 773,
+        "predicted_ms": 7681.028,
+        "predicted_per_token_ms": 9.949518134715026,
+        "predicted_per_second": 100.50738000173935,
+        "draft_n": 460,
+        "draft_n_accepted": 312
+      },
+      "usage": {
+        "completion_tokens": 773,
+        "prompt_tokens": 32836,
+        "total_tokens": 33609,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 973,
+      "reasoning_chars": 2292,
+      "majflt_delta": 0,
+      "swap_kb_delta": 0
+    },
+    {
+      "elapsed_s": 20.421,
+      "predicted_per_second": 100.38608595451815,
+      "prompt_ms": 16663.119,
+      "predicted_ms": 3745.539,
+      "prompt_n": 32836,
+      "predicted_n": 377,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 16663.119,
+        "prompt_per_token_ms": 0.5074649470093799,
+        "prompt_per_second": 1970.5794575433329,
+        "predicted_n": 377,
+        "predicted_ms": 3745.539,
+        "predicted_per_token_ms": 9.961539893617022,
+        "predicted_per_second": 100.38608595451815,
+        "draft_n": 220,
+        "draft_n_accepted": 156
+      },
+      "usage": {
+        "completion_tokens": 377,
+        "prompt_tokens": 32836,
+        "total_tokens": 33213,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 1039,
+      "reasoning_chars": 619,
+      "majflt_delta": 0,
+      "swap_kb_delta": 0
+    },
+    {
+      "elapsed_s": 22.083,
+      "predicted_per_second": 105.73745049952419,
+      "prompt_ms": 16793.324,
+      "predicted_ms": 5277.222,
+      "prompt_n": 32836,
+      "predicted_n": 559,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 16793.324,
+        "prompt_per_token_ms": 0.511430259471312,
+        "prompt_per_second": 1955.30080882141,
+        "predicted_n": 559,
+        "predicted_ms": 5277.222,
+        "predicted_per_token_ms": 9.457387096774193,
+        "predicted_per_second": 105.73745049952419,
+        "draft_n": 316,
+        "draft_n_accepted": 243
+      },
+      "usage": {
+        "completion_tokens": 559,
+        "prompt_tokens": 32836,
+        "total_tokens": 33395,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 1169,
+      "reasoning_chars": 1096,
+      "majflt_delta": 1,
+      "swap_kb_delta": 0
+    },
+    {
+      "elapsed_s": 20.237,
+      "predicted_per_second": 103.28213368298493,
+      "prompt_ms": 15935.881,
+      "predicted_ms": 4289.222,
+      "prompt_n": 32836,
+      "predicted_n": 444,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 15935.881,
+        "prompt_per_token_ms": 0.4853173650870995,
+        "prompt_per_second": 2060.507354441214,
+        "predicted_n": 444,
+        "predicted_ms": 4289.222,
+        "predicted_per_token_ms": 9.682216704288939,
+        "predicted_per_second": 103.28213368298493,
+        "draft_n": 252,
+        "draft_n_accepted": 191
+      },
+      "usage": {
+        "completion_tokens": 444,
+        "prompt_tokens": 32836,
+        "total_tokens": 33280,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 1142,
+      "reasoning_chars": 637,
+      "majflt_delta": 0,
+      "swap_kb_delta": 0
+    }
+  ],
+  "decode_median": 100.90564933038875,
+  "prefill_median": 16663.119,
+  "draft_acceptance": [
+    0.72334,
+    0.67826,
+    0.70909,
+    0.76899,
+    0.75794
+  ],
+  "draft_acceptance_median": 0.72334,
+  "rss_kb_after_speed": 18770328,
+  "majflt_delta": 1,
+  "swap_kb_delta": 0,
+  "speed_mtp_off": [
+    {
+      "elapsed_s": 21.234,
+      "predicted_per_second": 74.30257101295427,
+      "prompt_ms": 17750.131,
+      "predicted_ms": 3472.289,
+      "prompt_n": 32836,
+      "predicted_n": 259,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 17750.131,
+        "prompt_per_token_ms": 0.5405692228042392,
+        "prompt_per_second": 1849.901840161067,
+        "predicted_n": 259,
+        "predicted_ms": 3472.289,
+        "predicted_per_token_ms": 13.458484496124031,
+        "predicted_per_second": 74.30257101295427
+      },
+      "usage": {
+        "completion_tokens": 259,
+        "prompt_tokens": 32836,
+        "total_tokens": 33095,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 580,
+      "reasoning_chars": 500,
+      "majflt_delta": 0,
+      "swap_kb_delta": 0
+    },
+    {
+      "elapsed_s": 21.031,
+      "predicted_per_second": 80.85663721379602,
+      "prompt_ms": 14971.404,
+      "predicted_ms": 6047.741,
+      "prompt_n": 32836,
+      "predicted_n": 490,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 14971.404,
+        "prompt_per_token_ms": 0.4559448166646364,
+        "prompt_per_second": 2193.24787441445,
+        "predicted_n": 490,
+        "predicted_ms": 6047.741,
+        "predicted_per_token_ms": 12.367568507157465,
+        "predicted_per_second": 80.85663721379602
+      },
+      "usage": {
+        "completion_tokens": 490,
+        "prompt_tokens": 32836,
+        "total_tokens": 33326,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 947,
+      "reasoning_chars": 945,
+      "majflt_delta": 0,
+      "swap_kb_delta": 0
+    },
+    {
+      "elapsed_s": 20.412,
+      "predicted_per_second": 81.26213150208153,
+      "prompt_ms": 14887.418,
+      "predicted_ms": 5513.023,
+      "prompt_n": 32836,
+      "predicted_n": 449,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 32836,
+        "prompt_ms": 14887.418,
+        "prompt_per_token_ms": 0.4533870751614082,
+        "prompt_per_second": 2205.6208806658083,
+        "predicted_n": 449,
+        "predicted_ms": 5513.023,
+        "predicted_per_token_ms": 12.305854910714286,
+        "predicted_per_second": 81.26213150208153
+      },
+      "usage": {
+        "completion_tokens": 449,
+        "prompt_tokens": 32836,
+        "total_tokens": 33285,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "content_chars": 948,
+      "reasoning_chars": 847,
+      "majflt_delta": 0,
+      "swap_kb_delta": 0
+    }
+  ],
+  "decode_median_mtp_off": 80.85663721379602,
+  "vram": {
+    "peak_used_mib": 14518,
+    "min_free_mib": 1393,
+    "samples": 388
+  },
+  "kld_size": {
+    "tokens": 32768,
+    "estimate_bytes": 8132976640,
+    "shortened": false
+  },
+  "kld": {
+    "mean_kld": 0.583513,
+    "kld_99": 11.515624,
+    "same_top_p": 83.531,
+    "ppl_ratio": 0.730335,
+    "seconds": 22.6
+  },
+  "crux": {
+    "items": 800,
+    "correct": 297,
+    "accuracy": 0.37125,
+    "non_thinking_sampling": false,
+    "results_path": "/mnt/data/local-ai-research/data/bench/probe/step2/quant/C4-crux.jsonl"
+  }
+}
