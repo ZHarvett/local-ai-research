@@ -1,0 +1,114 @@
+# T-216's tuning probe plan (T-212 S2): stock, vendor-documented knobs only, in probe order.
+# Each knob is chosen by its stated metric; ties within 2% go to the candidate closer to
+# llama-server's default. The probe writes the chosen values to --out as a server config.
+# `step2 probe --plan this --kind probe --out F` measures every candidate at a full 64K
+# context and, for the paging check, while two dev-task test suites run.
+
+[ple]
+# The pinned build's lazy-mode flag, exactly as its --help names it (the scout b13085 build
+# says `-lzm, --lazy-mode`, env LLAMA_ARG_LAZY_MODE). T-216 fills this from the pinned build;
+# while it is empty the lazy-mode candidates are dropped and only `-ot` CPU placement against
+# the build's default placement is tried.
+lazy_mode_flag = ""
+
+[[knobs]]
+name = "ple_placement"
+metric = "decode_paging"   # decode speed in the paging check
+direction = "max"
+default = "build-default"
+
+[[knobs.candidates]]
+name = "build-default"
+unset = ["override_tensor", "lazy_mode"]
+
+[[knobs.candidates]]
+name = "cpu-ot"
+set = { override_tensor = ["per_layer_token_embd.weight"] }  # model.toml's ple_tensors
+unset = ["lazy_mode"]
+
+[[knobs.candidates]]
+name = "lazy-on"
+set = { override_tensor = ["per_layer_token_embd.weight"], lazy_mode = "on" }
+requires_lazy = true
+
+[[knobs.candidates]]
+name = "lazy-auto"
+set = { override_tensor = ["per_layer_token_embd.weight"], lazy_mode = "auto" }
+requires_lazy = true
+
+[[knobs.candidates]]
+name = "lazy-off"
+set = { override_tensor = ["per_layer_token_embd.weight"], lazy_mode = "off" }
+requires_lazy = true
+
+[[knobs]]
+name = "kv_cache"
+metric = "decode"          # decode speed at 32K depth
+direction = "max"
+default = "f16"
+
+[[knobs.candidates]]
+name = "f16"
+set = { cache_type_k = "f16", cache_type_v = "f16" }
+
+[[knobs.candidates]]
+name = "q8_0"
+set = { cache_type_k = "q8_0", cache_type_v = "q8_0" }
+
+[[knobs]]
+name = "expert_cache"
+metric = "fit"             # fit first, then decode speed is recorded
+rule = "largest_fit"
+default = 0
+scan = { min_mib = 1024, max_mib = 12288, step_mib = 256, min_free_mib = 512 }
+
+[[knobs]]
+name = "batch_ubatch"
+metric = "prefill"
+direction = "max"
+default = "2048/2048"      # llama-server's defaults are batch 2048 and ubatch 512
+
+[[knobs.candidates]]
+name = "4096/4096"
+set = { batch = 4096, ubatch = 4096 }
+
+[[knobs.candidates]]
+name = "2048/2048"
+set = { batch = 2048, ubatch = 2048 }
+
+[[knobs.candidates]]
+name = "4096/1024"
+set = { batch = 4096, ubatch = 1024 }
+
+[[knobs]]
+name = "flash_attn"
+metric = "start"
+default = "on"
+
+[[knobs.candidates]]
+name = "on"
+set = { flash_attn = "on" }
+
+[[knobs.candidates]]
+name = "off"
+set = { flash_attn = "off" }
+only_if_fail = true        # off is tried only if on fails to start
+
+[[knobs]]
+name = "cache_ram"
+metric = "paging"
+rule = "within_2pct_largest"
+default = 8192             # llama-server's default
+max_swap_mib = 256
+
+[[knobs.candidates]]
+name = "2048"
+set = { cache_ram = 2048 }
+
+[[knobs.candidates]]
+name = "4096"
+set = { cache_ram = 4096 }
+
+[[knobs.candidates]]
+name = "8192"
+set = { cache_ram = 8192 }

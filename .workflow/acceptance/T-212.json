@@ -1,0 +1,55 @@
+[
+  {
+    "task": "T-212",
+    "started_utc": "2026-12-09T11:51:37Z",
+    "git_commit": "59af8884aa14d643df2dbd0487e661803cbf7082",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_step2_probe.py -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "0fdf679cd84cccb13c0e5086486d401f1897db2155232a71ab66d18b1232f403",
+        "output_bytes": 100,
+        "elapsed_s": 14.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench && uv run python tools/check_doc_numbers.py docs/bench/step2/probe-tools.md",
+        "exit_code": 0,
+        "output_sha256": "2433341639f88a3bb17643aaaaa1f517ccc4e6226bf538fd349d81bcfafa5649",
+        "output_bytes": 130,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "python3 -c \"import tomllib; p=tomllib.load(open('configs/bench/step2/probe-plan.toml','rb')); assert p['knobs']\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "R29, R32 and R33 are implemented word for word; every tool takes the GPU lock and writes its ledger kind; the leak check would catch a cross-conversation leak in the stub; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/probe-tools.md": {
+        "exists": true,
+        "sha256": "a1824db72e593779231de95aaf7cb89e8f551e9f5785022bc2e04b704a917419",
+        "bytes": 11753
+      },
+      "tests/bench/test_step2_probe.py": {
+        "exists": true,
+        "sha256": "dc9f7b974975c8dffd325a0d1cd4f893a0776e1023b3fe43f44c0e71ca46d049",
+        "bytes": 29367
+      }
+    },
+    "finished_utc": "2026-12-09T11:51:51Z",
+    "failures": 0
+  }
+]
