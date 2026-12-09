@@ -2176,3 +2176,41 @@ Rule:
 5. If fix 11 would need more than about 60 changed lines, or would change any behaviour not listed in step 3, leave it out and record it in docs/recon/T-203-kit-fixes.md as deferred with the reason, as S4 does for fixes 9 and 10. A deferral is not an escalation. It counts towards the 450-line limit if kept.
 6. Apply S5's rules to it as to every other fix (the workflow-kit/ copy if one exists, docs/WORKFLOW.md, the whole kit test set, ruff, shellcheck). Tell the T-203 reviewer in the review brief that fix 11 is authorized by E-041, so it is checked against this rule and not against the card's list of ten.
 7. Do not run `sudo`, do not delete anything outside the repo and do not touch the live .workflow/ state in doing this. If any stale directory like this one turns up for another lane before T-203 lands, escalate with its path and `ls -la` output; Zack removes it by hand.
+
+---
+
+## DECISION E-042 (2026-12-09T17:01:50Z)
+
+DECISION E-042
+Chosen option: register the existing ruling
+Reason: The T-203 fix-11 ruling (the lane worktree check) was recorded by hand in docs/decisions.md:2161 and never entered the kit's state, and the kit numbers escalations from its state only (scripts/_wf.py:2295-2298), so it would assign E-042 a second time. This entry gives the kit its record of E-042. The ruling's text is the one at docs/decisions.md:2161. Its rule 6 says "authorized by E-041"; that is a numbering slip for "authorized by E-042". T-203 is accepted and nothing is redone.
+Scope: registration only; no file other than the kit's own records changes.
+Rule:
+1. No action beyond recording this entry. The existing entries in docs/decisions.md stay as they are.
+
+---
+
+## DECISION E-043 (2026-12-09T17:01:55Z)
+
+DECISION E-043
+Chosen option: a two-layer quant study with Zack's final choice of model, and a Tier B extension to 20 validated candidates
+Reason: Zack wants the best base model for Step 2 and will choose it himself from measured speed and quality. The baseline is D21's UD-Q4_K_XL, and a new model wins only if it is meaningfully faster and not much less capable. The GPU is idle until pin day, so the study runs now, uncounted, on the scout build (never evidence, D22). Quality is measured against the baseline itself: KLD and top-1 agreement on a fixed corpus of Qwen4's own agent transcripts, and CRUXEval-O's 800 items. No BF16 reference is used, and published figures cover only each quantizer's own builds. Tier B: the job stopped at its 60-candidate limit with 10 validated, while the plan wants about 15 and T-220 escalates below 10 admitted. Recon found that every candidate in a repository with tests already failing at baseline is rejected (job.py:541 ignores the baseline at :419-424), and 40 eligible repositories are untouched. Fixing that and raising the limit lets the job reach its target of 20.
+Scope:
+- E-042 is registered in the kit first (rule 1).
+- The cards T-229, T-230 and T-231 in E-043-cards.md are added verbatim with add-task.
+- New uncounted ledger kind `quant`, cap 24.0 GPU hours. The uncounted caps then total 57.5 hours and the step's worst case becomes 137.5 GPU hours (Zack, 9 December 2026: allocate what the model choice needs).
+- D28 is extended by the downloads in rule 4 and nothing else.
+- D21, D22, configs/bench/step2/model.toml, configs/bench/step2/server/qwen4-64k.toml and the D21 model files stay unchanged. Changing the model under test needs a new planning-chat decision after Zack's choice.
+Rule:
+1. Numbering. File a task-less escalation; it must be given E-042. Its brief says it registers the T-203 fix-11 ruling recorded by hand at docs/decisions.md:2161. Record ~/Downloads/DECISION-E-042-register.md against it. Then file a task-less escalation titled "Quant study and Tier B extension (planning-chat request)"; it must be given E-043. Record this file against it. If the kit assigns any other id, stop and report before recording anything. Leave the existing entries in docs/decisions.md as they are, including the two E-041 entries.
+2. Add the three cards in ~/Downloads/E-043-cards.md with `bash scripts/wf.sh add-task` under this decision, each card's text verbatim. If the kit rejects a card, report the exact error and stop. Do not edit a card's text.
+3. T-230 S1 adds `quant = 24.0` to the uncounted caps in configs/bench/step2/budget.toml. No other cap changes.
+4. Downloads approved, each file at most twice, into models/qwen4/quant-study/ in the main checkout:
+   - from ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF: the first shard of IQ3_XXS (15.54 GB), of IQ3_S (16.61 GB) and of Q2_K_XL, and ngram/'s Q8_0 file (21.76 GB);
+   - from unsloth/Qwen4-35B-A3B-GGUF: the first shard of UD-IQ3_XXS (about 17.2 GB) and of UD-Q3_K_XL (about 19.4 GB);
+   - only if a trunk will not load with the IQ4_NL engram already on disk: that quant's own engram shard, or the standalone engram/IQ4_NL file (11.52 GB);
+   - CRUXEval's dataset file (well under 1 GB), if its licence is permissive.
+   Free space on /mnt/data never falls below 30 GB. Nothing else over 1 GB is downloaded.
+5. T-220's S1 also requires T-229, T-230 and T-231 to be accepted (or done, if their review is none) before the code freeze.
+6. Order: T-229 needs no gate and can start at once; its job runs on the CPU and sleeps during GPU work. T-230 starts after Zack's go. T-231 starts after his go naming up to two finalists, or "go — none" to skip it. Zack does not reply go to T-214 until T-231 is done or skipped and any model-change decision has been applied.
+7. Nothing measured in T-230 or T-231 is evidence, and no figure from them is compared with a Step 2 measurement.

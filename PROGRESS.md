@@ -38,10 +38,15 @@ files; change them through the scripts only.
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
+| T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | ready | 3 | post |
+| T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | ready | 1 | none |
+| T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | todo | 1 | none |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
+- lane 1: **T-230** Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence)
+- lane 3: **T-229** Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit
 
 ## Escalation queue
 
@@ -59,8 +64,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T13:44:03Z resumed T-213 — from S3
-- 2026-12-09T14:25:14Z step-done T-213 — S3
-- 2026-12-09T14:25:14Z step-done T-213 — S4
-- 2026-12-09T14:25:51Z done T-213 — accept run at 2026-12-09T14:25:49Z
-- 2026-12-09T14:25:51Z ready T-214 — dependencies satisfied
+- 2026-12-09T17:01:59Z task-added T-229 — from PLAN-ADDED.md: E-043
+- 2026-12-09T17:01:59Z ready T-229 — dependencies satisfied
+- 2026-12-09T17:02:01Z task-added T-230 — from PLAN-ADDED.md: E-043
+- 2026-12-09T17:02:01Z ready T-230 — dependencies satisfied
+- 2026-12-09T17:02:02Z task-added T-231 — from PLAN-ADDED.md: E-043

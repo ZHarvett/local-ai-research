@@ -1,5 +1,5 @@
 {
-  "checksum": "d48ca9ccaf075b125ec3802b8a5cbeb01a6254e70bf9800124e8b3e6837e051a",
+  "checksum": "c6b87c2828eebb739cf8c1c6c9c79a07df5c2ac386d1d8b4ceb91e1fe6f26a84",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -288,6 +288,20 @@
       "status": "decided",
       "task": "T-213",
       "type": "assumption-mismatch"
+    },
+    "E-042": {
+      "created_utc": "2026-12-09T17:01:48Z",
+      "decided_utc": "2026-12-09T17:01:50Z",
+      "status": "decided",
+      "task": "",
+      "type": "decision"
+    },
+    "E-043": {
+      "created_utc": "2026-12-09T17:01:52Z",
+      "decided_utc": "2026-12-09T17:01:55Z",
+      "status": "decided",
+      "task": "",
+      "type": "decision"
     }
   },
   "events": [
@@ -8368,6 +8382,55 @@
       "seq": 1153,
       "task": "T-214",
       "ts": "2026-12-09T14:25:51Z"
+    },
+    {
+      "detail": "decision E-042 recorded",
+      "event": "note",
+      "seq": 1154,
+      "task": null,
+      "ts": "2026-12-09T17:01:50Z"
+    },
+    {
+      "detail": "decision E-043 recorded",
+      "event": "note",
+      "seq": 1155,
+      "task": null,
+      "ts": "2026-12-09T17:01:55Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-043",
+      "event": "task-added",
+      "seq": 1156,
+      "task": "T-229",
+      "ts": "2026-12-09T17:01:59Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1157,
+      "task": "T-229",
+      "ts": "2026-12-09T17:01:59Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-043",
+      "event": "task-added",
+      "seq": 1158,
+      "task": "T-230",
+      "ts": "2026-12-09T17:02:01Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1159,
+      "task": "T-230",
+      "ts": "2026-12-09T17:02:01Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-043",
+      "event": "task-added",
+      "seq": 1160,
+      "task": "T-231",
+      "ts": "2026-12-09T17:02:02Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -9572,6 +9635,79 @@
         "S4"
       ],
       "title": "First light: Qwen4 on the newest build (not evidence)"
+    },
+    "T-229": {
+      "added_reason": "E-043",
+      "card_sha256": "9c6fe419ff3d57da6cdfbcae9bd48be1b318999100d1bb8b7f20f5456646b2cf",
+      "depends_on": [
+        "T-208"
+      ],
+      "files_write": [
+        "src/smallbench/tierb/",
+        "tests/bench/test_tierb.py",
+        "docs/bench/step2/tierb-method.md",
+        "docs/recon/step2/tierb-job.txt"
+      ],
+      "lane": 3,
+      "phase": "P1",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit"
+    },
+    "T-230": {
+      "added_reason": "E-043",
+      "card_sha256": "bb92a0e6a39f5602bcbadd980b4ac16885a1a50bfd0c0b4e24409be39e8f9c8f",
+      "depends_on": [
+        "T-228",
+        "T-213"
+      ],
+      "files_write": [
+        "configs/bench/step2/budget.toml",
+        "tools/quant_study/",
+        "tests/test_quant_study.py",
+        "docs/recon/step2/quant-study.md",
+        "data/bench/probe/step2/quant/",
+        "data/bench/gpu-ledger-step2.jsonl",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P1",
+      "resources": "gpu",
+      "review": "none",
+      "source": "added",
+      "status": "ready",
+      "title": "Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence)"
+    },
+    "T-231": {
+      "added_reason": "E-043",
+      "card_sha256": "d0f81092f1aca17fc1f7bab38bab38bddc7c8c8b3a0d88c8aacddf0a8f11defb",
+      "depends_on": [
+        "T-230"
+      ],
+      "files_write": [
+        "data/bench/sets/quant1.json",
+        "data/bench/sets/quant2.json",
+        "data/bench/sets/quant3.json",
+        "data/bench/runs/s2-quant1/",
+        "data/bench/runs/s2-quant2/",
+        "data/bench/runs/s2-quant3/",
+        "data/bench/transcripts/s2-quant1/",
+        "data/bench/transcripts/s2-quant2/",
+        "data/bench/transcripts/s2-quant3/",
+        "data/bench/probe/step2/quant/",
+        "docs/recon/step2/quant-study.md",
+        "data/bench/gpu-ledger-step2.jsonl",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P1",
+      "resources": "gpu",
+      "review": "none",
+      "source": "added",
+      "status": "todo",
+      "title": "Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
