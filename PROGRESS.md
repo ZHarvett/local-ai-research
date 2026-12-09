@@ -57,12 +57,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | pid 882692 | - | - |
-| 2 | - | yes | T-210 |
 
 ## Last events
 
-- 2026-12-09T11:12:42Z step-done T-210 — S3
 - 2026-12-09T11:12:42Z step-done T-210 — S4
 - 2026-12-09T11:12:42Z step-done T-210 — S5
 - 2026-12-09T11:12:42Z step-done T-210 — S6
 - 2026-12-09T11:13:00Z done T-210 — accept run at 2026-12-09T11:12:44Z
+- 2026-12-09T11:16:05Z lane-merged — lane 2
