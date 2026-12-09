@@ -60,8 +60,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T11:12:42Z step-done T-210 — S6
-- 2026-12-09T11:13:00Z done T-210 — accept run at 2026-12-09T11:12:44Z
-- 2026-12-09T11:16:05Z lane-merged — lane 2
-- 2026-12-09T11:25:42Z review-opened T-210 — cycle 1
-- 2026-12-09T11:25:45Z review-verdict T-210 — changes-requested (cycle 1, 9 findings)
+- 2026-12-09T11:29:33Z note T-210 — disposition F-5: accept
+- 2026-12-09T11:29:33Z note T-210 — disposition F-6: accept
+- 2026-12-09T11:29:33Z note T-210 — disposition F-7: accept
+- 2026-12-09T11:29:33Z note T-210 — disposition F-8: accept
+- 2026-12-09T11:29:34Z note T-210 — disposition F-9: accept

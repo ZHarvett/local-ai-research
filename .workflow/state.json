@@ -1,5 +1,5 @@
 {
-  "checksum": "e33a48d6972ba3531488d6f44eb0b37ecf79233fb6ffce3275b874b394b932eb",
+  "checksum": "4b84380fc6c708bf5aa429d7e7cd16b0dc21dbe8310ce55cb3f86274f730a155",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -7892,6 +7892,69 @@
       "seq": 1086,
       "task": "T-210",
       "ts": "2026-12-09T11:25:45Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1087,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:28Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 1088,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:28Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 1089,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:28Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 1090,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:33Z"
+    },
+    {
+      "detail": "disposition F-5: accept",
+      "event": "note",
+      "seq": 1091,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:33Z"
+    },
+    {
+      "detail": "disposition F-6: accept",
+      "event": "note",
+      "seq": 1092,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:33Z"
+    },
+    {
+      "detail": "disposition F-7: accept",
+      "event": "note",
+      "seq": 1093,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:33Z"
+    },
+    {
+      "detail": "disposition F-8: accept",
+      "event": "note",
+      "seq": 1094,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:33Z"
+    },
+    {
+      "detail": "disposition F-9: accept",
+      "event": "note",
+      "seq": 1095,
+      "task": "T-210",
+      "ts": "2026-12-09T11:29:34Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -8204,6 +8267,71 @@
         "finding": "F-5",
         "reason": "FIX-DOC: point the sources line at data/bench/runs/superseded/pilot-v1-E-023/status.json so check_doc_numbers passes.",
         "severity": "MINOR"
+      }
+    ],
+    "T-210": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "FIX-CODE accepted: extend the health check's redact() to strip the runner's __B__/__E__ attempt-name arm marker and add a test using the real RECORD line format.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "FIX-CODE accepted: a run_unit refusal (rc 2) now stops the session with ESCALATE instead of being swallowed, COMPLETE is raised only when every in-scope unit is settled, with dev and measured tests.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "FIX-CODE accepted: reset-stale now refuses unless status.json says RUNNING with no live runner (the STALE state), with a test per refused state.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "FIX-DOC accepted: document that R27 crash recovery marks the interruption at the status level (status.json interrupted, reason interrupted, attempt dir renamed) and that no R22 attempt record is written, since INFRA_KINDS has no interrupted kind and the unit stays unsettled for R17's re-run.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-5",
+        "reason": "FIX-CODE accepted: compute the major page-fault rate from the telemetry CSV's majflt and t_rel_s over the last 300 seconds instead of lifetime average, with a test that an early burst does not dominate.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-6",
+        "reason": "FIX-CODE accepted: write short_session to the final status when the session is under 15 minutes of GPU load with fewer than 20 counted link samples, and state the field in the runbook.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-7",
+        "reason": "FIX-CODE accepted: add measured 4-run block tests for stop (remaining units finish) and stop-soon (stop after the current run, next session resumes the rest in plan order).",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-8",
+        "reason": "FIX-DOC accepted: relabel the detail line as card_present/compute_process (a real nvidia-smi compute-apps query) and attempt_elapsed_s, and align the runbook wording.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-9",
+        "reason": "FIX-CODE accepted: remove the dead sessions.redact(); keep block_interrupted, which R27 names, and document it in the runbook.",
+        "severity": "NOTE"
       }
     ]
   },
