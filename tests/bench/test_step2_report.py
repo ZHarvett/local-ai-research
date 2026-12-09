@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -310,6 +312,9 @@ def test_report_renders_headline_guard_labels_and_exploratory_tables(tmp_path):
     assert "effortctl changed agent time by" in text
     assert "Guard:" in text
     assert "Verdict:" in text
+    assert "## Primary: agent-time ratio E / B" in text
+    assert "## Guard: Δ = R_E − R_B" in text
+    assert "### Secondary: agent-time ratio" not in text
     assert "pre-release tasks, contamination not excluded" in text
     assert "agent time capped at 20 min" in text
     assert "Pooled share of runs at the cap" in text
@@ -387,6 +392,18 @@ def test_b9_fails_without_an_admission_record(tmp_path):
     path = root / "data/bench/admission/tierb-records.jsonl"
     lines = [line for line in path.read_text(encoding="utf-8").splitlines() if "b0" not in line]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    passed, reason = criteria.check("B9", "s2-measured", root, data_root=root)
+    assert not passed and "B:b0" in reason
+
+
+def test_b9_fails_when_a_check_is_missing(tmp_path):
+    root = _good_root(tmp_path)
+    path = root / "data/bench/admission/tierb-records.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    for row in rows:
+        if row["task"] == "b0":
+            row["checks"] = {}
+    path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
     passed, reason = criteria.check("B9", "s2-measured", root, data_root=root)
     assert not passed and "B:b0" in reason
 
@@ -747,3 +764,97 @@ def test_tier_b_one_run_per_arm_borrows_tier_a_variances(tmp_path):
     )
     passed, reason = criteria.check("B13", "s2-measured", root, data_root=root)
     assert passed, reason
+
+
+def test_report_filters_to_the_reduced_scope_and_names_the_decision(tmp_path):
+    root = _good_root(tmp_path)
+    reduced = {
+        "campaign": "s2-measured",
+        "decision": "E-099",
+        "blocks": {"s2-milestone": ["t0", "t1", "t2"], "s2-tierb": ["b0", "b1"]},
+        "set_utc": "2026-12-09T00:00:00+00:00",
+    }
+    (root / "data/bench/runs/s2-measured/scope-reduced.json").write_text(
+        json.dumps(reduced), encoding="utf-8"
+    )
+    _both_campaigns(root)
+    analysis = json.loads(
+        (root / "data/bench/analysis/s2-milestone.json").read_text(encoding="utf-8")
+    )
+    assert analysis["comparison"]["n_included"] == 3
+    assert analysis["scope_reduced_decision"] == "E-099"
+    text = (root / "reports/step2/s2-milestone.md").read_text(encoding="utf-8")
+    assert "reduced by decision E-099" in text
+
+
+def test_b12_flags_arm_e_outside_the_window(tmp_path):
+    root = _root(tmp_path)
+    records = []
+    for record in _campaign_records(MILESTONE):
+        record = dict(record)
+        if record["arm"] == "E":
+            record["outcome"] = "unresolved"
+            record["eval"] = {"resolved": False}
+        records.append(record)
+    _write_records(root, "s2-milestone", records)
+    _write_records(root, "s2-tierb", _campaign_records(TIERB))
+    _both_campaigns(root)
+    text = (root / "reports/step2/s2-milestone.md").read_text(encoding="utf-8")
+    assert "B12 flag: arm E's resolved rate" in text
+    passed, reason = criteria.check("B12", "s2-measured", root, data_root=root)
+    assert passed and "arm E's resolved rate" in reason and "outside 20-80%" in reason
+
+
+def test_report_includes_infra_attempts_and_r9_extras(tmp_path):
+    root = _root(tmp_path)
+    records = _campaign_records(MILESTONE)
+    records[0]["dsh_usages"] = [
+        {"inputTokens": 100, "outputTokens": 50},
+        {"inputTokens": 120, "outputTokens": 60},
+    ]
+    records[0]["max_context_tokens"] = 60000
+    records[0]["telemetry"] = {
+        "peak_vram_mib": 15000,
+        "majflt_growth": 2,
+        "vmswap_growth_kib": 0,
+        "pswpin_growth": 0,
+    }
+    records.append(
+        _record("t5", "B", 1, attempt=2, outcome="infrastructure-error", outcome_infra="container")
+    )
+    _write_records(root, "s2-milestone", records)
+    _write_records(root, "s2-tierb", _campaign_records(TIERB))
+    _both_campaigns(root)
+    text = (root / "reports/step2/s2-milestone.md").read_text(encoding="utf-8")
+    assert "## Infrastructure-error attempts" in text
+    assert "Count: 1;" in text
+    assert "server time:" in text
+    assert "## Exploratory: R9 extras" in text
+    assert "new tok/turn" in text
+    assert "near-65536 share" in text
+    assert "| 60000 |" in text
+    assert "| 15000 |" in text
+
+
+def test_generated_reports_pass_check_doc_numbers(tmp_path):
+    root = _good_root(tmp_path)
+    _both_campaigns(root)
+    for rel in (
+        "src/smallbench/step2/report.py",
+        "src/smallbench/step2/stats.py",
+        "src/smallbench/step2/censoring.py",
+        "src/smallbench/step2/shares.py",
+    ):
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+    for campaign in ("s2-milestone", "s2-tierb"):
+        doc = root / "reports/step2" / f"{campaign}.md"
+        proc = subprocess.run(
+            [sys.executable, str(REPO / "tools/check_doc_numbers.py"), str(doc)],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stdout + proc.stderr

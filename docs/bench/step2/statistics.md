@@ -30,13 +30,13 @@ R_a = mean over included tasks i of p_ia
 Only the time result and Δ are results; everything else is exploratory.
 
 ```text
-primary:   Δ = R_E - R_B                 (percentage points)
-           ratio = R_E / R_B
-secondary: time ratio = exp( mean over included tasks of (m_iE - m_iB) )
-           m_ia = mean of ln t over the valid runs of task i, arm a
+primary: time ratio = exp( mean over included tasks of (m_iE - m_iB) )
+         m_ia = mean of ln t over the valid runs of task i, arm a
+guard:   Δ = R_E - R_B                 (percentage points)
+         ratio = R_E / R_B
 ```
 
-The ratio and its interval are reported only if `R_B > 0` and `R_B > 0` in at least 99% of the
+The guard's ratio and its interval are reported only if `R_B > 0` and `R_B > 0` in at least 99% of the
 bootstrap resamples; otherwise the report says the ratio is not defined and gives Δ alone.
 
 `t` is the observed agent seconds; a run stopped by the time cap takes the cap as its time,

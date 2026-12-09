@@ -34,11 +34,12 @@ def _latest(path: Path) -> dict[str, dict]:
 
 
 def _all_pass(value) -> bool:
+    """A check passes only when present and explicitly true."""
     if isinstance(value, dict):
         if "pass" in value:
             return bool(value["pass"])
-        return all(_all_pass(v) for v in value.values())
-    return True
+        return bool(value) and all(_all_pass(v) for v in value.values())
+    return value is True
 
 
 def _manifest(root: Path, kind: str) -> list[str] | None:
@@ -202,9 +203,16 @@ def check_b12(series: str, root: Path, data_root: Path):
     rate = (analysis["comparison"]["arms"].get("B") or {}).get("rate")
     if rate is None:
         return False, "no included task: arm B's resolved rate is not defined"
+    rate_e = (analysis["comparison"]["arms"].get("E") or {}).get("rate")
+    if rate_e is None:
+        e_note = "arm E's resolved rate is not defined"
+    elif WINDOW[0] <= rate_e <= WINDOW[1]:
+        e_note = f"arm E's resolved rate {rate_e:.1%} within 20-80%"
+    else:
+        e_note = f"arm E's resolved rate {rate_e:.1%} outside 20-80% (flagged)"
     if WINDOW[0] <= rate <= WINDOW[1]:
-        return True, f"arm B resolved rate {rate:.1%} within 20-80%"
-    return False, f"arm B resolved rate {rate:.1%} outside the 20-80% window"
+        return True, f"arm B resolved rate {rate:.1%} within 20-80%; {e_note}"
+    return False, f"arm B resolved rate {rate:.1%} outside the 20-80% window; {e_note}"
 
 
 def check_b13(series: str, root: Path, data_root: Path):

@@ -22,6 +22,8 @@ TICKET_LABEL = {
     "s2-tierb": "synthetic tasks created after both models' release",
 }
 REPORT_FILE = "reports/step2"
+PER_SLOT_CTX = 65536
+NEAR_CONTEXT_FRACTION = 0.9
 
 
 def load_scope(data_root: Path) -> dict:
@@ -170,7 +172,16 @@ def _per_arm_extras(valid: list[dict]) -> dict:
         prompt_n = sum(int(q.get("prompt_n") or 0) for q in requests)
         cache_n = sum(int(q.get("cache_n") or 0) for q in requests)
         predicted_n = sum(int(q.get("predicted_n") or 0) for q in requests)
+        prompt_ms = sum(float(q.get("prompt_ms") or 0.0) for q in requests)
         predicted_ms = sum(float(q.get("predicted_ms") or 0.0) for q in requests)
+        usages = [u for r in records for u in (r.get("dsh_usages") or [])]
+        turns = len(usages)
+        input_tokens = sum(int(u.get("inputTokens") or 0) for u in usages)
+        output_tokens = sum(int(u.get("outputTokens") or 0) for u in usages)
+        ctxs = [r.get("max_context_tokens") for r in records if r.get("max_context_tokens")]
+        near = sum(1 for c in ctxs if c >= NEAR_CONTEXT_FRACTION * PER_SLOT_CTX)
+        tele = [r.get("telemetry") or {} for r in records]
+        vram = [t["peak_vram_mib"] for t in tele if t.get("peak_vram_mib") is not None]
         cpu = [r.get("cpu_outside_run") or {} for r in records]
         means = [float(c["mean"]) for c in cpu if c.get("mean") is not None]
         p95s = [float(c["p95"]) for c in cpu if c.get("p95") is not None]
@@ -185,8 +196,34 @@ def _per_arm_extras(valid: list[dict]) -> dict:
             "compaction_max": max(compactions) if compactions else None,
             "cpu_mean": sum(means) / len(means) if means else None,
             "cpu_p95": sum(p95s) / len(p95s) if p95s else None,
+            "turns": turns,
+            "new_tokens_per_turn": input_tokens / turns if turns else None,
+            "generated_tokens_per_turn": output_tokens / turns if turns else None,
+            "prefill_ms": prompt_ms,
+            "generation_ms": predicted_ms,
+            "max_context_tokens": max(ctxs) if ctxs else None,
+            "near_context_share": near / len(ctxs) if ctxs else None,
+            "peak_vram_mib": max(vram) if vram else None,
+            "majflt_growth": sum(int(t.get("majflt_growth") or 0) for t in tele),
+            "vmswap_growth_kib": sum(int(t.get("vmswap_growth_kib") or 0) for t in tele),
+            "pswpin_growth": sum(int(t.get("pswpin_growth") or 0) for t in tele),
+            "time_cap_hits": sum(1 for r in records if r.get("limit_hit") == "time-cap"),
+            "request_cap_hits": sum(1 for r in records if r.get("limit_hit") == "request-cap"),
         }
     return out
+
+
+def _infra_attempts(records: list[dict]) -> dict:
+    infra = [r for r in records if series_mod.is_infra_attempt(r)]
+    by_kind: dict[str, int] = {}
+    for r in infra:
+        kind = r.get("infra_kind") or "unknown"
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+    return {
+        "count": len(infra),
+        "server_seconds": sum(float(r.get("server_seconds") or 0.0) for r in infra),
+        "by_kind": by_kind,
+    }
 
 
 def _effort_distribution(valid: list[dict]) -> list[dict]:
@@ -222,7 +259,12 @@ def analyze_campaign(
     scope = load_scope(data_root)
     cap = float(scope["cap_minutes"])
     tierb_runs = int(scope["tierb_runs_per_arm"])
+    reduced = series_mod.read_json(series_mod.reduced_path(data_root))
+    reduced_decision = reduced.get("decision") if reduced else None
     records = series_mod.load_records(data_root, [campaign])
+    if reduced:
+        in_scope = set((reduced.get("blocks") or {}).get(campaign) or [])
+        records = [r for r in records if r.get("task") in in_scope]
     tasks, excluded, valid = build_tasks(records, cap)
 
     borrowed = None
@@ -262,6 +304,7 @@ def analyze_campaign(
         "censoring": r21,
         "at_cap": at_cap,
         "excluded_units": excluded,
+        "infra_attempts": _infra_attempts(records),
         "exploratory": {
             "per_arm": _per_arm_extras(valid),
             "shares": {
@@ -272,9 +315,8 @@ def analyze_campaign(
             "months": _month_table(tasks, _months(root)) if campaign == "s2-milestone" else [],
         },
         "levels": _effort_context(root, data_root),
-        "scope_reduced": (
-            Path(data_root) / "data/bench/runs/s2-measured/scope-reduced.json"
-        ).exists(),
+        "scope_reduced": bool(reduced),
+        "scope_reduced_decision": reduced_decision,
         "method_note": (
             "Treatment-blinded adaptive cap selection from pooled data that also enter the "
             "results: the intervals do not account for choosing the cap from the same data, "
@@ -359,7 +401,22 @@ def render_report(a: dict) -> str:
         "",
         "Only this time result and Δ are results; every other table below is exploratory.",
         "",
-        "## Primary: Δ = R_E − R_B (percentage points); guard",
+        f"## Primary: agent-time ratio E / B (agent time capped at {a['cap_minutes']:.0f} min)",
+        "",
+    ]
+    tr = comp.get("time_ratio") or {}
+    lines.append(
+        f"Time ratio = {_fmt(tr.get('value'), 3)}, 95% CI {_ci(tr.get('ci'), 3)}; "
+        f"changed agent time by {_fmt(a['time_change']['x'], 1)}% "
+        f"(95% CI {_fmt((a['time_change']['ci'] or [None, None])[0], 1)}% to "
+        f"{_fmt((a['time_change']['ci'] or [None, None])[1], 1)}%). {d}"
+    )
+    lines += [
+        "",
+        f"Pooled share of runs at the cap: {a['at_cap']['at_cap']} of "
+        f"{a['at_cap']['n_runs']} valid runs ({_pct(a['at_cap']['share'])}). {d}",
+        "",
+        "## Guard: Δ = R_E − R_B (percentage points); ratio R_E / R_B",
         "",
     ]
     delta = comp.get("delta")
@@ -381,21 +438,20 @@ def render_report(a: dict) -> str:
         p2 = s["pass_at_2"]
         lines.append(
             f"| {arm} | {s['n_runs']} | {_fmt(s['rate'], 3)} | {_fmt(p2['value'], 3)} | "
-            f"{p2['n_tasks']} |"
+            f"{p2['n_tasks']} | {d}"
         )
     lines += ["", f"R9's per-arm summary; {label}. {d}", ""]
 
-    tr = comp.get("time_ratio") or {}
+    e_rate = (comp["arms"].get("E") or {}).get("rate")
+    if e_rate is None:
+        lines.append(f"B12: arm E's resolved rate is not defined. {d}")
+    elif 0.20 <= e_rate <= 0.80:
+        lines.append(f"B12: arm E's resolved rate {_pct(e_rate)} is within the 20-80% window. {d}")
+    else:
+        lines.append(
+            f"**B12 flag: arm E's resolved rate {_pct(e_rate)} is outside the 20-80% window.** {d}"
+        )
     lines += [
-        f"### Secondary: agent-time ratio E / B (agent time capped at {a['cap_minutes']:.0f} min)",
-        "",
-        f"Time ratio = {_fmt(tr.get('value'), 3)}, 95% CI {_ci(tr.get('ci'), 3)}; "
-        f"changed agent time by {_fmt(a['time_change']['x'], 1)}% "
-        f"(95% CI {_fmt((a['time_change']['ci'] or [None, None])[0], 1)}% to "
-        f"{_fmt((a['time_change']['ci'] or [None, None])[1], 1)}%). {d}",
-        "",
-        f"Pooled share of runs at the cap: {a['at_cap']['at_cap']} of "
-        f"{a['at_cap']['n_runs']} valid runs ({_pct(a['at_cap']['share'])}). {d}",
         "",
         "### Sensitivity (R9, B13): variance components and both SDDs",
         "",
@@ -413,7 +469,7 @@ def render_report(a: dict) -> str:
                 f"| {scale} | {_fmt(c['v_obs'], nd)} | {_fmt(c['w_S'], nd)} | "
                 f"{_fmt(c['w_T'], nd)} | {_fmt(c['v_task'], nd)} | {_fmt(c['se_ach'], nd)} | "
                 f"{_fmt(c['se_proj'], nd)} | {_fmt(c['sdd_ach'], nd)} | "
-                f"{_fmt(c['sdd_proj'], nd)} |"
+                f"{_fmt(c['sdd_proj'], nd)} | {d}"
             )
     if variance.get("borrowed"):
         lines += ["", f"Tier B: {variance['borrowed']}; {label}. {d}"]
@@ -431,7 +487,7 @@ def render_report(a: dict) -> str:
     ]
     for arm in stats.ARMS:
         s = share["share"][arm]
-        lines.append(f"| {arm} | {s['at_cap']} | {s['n_runs']} | {_pct(s['share'])} |")
+        lines.append(f"| {arm} | {s['at_cap']} | {s['n_runs']} | {_pct(s['share'])} | {d}")
     lines += [
         "",
         f"Paired difference E − B = {_fmt(share['difference'], 3)}, 95% CI "
@@ -441,12 +497,10 @@ def render_report(a: dict) -> str:
         f"ratio = {_fmt(r21['aft'].get('ratio'), 3)}, 95% CI "
         f"{_ci(r21['aft'].get('ci'), 3)}; resamples {r21['aft']['resamples']}, "
         f"non-converged {r21['aft']['nonconverged']}; tasks with every run censored left out "
-        f"and counted: {r21['aft']['dropped_all_censored']}.",
+        f"and counted: {r21['aft']['dropped_all_censored']}. {d}",
     ]
     if r21["aft"].get("not_estimable"):
         lines.append(f"**The censoring check is not estimable**: {r21['aft']['reason']}. {d}")
-    else:
-        lines.append(f"{d}")
     if r21.get("flag"):
         lines += ["", f"**Flag: {r21['flag']}.** The flag changes no result. {d}"]
     lines += [""]
@@ -463,7 +517,7 @@ def render_report(a: dict) -> str:
         lines.append(
             f"| {arm} | {_fmt(s['reasoning'], 1)}% | {_fmt(s['output'], 1)}% | "
             f"{_fmt(s['cache_miss_prefill'], 1)}% | {_fmt(s['other_prefill'], 1)}% | "
-            f"{_fmt(s['compaction'], 1)}% | {_fmt(s['non_server'], 1)}% |"
+            f"{_fmt(s['compaction'], 1)}% | {_fmt(s['non_server'], 1)}% | {d}"
         )
     lines += ["", f"Percent of pooled agent time; {label}. {d}", ""]
 
@@ -482,7 +536,7 @@ def render_report(a: dict) -> str:
             f"{_fmt(e['cache_reuse'], 3)} | {_fmt(e['generation_tok_s'], 1)} | "
             f"{e['limit_replies']} | {_fmt(e['compaction_median'], 1)} | "
             f"{_fmt(e['compaction_max'], 0)} | {_fmt(e['cpu_mean'], 1)} | "
-            f"{_fmt(e['cpu_p95'], 1)} |"
+            f"{_fmt(e['cpu_p95'], 1)} | {d}"
         )
     lines += ["", f"CPU figures are the outside-run use sampled through each run; {label}. {d}", ""]
 
@@ -495,9 +549,9 @@ def render_report(a: dict) -> str:
     dist = a["exploratory"]["effort_distribution_E"]
     if dist:
         for row in dist:
-            lines.append(f"| {row['effort']} | {row['budget']} | {row['count']} |")
+            lines.append(f"| {row['effort']} | {row['budget']} | {row['count']} | {d}")
     else:
-        lines.append("| — | — | 0 |")
+        lines.append(f"| — | — | 0 | {d}")
     lines += ["", f"Main and compaction requests; {label}. {d}", ""]
 
     overhead = a["exploratory"]["proxy_overhead"]
@@ -522,10 +576,10 @@ def render_report(a: dict) -> str:
             for row in a["exploratory"]["months"]:
                 lines.append(
                     f"| {row['month']} | {row['tasks']} | {_pct(row['B'])} | "
-                    f"{_pct(row['E'])} | {_pct(row['pooled'])} |"
+                    f"{_pct(row['E'])} | {_pct(row['pooled'])} | {d}"
                 )
         else:
-            lines.append("| — | — | — | — | — |")
+            lines.append(f"| — | — | — | — | — | {d}")
         lines += ["", f"Declared exploratory; {label}. {d}", ""]
 
     lines += [
@@ -537,26 +591,76 @@ def render_report(a: dict) -> str:
     if a["excluded_units"]:
         for u in a["excluded_units"]:
             lines.append(
-                f"| {u['task']} | {u['arm']} | {u['index']} | {u['reason']} | {u['attempts']} |"
+                f"| {u['task']} | {u['arm']} | {u['index']} | {u['reason']} | {u['attempts']} | {d}"
             )
     else:
-        lines.append("| none | | | | |")
+        lines.append(f"| none | | | | | {d}")
+    lines += ["", f"{label}. {d}", ""]
+
+    ia = a["infra_attempts"]
+    lines += [
+        "## Infrastructure-error attempts (not outcomes; R9 reports them separately)",
+        "",
+        f"Count: {ia['count']}; server time: {ia['server_seconds'] / 3600.0:.3f} GPU hours. {d}",
+        "",
+        "| kind | count |",
+        "|---|---|",
+    ]
+    if ia["by_kind"]:
+        for kind, n in sorted(ia["by_kind"].items()):
+            lines.append(f"| {kind} | {n} | {d}")
+    else:
+        lines.append(f"| none | 0 | {d}")
+    lines += [
+        "",
+        f"{label}. {d}",
+        "",
+        "## Exploratory: R9 extras (not results)",
+        "",
+        "| arm | runs | turns | new tok/turn | gen tok/turn | prefill ms | gen ms | cache reuse |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for arm in stats.ARMS:
+        e = extras[arm]
+        lines.append(
+            f"| {arm} | {e['n_runs']} | {e['turns']} | {_fmt(e['new_tokens_per_turn'], 1)} | "
+            f"{_fmt(e['generated_tokens_per_turn'], 1)} | {_fmt(e['prefill_ms'], 0)} | "
+            f"{_fmt(e['generation_ms'], 0)} | {_fmt(e['cache_reuse'], 3)} | {d}"
+        )
+    lines += [
+        "",
+        "New tokens per turn = the agent's uncached prompt tokens per step (dsh usage); "
+        "auxiliary requests such as compaction summaries are counted in server totals, not here.",
+        "",
+        "| arm | max context | near-65536 share | peak VRAM MiB | majflt | vmswap KiB "
+        "| pswpin | time-cap | req-cap |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for arm in stats.ARMS:
+        e = extras[arm]
+        lines.append(
+            f"| {arm} | {_fmt(e['max_context_tokens'], 0)} | {_fmt(e['near_context_share'], 3)} | "
+            f"{_fmt(e['peak_vram_mib'], 0)} | {e['majflt_growth']} | {e['vmswap_growth_kib']} | "
+            f"{e['pswpin_growth']} | {e['time_cap_hits']} | {e['request_cap_hits']} | {d}"
+        )
     lines += ["", f"{label}. {d}", ""]
 
     levels = a["levels"]
     lines += [
         "## Effort context (D23)",
         "",
-        f"- Baseline effort level in both arms: {levels['B_level']}.",
-        f"- Model card's recommendation for agentic coding: {levels['model_recommendation']}.",
-        f"- Harness template's default level: {levels['template_default']}.",
+        f"- Baseline effort level in both arms: {levels['B_level']}. {d}",
+        f"- Model card's recommendation for agentic coding: {levels['model_recommendation']}. {d}",
+        f"- Harness template's default level: {levels['template_default']}. {d}",
         "",
         a["method_note"],
         "",
     ]
     if a["scope_reduced"]:
         lines += [
-            "The scope was reduced by a decision (data/bench/runs/s2-measured/scope-reduced.json).",
+            "The scope was reduced by decision "
+            f"{a['scope_reduced_decision']} "
+            "(data/bench/runs/s2-measured/scope-reduced.json).",
             "",
         ]
     return "\n".join(lines)

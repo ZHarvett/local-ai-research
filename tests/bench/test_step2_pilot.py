@@ -147,6 +147,14 @@ def test_pause_quality_gate_below_25_percent():
     assert "quality-gate" in result["reasons"]
 
 
+def test_pause_quality_gate_above_80_percent():
+    records = [dict(r, outcome="resolved") for r in _base()]
+    result = _analyze(records)
+    assert result["pass_rate_pilot_cap"] == 1.0
+    assert "quality-gate" in result["reasons"]
+    assert result["verdict"] == "PAUSE"
+
+
 def test_pause_projection_above_threshold_even_at_one_run_per_arm():
     result = _analyze(_base(), ledger_hours=90.0)
     assert result["reasons"] == ["projected-above-threshold"]

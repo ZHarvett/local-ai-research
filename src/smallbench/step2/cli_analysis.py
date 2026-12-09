@@ -92,5 +92,8 @@ def _criteria(args) -> int:
     except (KeyError, OSError, RuntimeError, ValueError) as e:
         print(f"criteria: {e}", file=sys.stderr)
         return 1
-    print(f"{args.criterion} {'PASS' if passed else 'FAIL'} {reason}")
+    if passed:
+        print(f"{args.criterion} PASS")
+    else:
+        print(f"{args.criterion} FAIL {reason}")
     return 0 if passed else 1
