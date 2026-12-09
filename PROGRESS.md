@@ -19,7 +19,7 @@ files; change them through the scripts only.
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | accepted (judgement) | 1 | post |
 | T-208 | Tier B: the generation job | accepted (judgement) | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | accepted (judgement) | 1 | post |
-| T-210 | Continuous sessions: start, graceful stop, health check and watchdog | done (judgement) | 2 | post |
+| T-210 | Continuous sessions: start, graceful stop, health check and watchdog | changes-requested (judgement) | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | ready | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | ready | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | in-progress | 1 | none |
@@ -50,7 +50,7 @@ _(none)_
 
 ## Review queue
 
-_(none)_
+- **T-210** Continuous sessions: start, graceful stop, health check and watchdog — changes-requested (cycle 1, max 2)
 
 ## Lanes
 
@@ -60,8 +60,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T11:12:42Z step-done T-210 — S4
-- 2026-12-09T11:12:42Z step-done T-210 — S5
 - 2026-12-09T11:12:42Z step-done T-210 — S6
 - 2026-12-09T11:13:00Z done T-210 — accept run at 2026-12-09T11:12:44Z
 - 2026-12-09T11:16:05Z lane-merged — lane 2
+- 2026-12-09T11:25:42Z review-opened T-210 — cycle 1
+- 2026-12-09T11:25:45Z review-verdict T-210 — changes-requested (cycle 1, 9 findings)
