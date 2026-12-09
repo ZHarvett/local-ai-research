@@ -56,12 +56,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | pid 882692 | - | - |
-| 2 | - | yes | T-212 |
 
 ## Last events
 
-- 2026-12-09T11:51:30Z step-done T-212 — S2
 - 2026-12-09T11:51:30Z step-done T-212 — S3
 - 2026-12-09T11:51:53Z done T-212 — accept run at 2026-12-09T11:51:37Z
 - 2026-12-09T12:00:26Z review-opened T-212 — cycle 1
 - 2026-12-09T12:00:28Z review-verdict T-212 — changes-requested (cycle 1, 10 findings)
+- 2026-12-09T12:01:56Z lane-merged — lane 2
