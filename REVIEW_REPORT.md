@@ -1,50 +1,57 @@
-# Review T-211 (cycle 2)
+# Review T-229 (cycle 1)
 
 ## Model
 
-deepseek-v4.1-flash-1017 (the same model line the config records for executor and reviewer).
+Running as: deepseek-v4.1-flash-1017 (the single configured executor/reviewer model, D27).
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-211` myself (run 4, failures 0). All items are light
-CPU work; T-213 (lane 1, GPU scouting) is in progress but T-211 has no heavy item, so nothing
-was DEFERRED and no GPU state was touched. `wf.sh review-open T-211` correctly refused with
-"in-review": cycle 2 had already been opened by `/address-review` after the MAJOR fixes
-(state event `review-opened`, seq 1140).
+Re-ran `bash scripts/wf.sh accept T-229` myself (record `.workflow/acceptance/T-229.json` in
+the task's lane-3 worktree, run 2, `git_commit d9fa644…`, 0 failures). One row per acceptance
+item:
 
 | item | verdict | note |
 |---|---|---|
-| A1 `pytest -q <four new files> tests/bench -m "not gpu and not docker"` | PASS | `wf.sh accept` A1 PASS; run directly: `493 passed, 3 deselected in 26.61s`. The four new files alone: `50 passed in 2.14s`. |
-| A2 `ruff check`, `ruff format --check`, `git diff --quiet step-1-final -- <Step 1 tests>` | PASS | `All checks passed!`; `118 files already formatted`; the Step 1 test-file diff exits 0 (no existing test changed). |
-| A3 `step2 render-check` | PASS | `RENDER-CHECK identical ignored=1`, matches the card's regex. |
-| A4 `check_doc_numbers statistics.md` + frozen paths clean | PASS | `check_doc_numbers: docs/bench/step2/statistics.md: 5 numbers verified, 13 sources`; `git status --porcelain -- pyproject.toml uv.lock src/smallpc` empty. (The `step-1-final` diff on `uv.lock` is T-207's, not this task's; `git diff` of T-211's commits has neither file.) |
-| A5 pilot-analyze/criteria/devcheck `--help` | PASS | `series` in pilot-analyze usage; `B11` in criteria help; devcheck help exits 0. |
-| A6 manual (R9/R18/R20/R21/R25/R26/R34/D32 word for word; blindness; only ratio+Δ results; realistic fixtures; no new dependency; Step 1 unchanged; every item tested) | PASS | Every cycle-1 finding is fixed and re-derived (below). The reversal is gone in both doc and report, the rendered reports now pass the real `check_doc_numbers.py`, B9 rejects missing checks, reduced scope is applied, B12's E flag, bare `PASS`, the R9 infra/extras tables and the 80% pause test are present. |
+| A1 | PASS | `uv run pytest -q tests/bench/test_tierb.py tests/bench -m "not gpu and not docker"` -> exit 0 (27.4 s). I also ran the E-043 tests directly: `uv run pytest -q tests/bench/test_tierb.py -k "baseline or r31 or resume_after_60 or complete_at_20 or candidate_limit"` -> `22 passed, 23 deselected`. |
+| A2 | PASS | `uv run python -m smallbench tierb status` printed `TIERB RUNNING processed=63 validated=12 rejected=51 reason=running`, which matches the card's regex (exit 0). The job is asleep on the GPU lock (T-230's quant run), not stale: `heartbeat.txt` is fresh and the pid in `pid.txt` is alive. |
+| A3 | PASS | `uv run ruff check src/smallbench tests/bench && uv run ruff format --check ... && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)` -> exit 0. No step-1-final test file changed; `test_tierb.py` is a T-208 file. |
+| A4 | PASS | `resumed under E-043` present; exactly two `^commit [0-9a-f]{40}$` lines (`44e472d...` from T-208, `e92430f...` from T-229); `git status --porcelain -- data` empty (job state is gitignored cache). |
+| A5 | PASS | Judgement item, checked against the repository, not only the record: see the five points below. |
+
+A5 in detail:
+
+- (i) The `job.py` diff contains only rules (a)-(c): the baseline intersection at `job.py:546`,
+  the `baseline_passing` filter on PASS_TO_PASS at `job.py:568-573`, the `baseline_failing`
+  field at `job.py:518`/`:526`, the lettered reason at `job.py:620-622`/`:652`, and
+  `CANDIDATE_LIMIT = 160` at `job.py:43`. `TARGET_VALIDATED`, the 10-minute `OP_TIMEOUT_S`,
+  `PER_REPO_*`, the seed order, the GPU check and the R31 checks are untouched.
+- (ii) The 10 earlier validated candidates' lists equal their stored records; the recorded
+  baseline runs show 0 failing, which is arithmetically consistent: psd-tools `10+96 = 106`
+  baseline passing; conan `3+18 = 21`; toqito `13+2 = 15` and `4+11 = 15`; django-environ
+  `37+2 = 39` and `33+6 = 39`; haystack `3+23 = 26`. With no baseline failures, rule (a)
+  leaves both lists unchanged.
+- (iii) `records.jsonl` has 63 records and 63 unique candidate labels - no reprocessing. The
+  first post-resume labels are the next repository in seed order (databricks, repo index 12,
+  after newton at index 11), and the loop skips labels already in `processed_ids`
+  (`job.py:818`).
+- (iv) The running job really is the new code: `/proc/1032297/cwd` is `.../tierb-job/code`, the
+  copy's `.venv` editable path points at `.../code/src`, and
+  `sha256sum code/src/smallbench/tierb/job.py` equals
+  `git show e92430f:src/smallbench/tierb/job.py` (`f49d6dea...`). The detached record
+  `.../lane-3/data/logs/jobs/t229-tierb-20261209T171837Z/status.json` matches the recon lines
+  (`t229-tierb-20261209T171837Z`, start `2026-12-09T17:18:37Z`, and the same
+  `uv run --directory .../code python -m smallbench tierb run`).
+- (v) Each acceptance item is a command/check, and the requested behaviours have fake-docker
+  tests; the manual claims above each have a recorded check.
 
 ## Findings
 
-No BLOCKER, MAJOR or MINOR findings remain. The eight cycle-1 findings were checked one by
-one, against the code and by execution:
+| id | severity | action | evidence | required action |
+|---|---|---|---|---|
+| F-1 | NOTE | FIX-DOC | `docs/bench/step2/tierb-method.md:66-69,111` vs `data/bench/cache/tierb-job/records.jsonl` | The method text now says baseline-failing tests "are recorded as `baseline_failing`" and R31 rejections use `r31-failed-<letter>`. Records written before E-043 do not: the 10 earlier validated records have no `baseline_failing` key, and the 8 `stravalib__stravalib-709_interface-*` rejections still read `reason: "r31-failed"`. That is correct for append-only data (`docs/recon/step2/tierb-job.txt` documents all 10 baselines as 0 failing), but the doc could mislead a reader skimming old records. Cheapest fix: one sentence in tierb-method.md that the field/reason format applies to records written from E-043 on. Not blocking. |
 
-| cycle-1 id | state | evidence |
-|---|---|---|
-| F-1 MAJOR | fixed | `docs/bench/step2/statistics.md:33-36` labels the time ratio primary and Δ the guard; `src/smallbench/step2/report.py:404,419` render `## Primary: agent-time ratio E / B` and `## Guard: Δ`; test asserts both and that the old `### Secondary:` heading is gone (`tests/bench/test_step2_report.py:315-317`). |
-| F-2 MAJOR | fixed | Every numeric report line carries `<!-- derived: data/bench/analysis/<campaign>.json -->`. I rendered both fixture reports and ran the real tool: both exit 0 (no unmarked decimal remains). Regression test runs the tool on both rendered reports (`tests/bench/test_step2_report.py:839`). |
-| F-3 MAJOR | fixed | `criteria.py:36-42` now requires a present, explicitly-true value; `check_b9` requires every letter in `abcdefg`/`abcdefghi` (`criteria.py:107,116`), so `{}` and a missing key both fail. Test `tests/bench/test_step2_report.py:399`. |
-| F-4 MAJOR | fixed | `report.py:262-266` filters the campaign's records to `scope-reduced.json`'s blocks (same per-campaign shape as `series.in_scope_blocks`) and names the decision in the report. Test `tests/bench/test_step2_report.py:769` asserts 3 included tasks and `E-099` in the text. |
-| F-5 MINOR | fixed | Report prints a bold B12 flag when arm E is outside 20-80% (`report.py` B12 block) and `check_b12` adds the E note (`criteria.py:206-215`). Test `tests/bench/test_step2_report.py:790`. |
-| F-6 MINOR | fixed | `cli_analysis.py:95-99` prints exactly `B<n> PASS` on success and `B<n> FAIL <reason>` otherwise. |
-| F-7 MINOR | fixed | New "Infrastructure-error attempts" (count, server seconds, by kind) and "R9 extras" (turns, new/gen tok per turn, prefill/gen ms, cache reuse, max context/near-65536, VRAM/paging, cap hits) sections, mirroring Step 1's renderer; the record fields exist (`record.py`, `run/unit.py:telemetry_summary`). Test `tests/bench/test_step2_report.py:808`. |
-| F-8 MINOR | fixed | `test_pause_quality_gate_above_80_percent` (`tests/bench/test_step2_pilot.py:150`) asserts the upper bound pauses with `quality-gate`. |
-
-Two non-blocking notes (not findings, no action required this cycle):
-
-- `docs/bench/step2/statistics.md:39` reads "if `R_B > 0` and `R_B > 0` in at least 99% of the
-  bootstrap resamples"; the intended reading is the point estimate positive plus the resampled
-  positive fraction ≥ 99%, which is what `stats.py` implements. Terse, not contradictory.
-- `data/bench/analysis/s2-pilot.json` still carries additive context keys beyond D35
-  (`pilot.py` result dict). This was the cycle-1 judgement call, is documented as
-  consumer-ignored, and is unchanged; D35's listed keys are all present.
+No BLOCKER or MAJOR finding. The mechanical items and the manual claims all hold on
+re-derivation.
 
 ## Task verdict
 
@@ -52,21 +59,23 @@ accepted
 
 ## What I did not verify
 
-- No real campaign, pilot or dev data exists yet. The report, pilot, shares, devcheck and
-  criteria paths were exercised through the test fixtures; I rendered both fixture reports and
-  ran the real `check_doc_numbers.py` on them, but did not render real campaign files.
-- Did not run a real llama-server. The request/record field names used by the report and shares
-  (`prompt_n`, `cache_n`, `t_first_reasoning_delta`, `dsh_usages.inputTokens`, telemetry keys)
-  were checked against `src/smallbench/step2/record.py`, `run.py` and `run/unit.py`, not
-  observed on a live run.
-- Did not stress the EM fit on campaign-sized data beyond the committed 200-replication
-  recovery test; the 10,000-resample bootstrap was exercised only at the reduced resample
-  counts the tests pass in.
-- T-213 (lane 1, GPU) is in progress. It has no bearing on T-211's CPU-only acceptance, and I
-  did not inspect it or its lane merge.
-- Did not verify T-220's future admission-record key names against B9 beyond the fixture
-  convention (`checks[c] = {"pass": true}` for a-g / a-i); T-220 writes those records.
-- Did not read the executor's reasoning (by design, and it was not available).
-- Did not reconstruct the earlier missing-acceptance-record history; I only confirmed the
-  record is now committed (bookkeeping commits `09c0509`, `80a789b`) and that my `wf.sh accept`
-  run 4 appended to it.
+- The five per-repository baseline suites were not independently re-run. That needs docker
+  containers, and a GPU task is in progress (T-230's `quant C1 crux`, `llama-server` under the
+  GPU lock at the time of this review), so I treated it as DEFERRED. I accepted the recorded
+  check in `docs/recon/step2/tierb-job.txt` after corroborating it arithmetically against the
+  stored FAIL_TO_PASS/PASS_TO_PASS sizes; that arithmetic cannot prove the suites were run,
+  only that the reported "0 failing" is consistent with the committed lists.
+- The resumed job has not run to completion. It is asleep on the GPU lock (`job.log` from
+  `17:22:58`), status `RUNNING processed=63`; T-220 records the final status per the card. I
+  did not wait for it.
+- I did not re-run the 160-candidate limit or any long job (S3 is `not redo-safe`); the limit
+  behaviour rests on the fake-docker test `test_candidate_limit_stops_with_too_few` and the
+  constant at `job.py:43`.
+- I did not audit the pre-T-229 parts of `test_tierb.py` or `job.py` beyond the diff and the
+  code paths the change touches, and I did not re-derive the mutation-ordering determinism of
+  `mutate.repo_candidates`; I read it, and the live run's continuation (databricks at seed
+  position 12) is consistent with it.
+- I did not read the executor's chat reasoning (not available by design) and did not read
+  `PLAN.md`; the card was the only task text used.
+- The `quant` ledger `start` line at `17:28:29` has no `end` yet, so the GPU lock may outlive
+  this review; that is T-230's state, not T-229's.

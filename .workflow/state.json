@@ -1,5 +1,5 @@
 {
-  "checksum": "c6b87c2828eebb739cf8c1c6c9c79a07df5c2ac386d1d8b4ceb91e1fe6f26a84",
+  "checksum": "d40efd81e29214c8c3a6fbddc8c666a94191005c772ef1c78fdb13ab3e8521ec",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8431,6 +8431,90 @@
       "seq": 1160,
       "task": "T-231",
       "ts": "2026-12-09T17:02:02Z"
+    },
+    {
+      "detail": "lane 3",
+      "event": "migrated-to-lane",
+      "seq": 1161,
+      "task": "T-229",
+      "ts": "2026-12-09T17:10:27Z"
+    },
+    {
+      "detail": "lane 1, pid 1024975",
+      "event": "claimed",
+      "seq": 1162,
+      "task": "T-230",
+      "ts": "2026-12-09T17:10:52Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1163,
+      "task": "T-230",
+      "ts": "2026-12-09T17:10:53Z"
+    },
+    {
+      "detail": "Quant study, layer 1 (about 5 to 7 hours of GPU use spread over about a day, with about 105 GB of downloads in between; nothing here is evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles while GPU work runs. Reply go when the PC can be used this way.",
+      "event": "gate-wait",
+      "seq": 1164,
+      "task": "T-230",
+      "ts": "2026-12-09T17:13:07Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1165,
+      "task": "T-230",
+      "ts": "2026-12-09T17:13:08Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1166,
+      "task": "T-230",
+      "ts": "2026-12-09T17:14:35Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1167,
+      "task": "T-230",
+      "ts": "2026-12-09T17:18:40Z"
+    },
+    {
+      "detail": "from S3",
+      "event": "resumed",
+      "seq": 1168,
+      "task": "T-230",
+      "ts": "2026-12-09T21:37:21Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1169,
+      "task": "T-230",
+      "ts": "2026-12-09T22:25:49Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1170,
+      "task": "T-230",
+      "ts": "2026-12-09T22:27:45Z"
+    },
+    {
+      "detail": "accept run at 2026-12-09T22:26:59Z",
+      "event": "done",
+      "seq": 1171,
+      "task": "T-230",
+      "ts": "2026-12-09T22:27:45Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1172,
+      "task": "T-231",
+      "ts": "2026-12-09T22:27:45Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -8478,7 +8562,8 @@
     "T-209": 1,
     "T-210": 2,
     "T-211": 2,
-    "T-212": 2
+    "T-212": 2,
+    "T-229": 1
   },
   "review_dispositions": {
     "T-017": [
@@ -9653,12 +9738,13 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "todo",
       "title": "Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit"
     },
     "T-230": {
       "added_reason": "E-043",
       "card_sha256": "bb92a0e6a39f5602bcbadd980b4ac16885a1a50bfd0c0b4e24409be39e8f9c8f",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-228",
         "T-213"
@@ -9672,12 +9758,19 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "Quant study, layer 1 (about 5 to 7 hours of GPU use spread over about a day, with about 105 GB of downloads in between; nothing here is evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles while GPU work runs. Reply go when the PC can be used this way.",
       "lane": 1,
       "phase": "P1",
       "resources": "gpu",
       "review": "none",
       "source": "added",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence)"
     },
     "T-231": {
@@ -9706,7 +9799,7 @@
       "resources": "gpu",
       "review": "none",
       "source": "added",
-      "status": "todo",
+      "status": "ready",
       "title": "Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence)"
     }
   },

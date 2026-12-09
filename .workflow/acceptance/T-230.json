@@ -1,0 +1,64 @@
+[
+  {
+    "task": "T-230",
+    "started_utc": "2026-12-09T22:26:59Z",
+    "git_commit": "fab39d24998874f4ec63421640220ccd9c91e8d4",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "head -n 1 docs/recon/step2/quant-study.md | grep -q 'not evidence' && uv run python tools/check_doc_numbers.py docs/recon/step2/quant-study.md",
+        "exit_code": 0,
+        "output_sha256": "17735e5ad5c777a07bdc053183c63573f14d54bbbda03fa3b866831a5711f468",
+        "output_bytes": 83,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND quant hours=(([0-9]|1[0-9]|2[0-3])\\.[0-9]{2}|24\\.00) cap=24\\.00$'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run pytest -q tests/test_quant_study.py && uv run ruff check tools/quant_study tests/test_quant_study.py && uv run ruff format --check tools/quant_study tests/test_quant_study.py",
+        "exit_code": 0,
+        "output_sha256": "297034829b105c0793512db347a47e477433a3a2b57ed7b6f08c420fd4ccc087",
+        "output_bytes": 143,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && test \"$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)\" -ge 30 && git diff --quiet HEAD -- configs/bench/step2/model.toml configs/bench/step2/server/qwen4-64k.toml",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Every configuration ran on the same build with the same settings except its model files, engram file and expert cache; the expert-cache rule was applied identically; the corpus and the CRUXEval items and prompt are identical for all; published figures are labelled by source; no recommendation is made; every non-baseline model file was deleted; D21's files and configs are unchanged; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/quant-study.md": {
+        "exists": true,
+        "sha256": "0a0086367099b26dbee64a5c841ac28389ce7e7e20a158f8d4ee07f1069d848d",
+        "bytes": 12380
+      },
+      "tests/test_quant_study.py": {
+        "exists": true,
+        "sha256": "c090148d335cf4a593714d3a0bb3a773caa54a519ef58f8719c34e7f30807458",
+        "bytes": 5151
+      }
+    },
+    "finished_utc": "2026-12-09T22:26:59Z",
+    "failures": 0
+  }
+]
