@@ -186,6 +186,11 @@ class FakeProxy:
         self.stopped = True
 
 
+class FakeVram:
+    def run(self, action):
+        return 1024, 4096, action()
+
+
 @contextlib.contextmanager
 def fake_preflight():
     yield "test-holder"
@@ -367,6 +372,32 @@ def test_mtp_too_few_identical_fails(tmp_path, capsys):
     assert "identical=17/20" in out and "verdict=FAIL" in out
 
 
+def _generation(tokens: list[str], *, gap: float = 0.2) -> dict:
+    return {
+        "content": "",
+        "tokens": list(tokens),
+        "logprobs": [token_entry(token, gap=gap) for token in tokens],
+    }
+
+
+def test_mtp_identity_is_the_token_stream():
+    # Same (empty) content, reasoning tokens diverge after token 32 at a near tie.
+    tokens = [f"t{i}" for i in range(40)]
+    off = _generation(tokens)
+    on_tokens = list(tokens)
+    on_tokens[35] = "X"
+    assert mtp.compare([_generation(on_tokens)], [off]) == (0, True)
+
+
+def test_mtp_content_match_cannot_hide_a_token_divergence():
+    # "ab" as one token against "a" + "b": same content, different token stream, early.
+    on = [{"content": "ab", "tokens": ["ab"], "logprobs": [token_entry("ab")]}]
+    off = [
+        {"content": "ab", "tokens": ["a", "b"], "logprobs": [token_entry("a"), token_entry("b")]}
+    ]
+    assert mtp.compare(on, off) == (0, False)
+
+
 def test_mtp_heads_and_depth_set_the_server(tmp_path, capsys):
     seqs = [["a"] * 40 for _ in range(20)]
     with (
@@ -499,15 +530,35 @@ def test_switch_safe(tmp_path, capsys):
     assert out[1].startswith(
         "BUDGET-FIELD name=none prompt_identical=yes cache_ratio=1.00 verdict=OK"
     )
+    # R29's "same messages": Y runs first, X replays its assistant turns.
+    y_messages = [call["body"]["messages"] for call in stub.seen[0:3]]
+    x_messages = [call["body"]["messages"] for call in stub.seen[3:6]]
+    assert x_messages == y_messages
 
 
 def test_switch_unsafe_on_a_cache_drop(tmp_path, capsys):
-    stub, arms = switch_env(tmp_path, [0, 400, 1000, 0, 500, 1000])
+    # Y runs first, then X; X's turn-2 cache read is 400 against Y's 500.
+    stub, arms = switch_env(tmp_path, [0, 500, 1000, 0, 400, 1000])
     with stub:
         deps = make_deps(tmp_path, FakeServer([stub]), arms=arms)
         switching.run(server_config=config_file(tmp_path), kind="probe", deps=deps)
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "SWITCH verdict=UNSAFE turn2=0.80 turn3=1.00"
+
+
+def test_switch_refuses_when_the_control_reads_no_cache(tmp_path):
+    # Y (the control) reads no cache on turn 2 while X does: the ratio is inconclusive.
+    stub, arms = switch_env(tmp_path, [0, 0, 1000, 0, 500, 1000])
+    with stub:
+        deps = make_deps(tmp_path, FakeServer([stub]), arms=arms)
+        with pytest.raises(base.Refusal, match="inconclusive"):
+            switching.run(server_config=config_file(tmp_path), kind="probe", deps=deps)
+
+
+def test_ratio_is_inconclusive_when_the_control_reads_no_cache():
+    assert switching._ratio(500, 1000) == 0.5
+    assert switching._ratio(0, 0) == 1.0
+    assert switching._ratio(500, 0) is None
 
 
 def test_budget_field_changes_the_prompt(tmp_path, capsys):
@@ -808,6 +859,76 @@ scan = { min_mib = 1024, max_mib = 2048, step_mib = 256, min_free_mib = 512 }
     assert tomllib.loads(out.read_text())["moe_cache_mib"] == 1280
     assert calls[0][0] == "expert_cache-2048" and calls[0][1]["moe_cache_mib"] == 2048
     assert any(label.startswith("expert_cache-recheck-") for label, _ in calls)
+
+
+# ---- the production measure path -------------------------------------------------------
+
+
+def test_measure_candidate_is_redo_safe_and_sanitises_the_label(tmp_path, monkeypatch):
+    """The real measure_candidate: slash-free, per-run ids, raw writes and prefill metrics."""
+    prompt = tmp_path / "speed-prompt.json"
+    prompt.write_text(json.dumps({"prompt": "Write code. " * 400}))
+    monkeypatch.setattr(tuning, "DEFAULT_SPEED_PROMPT", prompt)
+    label = "batch_ubatch-4096/4096"
+    raw_dir = tmp_path / "raw" / "probe"
+    with (
+        Stub(lambda body: completion("ok", tps=20.0, pps=100.0)) as first,
+        Stub(lambda body: completion("ok", tps=20.0, pps=100.0)) as second,
+    ):
+        server = FakeServer([first, second])
+        deps = make_deps(tmp_path, server)
+        deps.vram = FakeVram()
+        one = tuning.measure_candidate(
+            deps, config_file(tmp_path), {}, "probe", raw_dir, label, need_paging=False
+        )
+        two = tuning.measure_candidate(
+            deps, config_file(tmp_path), {}, "probe", raw_dir, label, need_paging=False
+        )
+    assert one["ok"] and two["ok"]
+    assert {"prefill_prompt_n", "prefill_cache_n"} <= set(one)
+    run_ids = [entry["run_id"] for entry in server.launched]
+    assert len(set(run_ids)) == 2
+    assert all("/" not in run_id for run_id in run_ids)
+    assert (raw_dir / "batch_ubatch-4096-4096.json").exists()
+    assert_ledger_kind(tmp_path / "ledger.jsonl", "probe")
+
+
+def test_measure_candidate_reraises_preflight_errors(tmp_path):
+    from smallbench.step2.preflight import PreflightError
+
+    @contextlib.contextmanager
+    def failing_preflight():
+        raise PreflightError("the GPU lock is held")
+        yield  # pragma: no cover
+
+    deps = make_deps(tmp_path, FakeServer([]))
+    deps.preflight_fn = failing_preflight
+    with pytest.raises(PreflightError):
+        tuning.measure_candidate(
+            deps,
+            config_file(tmp_path),
+            {},
+            "probe",
+            tmp_path / "raw",
+            "expert_cache-4096",
+            need_paging=False,
+        )
+
+
+def test_paging_refuses_a_task_that_is_not_cached(tmp_path):
+    with pytest.raises(base.Refusal, match="not in"):
+        base.cached_hub("missing__task-1", tmp_path)
+
+
+def test_cli_guard_reports_a_preflight_error(capsys):
+    from smallbench.step2.cli_probe import _guard
+    from smallbench.step2.preflight import PreflightError
+
+    def refuse():
+        raise PreflightError("storage gate", escalate=False)
+
+    assert _guard("probe", refuse) == 2
+    assert "storage gate" in capsys.readouterr().err
 
 
 # ---- the acceptance items have tests ---------------------------------------------------

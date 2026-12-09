@@ -7,6 +7,7 @@ from pathlib import Path
 
 import httpx
 
+from .preflight import PreflightError
 from .probe import base, leak, mtp, overhead, speed, switching, tuning
 from .proxy import ProxyError
 from .server import ServerError
@@ -138,6 +139,9 @@ def _guard(name: str, call) -> int:
     try:
         return call()
     except base.Refusal as e:
+        print(f"{'ESCALATE' if e.escalate else 'REFUSE'} {e}", file=sys.stderr)
+        return 3 if e.escalate else 2
+    except PreflightError as e:
         print(f"{'ESCALATE' if e.escalate else 'REFUSE'} {e}", file=sys.stderr)
         return 3 if e.escalate else 2
     except (ValueError, RuntimeError, OSError, httpx.HTTPError, ProxyError, ServerError) as e:

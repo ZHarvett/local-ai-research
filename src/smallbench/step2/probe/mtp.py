@@ -94,11 +94,16 @@ def _first_divergence(on: dict, off: dict) -> int | None:
 
 
 def compare(on: list[dict], off: list[dict]) -> tuple[int, bool]:
-    """R33: >=18 identical outputs; every divergence after token 32 on a <0.5-nat near-tie."""
+    """R33: >=18 identical outputs; every divergence after token 32 on a <0.5-nat near-tie.
+
+    Identity is the generated token stream (``logprobs.content``), the same representation
+    the divergence rule uses; a reasoning model's final ``content`` can match while its
+    reasoning tokens diverge. An empty token stream cannot prove identity and is not counted.
+    """
     identical = 0
     divergences_ok = True
     for a, b in zip(on, off, strict=False):
-        if a["content"] == b["content"]:
+        if a["tokens"] and a["tokens"] == b["tokens"]:
             identical += 1
             continue
         index = _first_divergence(a, b)

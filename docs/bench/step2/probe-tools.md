@@ -30,6 +30,9 @@ probe       20 min per candidate start, reserve 30 min per start
 - Raw requests, responses and the prepared server config are kept under
   `data/bench/probe/step2/<tool>-<UTC>/`; nothing is overwritten. `probe` keeps one directory per
   run and one JSON file per candidate.
+- Every server run id carries a per-run token, so repeating a candidate (T-216's rerun of a
+  spoiled measurement) starts a fresh run directory. Candidate names are made filesystem-safe
+  for run ids and raw filenames (`4096/4096` becomes `4096-4096`).
 - A process outside the GPU lock never starts a server: all tools go through
   `server_session()`, which refuses an unknown D26 kind and an uncounted cap that would be
   exceeded.
@@ -89,9 +92,12 @@ D21's thinking-mode sampling from `configs/bench/step2/model.toml`, `max_tokens`
 as `LLAMA_ARG_SPEC_DRAFT_MODEL`; with `--head builtin` the head inside the main GGUF is used.
 
 Each server answers the 20 fixed prompts with reasoning effort high, temperature 0, top_k 1, 256
-tokens and OpenAI-style log probabilities (`logprobs` with `top_logprobs` 2). The check passes if
-at least 18 of the 20 outputs are identical and every divergent output first diverges after its
-32nd token at a position where the MTP-off top-2 log-probability gap is below 0.5 nats.
+tokens and OpenAI-style log probabilities (`logprobs` with `top_logprobs` 2). "Identical" means
+the generated token stream (`logprobs.content`) is equal, the same representation the divergence
+rule uses; a reasoning model's final `content` can match while its reasoning tokens diverge, and
+an empty token stream cannot prove identity. The check passes if at least 18 of the 20 outputs
+are identical and every divergent output first diverges after its 32nd token at a position
+where the MTP-off top-2 log-probability gap is below 0.5 nats.
 
 `soak` runs 10 generations of 2048 tokens on the speed-gate prompt through one MTP server with
 `--depth` and `--head`, then checks that the server is alive and that its log holds no CUDA error
@@ -101,9 +107,13 @@ counts the failed ones. The two dev-task runs of R33 are run by the card with `s
 ## R29 switching and the budget field
 
 `switch-test` runs conversation X with levels high, low and high on turns 1 to 3 and conversation
-Y with high on all three, with the same messages. Each turn's prompt cache read (`timings.cache_n`)
-is recorded. Switching is `SAFE` when, on turns 2 and 3, X's cache read is at least 0.95 times
-Y's; `turn2` and `turn3` print that ratio. The effort field name is `arms.toml`'s `effort_field`
+Y with high on all three, with the same messages. Y runs first and its assistant replies are
+replayed in X (and in the budget conversation), so on every turn both carry the same user and
+assistant messages and only the effort level differs. Each turn's prompt cache read
+(`timings.cache_n`) is recorded. Switching is `SAFE` when, on turns 2 and 3, X's cache read is at
+least 0.95 times Y's; `turn2` and `turn3` print that ratio. When the control (Y) reads no cache on
+a turn while X does, the ratio is undefined: the tool refuses with an `inconclusive` message
+rather than reporting `UNSAFE`. The effort field name is `arms.toml`'s `effort_field`
 (`reasoning_effort` while it is empty).
 
 The budget-field check uses `arms.toml`'s `budget_field`. When it is empty or `none`, the line is
@@ -140,11 +150,16 @@ base server config to `--out`. For each knob it applies the candidates on top of
 so far (so later knobs measure with earlier choices in force) and measures every candidate:
 
 - decode tokens per second on the speed-gate prompt;
-- prefill tokens per second for 8,192 new tokens at a 24K depth (a 24K request warms the
-  prefix, then a 32K request reports `timings.prompt_per_second` for the new tokens);
+- prefill tokens per second for about 8,192 new tokens at a 24K depth: a prompt of about 24K
+  tokens warms the prefix, then a prompt of about 32K tokens reports `timings.prompt_per_second`
+  for the new tokens. The prompts are grown from whole copies of the speed-gate prompt, so each
+  depth is within one copy of its target; the request's actual `prompt_n` and `cache_n` are
+  recorded with the candidate's metrics;
 - peak VRAM and minimum free VRAM at a full 64K context (nvidia-smi sampled during the request);
 - the paging check: decode speed, swap growth (`/proc/meminfo`) and the server's major page
-  faults (`/proc/<pid>/stat`) while two dev-task test suites run in their containers.
+  faults (`/proc/<pid>/stat`) while two dev-task test suites run in their containers. Those two
+  dev tasks must already be cached in `data/bench/cache/hub`; the probe never downloads, and a
+  missing task refuses with its id.
 
 Selection is each knob's stated metric; values within 2% of the best are a tie, and the tie goes
 to the candidate closest to llama-server's default. The expert cache is the exception its card
@@ -152,6 +167,11 @@ states: the largest value in 256 MiB steps that leaves at least 512 MiB free at 
 context (its decode speed is recorded). The scan binary-searches the step grid. After all knobs
 the probe re-checks the chosen expert cache's headroom at a full 64K context with the MTP setting
 the base config carries and lowers it in 256 MiB steps if needed.
+
+T-216 S2 re-checks the headroom with the *chosen* MTP setting instead. The built-in recheck
+cannot know that setting, so the recipe is a second `step2 probe` run with a `--server-config`
+that already carries the chosen MTP keys and a reduced plan holding only the `expert_cache` knob:
+the scan re-measures the fit and the final headroom recheck then runs with that MTP setting.
 
 `configs/bench/step2/probe-plan.toml` holds T-216's six knobs: per-layer embedding placement,
 KV cache type, expert cache, batch/ubatch, flash attention and cache-ram. The PLE knob's `-ot`
@@ -170,11 +190,12 @@ and needs no GPU and no container. Every acceptance item has a test or a recorde
 | --- | --- |
 | every result line's format | the `*_RE` patterns and the exact-line tests in the suite |
 | speed median | `test_speed_line_and_median` |
-| the output-check rule (32 tokens, 0.5 nats) | `test_mtp_identical_passes`, `test_mtp_divergence_after_32_with_near_tie_passes`, `test_mtp_early_divergence_fails`, `test_mtp_wide_gap_divergence_fails`, `test_mtp_too_few_identical_fails` |
-| the switch and budget-field rules of R29 | `test_switch_safe`, `test_switch_unsafe_on_a_cache_drop`, `test_budget_field_changes_the_prompt`, `test_budget_field_cache_drop_fails` |
+| the output-check rule (32 tokens, 0.5 nats) | `test_mtp_identical_passes`, `test_mtp_divergence_after_32_with_near_tie_passes`, `test_mtp_early_divergence_fails`, `test_mtp_wide_gap_divergence_fails`, `test_mtp_too_few_identical_fails`, `test_mtp_identity_is_the_token_stream`, `test_mtp_content_match_cannot_hide_a_token_divergence` |
+| the switch and budget-field rules of R29 | `test_switch_safe`, `test_switch_unsafe_on_a_cache_drop`, `test_switch_refuses_when_the_control_reads_no_cache`, `test_budget_field_changes_the_prompt`, `test_budget_field_cache_drop_fails`; `test_switch_safe` also asserts both conversations send the same messages |
 | the leak rule and that a cross-conversation leak is caught | `test_leak_passes_when_no_cross_canary_and_all_restores_reuse`, `test_leak_catches_a_cross_conversation_leak`, `test_leak_fails_when_a_restore_does_not_reuse_cache` |
-| every tool writes its ledger kind | `assert_ledger_kind` after the speed, MTP and leak runs |
+| every tool writes its ledger kind | `assert_ledger_kind` after the speed, MTP, switch, leak and overhead runs; `test_measure_candidate_is_redo_safe_and_sanitises_the_label` exercises the probe's real `measure_candidate` path (run id, raw writes, ledger pair) |
 | the probe's tie rule and order | `test_choose_best_prefers_the_default_within_2pct`, `test_choose_best_takes_a_clear_winner`, `test_choose_best_within_2pct_largest_respects_swap`, `test_probe_prints_in_order_and_writes_the_chosen_config` |
+| redo-safe candidate labels and paging inputs | `test_measure_candidate_is_redo_safe_and_sanitises_the_label` (two calls, same label, distinct run ids, slash-free paths), `test_paging_refuses_a_task_that_is_not_cached`, `test_measure_candidate_reraises_preflight_errors` |
 | the probe's re-check of VRAM headroom after the MTP choice | `test_probe_expert_cache_scan_and_headroom_recheck` |
 | the plan names model.toml's PLE tensor and T-216's knobs | `test_probe_plan_names_model_tomls_ple_tensor`, `test_probe_plan_drops_lazy_candidates_until_the_flag_is_named` |
 | R29, R32 and R33 implemented as written | the doc sections above are read against the two rules; the code paths are the tests listed here |

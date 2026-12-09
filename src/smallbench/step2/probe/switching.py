@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .base import (
     Deps,
+    Refusal,
     apply_template,
     budget_field,
     cache_n,
@@ -33,10 +34,17 @@ X_LEVELS = ("high", "low", "high")
 Y_LEVELS = ("high", "high", "high")
 
 
-def _ratio(test: int, control: int) -> float:
+def _ratio(test: int, control: int) -> float | None:
+    """R29's X/Y; None is inconclusive: the control read no cache while the test did."""
     if control > 0:
         return test / control
-    return 1.0 if test == 0 else 0.0
+    return 1.0 if test == 0 else None
+
+
+def _need(ratio: float | None, turn: str) -> float:
+    if ratio is None:
+        raise Refusal(f"R29: the control read no cache on {turn}; the switch ratio is inconclusive")
+    return ratio
 
 
 def _conversation(
@@ -45,11 +53,14 @@ def _conversation(
     effort: str,
     levels: tuple[str, ...],
     *,
+    replies: list[str] | None = None,
     budget_name: str | None = None,
     budget_value: int | None = None,
-) -> list[dict]:
+) -> tuple[list[dict], list[str]]:
+    """One conversation; ``replies`` replays given assistant turns so both sides match."""
     messages = [{"role": "system", "content": "You are a careful Python programmer."}]
     turns = []
+    generated = []
     for index, level in enumerate(levels):
         messages.append({"role": "user", "content": USERS[index]})
         body = chat_body(
@@ -70,8 +81,10 @@ def _conversation(
                 "cache_n": cache_n(response),
             }
         )
-        messages.append({"role": "assistant", "content": content(response)})
-    return turns
+        reply = content(response)
+        generated.append(reply)
+        messages.append({"role": "assistant", "content": replies[index] if replies else reply})
+    return turns, generated
 
 
 def run(*, server_config: Path, kind: str, deps: Deps) -> int:
@@ -88,9 +101,13 @@ def run(*, server_config: Path, kind: str, deps: Deps) -> int:
     ) as session:
         http = client(session.base_url)
         try:
-            x = _conversation(http, deps, effort, X_LEVELS)
-            y = _conversation(http, deps, effort, Y_LEVELS)
-            ratios = [_ratio(x[i]["cache_n"], y[i]["cache_n"]) for i in (1, 2)]
+            # R29's "same messages": Y runs first and its assistant turns are replayed in X
+            # and in the budget conversation, so only the effort level differs.
+            y, replies = _conversation(http, deps, effort, Y_LEVELS)
+            x, _ = _conversation(http, deps, effort, X_LEVELS, replies=replies)
+            ratios = [
+                _need(_ratio(x[i]["cache_n"], y[i]["cache_n"]), f"turn {i + 1}") for i in (1, 2)
+            ]
             if field in ("", "none"):
                 budget = {"name": "none", "prompt_identical": True, "ratio": 1.0, "ok": True}
             else:
@@ -100,10 +117,19 @@ def run(*, server_config: Path, kind: str, deps: Deps) -> int:
                 ]
                 plain = apply_template(http, {"messages": messages})
                 with_field = apply_template(http, {"messages": messages, field: BUDGET_TEST})
-                z = _conversation(
-                    http, deps, effort, Y_LEVELS, budget_name=field, budget_value=BUDGET_TEST
+                z, _ = _conversation(
+                    http,
+                    deps,
+                    effort,
+                    Y_LEVELS,
+                    replies=replies,
+                    budget_name=field,
+                    budget_value=BUDGET_TEST,
                 )
-                ratio = min(_ratio(z[i]["cache_n"], y[i]["cache_n"]) for i in (1, 2))
+                ratio = min(
+                    _need(_ratio(z[i]["cache_n"], y[i]["cache_n"]), f"budget turn {i + 1}")
+                    for i in (1, 2)
+                )
                 budget = {
                     "name": field,
                     "prompt_identical": plain == with_field,

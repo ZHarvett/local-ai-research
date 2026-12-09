@@ -5,10 +5,12 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+from ..preflight import PreflightError
 from .base import (
     DEFAULT_SPEED_PROMPT,
     Deps,
     Refusal,
+    cache_n,
     chat,
     chat_body,
     client,
@@ -16,6 +18,8 @@ from .base import (
     effort_field,
     load_speed_prompt,
     prepare_config,
+    run_token,
+    safe_label,
     server_session,
     timings,
     utc_stamp,
@@ -104,18 +108,20 @@ def measure_candidate(
     """One candidate: decode, prefill, 64K VRAM and the paging check.
 
     A candidate that cannot start (for example an expert cache that does not fit) is recorded
-    as ok=False so the scan can step down; only a Refusal (the budget) stops the probe.
+    as ok=False so the scan can step down; a Refusal (the budget) or a PreflightError (the GPU
+    lock, the gates) stops the probe.
     """
+    safe = safe_label(label)
     try:
         with server_session(
             deps,
-            tool=label,
+            tool=safe,
             config_path=base_config,
             kind=kind,
             raw_dir=raw_dir,
             expected_minutes=EXPECTED_MINUTES,
             overrides=choice or None,
-            run_id=f"probe-{label}",
+            run_id=f"probe-{safe}-{run_token()}",
         ) as session:
             sampling = d21_sampling(deps)
             effort = effort_field(deps)
@@ -174,15 +180,18 @@ def measure_candidate(
                 )
             finally:
                 http.close()
-    except Refusal:
+    except (Refusal, PreflightError):
         raise
     except Exception as e:  # a candidate that fails is skipped, not fatal
-        write_raw(raw_dir, f"{label}.json", {"choice": choice, "ok": False, "error": str(e)})
+        write_raw(raw_dir, f"{safe}.json", {"choice": choice, "ok": False, "error": str(e)})
         return {"ok": False, "error": str(e)}
     metrics = {
         "ok": True,
         "decode": float(timings(decode).get("predicted_per_second") or 0.0),
         "prefill": float(timings(prefill).get("prompt_per_second") or 0.0),
+        # the 8,192-token depth is approximate (whole speed-prompt copies); record the actuals
+        "prefill_prompt_n": int(timings(prefill).get("prompt_n") or 0),
+        "prefill_cache_n": cache_n(prefill),
         "peak_vram_mib": peak,
         "min_free_mib": min_free,
         "paging_decode": float(paging.get("decode_paging") or 0.0),
@@ -191,7 +200,7 @@ def measure_candidate(
         "major_faults": int(paging.get("major_faults") or 0),
         "context": _context(deps, base_config),
     }
-    write_raw(raw_dir, f"{label}.json", {"choice": choice, "metrics": metrics})
+    write_raw(raw_dir, f"{safe}.json", {"choice": choice, "metrics": metrics})
     return metrics
 
 

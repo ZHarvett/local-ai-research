@@ -104,6 +104,16 @@ def reserve_minutes(expected_minutes: float) -> float:
     return min(MAX_RESERVE_MINUTES, 1.5 * expected_minutes)
 
 
+def run_token() -> str:
+    """A filesystem-safe token unique per call, so a repeated candidate starts a fresh run."""
+    return f"{utc_stamp()}-{time.time_ns() % 1_000_000_000:09d}"
+
+
+def safe_label(label: str) -> str:
+    """A run id / filename part: candidate names may contain '/' (batch/ubatch)."""
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", label).strip("-") or "probe"
+
+
 @contextlib.contextmanager
 def server_session(
     deps: Deps,
@@ -130,7 +140,7 @@ def server_session(
             raise Refusal(reason, escalate=True)
     raw_dir.mkdir(parents=True, exist_ok=True)
     prepared = prepare_config(config_path, overrides or {}, raw_dir / "configs" / f"{tool}.toml")
-    run_id = run_id or f"probe-{tool}-{utc_stamp()}"
+    run_id = run_id or f"probe-{safe_label(tool)}-{run_token()}"
     with deps.preflight_fn() as holder:
         start_id = ledger.start(f"probe {tool}", reserve, kind=kind, path=deps.ledger_path)
         started = deps.now()
@@ -460,6 +470,16 @@ def swap_used_mib() -> float:
         return 0.0
 
 
+def cached_hub(task_id: str, cache_root: Path) -> Path:
+    """A dev task's hub directory that must already be cached: the probe never downloads."""
+    dest = Path(cache_root) / task_id
+    if not (dest / "tests" / "test.sh").exists():
+        raise Refusal(
+            f"paging check: {task_id} is not in {cache_root}; download it before the probe"
+        )
+    return dest
+
+
 def default_paging(deps: Deps, session: Session, sampling: dict, effort: str) -> dict:
     """Decode speed, swap growth and major faults while two dev tasks' test suites run."""
     from ...admit.checks import ContainerRunner, eval_run
@@ -468,7 +488,7 @@ def default_paging(deps: Deps, session: Session, sampling: dict, effort: str) ->
     tasks = []
     manifest = json.loads((deps.root / "data/bench/sets/dev.json").read_text(encoding="utf-8"))
     for entry in manifest.get("tasks", [])[:2]:
-        tasks.append(load_campaign_task("s2-dev", entry["id"], deps.root))
+        tasks.append(load_campaign_task("s2-dev", entry["id"], deps.root, hub=cached_hub))
     runner = ContainerRunner()
     results = []
 
