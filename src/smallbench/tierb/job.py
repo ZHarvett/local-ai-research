@@ -4,10 +4,11 @@
 order of a shuffle with the public seed 20261208. For each repository it loads
 the admitted image, lists the task's passing tests with the task's own pytest
 command, tries one AST mutation at a time in functions those tests reach, keeps a
-candidate when between 1 and 50 tests fail identically in 3 reruns and the
+candidate when between 1 and 50 baseline-passing tests fail identically in 3
+reruns and the
 reference fix restores them, builds the image (single orphan commit, no other
 ref, no unmutated copy), saves it to the archive and runs R31 on the built image.
-It stops at 20 validated candidates or 60 processed.
+It stops at 20 validated candidates or 160 processed (E-043).
 
 All state is under the absolute job directory in the main checkout (gitignored,
 D35). The job holds no kit lock, runs its tests in containers labelled
@@ -39,7 +40,7 @@ from . import checks, mutate
 JOB_DIR = Path("/mnt/data/local-ai-research/data/bench/cache/tierb-job")
 SEED = 20261208
 TARGET_VALIDATED = 20
-CANDIDATE_LIMIT = 60
+CANDIDATE_LIMIT = 160  # E-043: was 60
 PER_REPO_VALIDATED = 2
 PER_REPO_ATTEMPTS = 8
 DSH_VERSION = "0.2.1-rc.5"
@@ -513,6 +514,8 @@ def run_candidate(
     """Validate, build, archive and check one candidate; return its record."""
     repo = prep["repo"]
     label = candidate_id(repo, prep["index"])
+    baseline_passing = set(prep["passing"])
+    baseline_failing = sorted(checks.failing(prep["statuses"]))
     reject = {
         "candidate": label,
         "task": repo.task,
@@ -520,6 +523,7 @@ def run_candidate(
         "kind": cand.kind,
         "file": cand.file,
         "function": cand.function,
+        "baseline_failing": baseline_failing,
     }
 
     def rejected(reason: str) -> dict:
@@ -538,7 +542,8 @@ def run_candidate(
     if not _identical(bug_runs):
         return rejected("unstable-bug-runs")
     statuses = bug_runs[0]["statuses"]
-    failing = checks.failing(statuses)
+    # E-043 (a): only a test passing at baseline can count as broken by the mutation.
+    failing = checks.failing(statuses) & baseline_passing
     if not failing:
         return rejected("no-failing-tests")
     if len(failing) > 50:
@@ -563,7 +568,9 @@ def run_candidate(
     passing_both = sorted(
         t
         for t, status in statuses.items()
-        if status in checks.PASS_STATUSES and fixed.get(t) in checks.PASS_STATUSES
+        if status in checks.PASS_STATUSES
+        and fixed.get(t) in checks.PASS_STATUSES
+        and t in baseline_passing
     )
 
     # 3. build the image, save it once, then run R31 on it
@@ -610,8 +617,9 @@ def run_candidate(
         except DockerError as e:
             log(root, f"could not free SSD for {label}: {e}")
 
-    if not _all_pass(checks_result):
-        return rejected("r31-failed")
+    failed_check = _first_failed_check(checks_result)
+    if failed_check:
+        return rejected(f"r31-failed-{failed_check}")
 
     failure_output = checks.assertion_output(bug_runs[0]["output"], [cand.file])
     record = {
@@ -639,6 +647,14 @@ def _all_pass(value) -> bool:
             return bool(value["pass"])
         return all(_all_pass(v) for v in value.values())
     return True
+
+
+def _first_failed_check(result: dict) -> str | None:
+    """The first failing R31 sub-check, in R31's letter order (E-043)."""
+    for letter in ("a", "b", "c", "e", "f", "g", "h"):
+        if letter in result and not _all_pass(result[letter]):
+            return letter
+    return next((key for key, value in result.items() if not _all_pass(value)), None)
 
 
 def check_built(

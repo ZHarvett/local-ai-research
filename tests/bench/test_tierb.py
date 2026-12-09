@@ -288,8 +288,11 @@ def prep_for(tmp: Path, repo: job.Repo, runner: FakeRunner) -> dict:
         "prefix": [],
         "patch": "",
         "files": ["pkg/mod.py"],
-        "passing": {"tests/test_one.py::test_ok"},
-        "statuses": {"tests/test_one.py::test_ok": "PASSED"},
+        "passing": {"tests/test_one.py::test_ok", "tests/test_one.py::test_a"},
+        "statuses": {
+            "tests/test_one.py::test_ok": "PASSED",
+            "tests/test_one.py::test_a": "PASSED",
+        },
         "index": 0,
     }
 
@@ -810,8 +813,10 @@ def test_resume_skips_processed_candidates(tmp_path, monkeypatch):
 
 def test_candidate_limit_stops_with_too_few(tmp_path, monkeypatch):
     repo = one_repo()
-    monkeypatch.setattr(job, "PER_REPO_ATTEMPTS", 100)
-    root, seen = fake_run(tmp_path, monkeypatch, repo, limit=60, status="rejected")
+    monkeypatch.setattr(job, "PER_REPO_ATTEMPTS", 200)
+    root, seen = fake_run(tmp_path, monkeypatch, repo, limit=160, status="rejected")
+    assert job.CANDIDATE_LIMIT == 160
+    assert len(seen) == 160
     line = job.status(root)
     assert line.startswith("TIERB STOPPED")
     assert "reason=too-few" in line
@@ -850,3 +855,97 @@ def test_job_writes_only_inside_its_directory(tmp_path, monkeypatch):
     assert (root / "status.txt").is_file()
     assert (root / "records.jsonl").is_file()
     assert (root / "pid.txt").is_file()
+
+
+# -- E-043: baseline rule, sub-check reasons and the extended limit ----------
+
+
+BASELINE_OK = {
+    "tests/test_one.py::test_ok": "PASSED",
+    "tests/test_one.py::test_a": "PASSED",
+    "tests/test_one.py::test_old": "FAILED",
+}
+BUG_BREAKS_A = {
+    "tests/test_one.py::test_a": "FAILED",
+    "tests/test_one.py::test_ok": "PASSED",
+    "tests/test_one.py::test_old": "FAILED",
+}
+FIX_RESTORES_A = {
+    "tests/test_one.py::test_a": "PASSED",
+    "tests/test_one.py::test_ok": "PASSED",
+    "tests/test_one.py::test_old": "FAILED",
+}
+
+
+def prep_with_baseline(tmp_path, runner):
+    repo = job.Repo("r/r", "r__r-1", "sha256:i", "img", "base-1", "MIT", tmp_path)
+    prep = prep_for(tmp_path, repo, runner)
+    prep["statuses"] = dict(BASELINE_OK)
+    prep["passing"] = {"tests/test_one.py::test_ok", "tests/test_one.py::test_a"}
+    return prep
+
+
+def run_candidate_for_test(tmp_path, runner, prep):
+    return job.run_candidate(
+        prep,
+        candidate(),
+        main=tmp_path / "main",
+        root=tmp_path / "job2",
+        runner=runner,
+        mgr=make_mgr(tmp_path),
+        sleep=lambda s: None,
+        busy=lambda: None,
+    )
+
+
+def test_baseline_failing_test_is_left_out_and_recorded(tmp_path):
+    suites = [BUG_BREAKS_A] * 3 + [FIX_RESTORES_A] * 3
+    suites += [BUG_BREAKS_A] * 3 + [FIX_RESTORES_A] * 3
+    runner = FakeRunner(suites, head="built-head")
+    record = run_candidate_for_test(tmp_path, runner, prep_with_baseline(tmp_path, runner))
+    assert record["status"] == "validated"
+    assert record["fail_to_pass"] == ["tests/test_one.py::test_a"]
+    assert record["pass_to_pass"] == ["tests/test_one.py::test_ok"]
+    assert record["baseline_failing"] == ["tests/test_one.py::test_old"]
+
+
+def test_only_baseline_failing_breakage_is_no_failing_tests(tmp_path):
+    repo = job.Repo("r/r", "r__r-1", "sha256:i", "img", "base-1", "MIT", tmp_path)
+    bug = {"tests/test_one.py::test_ok": "PASSED", "tests/test_one.py::test_old": "FAILED"}
+    runner = FakeRunner([bug] * 3, head="built-head")
+    prep = prep_for(tmp_path, repo, runner)
+    prep["statuses"] = bug
+    prep["passing"] = {"tests/test_one.py::test_ok"}
+    record = run_candidate_for_test(tmp_path, runner, prep)
+    assert record["status"] == "rejected"
+    assert record["reason"] == "no-failing-tests"
+    assert record["baseline_failing"] == ["tests/test_one.py::test_old"]
+
+
+@pytest.mark.parametrize(
+    ("letter", "kwargs"),
+    [("e", {"version": "9.9.9"}), ("h", {"counts": "2"})],
+)
+def test_r31_rejection_carries_its_sub_check_letter(tmp_path, letter, kwargs):
+    suites = [BUG_BREAKS_A] * 3 + [FIX_RESTORES_A] * 3
+    suites += [BUG_BREAKS_A] * 3 + [FIX_RESTORES_A] * 3
+    runner = FakeRunner(suites, head="built-head", **kwargs)
+    record = run_candidate_for_test(tmp_path, runner, prep_with_baseline(tmp_path, runner))
+    assert record["status"] == "rejected"
+    assert record["reason"] == "r31-failed-" + letter
+
+
+def test_resume_after_60_continues_with_the_61st(tmp_path, monkeypatch):
+    repo = one_repo()
+    pre = [fake_record(repo, job.candidate_id(repo, i), i, status="rejected") for i in range(60)]
+    monkeypatch.setattr(job, "PER_REPO_ATTEMPTS", 200)
+    root, seen = fake_run(tmp_path, monkeypatch, repo, limit=70, pre_records=pre, status="rejected")
+    assert seen == list(range(60, 70))
+
+
+def test_complete_at_20_validated(tmp_path, monkeypatch):
+    monkeypatch.setattr(job, "PER_REPO_VALIDATED", 100)
+    monkeypatch.setattr(job, "PER_REPO_ATTEMPTS", 200)
+    root, seen = fake_run(tmp_path, monkeypatch, one_repo(), limit=30, status="validated")
+    assert len(seen) == 20
+    assert job.status(root) == "TIERB COMPLETE processed=20 validated=20 rejected=0 reason=target"
