@@ -19,10 +19,10 @@ files; change them through the scripts only.
 | T-207 | effortctl skeleton: the pass-through proxy with full logging | accepted (judgement) | 1 | post |
 | T-208 | Tier B: the generation job | accepted (judgement) | 3 | post |
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | accepted (judgement) | 1 | post |
-| T-210 | Continuous sessions: start, graceful stop, health check and watchdog | ready | 2 | post |
+| T-210 | Continuous sessions: start, graceful stop, health check and watchdog | done (judgement) | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | ready | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | ready | 2 | post |
-| T-213 | Scouting with dsh on the newest build (daytime; never evidence) | awaiting-gate | 1 | none |
+| T-213 | Scouting with dsh on the newest build (daytime; never evidence) | in-progress | 1 | none |
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | todo | 1 | none |
 | T-215 | Official recon on the pinned build | todo | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
@@ -41,7 +41,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 2: **T-210** Continuous sessions: start, graceful stop, health check and watchdog
 - lane 2: **T-212** Probe tools: speed, MTP check, switching, leak and overhead tests
 - lane 3: **T-211** Step 2 statistics, pilot rule, shares, report and criteria
 
@@ -58,11 +57,12 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | pid 882692 | - | - |
+| 2 | - | yes | T-210 |
 
 ## Last events
 
-- 2026-12-09T10:41:57Z ready T-212 — dependencies satisfied
-- 2026-12-09T10:41:57Z ready T-213 — dependencies satisfied
-- 2026-12-09T10:42:17Z claimed T-213 — lane 1, pid 882692
-- 2026-12-09T10:42:24Z started T-213 — lane 1
-- 2026-12-09T10:42:47Z gate-wait T-213 — Scouting with dsh on the newest llama.cpp build (daytime, about 2 to 3 hours of GPU use; nothing measured here is evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.
+- 2026-12-09T11:12:42Z step-done T-210 — S3
+- 2026-12-09T11:12:42Z step-done T-210 — S4
+- 2026-12-09T11:12:42Z step-done T-210 — S5
+- 2026-12-09T11:12:42Z step-done T-210 — S6
+- 2026-12-09T11:13:00Z done T-210 — accept run at 2026-12-09T11:12:44Z
