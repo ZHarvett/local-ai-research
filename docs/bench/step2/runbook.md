@@ -1,0 +1,201 @@
+# Step 2 session runbook (T-210)
+
+<!-- sources: src/smallbench/step2/series.py, src/smallbench/step2/sessions.py, src/smallbench/step2/watchdog.py, scripts/step2-campaign.sh, scripts/step2-health.py, configs/bench/step2/series.toml, configs/bench/step2/quiet-check.toml, configs/bench/step2/limits.toml, configs/bench/step2/budget.toml, configs/bench/step2/arms.toml -->
+
+Recorded 2026-12-09. Executor: see `docs/recon/executor-model.txt`.
+
+A series runs without a session deadline: it keeps going block after block until the pilot
+ends, the scope is complete, the budget stops it, a check escalates, a stop request arrives or
+the watchdog acts. Start it once and leave it alone; check it now and then.
+
+## The commands
+
+Start a series (run them from the main checkout, `/mnt/data/local-ai-research`):
+
+```
+cd /mnt/data/local-ai-research
+bash scripts/step2-campaign.sh start s2-devsmoke
+```
+
+Read the status line (read-only, any time):
+
+```
+cd /mnt/data/local-ai-research
+bash scripts/step2-campaign.sh status s2-devsmoke
+```
+
+Check the machine and the current run (read-only, any time; safe over SSH):
+
+```
+cd /mnt/data/local-ai-research
+bash scripts/step2-campaign.sh health
+```
+
+Stop after the current block finishes (graceful; the series may then be started again):
+
+```
+cd /mnt/data/local-ai-research
+bash scripts/step2-campaign.sh stop s2-measured
+```
+
+Stop after the current run finishes, leaving the block partial; the next start resumes the
+partial block first, in its planned order:
+
+```
+cd /mnt/data/local-ai-research
+bash scripts/step2-campaign.sh stop-soon s2-measured
+```
+
+Wait for the runner to exit and print the newest session summary:
+
+```
+cd /mnt/data/local-ai-research
+bash scripts/step2-campaign.sh stop s2-measured --wait
+```
+
+Recover after a crash (the runner is gone but the status still says RUNNING):
+
+```
+cd /mnt/data/local-ai-research
+bash scripts/step2-campaign.sh reset-stale s2-measured
+```
+
+The series names are `s2-devsmoke` (the 10 dev tasks, arm B, one run each), `s2-devpolicy`
+(the same tasks, arm E, one run each) and `s2-measured` (the milestone campaign, then Tier B;
+the first 8 milestone blocks are the pilot).
+
+`start` runs these checks in order and refuses with one line if any fails:
+
+1. no other session, admission job, llama-server or proxy is running;
+2. no Tier B job container is running (it waits up to 10 minutes for the current one, and the
+   GPU-busy flag stops the job from starting another);
+3. `/mnt/hdd` is mounted;
+4. the Docker daemon answers;
+5. R24: no uncommitted and no committed change under the frozen paths since the first session;
+6. R23: the system identity matches `data/bench/env/step2-baseline.json`;
+7. the Step 2 quiet check: CPU use outside the run at most 50% averaged over 60 seconds;
+8. every arm the series uses is fully configured in `configs/bench/step2/arms.toml`;
+9. the status allows running.
+
+Then it starts `smallbench step2 series run` detached under systemd-inhibit, prints the log
+path and `STARTED <SERIES>`, and returns. The session log is under `/tmp`; the health check
+reads it.
+
+## The status line
+
+```
+STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 uncounted_hours=0.05 reason=none
+```
+
+- `blocks=<done>/<scope>`: complete blocks over the in-scope blocks. Before a scope decision,
+  `s2-measured` shows the pilot's 8 blocks.
+- `runs=<n>`: attempt record files written for the series' campaigns (a re-run adds one).
+- `excluded=<n>`: in-scope units with no effective result, counted under R17.
+- `counted_hours` and `uncounted_hours`: the whole Step 2 GPU ledger. Counted kinds are pilot,
+  milestone and tierb (hard cap 80 hours); uncounted kinds have their own D26 caps.
+- `reason=none` while NOT-STARTED or RUNNING; otherwise the last stop's cause.
+
+Status words:
+
+- `NOT-STARTED` — no session has run yet.
+- `RUNNING` — a session is running. Do not start another.
+- `STOPPED` — a session ended normally (a stop request, a crash recovery or a watchdog stop).
+  The reason says which; `stop-request` and `interrupted` resume with `start`, the others go
+  through the planning chat first.
+- `INTERIM` — the pilot ended (8 complete blocks, or the next block could pass 20 counted
+  GPU hours). Run T-221's analysis and `step2 series set-scope`; the status then says STOPPED
+  and keeps the reason `interim`.
+- `COMPLETE` — every in-scope unit has an effective result or an R17 exclusion. Run
+  `step2 series verify`.
+- `ESCALATE` — R12 (link), R23 (identity), R24 (frozen code), a configuration error, an
+  uncounted cap, or a props context that is not 65536. Nothing more starts until an approved
+  decision. The records are kept.
+- `BUDGET` — the counted total or the projection crossed R25's threshold. Nothing more starts
+  until an approved decision, then `start` again.
+
+Reason words: `complete`, `interim`, `budget`, `stop-request`, `interrupted`,
+`infra-errors`, `escalate-<cause>` (for example `escalate-link`, `escalate-identity`,
+`escalate-frozen`, `escalate-config`, `escalate-uncounted-cap`) and
+`watchdog-<trigger>` (for example `watchdog-no-progress`).
+
+## The health check
+
+Its last line is one of:
+
+- `HEALTH OK` — the runner is alive, the heartbeat is fresh and no warning rule fired.
+- `HEALTH WARNING <reason>` — the runner is alive but one of these holds: free space below
+  twice an E-022 minimum (`free-space`); swap grew by more than 1 GiB this session
+  (`swap-growth`); the server's major page-fault rate is above 10 times the rate T-216
+  recorded (`pagefault-rate`); minimum free VRAM below 256 MiB (`low-vram`); a Sunshine process
+  was seen on the RTX card this session (`sunshine-gpu`); an error line appeared in the last
+  10 minutes (`log-error`); recent tokens per second are below half the speed gate's median
+  (`slow-tokens`).
+- `HEALTH STALLED <reason>` — the heartbeat is older than 3 minutes. Look at the detail lines
+  and the session log; a real stall ends by the watchdog.
+- `HEALTH STOPPED <reason>` — no runner is alive. The reason is the status and reason word
+  joined by a colon (for example `INTERIM:interim`), `STALE` when the status still says
+  RUNNING, or `no-series` when no series has run.
+
+The detail lines show the runner and heartbeat, the series, task and run index, elapsed time
+against the cap, llama-server's `/health`, the time since the last generated token and recent
+tokens per second, GPU and minimum free VRAM, free space, RAM and swap, the major page-fault
+rate, the session log's last error lines, the GPU hours and the R25 projection. The health
+check never prints the arm or the proxy mode (R34).
+
+## Remote use
+
+A Moonlight terminal is the main way to run these commands from another computer. If Zack has
+set up SSH himself, each command also works as a one-line `ssh` command through a host alias he
+creates on the other computer; use the machine's Tailscale address, not MagicDNS. The alias and
+the address never go into this repo. The status, stop, stop-soon, health and reset-stale
+commands need only bash, coreutils, procps and the system python3, so they work with
+`PATH=/usr/bin:/bin`.
+
+Sunshine and light desktop use are fine during a session (D34). Heavy use (compiling, games)
+adds timing noise; the run records it, and no run is excluded for it.
+
+## What the runner does between runs
+
+- R24 and the light R23 check (model file size, mtime and inode) run before every block, not
+  only at the start.
+- R25 checks the hard cap before a block and before a re-run; a unit whose re-run does not fit
+  is excluded. After the pilot, the projection against the pause threshold can stop the series
+  with BUDGET.
+- R27's watchdog polls while a run is in flight: no progress outside agent time, agent time
+  past the cap plus the grace period, the server or proxy dying, a server log with a CUDA or
+  out-of-memory error, and free space below the E-022 minimums. A clear infrastructure failure
+  gets the unit's single automatic re-run; any other trigger stops the session cleanly.
+- A stop request is read before a block (`stop`) and after each run (`stop-soon`).
+- R12's link sampler runs every 30 seconds for the whole session. A session with at least 15
+  minutes of GPU load and fewer than 20 counted samples, or a counted sample that is not
+  "4, 8", ends with ESCALATE (`escalate-link`); a shorter session is recorded as short and
+  link-unverified without escalating.
+
+## Files the session writes
+
+- `data/bench/cache/step2-series/<series>/`: status.json, heartbeat, stop request, runner lock
+  and pid, link samples, the dev plan (gitignored operational state).
+- `data/bench/env/step2-sessions/<series>-<start UTC>-start.json`: the start snapshot with the
+  R23 values, the commit, the executor model line, the quiet check's CPU figure, the Sunshine
+  facts and the memory figures.
+- `data/bench/env/step2-sessions/<series>-<start UTC>-summary.txt`: the end summary, whose
+  first line is the status line at the end.
+- `data/bench/runs/<campaign>/`: the attempt records (T-209's R22 schema).
+
+## Interfaces other cards use
+
+- `data/bench/env/step2-baseline.json` is written by T-220 with every R23 value. The runner
+  compares it in full at the start and lightly before every block. Dev series run before T-220
+  exists, so an absent baseline is recorded as `absent` and does not stop them; a measured
+  series refuses without it.
+- T-216 records the final configuration's major page-fault rate in
+  `docs/recon/step2/probe.md`; the health check reads the last `majflt rate` value there.
+- T-217 writes `SPEED median_tps=...` in `docs/recon/step2/speed-gate.md`; the health check
+  reads it for the slow-token warning.
+- The pilot decision is `data/bench/analysis/s2-pilot.json`; `set-scope s2-measured` compares
+  its cap and Tier B runs as numbers, never as text.
+
+`smallbench step2 series plan s2-measured` writes `data/bench/runs/s2-milestone/plan.json`
+(54 blocks in the set's order, the first 8 marked pilot at the pilot cap, each with its R27 arm
+order) and `data/bench/runs/s2-tierb/plan.json` (one block per admitted Tier B task, runs per
+arm set by the scope). T-220 runs it before the freeze.
