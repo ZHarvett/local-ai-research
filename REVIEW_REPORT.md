@@ -1,55 +1,74 @@
-# Review — T-212 (cycle 2)
+# Review T-211 (cycle 1)
 
-Running as: deepseek-v4.1-flash-1017
+## Model
 
-- Task: T-212 — Probe tools: speed, MTP check, switching, leak and overhead tests (lane 2, review: post).
-- Work commits: `59af888` (initial implementation), `59d7f3c` (cycle-1 fixes); acceptance/lane state `c3a29f5`. Reviewed in the main checkout (the lane-2 branch was merged in `d21a0ff`/`f6a94d9`).
-- Read: the card, `.workflow/acceptance/T-212.json`, `reviews/T-212/r1-REVIEW_REPORT.md`, `git diff 59af888..HEAD`, the five probe modules and `cli_probe.py`, `tests/bench/test_step2_probe.py`, `docs/bench/step2/probe-tools.md`, `configs/bench/step2/probe-plan.toml`, `configs/bench/step2/server/qwen4-64k.toml`, `configs/bench/step2/model.toml`, and the shared plumbing the tools call (`preflight.py`, `server.py`, `loader.py`, `admit/checks.py`, `launch-server-step2.sh`). I did not see the executor's chat reasoning.
-- Re-ran acceptance: `bash scripts/wf.sh accept T-212` (run 3, failures 0); the three mechanical commands were also run directly. Evidence hashes still match: `docs/bench/step2/probe-tools.md` `2a1dce09…`, `tests/bench/test_step2_probe.py` `56ac855b…`.
+deepseek-v4.1-flash-1017 (the same model line the config records for executor and reviewer).
 
-## Acceptance re-run
+## Acceptance verdicts
 
-| Item | Verdict | Evidence |
-| --- | --- | --- |
-| A1 `uv run pytest -q tests/bench/test_step2_probe.py -m "not gpu and not docker"` | PASS | `36 passed in 16.08s`, exit 0. The cycle-1 run had 28 tests; the 8 added tests cover the fixes below. |
-| A2 `ruff check`, `ruff format --check`, `check_doc_numbers.py` | PASS | `All checks passed!`; `106 files already formatted`; `check_doc_numbers: … 6 numbers verified, 14 sources`; exit 0. |
-| A3 tomllib `probe-plan.toml` has `knobs` | PASS | `knobs: 6 ['ple_placement', 'kv_cache', 'expert_cache', 'batch_ubatch', 'flash_attn', 'cache_ram']`, exit 0. |
-| A4 manual: R29/R32/R33 word for word; GPU lock and ledger kind; leak check catches a leak; every item has a test or recorded check | PASS | R29's cache-safe and budget-field rules and R33's token-identity/32-token/0.5-nat/soak rules are now implemented as written (details below); every tool starts its only server inside `server_session()`'s pre-flight and writes its ledger kind; the stub leak test catches a planted cross-conversation canary; the doc's recorded-check table names an existing test for each item. One residual robustness note (F-11) is recorded below. |
+Re-ran `bash scripts/wf.sh accept T-211` myself (run 1, failures 0) and ran the light
+commands directly. No acceptance item is heavy: T-213 (lane 1, GPU, in progress) has no
+bearing here, so nothing was DEFERRED.
 
-No acceptance item is heavy. T-213 (lane 1, GPU scouting) is in progress; this review neither used the GPU nor started a server, so nothing was DEFERRED.
+| item | verdict | note |
+|---|---|---|
+| A1 `pytest -q <four new files> tests/bench -m "not gpu and not docker"` | PASS | `wf.sh accept` A1 PASS; the four new files alone: `44 passed in 1.47s`. |
+| A2 `ruff check`, `ruff format --check`, `git diff --quiet step-1-final -- <Step 1 tests>` | PASS | `All checks passed!`; `118 files already formatted`; test-file diff exit 0. Step 1's tests are unchanged. |
+| A3 `step2 render-check` | PASS | `RENDER-CHECK identical ignored=1`, matches `^RENDER-CHECK identical ignored=[0-9]+$`. |
+| A4 `check_doc_numbers statistics.md` + clean frozen deps | PASS | `5 numbers verified, 13 sources`; `git status --porcelain -- pyproject.toml uv.lock src/smallpc` empty. |
+| A5 pilot-analyze/criteria/devcheck `--help` | PASS | All three greps satisfied. |
+| A6 manual (R9/R18/R20/R21/R25/R26/R34/D32 word for word; blindness; only ratio+Δ results; realistic fixtures; no new dependency; Step 1 unchanged; every item tested) | FAIL | R20's primary/guard designation is reversed in both the doc and the generated report (F-1); the generated report fails `check_doc_numbers` (F-2); B9 passes an admission record with no checks (F-3); the report ignores `scope-reduced.json` (F-4); B12's arm-E flag is missing (F-5); the criteria PASS line is not the card's exact output (F-6); R9's infra/extra reporting is incomplete (F-7); the pilot quality-gate upper bound is untested (F-8). Blinding, the six D32 shares, the EM censoring fit, the pilot cap/margin/Tier B rules and the no-new-dependency/Step-1-unchanged claims held. |
 
-## Cycle-1 findings re-check
-
-All ten cycle-1 findings were re-derived from the current code and the diff, not taken from the executor's report.
-
-- F-1 (run ids): fixed. `base.run_token()` (`base.py:107`) plus `tuning.measure_candidate`'s `run_id=f"probe-{safe}-{run_token()}"` (`tuning.py:124`) make a repeated candidate start a fresh run directory; `test_measure_candidate_is_redo_safe_and_sanitises_the_label` asserts two calls give two distinct run ids.
-- F-2 (slash in labels): fixed. `base.safe_label()` (`base.py:112`) collapses `/` to `-`; it is applied to the server tool name, the run id, the prepared-config name and both raw-JSON paths. The same test asserts a slash-free run id and the `batch_ubatch-4096-4096.json` file.
-- F-3 (MTP identity): fixed. `mtp.compare` now counts identity by the token stream and treats an empty stream as not identical (`mtp.py:96-106`), the same representation used for divergence and the 0.5-nat gap. `test_mtp_identity_is_the_token_stream` and `test_mtp_content_match_cannot_hide_a_token_divergence` cover both directions.
-- F-4 (pre-flight swallowed): fixed. `measure_candidate` re-raises `PreflightError` (`tuning.py:183`) and `cli_probe._guard` reports it with the right exit code (`cli_probe.py:144`); `test_measure_candidate_reraises_preflight_errors` and `test_cli_guard_reports_a_preflight_error` cover it.
-- F-5 (zero control): fixed. `_ratio` returns `None` for `test > 0, control == 0` (`switching.py:37`) and `_need` refuses as inconclusive (`switching.py:44`); `test_switch_refuses_when_the_control_reads_no_cache` and `test_ratio_is_inconclusive_when_the_control_reads_no_cache` cover it.
-- F-6 (approximate 8,192-token depth): fixed. The doc now says "about 8,192 … within one copy" (`probe-tools.md:153-157`) and `measure_candidate` records the request's actual `prefill_prompt_n` and `prefill_cache_n` (`tuning.py:193-194`); the production-path test asserts both keys.
-- F-7 (paging download): fixed. `base.cached_hub` refuses a task that is not already in `data/bench/cache/hub` (`base.py:473`) and is passed as the loader's `hub` (`base.py:491`); `test_paging_refuses_a_task_that_is_not_cached` covers it. Both dev tasks are present in the main checkout's cache.
-- F-8 ("same messages"): fixed. Y runs first, its assistant replies are replayed in X and in the budget conversation, and each conversation appends exactly those replies (`switching.py:86`, `switching.py:107`). `test_switch_safe` asserts `x_messages == y_messages`; the stub returns different replies per call, so the assertion fails without the replay.
-- F-9 (ledger coverage / production path untested): fixed. The recorded-check row now names the speed, MTP, switch, leak and overhead ledger assertions and the real `measure_candidate` test (`probe-tools.md:196`); that test exercises the run id, raw writes and the ledger pair.
-- F-10 (post-MTP headroom recheck): fixed. The doc records the reduced-plan/second-run recipe that lets T-216 re-check with the chosen MTP setting (`probe-tools.md:171-174`); `test_probe_expert_cache_scan_and_headroom_recheck` proves a reduced plan with only the `expert_cache` knob runs the scan and the final re-check.
+Note: the executor's own `.workflow/acceptance/T-211.json` was absent from the merged tree
+(`git log --all -- .workflow/acceptance/T-211.json` is empty); my `wf.sh accept` created run 1,
+which is untracked. `wf.sh done` requires a record, so one existed in the lane-3 worktree but
+was never committed. Not a code defect, but the task's acceptance evidence is regenerable
+only because the reviewer re-ran it.
 
 ## Findings
 
-| ID | Severity | Action | Evidence | Summary |
-| --- | --- | --- | --- | --- |
-| F-11 | NOTE | FIX-CODE | `src/smallbench/step2/probe/leak.py:75-83`; `src/smallbench/step2/probe/base.py:320-321`; `docs/bench/step2/probe-tools.md:134`; `src/smallbench/step2/record.py:129` | The leak check searches only `message.content`. With `level="high"` and `max_tokens=64`, a reasoning model can spend the whole budget on reasoning and return an empty or truncated `content`; `other[name] in reply` is then false and the check can PASS vacuously. A leak that surfaces only in `reasoning_content` is likewise invisible. The card's stub test only exercises content, so nothing here fails. Cheapest fix: search `content` plus `reasoning_content` (the project already reads it in `record.py`) and require the reply's own canary as a positive control; add a stub case where the other canary appears only in `reasoning_content` or the content is empty. T-215 runs this tool officially (`PLAN.md` T-215 S2: "`step2 leak-check` (must PASS)"), so confirming the reading there is worthwhile even if the tool is left as is. |
+| id | severity | action | evidence | required action |
+|---|---|---|---|---|
+| F-1 | MAJOR | FIX-CODE | `docs/bench/step2/statistics.md:33-35`; `src/smallbench/step2/report.py:362,390` | R20 says "The primary result is the agent-time ratio E/B on Tier A … The guard is Δ"; T-223's manual criterion repeats "the time ratio (primary) and Δ (guard)". The doc labels Δ "primary" and the time ratio "secondary", and the rendered report headings say `## Primary: Δ …` / `### Secondary: agent-time ratio`. Relabel in both: time ratio = primary result, Δ = guard. |
+| F-2 | MAJOR | FIX-CODE | `src/smallbench/step2/report.py:372-381,401-410,435-437` (and the other table-row appends); `tools/check_doc_numbers.py` | Generating the report from the test fixture and running `check_doc_numbers` gives `32 of 47 numbers unverified` (s2-milestone) and `34 of 47` (s2-tierb); e.g. `| outcome | 0.12 | 0.25 | …` fails. Rule 1 requires every number to trace, and T-223's acceptance runs `check_doc_numbers.py` on both reports. Table rows carry the derived marker only on the line after the table; put `{d}` on every numeric row (or on the table header isn't enough). |
+| F-3 | MAJOR | FIX-CODE | `src/smallbench/step2/criteria.py:36-42,106,115`; test gap `tests/bench/test_step2_report.py:384` | `_all_pass(None)` returns `True`, so a B9 record `{"task": "b0", "verdict": "admitted"}` with zero checks passes. Demonstrated: `criteria.check("B9", …)` returned `(True, '6 Tier A and 2 Tier B tasks admitted')`. Require every R15/R31 check key to be present and passing (e.g. `.get(c) or {}` with an explicit `"pass"` test), and add the missing-check test. |
+| F-4 | MAJOR | FIX-CODE | `src/smallbench/step2/report.py:225-226,275-276,557-559` | D35: `scope-reduced.json` "replaces scope.json's block count for status, verify, the criteria and the reports". `analyze_campaign` loads every record of the campaign and only notes that a reduction exists; after `set-scope --reduce-to-done`, partial runs from dropped blocks would enter the headline analysis, while `criteria` B8 uses `in_scope_blocks()`. Filter tasks/records to the reduced blocks for the campaign and name the decision id in the note. |
+| F-5 | MINOR | FIX-CODE | `src/smallbench/step2/criteria.py:198-210`; `src/smallbench/step2/report.py` per-arm table | B12: "Arm E is reported and flagged if outside [20%, 80%]". The report shows E's rate but nothing flags it when outside, and `check_b12` only checks B. Add the flag (report line and/or criteria reason). |
+| F-6 | MINOR | FIX-CODE | `src/smallbench/step2/cli_analysis.py:95` | The card says the command prints one line, `B<n> PASS` or `B<n> FAIL <reason>`. The implementation prints `B8 PASS 32 units complete, 0 excluded`. Print the bare `PASS` word on success. |
+| F-7 | MINOR | FIX-CODE | `src/smallbench/step2/report.py` (no infra section; `_per_arm_extras` at 160-200) | R20 applies R9 as written, which reports infrastructure-error attempts' count and server time separately and lists per-step new/generated tokens, prefill vs generation time, max context/near-65,536 share, VRAM/paging and time/request-cap hits. The new report has none of these (the Step 1 report has an "Infrastructure-error attempts" and "Exploratory extras" table). T-223's conditions log lists infra errors and re-runs but not their server time. Add the Step-1-style tables; the record fields already exist. |
+| F-8 | MINOR | FIX-CODE | `tests/bench/test_step2_pilot.py:143` | The card asks for tests of "every pause condition". Only the quality gate's below-25% direction is tested; the above-80% direction (and its `quality-gate` reason) is untested. Add the upper-bound case. |
 
-No BLOCKER or MAJOR remains, and no cycle-1 finding was missed. F-11 is advisory rather than a card violation: the card's stub-level statement ("the leak check would catch a cross-conversation leak in the stub") is true, and the doc's "reply" can be read as the final `content`.
+Judgement calls recorded rather than raised as findings: `s2-pilot.json` carries extra
+context keys beyond D35 (`pilot.py:211-219`) — additive and documented as consumer-ignored,
+so likely acceptable, but D35 is a frozen interface and this was a decision the card did not
+explicitly grant; the censoring bootstrap prints a CI from the converged subset even when
+`not_estimable` is true (edge case); `stats.outcome`'s undefined-ratio message says "arm B's
+resolved rate is 0" for the n=0 case (edge case); the `context_overflow` fixture is asserted
+not to appear in the report rather than to be handled in a specific way.
 
 ## Task verdict
 
-accepted (cycle 2, 1 finding)
+changes-requested
 
 ## What I did not verify
 
-- No GPU run and no real llama-server. The tools were not executed against a server; R29/R32/R33 behaviour is re-derived from the code, the stub suite and the doc. In particular, whether llama-server's `logprobs.content` covers reasoning tokens (the premise of F-3's fix) remains for T-215 to record; comparing the token stream is the correct reading either way.
-- The pinned build's actual `--help` flag names (`-lzm/--lazy-mode`, `--spec-draft-*`, reasoning/sampling env names) were not checked. The probe plan leaves `lazy_mode_flag` empty and the lazy candidates are correctly dropped until T-216 fills it; the plan's comment quoting the scout b13085 build is informational only.
-- The probe's GPU behaviour was not exercised: the paging check with two real containers, the `nvidia-smi` VRAM sampler, the swap/major-fault reads, and whether the full T-216 candidate set fits the 6-hour probe cap. The ledger's uncounted-cap check would refuse/escalate before a start that exceeds the cap, but the number of starts was not projected.
-- I did not run the wider Step 1 test suite; T-212 adds only new modules and a new test file, and `ruff`/the probe suite pass, but the rest of `tests/bench` was not re-run.
-- F-11 assumes a reasoning model can return empty `content` at `max_tokens=64`; that is a static reading of `leak.py`, not observed on Qwen4. T-215's recorded raw `leak.json` (and the server's `finish_reason`) would settle it.
-- I did not review T-213 or the lane merge itself. The `wf accept` re-run leaves `.workflow/acceptance/T-212.json` modified with run 3 in the worktree, as in cycle 1.
+- No real campaign or pilot data exists yet. The report, pilot, shares and criteria paths
+  were exercised through the test fixtures and static reading; I did not render any real
+  `s2-milestone.json`/`s2-tierb.json`/`s2-pilot.json`. The creation-month table's 54-task id
+  coverage against `data/bench/sources/pool-2026.json` was checked; its rendering was not.
+- The censoring EM fit was re-derived by reading, and its 200-replication recovery test was
+  run; I did not run a larger Monte Carlo or stress its 500-iteration/1e-8 convergence limit
+  on realistic campaign sizes.
+- I ran the four new test files (44 passed) and each mechanical acceptance command; I relied
+  on `wf.sh accept` for the wider `tests/bench -m "not gpu and not docker"` run rather than
+  re-running the full suite a second time.
+- T-213 (lane 1, GPU scouting) is in progress. T-211's acceptance items are all CPU, so no
+  heavy item was deferred and no GPU work was run. I did not inspect T-213 or the lane merge.
+- The future Tier B admission record written by T-220 was not checked against B9's expected
+  shape beyond the card's "every R31 check, the verdict" wording; T-220 may use different key
+  names/verdict values. B9 is also broken for missing checks (F-3) independently of that.
+- I did not run a real llama-server, so the request-field names used by the shares/pilot/
+  report are checked against T-209's record builder and the proxy design doc, not observed
+  values.
+- I did not verify the origin of the missing executor acceptance record (the lane-3 worktree
+  is gone); I only established that it is not in any commit.
