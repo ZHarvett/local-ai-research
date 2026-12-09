@@ -60,6 +60,14 @@ cd /mnt/data/local-ai-research
 bash scripts/step2-campaign.sh reset-stale s2-measured
 ```
 
+`reset-stale` works only in that STALE state: the status must say RUNNING, and no runner,
+llama-server, effortctl proxy or smallbench container may be running and the GPU lock must be
+free; it refuses otherwise. The crash recovery is recorded in `status.json` at the status
+level: the interrupted attempt's task, arm and run are kept under `interrupted`, the attempt's
+working directory is renamed aside and the status becomes STOPPED with the reason
+`interrupted`. No R22 attempt record is written (the record schema has no `interrupted` kind);
+the unit stays unsettled, so R17's single automatic re-run happens at the next start.
+
 The series names are `s2-devsmoke` (the 10 dev tasks, arm B, one run each), `s2-devpolicy`
 (the same tasks, arm E, one run each) and `s2-measured` (the milestone campaign, then Tier B;
 the first 8 milestone blocks are the pilot).
@@ -136,11 +144,13 @@ Its last line is one of:
   joined by a colon (for example `INTERIM:interim`), `STALE` when the status still says
   RUNNING, or `no-series` when no series has run.
 
-The detail lines show the runner and heartbeat, the series, task and run index, elapsed time
-against the cap, llama-server's `/health`, the time since the last generated token and recent
-tokens per second, GPU and minimum free VRAM, free space, RAM and swap, the major page-fault
-rate, the session log's last error lines, the GPU hours and the R25 projection. The health
-check never prints the arm or the proxy mode (R34).
+The detail lines show the runner and heartbeat, the series, task and run index, the attempt's
+elapsed time (`attempt_elapsed_s`, from the attempt's start, against the agent-time cap),
+llama-server's `/health`, the time since the last generated token and recent tokens per second,
+whether the GPU card answers and whether a compute process is present, minimum free VRAM, free
+space, RAM and swap, the server's major page-fault rate over the last 5 minutes (from the
+telemetry CSV), the session log's last error lines, the GPU hours and the R25 projection. The
+health check never prints the arm or the proxy mode (R34).
 
 ## Remote use
 
@@ -165,11 +175,13 @@ adds timing noise; the run records it, and no run is excluded for it.
   past the cap plus the grace period, the server or proxy dying, a server log with a CUDA or
   out-of-memory error, and free space below the E-022 minimums. A clear infrastructure failure
   gets the unit's single automatic re-run; any other trigger stops the session cleanly.
-- A stop request is read before a block (`stop`) and after each run (`stop-soon`).
+- A stop request is read before a block (`stop`) and after each run (`stop-soon`). A
+  `stop-soon` leaves `block_interrupted` in `status.json`; the next start resumes the block's
+  remaining units in their planned order.
 - R12's link sampler runs every 30 seconds for the whole session. A session with at least 15
   minutes of GPU load and fewer than 20 counted samples, or a counted sample that is not
-  "4, 8", ends with ESCALATE (`escalate-link`); a shorter session is recorded as short and
-  link-unverified without escalating.
+  "4, 8", ends with ESCALATE (`escalate-link`); a shorter session is recorded as
+  `short_session: true` and link-unverified in `status.json` without escalating.
 
 ## Files the session writes
 

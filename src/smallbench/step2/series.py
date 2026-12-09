@@ -1169,6 +1169,7 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
     thread.start()
     final_status, final_reason = "STOPPED", "none"
     link_unverified = False
+    short_session = False
     try:
         ok, detail, current = deps.identity(True)
         sunshine = deps.sunshine()
@@ -1216,6 +1217,7 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
             link_unverified = True
         elif gpu_seconds < 900 and counted < 20:
             link_unverified = True
+            short_session = True
         with contextlib.suppress(Exception):
             sampler.stop()
         _write_status(
@@ -1225,6 +1227,7 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
             reason=final_reason,
             excluded_units=excluded,
             link_unverified=link_unverified,
+            short_session=short_session,
             ended_utc=deps.clock().isoformat(timespec="seconds"),
         )
         _write_summary(series, deps, stamp, final_status, final_reason, counted)
@@ -1337,6 +1340,10 @@ def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
                     if rec and has_configuration_error(rec):
                         raise _Stop("ESCALATE", "escalate-config")
                     raise _Stop("ESCALATE", _infra_reason(rec, rc))
+                if rc == 2:
+                    # run_unit refused (bad arm/task config, leftover attempt or a non-escalating
+                    # pre-flight); the unit has no record, so never move on to COMPLETE.
+                    raise _Stop("ESCALATE", "escalate-config")
                 if rec and has_configuration_error(rec):
                     raise _Stop("ESCALATE", "escalate-config")
                 if trigger in ("no-progress", "agent-cap", "storage"):
@@ -1385,19 +1392,13 @@ def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
                 break
         if _stop_reason(deps, series) == "block":
             raise _Stop("STOPPED", "stop-request")
-    if (
-        measurements
-        and not scope
-        and _pilot_done(
-            plan,
-            cfg,
-            units_map(load_records(deps.data_root, campaigns_of(cfg, series))),
-            excluded,
-            pilot_blocks,
-        )
-    ):
+    records = load_records(deps.data_root, campaigns_of(cfg, series))
+    units = units_map(records)
+    if measurements and not scope and _pilot_done(plan, cfg, units, excluded, pilot_blocks):
         raise _Stop("INTERIM", "interim")
-    raise _Stop("COMPLETE", "complete")
+    if all(block_complete(block, units, excluded, tierb_r) for block in blocks):
+        raise _Stop("COMPLETE", "complete")
+    raise _Stop("STOPPED", "infra-errors")
 
 
 def _run_once(deps, series, execute, block, arm, index, cap, kind):
@@ -1508,6 +1509,9 @@ def reset_stale(
     if not gpu_free():
         raise RuntimeError("the GPU lock is held")
     status = sessions.read_status(data_root, series)
+    if status.get("status") != "RUNNING":
+        word = status.get("status") or "NOT-STARTED"
+        raise RuntimeError(f"status is {word}, not STOPPED-by-crash RUNNING (STALE)")
     current = status.get("current") or {}
     if current.get("attempt_dir"):
         attempt = Path(current["attempt_dir"])

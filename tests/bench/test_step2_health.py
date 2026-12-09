@@ -11,6 +11,8 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[2]
 HEALTH = REPO / "scripts/step2-health.py"
 NOW = time.time()
@@ -192,15 +194,40 @@ def test_warning_rules_directly():
 def test_health_never_reveals_the_arm_or_mode(tmp_path):
     root = make_root(tmp_path)
     log = tmp_path / "session.log"
-    log.write_text("error: passthrough policy mode, arm B and arm E\n")
+    log.write_text(
+        "error: passthrough policy mode, arm B and arm E\n"
+        "RECORD task-7__E__0__a1 outcome=infrastructure-error kind=proxy escalate=False\n"
+        "RECORD task-7__B__0__a1 outcome=infrastructure-error kind=proxy escalate=False\n"
+    )
     write_status(root, "s2-devsmoke", status="RUNNING", reason="none", current={"log": str(log)})
     state = root / "data/bench/cache/step2-series/s2-devsmoke"
     (state / "runner.pid").write_text(f"{os.getpid()}\n")
     result = run_health(root, path=f"{fake_bin(tmp_path)}:/usr/bin:/bin")
     lowered = result.stdout.lower()
-    for word in ("passthrough", "policy", "arm b", "arm e"):
+    for word in ("passthrough", "policy", "arm b", "arm e", "__e__", "__b__"):
         assert word not in lowered.split(), result.stdout
     assert "arm <redacted>" in lowered or "<redacted>" in lowered
+
+
+def test_redact_strips_the_record_attempt_name():
+    module = load_module()
+    line = "RECORD task-7__E__0__a1 outcome=infrastructure-error kind=proxy escalate=False"
+    redacted = module.redact(line)
+    assert "__E__" not in redacted and "__B__" not in redacted
+    assert "task-7" in redacted and "outcome=infrastructure-error" in redacted
+
+
+def test_pagefault_rate_uses_the_last_five_minutes(tmp_path):
+    module = load_module()
+    attempt = tmp_path / "attempt"
+    attempt.mkdir()
+    rows = ["t_epoch,t_rel_s,gpu_mem_used_mib,majflt", "0,0,100,0", "1,1,100,9000"]
+    # An early burst, then a steady one major fault per second over the last 300 s.
+    rows += [f"{t},{t},100,{9001 + t}" for t in range(2, 306)]
+    (attempt / "telemetry.csv").write_text("\n".join(rows) + "\n")
+    rate = module.pagefault_rate({"attempt_dir": str(attempt)})
+    assert rate == pytest.approx(1.0, rel=0.01)
+    # The lifetime average would be about 30/s; the 5-minute window is what S4 asks for.
 
 
 def test_health_runs_with_minimal_path(tmp_path):

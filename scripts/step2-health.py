@@ -2,7 +2,8 @@
 """Step 2 session health check (T-210 S4): standard library only, read-only, safe at any time.
 
 Prints whether the runner is alive and the heartbeat's age; the series, the current task and
-run index and elapsed time against the cap; llama-server's /health, the time since its last
+run index and the attempt's elapsed time against the agent-time cap; llama-server's /health,
+the time since its last
 generated token and recent tokens per second; whether a GPU process is present and the
 minimum free VRAM in the current run; free space on /, /mnt/data and the containerd store;
 RAM and swap use and the server's major page-fault rate; the last error lines from the
@@ -15,6 +16,7 @@ It never prints an arm letter or the proxy mode (R34).
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import re
@@ -35,6 +37,7 @@ BUDGET_REL = Path("configs/bench/step2/budget.toml")
 SERVER_REL = Path("configs/bench/step2/server/qwen4-64k.toml")
 SWAP_GROWTH_MAX_KIB = 1024 * 1024
 LOW_VRAM_MIB = 256.0
+FAULT_WINDOW_S = 300.0
 ERROR_RE = re.compile(r"(?i)\b(error|traceback|refuse|failed|cuda error|out of memory)\b")
 REASON_RE = re.compile(r"^[A-Za-z0-9_:.-]+$")
 
@@ -133,13 +136,17 @@ def gpu_facts() -> dict:
     raw = command(
         ["nvidia-smi", "--query-gpu=memory.used,memory.total", "--format=csv,noheader,nounits"]
     )
-    facts = {"present": None, "mem_used_mib": None, "mem_total_mib": None}
+    facts = {"present": None, "compute_process": None, "mem_used_mib": None, "mem_total_mib": None}
     if raw:
         parts = [p.strip() for p in raw.splitlines()[0].split(",")]
         try:
             facts.update(present=True, mem_used_mib=float(parts[0]), mem_total_mib=float(parts[1]))
         except (ValueError, IndexError):
             facts["present"] = True
+    apps = command(
+        ["nvidia-smi", "--query-compute-apps=pid,process_name", "--format=csv,noheader,nounits"]
+    )
+    facts["compute_process"] = None if apps is None else bool(apps)
     pmon = command(["nvidia-smi", "pmon", "-c", "1"]) or ""
     facts["on_gpu"] = any("sunshine" in line.lower() for line in pmon.splitlines())
     return facts
@@ -220,23 +227,38 @@ def recent_tps(log: Path) -> float | None:
 
 
 def pagefault_rate(current: dict) -> float | None:
-    run_dir = current.get("server_run_dir")
-    if not run_dir:
+    """S4: the server's major-fault rate over the last 5 minutes, from the telemetry CSV."""
+    attempt_dir = current.get("attempt_dir")
+    if not attempt_dir:
         return None
+    path = Path(attempt_dir) / "telemetry.csv"
     try:
-        pid = int((Path(run_dir) / "server.pid").read_text().strip())
-        fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
-        majflt = int(fields[9])
-        start_ticks = int(fields[19])
-    except (OSError, ValueError, IndexError):
+        rows = list(csv.reader(path.read_text(encoding="utf-8").splitlines()))
+    except OSError:
         return None
+    if len(rows) < 3:
+        return None
+    header = rows[0]
     try:
-        uptime = float(Path("/proc/uptime").read_text().split()[0])
-    except (OSError, ValueError):
+        time_col = header.index("t_rel_s")
+        fault_col = header.index("majflt")
+    except ValueError:
         return None
-    started = start_ticks / os.sysconf("SC_CLK_TCK")
-    alive = max(uptime - started, 1.0)
-    return majflt / alive
+    samples = []
+    for row in rows[1:]:
+        try:
+            samples.append((float(row[time_col]), int(row[fault_col])))
+        except (ValueError, IndexError):
+            continue
+    if len(samples) < 2:
+        return None
+    window = [s for s in samples if s[0] >= samples[-1][0] - FAULT_WINDOW_S]
+    if len(window) < 2:
+        return None
+    (t0, faults0), (t1, faults1) = window[0], window[-1]
+    if t1 <= t0:
+        return None
+    return max(0.0, (faults1 - faults0) / (t1 - t0))
 
 
 def recorded_pagefault_rate(root: Path) -> float | None:
@@ -330,6 +352,8 @@ def log_error_lines(path: str | None) -> tuple[list[str], float | None]:
 
 
 def redact(text: str) -> str:
+    # R34: the runner's attempt names carry the arm as __B__ or __E__ (the RECORD log lines).
+    text = re.sub(r"__[BE]__", "__<redacted>__", text, flags=re.IGNORECASE)
     text = re.sub(r"\barm [BE]\b", "arm <redacted>", text, flags=re.IGNORECASE)
     return re.sub(r"\b(passthrough|policy)\b", "<redacted>", text, flags=re.IGNORECASE)
 
@@ -465,7 +489,7 @@ def format_report(report: dict) -> list[str]:
             f"SERIES {report['series']} status={status.get('status', 'NOT-STARTED')} "
             f"reason={status.get('reason') or 'none'} "
             f"task={current.get('task') or '-'} run={current.get('index', '-')} "
-            f"elapsed_s={_value(elapsed_s(current), '{:.0f}')} "
+            f"attempt_elapsed_s={_value(attempt_elapsed_s(current), '{:.0f}')} "
             f"cap_minutes={_value(current.get('cap_minutes'), '{:.0f}')}"
         )
     server = report.get("server") or {}
@@ -475,7 +499,8 @@ def format_report(report: dict) -> list[str]:
         f"tps={_value(server.get('tps'))}"
     )
     lines.append(
-        f"GPU present={_value(report.get('gpu', {}).get('present'))} "
+        f"GPU card_present={_value(report.get('gpu', {}).get('present'))} "
+        f"compute_process={_value(report.get('gpu', {}).get('compute_process'))} "
         f"min_free_vram_mib={_value(report.get('min_free_vram_mib'), '{:.0f}')}"
     )
     space = report.get("space") or {}
@@ -527,7 +552,9 @@ def format_report(report: dict) -> list[str]:
     return lines
 
 
-def elapsed_s(current: dict) -> float | None:
+def attempt_elapsed_s(current: dict) -> float | None:
+    # The attempt's clock starts when the runner writes started_utc, before the server starts;
+    # this is attempt time, not the run's agent time (which is only known when the run ends).
     started = current.get("started_utc")
     if not started:
         return None

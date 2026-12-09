@@ -460,6 +460,59 @@ def test_stop_soon_mid_block(repo: Path):
     assert len(executor.calls) == 1
 
 
+def prepare_measured_block(repo: Path) -> dict:
+    """A measured series with the pilot done, so the next block is a 4-run milestone block."""
+    series.write_plan("s2-measured", code_root=repo, data_root=repo)
+    write_scope(repo, cap=20)
+    complete_pilot(repo)
+    sessions.write_status(repo, "s2-measured", status="STOPPED", reason="stop-request")
+    plan = json.loads((repo / "data/bench/runs/s2-milestone/plan.json").read_text())
+    return plan["blocks"][8]
+
+
+def test_stop_finishes_the_current_measured_block(repo: Path):
+    clock = Clock()
+    block = prepare_measured_block(repo)
+    executor = FakeExecutor(repo)
+    stop_written = []
+
+    def run(campaign, task, arm, index, cap, position, kind):
+        if task == block["task"] and not stop_written:
+            stop_written.append(True)
+            sessions.write_stop(repo, "s2-measured", "block")
+        return FakeExecutor.__call__(executor, campaign, task, arm, index, cap, position, kind)
+
+    series.run_session("s2-measured", deps_factory(repo, clock, run))
+    expected = [("s2-milestone", block["task"], arm, index) for arm, index in block["arm_order"]]
+    assert [c for c in executor.calls if c[1] == block["task"]] == expected
+    assert state(repo, "s2-measured")["status"] == "STOPPED"
+    assert state(repo, "s2-measured")["reason"] == "stop-request"
+
+
+def test_stop_soon_then_resume_remaining_units_in_plan_order(repo: Path):
+    clock = Clock()
+    block = prepare_measured_block(repo)
+    executor = FakeExecutor(repo)
+    stop_written = []
+
+    def run(campaign, task, arm, index, cap, position, kind):
+        if task == block["task"] and not stop_written:
+            stop_written.append(True)
+            sessions.write_stop(repo, "s2-measured", "run")
+        return FakeExecutor.__call__(executor, campaign, task, arm, index, cap, position, kind)
+
+    series.run_session("s2-measured", deps_factory(repo, clock, run))
+    planned = [("s2-milestone", block["task"], arm, index) for arm, index in block["arm_order"]]
+    assert [c for c in executor.calls if c[1] == block["task"]] == planned[:1]
+    status = state(repo, "s2-measured")
+    assert status["status"] == "STOPPED" and status["reason"] == "stop-request"
+    assert status["block_interrupted"]["task"] == block["task"]
+
+    resumed = FakeExecutor(repo)
+    series.run_session("s2-measured", deps_factory(repo, clock, resumed))
+    assert [c for c in resumed.calls if c[1] == block["task"]] == planned[1:]
+
+
 def test_partial_block_resumes_in_plan_order(repo: Path):
     clock = Clock()
     series.write_plan("s2-measured", code_root=repo, data_root=repo)
@@ -682,6 +735,37 @@ def test_infra_status_class_gets_a_rerun(repo: Path):
     assert len([c for c in executor.calls if c[1] == DEV[0]]) == 2
 
 
+def test_executor_refusal_stops_the_dev_series(repo: Path):
+    clock = Clock()
+    calls = []
+
+    def refuse(campaign, task, arm, index, cap, position, kind):
+        calls.append((campaign, task))
+        return 2
+
+    series.run_session("s2-devsmoke", deps_factory(repo, clock, refuse))
+    status = state(repo, "s2-devsmoke")
+    assert status["status"] == "ESCALATE"
+    assert status["reason"] == "escalate-config"
+    assert calls == [("s2-devsmoke", DEV[0])]
+
+
+def test_executor_refusal_stops_the_measured_series(repo: Path):
+    clock = Clock()
+    prepare_measured_block(repo)
+    calls = []
+
+    def refuse(campaign, task, arm, index, cap, position, kind):
+        calls.append((campaign, task))
+        return 2
+
+    series.run_session("s2-measured", deps_factory(repo, clock, refuse))
+    status = state(repo, "s2-measured")
+    assert status["status"] == "ESCALATE"
+    assert status["reason"] == "escalate-config"
+    assert len(calls) == 1
+
+
 def test_context_overflow_is_not_an_error(repo: Path):
     clock = Clock()
     executor = FakeExecutor(repo, actions={("s2-devsmoke", DEV[0], "B", 0): ["context"]})
@@ -823,6 +907,7 @@ def test_short_session_link_unverified_without_escalate(repo: Path):
     status = state(repo, "s2-devsmoke")
     assert status["status"] == "COMPLETE"
     assert status["link_unverified"] is True
+    assert status["short_session"] is True
 
 
 def test_long_session_with_few_samples_escalates(repo: Path):
@@ -835,6 +920,8 @@ def test_long_session_with_few_samples_escalates(repo: Path):
     series.run_session("s2-devsmoke", deps)
     assert state(repo, "s2-devsmoke")["status"] == "ESCALATE"
     assert state(repo, "s2-devsmoke")["reason"] == "escalate-link"
+    # Long session: link-unverified by the 20-sample rule, not the short-session rule.
+    assert state(repo, "s2-devsmoke").get("short_session") is False
 
 
 def test_link_violation_escalates(repo: Path):
@@ -1033,6 +1120,22 @@ def test_reset_stale_refusals(repo: Path):
             data_root=repo,
             processes=lambda: [],
             gpu_free=lambda: False,
+        )
+
+
+@pytest.mark.parametrize(
+    "word", ["NOT-STARTED", "STOPPED", "INTERIM", "COMPLETE", "ESCALATE", "BUDGET"]
+)
+def test_reset_stale_refuses_every_non_running_state(repo: Path, word: str):
+    if word != "NOT-STARTED":
+        sessions.write_status(repo, "s2-measured", status=word, reason="x")
+    with pytest.raises(RuntimeError, match="not STOPPED-by-crash RUNNING"):
+        series.reset_stale(
+            "s2-measured",
+            code_root=repo,
+            data_root=repo,
+            processes=lambda: [],
+            gpu_free=lambda: True,
         )
 
 

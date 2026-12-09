@@ -368,14 +368,6 @@ def _sunshine_on_gpu() -> bool:
     return any("sunshine" in line.lower() for line in out.splitlines())
 
 
-def redact(text: str) -> str:
-    """R34: health never shows an arm letter or the proxy mode."""
-    import re
-
-    text = re.sub(r"\barm [BE]\b", "arm <redacted>", text, flags=re.IGNORECASE)
-    return re.sub(r"\b(passthrough|policy)\b", "<redacted>", text, flags=re.IGNORECASE)
-
-
 def memory_facts() -> dict:
     """RAM and swap use from /proc/meminfo, for the session snapshot and swap growth."""
     facts = {}
