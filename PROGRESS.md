@@ -38,7 +38,7 @@ files; change them through the scripts only.
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
-| T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted (judgement) | 3 | post |
+| T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
 | T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | ready | 1 | none |
 
@@ -60,12 +60,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
-| 3 | - | yes | T-229 |
 
 ## Last events
 
-- 2026-12-09T21:37:21Z resumed T-230 — from S3
 - 2026-12-09T22:25:49Z step-done T-230 — S3
 - 2026-12-09T22:27:45Z step-done T-230 — S4
 - 2026-12-09T22:27:45Z done T-230 — accept run at 2026-12-09T22:26:59Z
 - 2026-12-09T22:27:45Z ready T-231 — dependencies satisfied
+- 2026-12-09T22:29:05Z lane-merged — lane 3
