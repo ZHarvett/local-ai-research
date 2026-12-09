@@ -57,11 +57,16 @@ mutated file, a unified bug patch, and its reference fix (the reverse patch).
 
 A candidate is kept only if all of these hold in the admitted image:
 
-- at least 1 and at most 50 tests fail, with the same per-test status map in 3 reruns;
+- at least 1 and at most 50 tests that passed in the baseline run fail, with the
+  same per-test status map in 3 reruns (changed under E-043: a test that already
+  fails at baseline never counts as broken by the mutation);
 - applying the reference fix (the original file restored) makes every failing test
   pass, with the same status map in 3 reruns.
 
-FAIL_TO_PASS is the failing set; PASS_TO_PASS is the tests that pass in both states.
+FAIL_TO_PASS is the set of baseline-passing tests the bug breaks and the fix
+restores; PASS_TO_PASS is the baseline-passing tests that pass in both states.
+Tests that already fail at baseline are in neither list and are recorded as
+`baseline_failing` (changed under E-043).
 The failing tests' names and assertion lines are kept for the problem-statement
 writer, with traceback frames in the changed file removed. No code of the fix is
 kept in that text.
@@ -102,9 +107,12 @@ Every kept candidate is checked in fresh containers from the built image:
   block (a line the reference fix restores with its neighbours, whitespace stripped,
   and at least 20 non-whitespace characters).
 
+A candidate rejected by these checks records the first failing sub-check as its
+reason, `r31-failed-<letter>` (for example `r31-failed-h`) (changed under E-043).
+
 At most 2 validated candidates are taken per repository and at most 8 candidates
-are attempted per repository. The job stops at 20 validated candidates or 60
-processed candidates.
+are attempted per repository. The job stops at 20 validated candidates or 160
+processed candidates (changed under E-043: the limit was 60).
 
 ## State, limits and the GPU
 
@@ -134,10 +142,11 @@ The status line is
 TIERB <NOT-STARTED|RUNNING|STOPPED|COMPLETE> processed=<n> validated=<n> rejected=<n> reason=<word>
 ```
 
-`COMPLETE` means reason `target` (20 validated) or `candidate-limit` (60 processed
-and at least 10 validated); `STOPPED` means `too-few` (60 processed and fewer than
-10 validated) or another stop word. A status file that says RUNNING with a
-heartbeat older than 10 minutes and no job process is reported as STOPPED with
+`COMPLETE` means reason `target` (20 validated) or `candidate-limit` (160 processed
+and at least 10 validated); `STOPPED` means `too-few` (160 processed and fewer than
+10 validated) or another stop word (changed under E-043: the limit was 60). A
+status file that says RUNNING with a heartbeat older than 10 minutes and no job
+process is reported as STOPPED with
 reason `stale`. `smallbench tierb status` prints the line; a missing status file is
 `TIERB NOT-STARTED processed=0 validated=0 rejected=0 reason=none`.
 
