@@ -21,7 +21,7 @@ files; change them through the scripts only.
 | T-209 | Step 2 run executor: arms B and E with the proxy in the path | accepted (judgement) | 1 | post |
 | T-210 | Continuous sessions: start, graceful stop, health check and watchdog | accepted (judgement) | 2 | post |
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | ready | 3 | post |
-| T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | in-review (judgement) | 2 | post |
+| T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | in-progress | 1 | none |
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | todo | 1 | none |
 | T-215 | Official recon on the pinned build | todo | 1 | post |
@@ -49,7 +49,7 @@ _(none)_
 
 ## Review queue
 
-- **T-212** Probe tools: speed, MTP check, switching, leak and overhead tests — in-review (cycle 2, max 2)
+_(none)_
 
 ## Lanes
 
@@ -59,8 +59,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T12:10:15Z note T-212 — disposition F-7: accept
 - 2026-12-09T12:10:17Z note T-212 — disposition F-8: accept
 - 2026-12-09T12:10:20Z note T-212 — disposition F-9: accept
 - 2026-12-09T12:10:22Z note T-212 — disposition F-10: accept
 - 2026-12-09T12:11:19Z review-opened T-212 — cycle 2
+- 2026-12-09T12:33:36Z review-verdict T-212 — accepted (cycle 2, 1 findings)

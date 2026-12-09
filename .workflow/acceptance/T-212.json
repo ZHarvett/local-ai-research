@@ -104,5 +104,58 @@
     },
     "finished_utc": "2026-12-09T12:11:16Z",
     "failures": 0
+  },
+  {
+    "task": "T-212",
+    "started_utc": "2026-12-09T12:27:07Z",
+    "git_commit": "c3a29f5f82815f7972a34b7fb02cc06f4255aec4",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/bench/test_step2_probe.py -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "8af54634dbebe3168d12ffddf2e8846bc08fe1db620f8353ac4abc2638abe359",
+        "output_bytes": 100,
+        "elapsed_s": 16.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench tests/bench && uv run ruff format --check src/smallbench tests/bench && uv run python tools/check_doc_numbers.py docs/bench/step2/probe-tools.md",
+        "exit_code": 0,
+        "output_sha256": "2433341639f88a3bb17643aaaaa1f517ccc4e6226bf538fd349d81bcfafa5649",
+        "output_bytes": 130,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "python3 -c \"import tomllib; p=tomllib.load(open('configs/bench/step2/probe-plan.toml','rb')); assert p['knobs']\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "R29, R32 and R33 are implemented word for word; every tool takes the GPU lock and writes its ledger kind; the leak check would catch a cross-conversation leak in the stub; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/probe-tools.md": {
+        "exists": true,
+        "sha256": "2a1dce09c76929d358d21efc309ffe2bd2367336dd99a82ede8a7df41568822f",
+        "bytes": 14051
+      },
+      "tests/bench/test_step2_probe.py": {
+        "exists": true,
+        "sha256": "56ac855ba570130b9a65a7aefb97e0363f44185fd70896a355a7eac7b782b698",
+        "bytes": 33962
+      }
+    },
+    "finished_utc": "2026-12-09T12:27:23Z",
+    "failures": 0
   }
 ]

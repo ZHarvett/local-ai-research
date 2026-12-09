@@ -1,82 +1,55 @@
-# Review T-210 (cycle 2)
+# Review — T-212 (cycle 2)
 
-## Model
+Running as: deepseek-v4.1-flash-1017
 
-DeepSeek V4.1 Flash 1017 (`deepseek-v4.1-flash-1017`), the single model configured for
-executor and reviewer. This reviewer ran a fresh session and did not see the executor's
-chat reasoning. Cycle 2 was already open when this session started (`review-opened` event,
-seq 1096); `wf.sh review-open` therefore refused with "task T-210 is in-review", which is the
-expected state, not an exhausted cycle.
+- Task: T-212 — Probe tools: speed, MTP check, switching, leak and overhead tests (lane 2, review: post).
+- Work commits: `59af888` (initial implementation), `59d7f3c` (cycle-1 fixes); acceptance/lane state `c3a29f5`. Reviewed in the main checkout (the lane-2 branch was merged in `d21a0ff`/`f6a94d9`).
+- Read: the card, `.workflow/acceptance/T-212.json`, `reviews/T-212/r1-REVIEW_REPORT.md`, `git diff 59af888..HEAD`, the five probe modules and `cli_probe.py`, `tests/bench/test_step2_probe.py`, `docs/bench/step2/probe-tools.md`, `configs/bench/step2/probe-plan.toml`, `configs/bench/step2/server/qwen4-64k.toml`, `configs/bench/step2/model.toml`, and the shared plumbing the tools call (`preflight.py`, `server.py`, `loader.py`, `admit/checks.py`, `launch-server-step2.sh`). I did not see the executor's chat reasoning.
+- Re-ran acceptance: `bash scripts/wf.sh accept T-212` (run 3, failures 0); the three mechanical commands were also run directly. Evidence hashes still match: `docs/bench/step2/probe-tools.md` `2a1dce09…`, `tests/bench/test_step2_probe.py` `56ac855b…`.
 
-## Acceptance verdicts
+## Acceptance re-run
 
-Re-ran `bash scripts/wf.sh accept T-210` myself (acceptance record run 6, failures: 0). One
-row per acceptance item:
+| Item | Verdict | Evidence |
+| --- | --- | --- |
+| A1 `uv run pytest -q tests/bench/test_step2_probe.py -m "not gpu and not docker"` | PASS | `36 passed in 16.08s`, exit 0. The cycle-1 run had 28 tests; the 8 added tests cover the fixes below. |
+| A2 `ruff check`, `ruff format --check`, `check_doc_numbers.py` | PASS | `All checks passed!`; `106 files already formatted`; `check_doc_numbers: … 6 numbers verified, 14 sources`; exit 0. |
+| A3 tomllib `probe-plan.toml` has `knobs` | PASS | `knobs: 6 ['ple_placement', 'kv_cache', 'expert_cache', 'batch_ubatch', 'flash_attn', 'cache_ram']`, exit 0. |
+| A4 manual: R29/R32/R33 word for word; GPU lock and ledger kind; leak check catches a leak; every item has a test or recorded check | PASS | R29's cache-safe and budget-field rules and R33's token-identity/32-token/0.5-nat/soak rules are now implemented as written (details below); every tool starts its only server inside `server_session()`'s pre-flight and writes its ledger kind; the stub leak test catches a planted cross-conversation canary; the doc's recorded-check table names an existing test for each item. One residual robustness note (F-11) is recorded below. |
 
-| item | verdict | note |
-|---|---|---|
-| A1 | PASS | `uv run pytest -q tests/bench/test_step2_series.py tests/bench/test_step2_health.py -m "not gpu and not docker"` exit 0 (65 passed, 0.89 s). Re-ran the 11 fix-targeted tests verbosely: all pass. |
-| A2 | PASS | shellcheck, `ruff check`, `ruff format --check` and `git diff --quiet step-1-final -- <step-1 test files>` all exit 0. |
-| A3 | PASS | `step2 series status s2-devsmoke` prints exactly `STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 uncounted_hours=0.05 reason=none`. |
-| A4 | PASS | `step2-campaign.sh health` under `env -i PATH=/usr/bin:/bin HOME=…` ends with `HEALTH STOPPED no-series`, a valid verdict line. |
-| A5 | PASS | `tools/check_doc_numbers.py docs/bench/step2/runbook.md` exit 0. |
-| A6 | PASS | All cycle-1 findings F-1 to F-9 are implemented as dispositioned and each has a test or a recorded check; see the findings for three non-blocking notes. |
+No acceptance item is heavy. T-213 (lane 1, GPU scouting) is in progress; this review neither used the GPU nor started a server, so nothing was DEFERRED.
 
-The executor's evidence (run 6) and my re-run agree on every item: the re-run's evidence
-hashes equal the working-tree hashes at HEAD `74b58d6`.
+## Cycle-1 findings re-check
+
+All ten cycle-1 findings were re-derived from the current code and the diff, not taken from the executor's report.
+
+- F-1 (run ids): fixed. `base.run_token()` (`base.py:107`) plus `tuning.measure_candidate`'s `run_id=f"probe-{safe}-{run_token()}"` (`tuning.py:124`) make a repeated candidate start a fresh run directory; `test_measure_candidate_is_redo_safe_and_sanitises_the_label` asserts two calls give two distinct run ids.
+- F-2 (slash in labels): fixed. `base.safe_label()` (`base.py:112`) collapses `/` to `-`; it is applied to the server tool name, the run id, the prepared-config name and both raw-JSON paths. The same test asserts a slash-free run id and the `batch_ubatch-4096-4096.json` file.
+- F-3 (MTP identity): fixed. `mtp.compare` now counts identity by the token stream and treats an empty stream as not identical (`mtp.py:96-106`), the same representation used for divergence and the 0.5-nat gap. `test_mtp_identity_is_the_token_stream` and `test_mtp_content_match_cannot_hide_a_token_divergence` cover both directions.
+- F-4 (pre-flight swallowed): fixed. `measure_candidate` re-raises `PreflightError` (`tuning.py:183`) and `cli_probe._guard` reports it with the right exit code (`cli_probe.py:144`); `test_measure_candidate_reraises_preflight_errors` and `test_cli_guard_reports_a_preflight_error` cover it.
+- F-5 (zero control): fixed. `_ratio` returns `None` for `test > 0, control == 0` (`switching.py:37`) and `_need` refuses as inconclusive (`switching.py:44`); `test_switch_refuses_when_the_control_reads_no_cache` and `test_ratio_is_inconclusive_when_the_control_reads_no_cache` cover it.
+- F-6 (approximate 8,192-token depth): fixed. The doc now says "about 8,192 … within one copy" (`probe-tools.md:153-157`) and `measure_candidate` records the request's actual `prefill_prompt_n` and `prefill_cache_n` (`tuning.py:193-194`); the production-path test asserts both keys.
+- F-7 (paging download): fixed. `base.cached_hub` refuses a task that is not already in `data/bench/cache/hub` (`base.py:473`) and is passed as the loader's `hub` (`base.py:491`); `test_paging_refuses_a_task_that_is_not_cached` covers it. Both dev tasks are present in the main checkout's cache.
+- F-8 ("same messages"): fixed. Y runs first, its assistant replies are replayed in X and in the budget conversation, and each conversation appends exactly those replies (`switching.py:86`, `switching.py:107`). `test_switch_safe` asserts `x_messages == y_messages`; the stub returns different replies per call, so the assertion fails without the replay.
+- F-9 (ledger coverage / production path untested): fixed. The recorded-check row now names the speed, MTP, switch, leak and overhead ledger assertions and the real `measure_candidate` test (`probe-tools.md:196`); that test exercises the run id, raw writes and the ledger pair.
+- F-10 (post-MTP headroom recheck): fixed. The doc records the reduced-plan/second-run recipe that lets T-216 re-check with the chosen MTP setting (`probe-tools.md:171-174`); `test_probe_expert_cache_scan_and_headroom_recheck` proves a reduced plan with only the `expert_cache` knob runs the scan and the final re-check.
 
 ## Findings
 
-Cycle-1 findings F-1 to F-9 were re-derived against the fix diff `4eeb5a0..11a4b6a`:
+| ID | Severity | Action | Evidence | Summary |
+| --- | --- | --- | --- | --- |
+| F-11 | NOTE | FIX-CODE | `src/smallbench/step2/probe/leak.py:75-83`; `src/smallbench/step2/probe/base.py:320-321`; `docs/bench/step2/probe-tools.md:134`; `src/smallbench/step2/record.py:129` | The leak check searches only `message.content`. With `level="high"` and `max_tokens=64`, a reasoning model can spend the whole budget on reasoning and return an empty or truncated `content`; `other[name] in reply` is then false and the check can PASS vacuously. A leak that surfaces only in `reasoning_content` is likewise invisible. The card's stub test only exercises content, so nothing here fails. Cheapest fix: search `content` plus `reasoning_content` (the project already reads it in `record.py`) and require the reply's own canary as a positive control; add a stub case where the other canary appears only in `reasoning_content` or the content is empty. T-215 runs this tool officially (`PLAN.md` T-215 S2: "`step2 leak-check` (must PASS)"), so confirming the reading there is worthwhile even if the tool is left as is. |
 
-| id | severity | action | evidence | required action |
-|---|---|---|---|---|
-| F-1 | NOTE | FIX-DOC | `.workflow/acceptance/T-210.json` run 5 | Run 5 (11:31:02Z) records `git_commit=4eeb5a0` but its evidence hashes (`a23e3f3c…`, `7014b64d…`, `c821cdbf…`) are of the fixes committed later in `11a4b6a`; at `4eeb5a0` those files still hash `e2459ca8…`/`10a44098…`. Run 6 (HEAD `74b58d6`) is consistent and is the authoritative record. No code change; run acceptance after committing (or note that run 6 supersedes run 5 at task close). |
-| F-2 | NOTE | FIX-CODE | `tests/bench/test_step2_health.py:205` | The `"__e__" not in lowered.split()` / `"__b__" not in …` assertions are vacuous (the token is `task-7__e__0__a1`, not `__e__`), so that test alone would not catch the F-1 regression. `test_redact_strips_the_record_attempt_name` does assert `"__E__" not in redacted` and is effective, so the behaviour is covered; optionally tighten the weak assertion (assert the bare token is absent from the whole output). |
-| F-3 | NOTE | FIX-DOC | `docs/bench/step2/runbook.md:63` and card A6 | A6 says R12, R23-R27 and R34 are implemented "word for word". Crash recovery is the one deliberate deviation: R27 says the interrupted attempt is marked as an infrastructure error of kind `interrupted`, while the implementation records the interruption at the status level (`status.json` `interrupted`, reason `interrupted`, attempt dir renamed aside) and writes no R22 attempt record because `record.INFRA_KINDS` has no such kind and `record.py` is outside T-210's `files_write`. The runbook now states this honestly and the behavioural effect matches (unit unsettled, R17 re-run applies). Treat "word for word" as approximate in the close-out; no further change needed. |
-
-All cycle-1 findings verified fixed:
-
-- F-1 (MAJOR): `scripts/step2-health.py:355-358` strips `__[BE]__` in `redact()`, applied to
-  every `LOG` line; direct test passes.
-- F-2 (MAJOR): `series.py:1343-1346` stops with `ESCALATE/escalate-config` on `run_unit` rc 2;
-  `series.py:1395-1401` raises `COMPLETE` only when every in-scope block is complete. Dev and
-  measured tests pass; a refused executor now yields `ESCALATE`, not `COMPLETE`, in both.
-- F-3 (MAJOR): `series.py:1511-1514` refuses `reset_stale` unless the status is `RUNNING`
-  (STALE) after the runner/process/GPU-lock checks; parameterised test covers every other
-  state.
-- F-4 (MINOR): documented at `docs/bench/step2/runbook.md:63-69`.
-- F-5 (MINOR): `scripts/step2-health.py:229-263` computes the major-fault delta over the last
-  300 s from `telemetry.csv` (`t_rel_s`, `majflt`), which `src/smallbench/step2/run.py:371`
-  writes; test proves an early burst does not dominate.
-- F-6 (MINOR): `series.py:1220` and the final `_write_status` write `short_session: true`; the
-  runbook states the field; tests assert true and false cases.
-- F-7 (MINOR): `tests/bench/test_step2_series.py:473-514` exercise a real 4-run measured block:
-  `stop` lets the block finish, `stop-soon` stops after the current unit and the next session
-  resumes the remaining units in plan order.
-- F-8 (NOTE): `card_present`/`compute_process` and `attempt_elapsed_s` relabelled; a real
-  `--query-compute-apps` query was added.
-- F-9 (NOTE): dead `sessions.redact` removed; `block_interrupted` kept and documented.
+No BLOCKER or MAJOR remains, and no cycle-1 finding was missed. F-11 is advisory rather than a card violation: the card's stub-level statement ("the leak check would catch a cross-conversation leak in the stub") is true, and the doc's "reply" can be read as the final `content`.
 
 ## Task verdict
 
-accepted
+accepted (cycle 2, 1 finding)
 
 ## What I did not verify
 
-- No heavy (GPU or exclusive-machine) acceptance item exists for T-210, so nothing was
-  deferred. T-213 (lane 1 scouting, a GPU task) is in progress, so I ran no GPU command and
-  started no session, server, proxy or container.
-- I did not run a real series session or `scripts/step2-campaign.sh start` end to end (it would
-  start a GPU session); I ran only its read-only paths (`status`, `health`) and the Python
-  paths exercised by the tests. The pre-flight, live watchdog `AttemptProbe` (pid files,
-  process patterns) and real `run_unit` return codes were checked by reading
-  `preflight.py`/`run.py`/`watchdog.py`, not by execution.
-- I did not reproduce the cycle-1 bugs against a running campaign; I verified their fixes by
-  diff, by the targeted tests, and by the acceptance re-run on synthetic fixtures only.
-- I did not re-review the whole 5,550-line initial implementation from scratch; this cycle
-  reviewed the fix diff and re-derived the acceptance. The cycle-1 report covered the rest.
-- I did not assess R23's identity values themselves (T-220 writes the baseline) or the Tier B
-  job's side of the GPU-busy flag (T-208).
-- I did not modify or repair anything: the worktree differs from HEAD only in
-  `.workflow/acceptance/T-210.json` (my accept run 6) and this report.
+- No GPU run and no real llama-server. The tools were not executed against a server; R29/R32/R33 behaviour is re-derived from the code, the stub suite and the doc. In particular, whether llama-server's `logprobs.content` covers reasoning tokens (the premise of F-3's fix) remains for T-215 to record; comparing the token stream is the correct reading either way.
+- The pinned build's actual `--help` flag names (`-lzm/--lazy-mode`, `--spec-draft-*`, reasoning/sampling env names) were not checked. The probe plan leaves `lazy_mode_flag` empty and the lazy candidates are correctly dropped until T-216 fills it; the plan's comment quoting the scout b13085 build is informational only.
+- The probe's GPU behaviour was not exercised: the paging check with two real containers, the `nvidia-smi` VRAM sampler, the swap/major-fault reads, and whether the full T-216 candidate set fits the 6-hour probe cap. The ledger's uncounted-cap check would refuse/escalate before a start that exceeds the cap, but the number of starts was not projected.
+- I did not run the wider Step 1 test suite; T-212 adds only new modules and a new test file, and `ruff`/the probe suite pass, but the rest of `tests/bench` was not re-run.
+- F-11 assumes a reasoning model can return empty `content` at `max_tokens=64`; that is a static reading of `leak.py`, not observed on Qwen4. T-215's recorded raw `leak.json` (and the server's `finish_reason`) would settle it.
+- I did not review T-213 or the lane merge itself. The `wf accept` re-run leaves `.workflow/acceptance/T-212.json` modified with run 3 in the worktree, as in cycle 1.
