@@ -1,0 +1,128 @@
+"""T-230 S2: quant-study tools on fixtures."""
+
+from __future__ import annotations
+
+import json
+import sys
+
+from conftest import REPO
+
+sys.path.insert(0, str(REPO / "tools"))
+
+from quant_study import corpus, cruxeval, kld, report  # noqa: E402
+
+KLD_FIXTURE = """
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   7.123456 ±   0.012345
+Mean PPL(base)                :   7.000000 ±   0.010000
+Mean PPL(Q)/PPL(base)         :   1.017637 ±   0.001234
+
+====== KL divergence statistics ======
+Mean    KLD:   0.037500 ±   0.000100
+Maximum KLD:   1.500000
+99.9%   KLD:   0.400000
+99.0%   KLD:   0.125000
+95.0%   KLD:   0.080000
+Median  KLD:   0.030000
+
+====== Token probability statistics ======
+Mean    Δp:  1.234 ±  0.100 %
+Same top p: 93.200 ±  0.500 %
+"""
+
+
+def test_parse_kld_summary():
+    got = kld.parse_summary(KLD_FIXTURE)
+    assert got == {
+        "mean_kld": 0.0375,
+        "kld_99": 0.125,
+        "same_top_p": 93.2,
+        "ppl_ratio": 1.017637,
+    }
+
+
+def test_parse_kld_summary_rejects_missing_field():
+    try:
+        kld.parse_summary("Mean    KLD: 0.1")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing fields must raise")
+
+
+def test_base_size_estimate_and_chunk_shortening():
+    vocab = 160_000
+    tokens = 32_768
+    assert kld.estimate_base_bytes(vocab, tokens) == vocab * 8 * 4095 * 2
+    short, size, changed = kld.fit_tokens(tokens, vocab, free_bytes=50 * 1024**3)
+    assert short == tokens and not changed and size == kld.estimate_base_bytes(vocab, tokens)
+    short, size, changed = kld.fit_tokens(tokens, vocab, free_bytes=32 * 1024**3)
+    assert changed and short == 4_096 and short % 4096 == 0
+    assert size <= 2 * 1024**3
+
+
+def test_corpus_is_deterministic():
+    pieces = ["first piece", "second piece"]
+    a = corpus.corpus_text(pieces)
+    b = corpus.corpus_text(pieces)
+    assert a == b
+    assert corpus.sha256_text(a) == corpus.sha256_text(b)
+    assert corpus.sha256_text(a) != corpus.sha256_text(corpus.corpus_text(pieces[::-1]))
+
+
+def chunk(content):
+    return json.dumps(dict(choices=[dict(delta=dict(content=content))]))
+
+
+def test_last_main_request_and_replies(tmp_path):
+    records = [
+        dict(
+            method="POST",
+            path="/v1/chat/completions",
+            kind="main",
+            id=1,
+            response_body=[chunk("one")],
+        ),
+        dict(
+            method="POST",
+            path="/v1/chat/completions",
+            kind="main",
+            id=2,
+            response_body=[
+                json.dumps(dict(choices=[dict(delta=dict(reasoning_content="r"))])),
+                chunk("two"),
+            ],
+        ),
+        dict(method="POST", path="/v1/chat/completions", kind="other", id=3),
+    ]
+    path = tmp_path / "proxy.jsonl"
+    path.write_text("\n".join(json.dumps(record) for record in records) + "\n")
+    loaded = corpus.proxy_records(path)
+    assert corpus.last_main_request(loaded)["id"] == 2
+    assert corpus.reply_texts(loaded) == ["one", "two"]
+
+
+def test_cruxeval_answer_extraction_and_scoring():
+    labelled = "[ANSWER]\nassert f([1, 2]) == [(1, 2)]\n[/ANSWER]"
+    assert cruxeval.answer_literal(labelled) == [(1, 2)]
+    assert cruxeval.score(labelled, "[(1, 2)]")
+    assert cruxeval.score('assert f("a") == "a#b"', '"a#b"')
+    assert not cruxeval.score("assert f(1) == 2", "3")
+    assert not cruxeval.score("no answer here", "1")
+    assert not cruxeval.score("assert f(1) == 1 +", "1")
+    assert not cruxeval.score("assert f(1) == [1,", "[1]")
+    assert cruxeval.score("17", "17")
+    assert not cruxeval.score("assert f(1) == True", "False")
+
+
+def test_cruxeval_prompt_contains_item():
+    prompt = cruxeval.make_direct_output_prompt("def f(x):\n    return x", "3")
+    assert "assert f(3) == ??" in prompt
+    assert "[ANSWER]" in prompt
+
+
+def test_report_table_renders_derived_rate():
+    assert report.minutes_per_100k(60.0) == 100_000 / 60 / 60
+    table = report.render_table([dict(config="C1", decode_mtp_on=60.0)])
+    assert "C1" in table
+    assert "27.78" in table
