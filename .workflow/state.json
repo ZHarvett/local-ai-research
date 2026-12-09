@@ -1,5 +1,5 @@
 {
-  "checksum": "44df91c7f52f2f66a839502d0f7bc733ad34bcc756ffc48dad85ce72e60bee9f",
+  "checksum": "84946a74f76ff167440256d783c416bba94fb417798eb40af4f8977c05249595",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8039,6 +8039,83 @@
       "seq": 1107,
       "task": null,
       "ts": "2026-12-09T12:01:56Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1108,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:01Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 1109,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:02Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 1110,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:05Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 1111,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:08Z"
+    },
+    {
+      "detail": "disposition F-5: accept",
+      "event": "note",
+      "seq": 1112,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:11Z"
+    },
+    {
+      "detail": "disposition F-6: accept",
+      "event": "note",
+      "seq": 1113,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:13Z"
+    },
+    {
+      "detail": "disposition F-7: accept",
+      "event": "note",
+      "seq": 1114,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:15Z"
+    },
+    {
+      "detail": "disposition F-8: accept",
+      "event": "note",
+      "seq": 1115,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:17Z"
+    },
+    {
+      "detail": "disposition F-9: accept",
+      "event": "note",
+      "seq": 1116,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:20Z"
+    },
+    {
+      "detail": "disposition F-10: accept",
+      "event": "note",
+      "seq": 1117,
+      "task": "T-212",
+      "ts": "2026-12-09T12:10:22Z"
+    },
+    {
+      "detail": "cycle 2",
+      "event": "review-opened",
+      "seq": 1118,
+      "task": "T-212",
+      "ts": "2026-12-09T12:11:19Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -8085,7 +8162,7 @@
     "T-208": 1,
     "T-209": 1,
     "T-210": 2,
-    "T-212": 1
+    "T-212": 2
   },
   "review_dispositions": {
     "T-017": [
@@ -8418,6 +8495,78 @@
         "reason": "FIX-CODE accepted: remove the dead sessions.redact(); keep block_interrupted, which R27 names, and document it in the runbook.",
         "severity": "NOTE"
       }
+    ],
+    "T-212": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "FIX-CODE done: measure_candidate now builds the server run id from a sanitised label plus a per-call run token, so a repeated candidate starts a fresh run directory; test_measure_candidate_is_redo_safe_and_sanitises_the_label proves two calls with the same label produce distinct slash-free run ids.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "FIX-CODE done: safe_label() replaces '/' and other unsafe characters for the run id, prepared-config path and raw JSON filename (4096/4096 -> 4096-4096); the real measure_candidate path is exercised against a stub server by test_measure_candidate_is_redo_safe_and_sanitises_the_label.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "FIX-CODE done: mtp.compare() counts identity from the logprobs token stream, the same representation the divergence rule uses, and an empty stream cannot prove identity; test_mtp_identity_is_the_token_stream and test_mtp_content_match_cannot_hide_a_token_divergence cover equal/empty content with diverging tokens.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "FIX-CODE done: measure_candidate re-raises PreflightError as well as Refusal, and cli_probe._guard prints REFUSE/ESCALATE and exits 2/3; test_measure_candidate_reraises_preflight_errors and test_cli_guard_reports_a_preflight_error cover both.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-5",
+        "reason": "FIX-CODE done: _ratio returns None when the control read no cache while the test did; run() refuses with an inconclusive R29 message instead of reporting UNSAFE/FAIL; test_ratio_is_inconclusive_when_the_control_reads_no_cache and test_switch_refuses_when_the_control_reads_no_cache cover it.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-6",
+        "reason": "FIX-CODE done: candidate metrics now record the deep request's prompt_n and cache_n (prefill_prompt_n, prefill_cache_n); the doc states the about-8,192 depth is within one speed-prompt copy and points at the recorded actuals.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-7",
+        "reason": "FIX-CODE done: the paging check resolves the two dev tasks through cached_hub(), which never downloads; a missing hub entry refuses with the task id instead of downloading mid-probe, and the doc states both tasks must already be cached. test_paging_refuses_a_task_that_is_not_cached covers the refusal.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-8",
+        "reason": "FIX-CODE done: Y runs first and its assistant replies are replayed in X and in the budget conversation, so both carry identical messages every turn and only the effort level differs; test_switch_safe asserts the message lists match, and the doc describes the mechanism.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-9",
+        "reason": "FIX-DOC done: the recorded-check table now names the ledger assertions for speed, MTP, switch, leak and overhead plus test_measure_candidate_is_redo_safe_and_sanitises_the_label, which exercises the real run-id, raw-write and ledger path.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-10",
+        "reason": "FIX-DOC done: the doc now gives the recipe for re-checking the expert cache headroom with the chosen MTP setting - a second probe run with a --server-config carrying that MTP and a reduced plan holding only the expert_cache knob.",
+        "severity": "NOTE"
+      }
     ]
   },
   "tasks": {
@@ -8727,7 +8876,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "changes-requested",
+      "status": "in-review",
       "title": "Probe tools: speed, MTP check, switching, leak and overhead tests"
     },
     "T-213": {
