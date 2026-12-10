@@ -228,3 +228,45 @@ def test_ppl_command_changes_only_named_settings():
     cpu_command = controls.ppl_command(cpu, "corpus.txt")
     assert "-cmoe" not in cpu_command and "--moe-cache-mib" not in cpu_command
     assert "-ot" not in cpu_command and "-ngl" in cpu_command and "0" in cpu_command
+
+
+def test_parse_ppl_kld_mode():
+    text = "Mean PPL(Q)                   :   6.951300 ±   0.185470\n"
+    assert controls.parse_ppl(text) == {"ppl": 6.9513, "ppl_error": 0.18547}
+
+
+def test_run_key_parses_names():
+    assert controls.run_key("C5-corpus-gpu") == ("C5", "corpus", "gpu")
+    assert controls.run_key("C1-code-cpu") == ("C1", "code", "cpu")
+    assert controls.run_key("positive-control") == ("C1", "corpus", "positive-control")
+
+
+def test_summarize_reports_consistent_and_differs():
+    def record(name, ppl):
+        return {"name": name, "outcome": "ok", "ppl": ppl, "ppl_error": 0.1, "elapsed_s": 1.0}
+
+    records = [
+        record("C1-corpus-cpu", 10.0),
+        record("C1-corpus-study", 10.1),
+        record("C1-code-cpu", 5.0),
+        record("C1-code-study", 5.2),
+        record("positive-control", 10.1),
+    ]
+    records[-1]["kld"] = {"mean_kld": 0.0, "ppl_ratio": 1.0, "same_top_p": 99.9}
+    summary = controls.summarize(records)
+    assert summary["result"] == "Result: path DIFFERS C1:code:study"
+    assert summary["control"]["passed"] is True
+    assert summary["cpu_order"] == {"code": ["C1"], "corpus": ["C1"]}
+
+    summary = controls.summarize(records[:2] + records[4:])
+    assert summary["result"] == "Result: path CONSISTENT"
+
+
+def test_summarize_cpu_order_is_by_ppl_not_name():
+    def record(name, ppl):
+        return {"name": name, "outcome": "ok", "ppl": ppl, "ppl_error": 0.1, "elapsed_s": 1.0}
+
+    summary = controls.summarize(
+        [record("C1-corpus-cpu", 6.7), record("C5-corpus-cpu", 5.6), record("C7-corpus-cpu", 5.5)]
+    )
+    assert summary["cpu_order"]["corpus"] == ["C7", "C5", "C1"]

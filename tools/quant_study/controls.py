@@ -254,7 +254,10 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-PPL_RE = re.compile(r"Final estimate:\s*PPL\s*=\s*([0-9]+\.[0-9]+)\s*\+/-\s*([0-9]+\.[0-9]+)")
+PPL_RE = re.compile(
+    r"(?:Final estimate:\s*PPL\s*=\s*|Mean PPL\(Q\)\s*:\s*)"
+    r"([0-9]+\.[0-9]+)\s*(?:\+/-|\u00b1)\s*([0-9]+\.[0-9]+)"
+)
 LOG_RE = re.compile(r"^[0-9.]+ ([WE]) ")
 
 
@@ -496,10 +499,12 @@ def build_code_txt() -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["code", "s2"])
+    parser.add_argument("action", choices=["code", "s2", "analysis"])
     args = parser.parse_args(argv)
     if args.action == "code":
         log(json.dumps(build_code_txt(), indent=2))
+    elif args.action == "analysis":
+        log(json.dumps(write_summary(), indent=2))
     else:
         run_s2()
     return 0
@@ -507,3 +512,76 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def load_records() -> list[dict]:
+    """Per-run records under controls/, skipping the tracked code metadata."""
+    return [
+        json.loads(path.read_text())
+        for path in sorted(OUT.glob("*.json"))
+        if path.name not in ("code.json", "summary.json")
+    ]
+
+
+def run_key(name: str) -> tuple[str, str, str]:
+    """(configuration, text, path) from a run name; the control is C1 corpus."""
+    if name == "positive-control":
+        return "C1", "corpus", "positive-control"
+    config, text, path = name.split("-", 2)
+    return config, text, path
+
+
+def summarize(records: list[dict]) -> dict:
+    """PPL differences from each model's CPU-only run, the CPU order and the result line."""
+    ok = [record for record in records if record.get("outcome") == "ok"]
+    reference = {}
+    for record in ok:
+        config, text, path = run_key(record["name"])
+        if path == "cpu":
+            reference[(config, text)] = record["ppl"]
+    rows = []
+    pairs = []
+    for record in ok:
+        config, text, path = run_key(record["name"])
+        base = reference.get((config, text))
+        if base is None:
+            continue
+        change = 100.0 * (record["ppl"] / base - 1.0)
+        rows.append(
+            dict(
+                config=config,
+                text=text,
+                path=path,
+                ppl=record["ppl"],
+                ppl_error=record.get("ppl_error"),
+                change_percent=round(change, 4),
+                elapsed_s=record.get("elapsed_s"),
+                warnings=len(record.get("warnings", [])),
+                errors=len(record.get("errors", [])),
+            )
+        )
+        if path != "cpu" and abs(change) > 2.0:
+            pairs.append(f"{config}:{text}:{path}")
+    positive = next((record for record in records if record["name"] == "positive-control"), None)
+    control = None
+    if positive and positive.get("kld"):
+        kld = positive["kld"]
+        control = dict(
+            **kld,
+            passed=bool(kld["mean_kld"] < 0.001 and 0.995 <= kld["ppl_ratio"] <= 1.005),
+        )
+    cpu_order = {}
+    for text in sorted({text for _, text in reference}):
+        order = sorted(
+            ((config, ppl) for (config, cell), ppl in reference.items() if cell == text),
+            key=lambda item: item[1],
+        )
+        cpu_order[text] = [config for config, _ in order]
+    result = "Result: path CONSISTENT" if not pairs else "Result: path DIFFERS " + ", ".join(pairs)
+    return dict(control=control, rows=rows, cpu_order=cpu_order, pairs=pairs, result=result)
+
+
+def write_summary() -> dict:
+    summary = summarize(load_records())
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return summary

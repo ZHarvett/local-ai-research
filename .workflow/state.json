@@ -1,5 +1,5 @@
 {
-  "checksum": "115d30a6a9841ed7aa627442b0259ffd10320500b63c21e2235a4e0bd691ba96",
+  "checksum": "f7ffd20f8f9e1a458ce1259d8a08b6fc1b7f23c535b48a12c01b276882126ff1",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8759,6 +8759,34 @@
       "seq": 1205,
       "task": "T-233",
       "ts": "2026-12-10T11:50:15Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1206,
+      "task": "T-232",
+      "ts": "2026-12-10T11:59:53Z"
+    },
+    {
+      "detail": "Quant study controls (about 2 hours of GPU use with about 34 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
+      "event": "gate-wait",
+      "seq": 1207,
+      "task": "T-232",
+      "ts": "2026-12-10T11:59:57Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1208,
+      "task": "T-232",
+      "ts": "2026-12-10T11:59:58Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1209,
+      "task": "T-232",
+      "ts": "2026-12-10T13:06:56Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10068,13 +10096,17 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "Quant study controls (about 2 hours of GPU use with about 34 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
       "lane": 1,
       "phase": "P1",
       "resources": "gpu",
       "review": "none",
       "source": "added",
       "status": "in-progress",
-      "steps_done": [],
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Quant study controls: does our setup compute the models correctly? (not evidence)"
     },
     "T-233": {

@@ -65,8 +65,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T11:50:14Z started T-232 — lane 1
-- 2026-12-10T11:50:15Z claimed T-233 — lane 2, pid 1226981
-- 2026-12-10T11:50:15Z migrated-to-lane T-233 — lane 2
-- 2026-12-10T11:50:16Z started T-233 — lane 2
 - 2026-12-10T11:52:02Z escalated T-233 — E-045 (assumption-mismatch)
+- 2026-12-10T11:59:53Z step-done T-232 — S1
+- 2026-12-10T11:59:57Z gate-wait T-232 — Quant study controls (about 2 hours of GPU use with about 34 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.
+- 2026-12-10T11:59:58Z gate-release T-232 — Zack said go
+- 2026-12-10T13:06:56Z step-done T-232 — S2
