@@ -1,5 +1,5 @@
 {
-  "checksum": "46bcdcd2e801334c552976d270b69935f572ef91f71344f035779380b53a2f10",
+  "checksum": "1dc0187242f2249b7177bbec8ec6425d68226f1acbc9bb1e82d217f7864573be",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8802,6 +8802,20 @@
       "seq": 1211,
       "task": "T-232",
       "ts": "2026-12-10T13:07:28Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-045",
+      "event": "task-added",
+      "seq": 1212,
+      "task": "T-234",
+      "ts": "2026-12-10T14:17:31Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1213,
+      "task": "T-234",
+      "ts": "2026-12-10T14:17:31Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10145,6 +10159,26 @@
       "source": "added",
       "status": "todo",
       "title": "Step 2 run logs: the campaign in the directory name, and the stray stub record"
+    },
+    "T-234": {
+      "added_reason": "E-045",
+      "card_sha256": "3f81530bdc1a2a3664b7145d550610d3817844cd3f50271454b289abdf47aab7",
+      "depends_on": [
+        "T-231"
+      ],
+      "files_write": [
+        "src/smallbench/step2/",
+        "scripts/",
+        "tests/test_step2_runlog.py",
+        "docs/bench/step2/run-protocol.md"
+      ],
+      "lane": 2,
+      "phase": "P1",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Step 2 run logs: the campaign in the directory name (replaces T-233)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

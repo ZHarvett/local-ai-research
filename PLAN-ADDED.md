@@ -168,3 +168,36 @@ estimate: 60m
 decision_rights:
   - may: where the fallback lives; the commit layout
   - must_escalate: any change to how runs are recorded beyond the log directory's name; a Step 1 test file that would need changing
+
+### T-234 — Step 2 run logs: the campaign in the directory name (replaces T-233)
+id: T-234
+title: Step 2 run logs: the campaign in the directory name (replaces T-233)
+phase: P1
+depends_on: T-231
+lane: 2
+lane_reason: It changes only the code that names a Step 2 run's log directory, a new test file and one protocol document; it needs no GPU and touches no file another lane writes.
+resources: light
+files_read: src/smallbench/step2/, scripts/, docs/bench/step2/run-protocol.md
+files_write: src/smallbench/step2/, scripts/, tests/test_step2_runlog.py, docs/bench/step2/run-protocol.md
+gates: none
+review: post
+preconditions:
+  - cmd: test -d src/smallbench/step2 && ! git ls-files --error-unmatch tests/test_step2_runlog.py >/dev/null 2>&1
+    expect: exit_code 0
+steps:
+  - S1: Under E-044 and E-045, find where a Step 2 run's log directory name is built (data/logs/step2-<task>__<arm>__<index>__a<attempt>) and put the campaign in it, as data/logs/step2-<campaign>__<task>__<arm>__<index>__a<attempt>, everywhere that name is built or read (the launcher, the runner, the health check, the watchdog and any report code). Existing directories are not renamed or moved, and code that reads an earlier run's logs falls back to the old name when the new one does not exist. A launch still fails when its directory already exists. (redo-safe)
+  - S2: New tests in tests/test_step2_runlog.py: two campaigns with the same task, arm, index and attempt get different directories; an old-name directory is still found; an existing directory still makes the launch fail. Update docs/bench/step2/run-protocol.md. Run the new tests, the Step 2 tests, Step 1's tests in tests/bench, ruff and ruff format --check, and commit. (redo-safe)
+  - S3: Append the progress-log entry, noting that T-234 replaces T-233 under E-045 and that the stray stub record was committed in the main checkout under E-045's rule 1. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q tests/test_step2_runlog.py && uv run pytest -q tests/bench -m "not gpu and not docker"
+    expect: exit_code 0
+  - cmd: uv run ruff check src/smallbench tests && uv run ruff format --check src/smallbench tests && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)
+    expect: exit_code 0
+  - cmd: test -z "$(git status --porcelain -- data/bench/runs)" && grep -q 'T-234' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "Only the log directory's name changed, with a fallback for old names; no existing directory was moved; no Step 1 test file changed; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/run-protocol.md, tests/test_step2_runlog.py
+estimate: 60m
+decision_rights:
+  - may: where the fallback lives; the commit layout
+  - must_escalate: any change to how runs are recorded beyond the log directory's name; a Step 1 test file that would need changing

@@ -42,11 +42,13 @@ files; change them through the scripts only.
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
 | T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | done (judgement) | 1 | none |
 | T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | done (judgement) | 1 | none |
-| T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | in-progress | 2 | post |
+| T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | superseded | 2 | post |
+| T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | ready | 2 | post |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
+- lane 2: **T-234** Step 2 run logs: the campaign in the directory name (replaces T-233)
 
 ## Escalation queue
 
@@ -65,8 +67,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T13:06:56Z step-done T-232 — S2
-- 2026-12-10T13:07:23Z step-done T-232 — S3
-- 2026-12-10T13:07:28Z done T-232 — accept run at 2026-12-10T13:07:23Z
 - 2026-12-10T14:17:20Z unblocked T-233 — restored to in-progress
 - 2026-12-10T14:17:20Z note T-233 — decision E-045 recorded
+- 2026-12-10T14:17:31Z task-added T-234 — from PLAN-ADDED.md: E-045
+- 2026-12-10T14:17:31Z ready T-234 — dependencies satisfied
+- 2026-12-10T14:17:32Z superseded T-233 — by T-234
