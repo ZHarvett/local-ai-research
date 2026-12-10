@@ -305,7 +305,12 @@ def study_flags(model: str | pathlib.Path, **changes) -> dict:
     return flags
 
 
-def ppl_command(flags: dict, text: str | pathlib.Path, kld_base: str | None = None) -> list[str]:
+def ppl_command(
+    flags: dict,
+    text: str | pathlib.Path,
+    kld_base: str | None = None,
+    chunks: int = CHUNKS,
+) -> list[str]:
     command = [
         str(study.PPL_BINARY),
         "-m",
@@ -315,7 +320,7 @@ def ppl_command(flags: dict, text: str | pathlib.Path, kld_base: str | None = No
         "-c",
         str(CONTEXT),
         "--chunks",
-        str(CHUNKS),
+        str(chunks),
         "-ngl",
         str(flags["ngl"]),
     ]

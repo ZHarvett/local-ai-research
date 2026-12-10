@@ -270,3 +270,37 @@ def test_summarize_cpu_order_is_by_ppl_not_name():
         [record("C1-corpus-cpu", 6.7), record("C5-corpus-cpu", 5.6), record("C7-corpus-cpu", 5.5)]
     )
     assert summary["cpu_order"]["corpus"] == ["C7", "C5", "C1"]
+
+
+from quant_study import clean  # noqa: E402
+
+
+class CharTokens:
+    def tokenize(self, text):
+        return [ord(char) for char in text]
+
+    def detokenize(self, tokens):
+        return "".join(chr(token) for token in tokens)
+
+
+def test_strip_markers_removes_only_literal_markers():
+    text = "<|im_start|>user\nhi<|im_end|> <|a-b|> <|Mixed_1|>"
+    stripped, count = clean.strip_markers(text)
+    assert stripped == "user\nhi <|a-b|> "
+    assert count == 3
+
+
+def test_cut_agent_keeps_the_short_text_and_cuts_the_long_one():
+    assert clean.cut_agent("abc", CharTokens(), 3) == ("abc", 3, False)
+    assert clean.cut_agent("abcdef", CharTokens(), 3) == ("abc", 3, True)
+
+
+def test_base_file_bytes_matches_the_deleted_c1_file():
+    # T-230's corpus base.kld: 32,768 tokens, 8 chunks, vocab 248,320, 8,133,238,740 bytes.
+    assert clean.base_file_bytes(248_320, 32_768, 8) == 8_133_238_740
+
+
+def test_chunks_for_space_respects_the_floor():
+    bases = [8 * 1024**3, 7 * 1024**3]
+    assert clean.chunks_for_space(100 * 1024**3, bases) == 8
+    assert clean.chunks_for_space(40 * 1024**3, bases) == 4
