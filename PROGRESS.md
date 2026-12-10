@@ -43,7 +43,7 @@ files; change them through the scripts only.
 | T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | done (judgement) | 1 | none |
 | T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | done (judgement) | 1 | none |
 | T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | superseded | 2 | post |
-| T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | done (judgement) | 2 | post |
+| T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | accepted (judgement) | 2 | post |
 
 ## READY (grouped by lane)
 
@@ -66,8 +66,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T14:18:17Z started T-234 — lane 2
-- 2026-12-10T14:22:35Z step-done T-234 — S1
 - 2026-12-10T14:22:40Z step-done T-234 — S2
 - 2026-12-10T14:22:55Z step-done T-234 — S3
 - 2026-12-10T14:23:27Z done T-234 — accept run at 2026-12-10T14:22:57Z
+- 2026-12-10T14:41:29Z review-opened T-234 — cycle 1
+- 2026-12-10T14:44:35Z review-verdict T-234 — accepted (cycle 1, 2 findings)
