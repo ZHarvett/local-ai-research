@@ -304,3 +304,127 @@ def test_chunks_for_space_respects_the_floor():
     bases = [8 * 1024**3, 7 * 1024**3]
     assert clean.chunks_for_space(100 * 1024**3, bases) == 8
     assert clean.chunks_for_space(40 * 1024**3, bases) == 4
+
+
+from quant_study import bcb  # noqa: E402
+
+SAMPLING = {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.0,
+}
+
+
+def test_bcb_seed_rule():
+    assert bcb.seed_for(0) == 20261210
+    assert bcb.seed_for(17) == 20261227
+
+
+def test_bcb_request_building_uses_the_instruct_prompt_exactly():
+    task = {"task_id": "BigCodeBench/1", "instruct_prompt": "Do the thing. Args: x (int)."}
+    body = bcb.request_body(task, 3, SAMPLING)
+    assert body["messages"] == [{"role": "user", "content": task["instruct_prompt"]}]
+    assert body["reasoning_effort"] == "high"
+    assert body["max_tokens"] == 32_768
+    assert body["seed"] == 20261213
+    assert body["stream"] is False
+    for key, value in SAMPLING.items():
+        assert body[key] == value
+
+
+def test_bcb_schedule_blocks_and_order():
+    tasks = [{"task_id": f"T{i}", "instruct_prompt": "x"} for i in range(25)]
+    schedule = bcb.build_schedule(tasks, ["T3"])
+    assert [len(block["task_ids"]) for block in schedule["blocks"]] == [10, 10, 4]
+    assert "T3" not in {task["task_id"] for task in schedule["tasks"]}
+    assert [task["index"] for task in schedule["tasks"]] == list(range(24))
+    assert [(run["block"], run["model"]) for run in schedule["runs"][:6]] == [
+        (0, "C2"),
+        (0, "C6"),
+        (1, "C6"),
+        (1, "C2"),
+        (2, "C2"),
+        (2, "C6"),
+    ]
+    assert schedule["blocks"][0]["task_ids"][0] == "T0"
+    assert schedule["blocks"][0]["task_ids"][-1] == "T10"
+
+
+def test_bcb_failure_types():
+    assert bcb.failure_type("pass", {}, "def f(): pass") is None
+    assert bcb.failure_type("pass", {}, "  ") == "no code"
+    assert bcb.failure_type("timeout", {}, "def f(): pass") == "timeout"
+    assert bcb.failure_type("fail", {"ALL": "SyntaxError: invalid syntax"}, "x") == "syntax error"
+    assert bcb.failure_type("fail", {"ALL": "IndentationError: bad"}, "x") == "syntax error"
+    assert bcb.failure_type("fail", {"ALL": "ZeroDivisionError: x"}, "code") == "runtime error"
+    assert bcb.failure_type("fail", {"test_1": "AssertionError"}, "code") == "test failure"
+
+
+def test_bcb_task_results_pairs_status_with_sanitized_code():
+    results = {
+        "eval": {
+            "A": [
+                {"task_id": "A", "solution": "code", "status": "pass", "details": {}},
+            ],
+            "B": [
+                {"task_id": "B", "solution": "", "status": "pass", "details": {}},
+            ],
+        }
+    }
+    got = bcb.task_results(results, {"A": "def f(): pass", "B": ""})
+    assert got["A"] == {"pass": True, "failure": None}
+    assert got["B"] == {"pass": False, "failure": "no code"}
+
+
+def test_bcb_generate_skips_finished_pairs(tmp_path, monkeypatch):
+    monkeypatch.setattr(bcb, "H2H", tmp_path)
+    schedule = {
+        "tasks": [
+            {"index": 0, "task_id": "A", "block": 0},
+            {"index": 1, "task_id": "B", "block": 0},
+        ],
+        "blocks": [{"block": 0, "task_ids": ["A", "B"]}],
+    }
+    schedule_path = tmp_path / "schedule.json"
+    schedule_path.write_text(json.dumps(schedule))
+    dataset_path = tmp_path / "dataset.jsonl"
+    dataset_path.write_text(
+        "\n".join(
+            json.dumps({"task_id": task_id, "instruct_prompt": task_id}) for task_id in ("A", "B")
+        )
+        + "\n"
+    )
+    done = bcb.result_path("C2", "A")
+    done.parent.mkdir(parents=True)
+    done.write_text(json.dumps({"http_status": 200, "response": {"choices": []}}))
+    seen = []
+
+    def fake_poster(url, body, timeout):
+        seen.append(body["messages"][0]["content"])
+        return 200, {
+            "choices": [
+                {"message": {"content": "code", "reasoning_content": "r"}, "finish_reason": "stop"}
+            ],
+            "usage": {"prompt_tokens": 3},
+            "timings": {"predicted_n": 1},
+        }
+
+    counters = bcb.generate(
+        "C2",
+        "http://example",
+        schedule_path=schedule_path,
+        dataset_path=dataset_path,
+        poster=fake_poster,
+        token_counter=lambda url, text: len(text),
+    )
+    assert seen == ["B"]
+    assert counters == {"done": 1, "skipped": 1, "errors": 0}
+    saved = json.loads(bcb.result_path("C2", "B").read_text())
+    assert saved["http_status"] == 200
+    assert saved["seed"] == 20261211
+    assert saved["content"] == "code"
+    assert saved["reasoning_tokens"] == 1
+    assert saved["content_tokens"] == 4

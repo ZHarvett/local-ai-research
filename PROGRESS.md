@@ -68,8 +68,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T17:59:01Z task-added T-236 — from PLAN-ADDED.md: E-047
 - 2026-12-10T17:59:01Z ready T-236 — dependencies satisfied
 - 2026-12-10T17:59:03Z task-added T-237 — from PLAN-ADDED.md: E-047
 - 2026-12-10T17:59:43Z claimed T-236 — lane 1, pid 1268713
 - 2026-12-10T17:59:43Z started T-236 — lane 1
+- 2026-12-10T18:02:33Z step-done T-236 — S1
