@@ -68,8 +68,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T19:10:04Z done T-236 — accept run at 2026-12-10T19:09:55Z
-- 2026-12-10T19:10:04Z ready T-237 — dependencies satisfied
-- 2026-12-10T20:46:56Z claimed T-237 — lane 1, pid 1323916
 - 2026-12-10T20:46:56Z started T-237 — lane 1
 - 2026-12-10T20:48:03Z step-done T-237 — S1
+- 2026-12-10T20:50:22Z gate-wait T-237 — Quant head-to-head stage 1: about 8 to 9 hours of GPU use run continuously with C2 and C6 alternating in blocks of 10 tasks; not evidence. Light use of the PC and Sunshine is fine; avoid games and big compiles while it runs. Reply go when the PC can run it.
+- 2026-12-10T20:50:23Z gate-release T-237 — Zack said go
+- 2026-12-10T23:07:45Z step-done T-237 — S2
