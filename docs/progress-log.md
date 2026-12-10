@@ -1468,3 +1468,15 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **GPU time:** the quant ledger total is 11.22 GPU hours of the 24.00 cap; this task added 0.08.
 - **Acceptance:** A1 to A4 PASS; A5 judgement confirmed (both texts marker-free, the six commands identical in binary, path, context and chunks, ratios from C1's own PPL, C2/C6 files deleted, no recommendation, D21 files and configs unchanged; record: `.workflow/acceptance/T-235.json`).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-10 — T-236: Quant head-to-head, preparation (lane 1) — all acceptance PASS
+
+<!-- sources: docs/recon/step2/h2h-prep.md, data/bench/probe/step2/quant/h2h/prep.json, data/bench/probe/step2/quant/h2h/schedule.json, data/bench/probe/step2/quant/h2h/head-c2.txt, data/bench/probe/step2/quant/h2h/head-c6.txt, configs/bench/step2/budget.toml, tools/quant_study/bcb.py, tests/test_quant_study.py, docs/recon/step2/head-check.md -->
+
+- **Status:** done (lane 1, review: none). Under E-047. No GPU use; nothing here is evidence (D22); no push.
+- **S1:** the uncounted quant cap rose from 24.0 to 30.0, and `smallbench ledger kinds` prints `KIND quant hours=11.22 cap=30.00` with no T-236 ledger line. The search found no guard, health check or precheck that requires D21's model files; deleted exactly the four named files (D21 first shard 24,719,106,144 bytes, the separate MTP head 2,006,805,984 bytes, both base logit files 8,133,238,740 bytes each) one at a time, kept the IQ4_NL second shard and Ornith, and free space on /mnt/data moved from 77,097,857,024 to 106,219,802,624 bytes.
+- **S2:** downloaded C2 (15,537,914,144 bytes) and C6 (17,214,963,808 bytes) once each with T-230's function, checked against T-230's pins, and linked each to the D21 IQ4_NL table; pulled `bigcodebench/bigcodebench-evaluate:v0.2.4` at digest `sha256:a3cd34ec3840a49d6b7afb240f4bdd47c350bc5991043fd0a91773830f7cd405` (unpacked 24,754,480,645 bytes). Free space was 84,036,022,272 bytes after C2 and 53,295,718,400 after C6.
+- **S3:** applied T-206's head rule, tool and positive control to blk.40 of both files: the controls pass and all 27 compared tensors pass in each file, with no new range bytes (123,577,656 bytes in T-206's cache). `HEAD C2: PASS`, `HEAD C6: PASS`; both models run MTP on at depth 1 with their own built-in head.
+- **S4:** pinned `bigcode/bigcodebench-hard` split v0.1.4 at revision `298d2cc7b96612e15e47313c3603ee124cee0c1f` (parquet sha256 `73a4270b43feb81abefad7bb1b592937c768ea45c3263bedc1cabd30a9a6ce79`, 148 rows, Apache-2.0). The image's offline ground-truth check passed at 0.966 and fixed 5 exclusions (remote CSV, nltk punkt, web fetch, nltk stopwords, Google Drive fetch); 143 tasks are kept in 15 blocks and 30 runs, and the schedule was written before any GPU use. Wrote `tools/quant_study/bcb.py` (request building, seed, schedule, generation, sanitize/evaluate, result mapping, resume) and its tests.
+- **Acceptance:** A1 to A4 PASS; A5 manual confirmed. Record: `.workflow/acceptance/T-236.json`.
+- executor model: deepseek-v4.1-flash-1017
