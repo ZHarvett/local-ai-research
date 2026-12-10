@@ -2243,3 +2243,25 @@ Rule:
 2. Append the T-234 card in ~/Downloads/E-045-cards.md verbatim to PLAN-ADDED.md and run `bash scripts/wf.sh add-task T-234 --reason "E-045"`, then `bash scripts/wf.sh supersede T-233 --by T-234`. If the kit refuses either, report the exact error and stop.
 3. T-234 runs in lane 2. T-220's S1 requires T-234, not T-233, to be accepted before the code freeze.
 4. Do not change tests/bench/test_endpoint.py. Do not copy any file into a worktree.
+
+---
+
+## DECISION E-046 (2026-12-10T15:14:28Z)
+
+DECISION E-046
+Chosen option: one clean closeness measurement of C2 and C6 against UD-Q4_K_XL before Zack chooses the model
+Reason: T-232 settles the earlier anomaly.
+- The study path agrees with the CPU-only path. On code.txt every path is within 0.34%; on corpus.txt within 2.69%.
+- On plain code, C1 sits between C7 and C5 (1.9055, 1.9652 and 2.0433, CPU only), the normal picture for quants of one model.
+- The 20% deficit appears only on corpus.txt. That is the rendered transcripts with literal chat markers (`<|im_start|>`, `<|im_end|>`) that llama-perplexity tokenizes as ordinary text. Positions the models never see in that form give extreme, erratic losses (T-230's 99.0% KLD values were 7.58 to 17.69), and they swamp the averages.
+- So T-230's KLD, top-token and PPL figures on that corpus, and its CRUXEval scores (format-driven, with replies not stored), are set aside. The speed and memory figures stand. T-231's dev-task runs show no breakage and are too few to rank quality.
+- The positive control passed in substance: KLD 0.000000 and 99.988% top-token agreement. Its PPL ratio of 1.0066 comes from the KLD mode's recomputed base PPL, which also ran about 0.6% low in T-230 (6.9077 against 6.9513).
+- ISTA's and Unsloth's templates render the same prompt text and differ only in where the training mask ({% generation %}) begins, so they are no confound.
+A clean measurement of the two finalists on code and on marker-free agent text gives Zack the closeness figures his rule needs.
+Scope: card T-235 from E-046-cards.md, added with add-task. Zack approves, by recording this decision, a third download of C2's file (ISTA-DASLab IQ3_XXS first shard, 15.54 GB) and of C6's file (Unsloth UD-IQ3_XXS first shard, about 17.2 GB), each once more. The uncounted kind quant keeps its 24.0-hour cap. No change to D21, D23, configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml.
+Rule:
+1. File a task-less escalation titled "Clean closeness measurement (planning-chat request)"; it must be given E-046. Record this file against it. If the kit assigns any other id, stop and report.
+2. Append the T-235 card in ~/Downloads/E-046-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-235 --reason "E-046"`. If the kit refuses, report the exact error and stop.
+3. T-220's S1 also requires T-235 to be done before the code freeze.
+4. T-235 records facts only. Zack chooses the model from docs/recon/step2/quant-clean.md, docs/recon/step2/quant-study.md and quant-controls.md, and a change of model needs a new planning-chat decision before T-214.
+5. Queued for after the release, no change now: the reviewer harness could not write REVIEW_REPORT.md (no Write allow in .claude/settings.json), and T-234's two review NOTEs.

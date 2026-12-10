@@ -201,3 +201,37 @@ estimate: 60m
 decision_rights:
   - may: where the fallback lives; the commit layout
   - must_escalate: any change to how runs are recorded beyond the log directory's name; a Step 1 test file that would need changing
+
+### T-235 — Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence)
+id: T-235
+title: Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence)
+phase: P1
+depends_on: T-232
+lane: 1
+resources: gpu
+files_read: docs/recon/step2/quant-study.md, docs/recon/step2/quant-controls.md, data/bench/cache/quant/, data/bench/probe/step2/quant/, tools/quant_study/
+files_write: tools/quant_study/, tests/test_quant_study.py, docs/recon/step2/quant-clean.md, data/bench/probe/step2/quant/, data/bench/gpu-ledger-step2.jsonl, docs/progress-log.md
+gates: Clean closeness measurement for C2 and C6 (under an hour of GPU use, with about 33 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.
+review: none
+preconditions:
+  - cmd: test -f data/bench/cache/quant/code.txt && test -f data/bench/cache/quant/corpus.txt && ! pgrep -x llama-server && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 50
+    expect: exit_code 0
+steps:
+  - S1: Texts, under E-046. (a) code32.txt: the same scout source files in the same order as T-232's code.txt, cut to 32,768 tokens with the scout build's libllama tokenizer. (b) agent.txt: corpus.txt with every literal special-token marker removed (every substring matching the regular expression `<\|[A-Za-z0-9_]+\|>`) and nothing else changed, then cut the same way to 32,768 tokens, or to all of it if shorter (recorded). Save both in data/bench/cache/quant/, and record their SHA-256 and token counts in docs/recon/step2/quant-clean.md. Delete data/bench/cache/quant/base.kld (T-230's base file, no longer used). Commit. (redo-safe)
+  - S2: Runs with the scout build's llama-perplexity on T-230's study path (T-232 found it agrees with the CPU-only path), -c 4096 and --chunks 8 on every run, each GPU use with the pre-flight checks and ledger kind quant. (1) C1 on each text with --save-all-logits to data/bench/cache/quant/base-code32.kld and base-agent.kld, recording its PPL from the run's final estimate. (2) C2 (ISTA IQ3_XXS first shard, its third download, SHA-256 checked against T-230's pin, with the IQ4_NL engram on disk as in T-230): --kl-divergence against each base file; then delete the file. (3) C6 (UD-IQ3_XXS first shard, its third download, checked the same way, with the IQ4_NL engram on disk): the same; then delete the file. Download one model at a time and keep free space on /mnt/data at 30 GB or more; if the two base files would break that, use --chunks 4 for every run of both texts and record it. Record for every run: PPL(Q) with its ± value, mean KLD, 99.0% KLD, top-token agreement and the log's warning and error lines. Raw logs go under data/bench/probe/step2/quant/clean/. (redo-safe)
+  - S3: Write docs/recon/step2/quant-clean.md, whose first line is "Quant study, clean closeness to UD-Q4_K_XL; not evidence", with a sources line. Include S1's texts, then one table per text with a row for C1, C2 and C6: PPL with its ± value; PPL ratio to C1, computed as the run's PPL(Q) divided by C1's own PPL from its --save-all-logits run (not the KLD mode's recomputed base PPL, which ran about 0.6% low in T-230 and T-232); mean KLD; 99.0% KLD; and top-token agreement. Beside them, T-230's decode medians with MTP on, and T-231's decode tokens per second, for C1, C2 and C6 as ratios to C1. Then Unsloth's published KLD and top-1 figures for UD-Q4_K_XL and UD-IQ3_XXS, with the URL and the date read, in the form tools/check_doc_numbers.py accepts for figures read from a web page, labelled "published by the quantizer". Facts only, no recommendation. Commit and append the progress-log entry. (redo-safe)
+acceptance:
+  - cmd: head -n 1 docs/recon/step2/quant-clean.md | grep -q 'not evidence' && uv run python tools/check_doc_numbers.py docs/recon/step2/quant-clean.md
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND quant hours=(([0-9]|1[0-9]|2[0-3])\.[0-9]{2}|24\.00) cap=24\.00$'
+    expect: exit_code 0
+  - cmd: uv run pytest -q tests/test_quant_study.py && uv run ruff check tools/quant_study tests/test_quant_study.py && uv run ruff format --check tools/quant_study tests/test_quant_study.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 30 && git diff --quiet HEAD -- configs/bench/step2/model.toml configs/bench/step2/server/qwen4-64k.toml
+    expect: exit_code 0
+  - expect: manual "Both texts are free of literal special-token markers; every run used the same build, path, context and chunks; PPL ratios use C1's own PPL; the C2 and C6 files were deleted afterwards; no recommendation is made; D21's files and configs are unchanged; every acceptance item has a test or a recorded check."
+evidence: docs/recon/step2/quant-clean.md
+estimate: 120m
+decision_rights:
+  - may: the order of runs; --chunks 4 under S2's space rule; recording a run that does not start, with its log
+  - must_escalate: the quant cap reached; any download not named in S2; free space on /mnt/data below 30 GB; any change to D21's model files or to configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml

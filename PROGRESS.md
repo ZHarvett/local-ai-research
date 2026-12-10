@@ -44,10 +44,12 @@ files; change them through the scripts only.
 | T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | done (judgement) | 1 | none |
 | T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | superseded | 2 | post |
 | T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | accepted (judgement) | 2 | post |
+| T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | ready | 1 | none |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
+- lane 1: **T-235** Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence)
 
 ## Escalation queue
 
@@ -65,8 +67,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T14:22:55Z step-done T-234 — S3
-- 2026-12-10T14:23:27Z done T-234 — accept run at 2026-12-10T14:22:57Z
-- 2026-12-10T14:41:29Z review-opened T-234 — cycle 1
 - 2026-12-10T14:44:35Z review-verdict T-234 — accepted (cycle 1, 2 findings)
 - 2026-12-10T14:44:56Z lane-merged — lane 2
+- 2026-12-10T15:14:28Z note — decision E-046 recorded
+- 2026-12-10T15:14:31Z task-added T-235 — from PLAN-ADDED.md: E-046
+- 2026-12-10T15:14:31Z ready T-235 — dependencies satisfied
