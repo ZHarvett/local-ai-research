@@ -66,8 +66,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T15:16:13Z claimed T-214 — lane 1, pid 1254412
 - 2026-12-10T15:16:13Z started T-214 — lane 1
 - 2026-12-10T15:16:30Z gate-wait T-214 — Pin day. On or after 14 December 2026, reply go. The session then picks the newest llama.cpp build that is at least 7 days old, builds it (about 5 to 10 minutes), re-checks the model files, and runs a short GPU check.
 - 2026-12-10T15:21:12Z claimed T-235 — lane 1, pid 1255819
 - 2026-12-10T15:21:12Z started T-235 — lane 1
+- 2026-12-10T15:26:55Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
