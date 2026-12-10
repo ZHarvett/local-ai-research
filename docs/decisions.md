@@ -2214,3 +2214,18 @@ Rule:
 5. T-220's S1 also requires T-229, T-230 and T-231 to be accepted (or done, if their review is none) before the code freeze.
 6. Order: T-229 needs no gate and can start at once; its job runs on the CPU and sleeps during GPU work. T-230 starts after Zack's go. T-231 starts after his go naming up to two finalists, or "go — none" to skip it. Zack does not reply go to T-214 until T-231 is done or skipped and any model-change decision has been applied.
 7. Nothing measured in T-230 or T-231 is evidence, and no figure from them is compared with a Step 2 measurement.
+
+---
+
+## DECISION E-044 (2026-12-10T11:41:25Z)
+
+DECISION E-044
+Chosen option: controls that test whether our setup computes the models correctly before Zack chooses a model, plus a fix for colliding run-log directories
+Reason: T-230's perplexity results run in near-perfect order of model size, with smaller models predicting the corpus better: C5 3.94, C2 4.68, C3 4.89, C6 4.93, C4 5.04, C7 5.12, against C1's 6.95. The corpus is mostly C1's own agent transcripts, so a correctly computed C1 should do best on it. The order also contradicts Unsloth's published measurements of these same files (UD-Q4_K_XL closer to BF16 than UD-IQ3_XXS and UD-Q3_K_XL). The 10 December check rules out the C1 file, the 9 December Unsloth commit, the tokenizer and the engram: the pinned files equal the current ones, all four files share tokens, merges and pre-tokenizer, and the UD engram shards are byte-identical to ours. What remains is how the models are run. The study path (all experts on the CPU with a VRAM expert cache, lazy mode, flash attention, 4,096-token ubatches) is also Step 2's server configuration, so this must be settled before pin day whatever model is chosen. C1 was never checked against itself; that control was missing from T-230. Separately, Step 2 run-log directories omit the campaign, so dev tasks run in several campaigns collide (T-231 lost attempts to failed mkdirs). That would break T-215, T-216 and T-218.
+Scope: add cards T-232 (controls, uncounted kind quant, within its 24.0-hour cap) and T-233 (run-log directory names and the stray stub record) from E-044-cards.md, verbatim, with add-task. Downloads: the second download of C5's and C7's first shards, already allowed by E-043 rule 4; nothing else. No change to D21, D23, configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml. Zack's model choice waits for T-232's result.
+Rule:
+1. File a task-less escalation titled "Quant study controls and run-log fix (planning-chat request)"; it must be given E-044. Record this file against it. If the kit assigns any other id, stop and report.
+2. Append the two cards in ~/Downloads/E-044-cards.md to PLAN-ADDED.md and add each with `bash scripts/wf.sh add-task T-NNN --reason "E-044"`, the text verbatim. If the kit rejects a card, report the exact error and stop.
+3. T-220's S1 also requires T-232 and T-233 to be accepted (or done, if their review is none) before the code freeze.
+4. T-232 records facts and its one Result line only, with no recommendation. Zack brings docs/recon/step2/quant-controls.md to the planning chat. A next step that changes the server configuration, re-measures the quality numbers or downloads another model needs a new decision.
+5. The guard's PROGRESS remedy text (it prints `wf-progress.sh render`, but the wrapper already appends render) is queued as a kit wording fix for after the release. No change now.

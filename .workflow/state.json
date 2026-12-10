@@ -1,5 +1,5 @@
 {
-  "checksum": "c49984147ddfa25698a645ae92ed53d5236cb194bfed1f23ccbea50fdf9cbbfd",
+  "checksum": "bb8034bad4398fd8daaafdb3f3bdb9eae3840ea38ac85d9cbe55f9b6ffd95fbe",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -299,6 +299,13 @@
     "E-043": {
       "created_utc": "2026-12-09T17:01:52Z",
       "decided_utc": "2026-12-09T17:01:55Z",
+      "status": "decided",
+      "task": "",
+      "type": "decision"
+    },
+    "E-044": {
+      "created_utc": "2026-12-10T11:41:23Z",
+      "decided_utc": "2026-12-10T11:41:25Z",
       "status": "decided",
       "task": "",
       "type": "decision"
@@ -8690,6 +8697,41 @@
       "seq": 1197,
       "task": "T-231",
       "ts": "2026-12-10T09:24:07Z"
+    },
+    {
+      "detail": "decision E-044 recorded",
+      "event": "note",
+      "seq": 1198,
+      "task": null,
+      "ts": "2026-12-10T11:41:25Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-044",
+      "event": "task-added",
+      "seq": 1199,
+      "task": "T-232",
+      "ts": "2026-12-10T11:41:30Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1200,
+      "task": "T-232",
+      "ts": "2026-12-10T11:41:30Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-044",
+      "event": "task-added",
+      "seq": 1201,
+      "task": "T-233",
+      "ts": "2026-12-10T11:41:32Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1202,
+      "task": "T-233",
+      "ts": "2026-12-10T11:41:32Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -9983,6 +10025,49 @@
         "S3"
       ],
       "title": "Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence)"
+    },
+    "T-232": {
+      "added_reason": "E-044",
+      "card_sha256": "132b0317cd5a1e9d998bfe0b15f773cef5ad47ccc06ab151c7329a0eb9d60f7b",
+      "depends_on": [
+        "T-231"
+      ],
+      "files_write": [
+        "tools/quant_study/",
+        "tests/test_quant_study.py",
+        "docs/recon/step2/quant-controls.md",
+        "data/bench/probe/step2/quant/",
+        "data/bench/gpu-ledger-step2.jsonl",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P1",
+      "resources": "gpu",
+      "review": "none",
+      "source": "added",
+      "status": "ready",
+      "title": "Quant study controls: does our setup compute the models correctly? (not evidence)"
+    },
+    "T-233": {
+      "added_reason": "E-044",
+      "card_sha256": "581dad34589e9ef0200f69df07ab00552109492c7b32fc7ff7b712dee5859ab2",
+      "depends_on": [
+        "T-231"
+      ],
+      "files_write": [
+        "src/smallbench/step2/",
+        "scripts/",
+        "tests/test_step2_runlog.py",
+        "docs/bench/step2/run-protocol.md",
+        "data/bench/runs/stub/"
+      ],
+      "lane": 2,
+      "phase": "P1",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Step 2 run logs: the campaign in the directory name, and the stray stub record"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

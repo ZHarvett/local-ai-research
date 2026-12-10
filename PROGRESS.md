@@ -41,10 +41,14 @@ files; change them through the scripts only.
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
 | T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | done (judgement) | 1 | none |
+| T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | ready | 1 | none |
+| T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | ready | 2 | post |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
+- lane 1: **T-232** Quant study controls: does our setup compute the models correctly? (not evidence)
+- lane 2: **T-233** Step 2 run logs: the campaign in the directory name, and the stray stub record
 
 ## Escalation queue
 
@@ -62,8 +66,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T09:17:10Z machine-lock-stale T-231 — removed machine lock /dev/shm/local-ai-research-machine.lock (holder pid 1182566 is gone)
-- 2026-12-10T09:17:10Z resumed T-231 — from S2
-- 2026-12-10T09:19:34Z step-done T-231 — S2
-- 2026-12-10T09:23:33Z step-done T-231 — S3
-- 2026-12-10T09:24:07Z done T-231 — accept run at 2026-12-10T09:23:35Z
+- 2026-12-10T11:41:25Z note — decision E-044 recorded
+- 2026-12-10T11:41:30Z task-added T-232 — from PLAN-ADDED.md: E-044
+- 2026-12-10T11:41:30Z ready T-232 — dependencies satisfied
+- 2026-12-10T11:41:32Z task-added T-233 — from PLAN-ADDED.md: E-044
+- 2026-12-10T11:41:32Z ready T-233 — dependencies satisfied

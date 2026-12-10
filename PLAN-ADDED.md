@@ -101,3 +101,70 @@ estimate: 900m
 decision_rights:
   - may: the loop's mechanics; one re-run of a run that ended with an infrastructure error
   - must_escalate: the quant cap reached; a configuration error (R27) in a run; free space on /mnt/data below 30 GB; any change to D21's model files or to configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml
+
+### T-232 — Quant study controls: does our setup compute the models correctly? (not evidence)
+id: T-232
+title: Quant study controls: does our setup compute the models correctly? (not evidence)
+phase: P1
+depends_on: T-231
+lane: 1
+resources: gpu
+files_read: docs/recon/step2/quant-study.md, data/bench/cache/quant/, data/bench/probe/step2/quant/, tools/quant_study/, configs/bench/step2/model.toml, third_party/llama.cpp-scout-b13085/
+files_write: tools/quant_study/, tests/test_quant_study.py, docs/recon/step2/quant-controls.md, data/bench/probe/step2/quant/, data/bench/gpu-ledger-step2.jsonl, docs/progress-log.md
+gates: Quant study controls (about 2 hours of GPU use with about 34 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.
+review: none
+preconditions:
+  - cmd: test -f data/bench/cache/quant/base.kld && test -f data/bench/cache/quant/corpus.txt && ! pgrep -x llama-server && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 50
+    expect: exit_code 0
+steps:
+  - S1: Read-only preparation, under E-044. (a) From the GGUF metadata, diff ISTA's embedded chat template against UD-Q4_K_XL's and record the differing lines in docs/recon/step2/quant-controls.md, with which template the T-230 and T-231 servers used for each configuration (embedded or a template file). (b) Search llama.cpp's issues and pull requests, open and closed, for reports of wrong or degraded output with Qwen4 together with any of --cpu-moe or -cmoe, --n-cpu-moe, --moe-cache-mib, --lazy-mode, per-layer embeddings or large ubatches; record each link, its state and its date. (c) Build data/bench/cache/quant/code.txt: the scout tree's C and C++ source files in sorted path order as plain text with no chat markers, cut to 16,384 tokens with the scout build's llama-tokenize; record its SHA-256. Commit. (redo-safe)
+  - S2: Controls with the scout build's llama-perplexity, -c 4096 and --chunks 4 on every run, each GPU use with the pre-flight checks and ledger kind quant. The study path means T-230's flags exactly: -ngl 99 -cmoe --moe-cache-mib <that configuration's cache> -ot per_layer_token_embd.weight=CPU --lazy-mode on -fa on -ctk f16 -ctv f16 -b 4096 -ub 4096. Run, in this order: (1) positive control: C1 on the study path with --kl-divergence against data/bench/cache/quant/base.kld; (2) C1 on corpus.txt, perplexity only: the study path, then with one change each: (a) -b 512 -ub 512, (b) --moe-cache-mib 0, (c) --lazy-mode off, (d) -fa off, (e) CPU only (-ngl 0, with no -cmoe and no expert cache, -b 512 -ub 512); (3) C1 on code.txt, on the study path and CPU only; (4) C5 (GSQ Q2_K_XL first shard, its second download, SHA-256 checked against T-230's pin, with the IQ4_NL engram on disk as in T-230) on corpus.txt and code.txt: the study path, fully on the GPU (-ngl 99 with no -cmoe and no expert cache, -b 512 -ub 512; recorded as "does not fit" if it will not start), and CPU only; then delete C5's file; (5) C7 (UD-Q3_K_XL first shard, its second download, checked the same way) on corpus.txt and code.txt: the study path and CPU only; then delete C7's file. Keep free space on /mnt/data at 30 GB or more. For every run record: model, path, text, chunks, PPL with its ± value, run time and the log's warning and error lines; for (1) also the mean KLD, the top-token agreement and the PPL ratio. Raw logs go under data/bench/probe/step2/quant/controls/. (redo-safe)
+  - S3: Write docs/recon/step2/quant-controls.md, whose first line is "Quant study controls; not evidence", with a sources line. Include S1's findings, then one table with a row per run. Then a section "What the controls show", facts only and no recommendation: (i) whether the positive control passed (mean KLD below 0.001 and a PPL ratio from 0.995 to 1.005); (ii) for each model and text, every path's PPL as a percentage difference from its CPU-only PPL; (iii) on the CPU-only path, the PPL order of C1, C7 and C5 on corpus.txt and on code.txt. End with exactly one line: `Result: path CONSISTENT` if every path's PPL is within 2% of the same model's CPU-only PPL on the same text, otherwise `Result: path DIFFERS ` followed by the model:path pairs that are not. Commit and append the progress-log entry. (redo-safe)
+acceptance:
+  - cmd: head -n 1 docs/recon/step2/quant-controls.md | grep -q 'not evidence' && uv run python tools/check_doc_numbers.py docs/recon/step2/quant-controls.md && grep -qE '^Result: path (CONSISTENT|DIFFERS .+)$' docs/recon/step2/quant-controls.md
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND quant hours=(([0-9]|1[0-9]|2[0-3])\.[0-9]{2}|24\.00) cap=24\.00$'
+    expect: exit_code 0
+  - cmd: uv run pytest -q tests/test_quant_study.py && uv run ruff check tools/quant_study tests/test_quant_study.py && uv run ruff format --check tools/quant_study tests/test_quant_study.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 30 && git diff --quiet HEAD -- configs/bench/step2/model.toml configs/bench/step2/server/qwen4-64k.toml
+    expect: exit_code 0
+  - expect: manual "Every control used the same build, text and chunks for a given comparison and changed only the named setting; the positive control was run; C5's and C7's files were deleted afterwards; no recommendation is made; D21's files and configs are unchanged; every acceptance item has a test or a recorded check."
+evidence: docs/recon/step2/quant-controls.md
+estimate: 180m
+decision_rights:
+  - may: the order of runs within a step; recording a run as "does not fit" or "did not start" with its log; shortening code.txt if the source tree has fewer tokens
+  - must_escalate: the quant cap reached; any download not named in S2; free space on /mnt/data below 30 GB; any change to D21's model files or to configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml
+
+### T-233 — Step 2 run logs: the campaign in the directory name, and the stray stub record
+id: T-233
+title: Step 2 run logs: the campaign in the directory name, and the stray stub record
+phase: P1
+depends_on: T-231
+lane: 2
+lane_reason: It changes only the code that names a Step 2 run's log directory, a new test file and one protocol document, and handles one stray record; it needs no GPU and touches no file another lane writes.
+resources: light
+files_read: src/smallbench/step2/, scripts/, docs/bench/step2/run-protocol.md, data/bench/runs/stub/, tests/bench/test_endpoint.py
+files_write: src/smallbench/step2/, scripts/, tests/test_step2_runlog.py, docs/bench/step2/run-protocol.md, data/bench/runs/stub/
+gates: none
+review: post
+preconditions:
+  - cmd: test -f data/bench/runs/stub/pandas-dev__pandas-64104__S__15__a1.json
+    expect: exit_code 0
+steps:
+  - S1: Under E-044, find where a Step 2 run's log directory name is built (data/logs/step2-<task>__<arm>__<index>__a<attempt>) and put the campaign in it, as data/logs/step2-<campaign>__<task>__<arm>__<index>__a<attempt>, everywhere that name is built or read (the launcher, the runner, the health check, the watchdog and any report code). Existing directories are not renamed or moved, and code that reads an earlier run's logs falls back to the old name when the new one does not exist. A launch still fails when its directory already exists. (redo-safe)
+  - S2: New tests in tests/test_step2_runlog.py: two campaigns with the same task, arm, index and attempt get different directories; an old-name directory is still found; an existing directory still makes the launch fail. Update docs/bench/step2/run-protocol.md. Run the new tests, the Step 2 tests, Step 1's tests in tests/bench, ruff and ruff format --check, and commit. (redo-safe)
+  - S3: The stray record data/bench/runs/stub/pandas-dev__pandas-64104__S__15__a1.json, written by the docker-marked Step 1 test tests/bench/test_endpoint.py::test_dsh_on_the_spike_task_against_the_stub: if `git ls-files data/bench/runs/stub/` lists earlier records, commit this one alone with the message `stub record from a docker-marked test run (tests/bench/test_endpoint.py)`; otherwise move it to data/bench/cache/stray/ (gitignored) and say so in the commit message of S2 or a separate commit. Do not change tests/bench/test_endpoint.py. Append the progress-log entry. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q tests/test_step2_runlog.py && uv run pytest -q tests/bench -m "not gpu and not docker"
+    expect: exit_code 0
+  - cmd: uv run ruff check src/smallbench tests && uv run ruff format --check src/smallbench tests && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)
+    expect: exit_code 0
+  - cmd: test -z "$(git status --porcelain -- data/bench/runs)" && grep -q 'T-233' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "Only the log directory's name changed, with a fallback for old names; no existing directory was moved; the stray record was committed as earlier stub records were, or moved to the cache; no Step 1 test file changed; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/run-protocol.md, tests/test_step2_runlog.py
+estimate: 60m
+decision_rights:
+  - may: where the fallback lives; the commit layout
+  - must_escalate: any change to how runs are recorded beyond the log directory's name; a Step 1 test file that would need changing
