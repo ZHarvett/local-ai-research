@@ -51,5 +51,58 @@
     },
     "finished_utc": "2026-12-10T14:23:24Z",
     "failures": 0
+  },
+  {
+    "task": "T-234",
+    "started_utc": "2026-12-10T14:38:14Z",
+    "git_commit": "c40d28ce71d41a7aaae2448ef779cf826fffbf16",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q tests/test_step2_runlog.py && uv run pytest -q tests/bench -m \"not gpu and not docker\"",
+        "exit_code": 0,
+        "output_sha256": "f5cf247f6f830e50a875426ee55304f53af4c391c657b98904bf0ded592deca1",
+        "output_bytes": 693,
+        "elapsed_s": 27.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run ruff check src/smallbench tests && uv run ruff format --check src/smallbench tests && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench)",
+        "exit_code": 0,
+        "output_sha256": "41428649f9de6dfa1c397cae4bfba94478a331788f0903e30327ddae3871b471",
+        "output_bytes": 47,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "test -z \"$(git status --porcelain -- data/bench/runs)\" && grep -q 'T-234' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "Only the log directory's name changed, with a fallback for old names; no existing directory was moved; no Step 1 test file changed; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/run-protocol.md": {
+        "exists": true,
+        "sha256": "16e6d57c8d4fc7d1b4afbafde8371f30f064eb7227753a1c6dce862ff66587b4",
+        "bytes": 7547
+      },
+      "tests/test_step2_runlog.py": {
+        "exists": true,
+        "sha256": "30343151b39e797e172d4008629f1c486b9e0851ccdc2d459aa9d2802bd95601",
+        "bytes": 2981
+      }
+    },
+    "finished_utc": "2026-12-10T14:38:41Z",
+    "failures": 0
   }
 ]
