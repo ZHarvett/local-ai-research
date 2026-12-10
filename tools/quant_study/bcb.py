@@ -286,6 +286,12 @@ def task_results(eval_results: dict, solutions: dict) -> dict:
     return out
 
 
+def selective_ids(path: pathlib.Path = SCHEDULE) -> str:
+    """The evaluate --selective_evaluate value: the schedule's kept task ids, comma-separated."""
+    schedule = json.loads(path.read_text(encoding="utf-8"))
+    return ",".join(entry["task_id"] for entry in schedule["tasks"])
+
+
 def write_samples(model: str) -> pathlib.Path:
     """The sanitizer's input: {task_id, solution=reply text}, in schedule order."""
     schedule = json.loads(SCHEDULE.read_text(encoding="utf-8"))
@@ -414,6 +420,8 @@ def evaluate(model: str) -> dict:
             "/work/" + sanitized.name,
             "--execution",
             "local",
+            "--selective_evaluate",
+            selective_ids(),
             "--parallel",
             "2",
             "--pass_k",

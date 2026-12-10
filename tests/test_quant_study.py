@@ -430,6 +430,35 @@ def test_bcb_generate_skips_finished_pairs(tmp_path, monkeypatch):
     assert saved["content_tokens"] == 4
 
 
+def test_bcb_evaluate_selects_exactly_the_kept_tasks(tmp_path, monkeypatch):
+    import subprocess
+
+    schedule = json.loads(bcb.SCHEDULE.read_text(encoding="utf-8"))
+    samples = tmp_path / "samples.jsonl"
+    samples.write_text("", encoding="utf-8")
+    (tmp_path / "samples-sanitized-calibrated.jsonl").write_text("", encoding="utf-8")
+    monkeypatch.setattr(bcb, "write_samples", lambda model: samples)
+    monkeypatch.setattr(bcb, "PROBE", tmp_path)
+    calls = []
+
+    def fake_docker_run(command, work_dir, gt_cache):
+        calls.append(command)
+        if "bigcodebench.evaluate" in command:
+            (work_dir / "samples-sanitized-calibrated_eval_results.json").write_text(
+                json.dumps({"eval": {}}), encoding="utf-8"
+            )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(bcb, "docker_run", fake_docker_run)
+    bcb.evaluate("C2")
+
+    evaluate_call = calls[1]
+    selected = evaluate_call[evaluate_call.index("--selective_evaluate") + 1].split(",")
+    assert selected == [entry["task_id"] for entry in schedule["tasks"]]
+    assert not set(selected) & set(schedule["excluded"])
+    assert len(selected) == 143
+
+
 def test_h2h_ledger_hours_count_only_this_cards_quant_lines():
     records = [
         {"op": "start", "kind": "quant", "id": "a", "what": "quant h2h C2 block 0"},
