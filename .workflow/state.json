@@ -1,5 +1,5 @@
 {
-  "checksum": "92dc8a592b5bc2ed72c7feaf01c01c0cb0bf4f92e72fd7ee40e3638687f1d2e9",
+  "checksum": "a9e20981be23b9d00b0ed52d2f5bfe9b61cf60c8f142e98466ba1adc45a4a864",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8998,6 +8998,55 @@
       "seq": 1238,
       "task": null,
       "ts": "2026-12-10T15:26:55Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1239,
+      "task": "T-235",
+      "ts": "2026-12-10T15:27:42Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1240,
+      "task": "T-235",
+      "ts": "2026-12-10T15:31:52Z"
+    },
+    {
+      "detail": "Clean closeness measurement for C2 and C6 (under an hour of GPU use, with about 33 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
+      "event": "gate-wait",
+      "seq": 1241,
+      "task": "T-235",
+      "ts": "2026-12-10T15:31:55Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1242,
+      "task": "T-235",
+      "ts": "2026-12-10T15:31:57Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1243,
+      "task": "T-235",
+      "ts": "2026-12-10T16:29:29Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1244,
+      "task": "T-235",
+      "ts": "2026-12-10T16:29:29Z"
+    },
+    {
+      "detail": "accept run at 2026-12-10T16:29:32Z",
+      "event": "done",
+      "seq": 1245,
+      "task": "T-235",
+      "ts": "2026-12-10T16:29:35Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10384,13 +10433,18 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "Clean closeness measurement for C2 and C6 (under an hour of GPU use, with about 33 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
       "lane": 1,
       "phase": "P1",
       "resources": "gpu",
       "review": "none",
       "source": "added",
-      "status": "in-progress",
-      "steps_done": [],
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3"
+      ],
       "title": "Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence)"
     }
   },

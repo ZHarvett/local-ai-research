@@ -44,7 +44,7 @@ files; change them through the scripts only.
 | T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | done (judgement) | 1 | none |
 | T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | superseded | 2 | post |
 | T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | accepted (judgement) | 2 | post |
-| T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | in-progress | 1 | none |
+| T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | done (judgement) | 1 | none |
 
 ## READY (grouped by lane)
 
@@ -66,8 +66,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T15:16:13Z started T-214 — lane 1
-- 2026-12-10T15:16:30Z gate-wait T-214 — Pin day. On or after 14 December 2026, reply go. The session then picks the newest llama.cpp build that is at least 7 days old, builds it (about 5 to 10 minutes), re-checks the model files, and runs a short GPU check.
-- 2026-12-10T15:21:12Z claimed T-235 — lane 1, pid 1255819
-- 2026-12-10T15:21:12Z started T-235 — lane 1
-- 2026-12-10T15:26:55Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
+- 2026-12-10T15:31:55Z gate-wait T-235 — Clean closeness measurement for C2 and C6 (under an hour of GPU use, with about 33 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.
+- 2026-12-10T15:31:57Z gate-release T-235 — Zack said go
+- 2026-12-10T16:29:29Z step-done T-235 — S2
+- 2026-12-10T16:29:29Z step-done T-235 — S3
+- 2026-12-10T16:29:35Z done T-235 — accept run at 2026-12-10T16:29:32Z
