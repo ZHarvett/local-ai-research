@@ -42,7 +42,7 @@ files; change them through the scripts only.
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
 | T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | done (judgement) | 1 | none |
 | T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | done (judgement) | 1 | none |
-| T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | blocked-decision | 2 | post |
+| T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | in-progress | 2 | post |
 
 ## READY (grouped by lane)
 
@@ -50,7 +50,7 @@ files; change them through the scripts only.
 
 ## Escalation queue
 
-- **E-045** (assumption-mismatch, task T-233) — open
+_(none)_
 
 ## Review queue
 
@@ -61,12 +61,12 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
-| 2 | pid 1226981 | yes | T-233 |
+| 2 | - | yes | T-233 |
 
 ## Last events
 
-- 2026-12-10T11:59:57Z gate-wait T-232 — Quant study controls (about 2 hours of GPU use with about 34 GB of downloads; not evidence). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.
-- 2026-12-10T11:59:58Z gate-release T-232 — Zack said go
 - 2026-12-10T13:06:56Z step-done T-232 — S2
 - 2026-12-10T13:07:23Z step-done T-232 — S3
 - 2026-12-10T13:07:28Z done T-232 — accept run at 2026-12-10T13:07:23Z
+- 2026-12-10T14:17:20Z unblocked T-233 — restored to in-progress
+- 2026-12-10T14:17:20Z note T-233 — decision E-045 recorded

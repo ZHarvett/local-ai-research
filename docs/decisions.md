@@ -2229,3 +2229,17 @@ Rule:
 3. T-220's S1 also requires T-232 and T-233 to be accepted (or done, if their review is none) before the code freeze.
 4. T-232 records facts and its one Result line only, with no recommendation. Zack brings docs/recon/step2/quant-controls.md to the planning chat. A next step that changes the server configuration, re-measures the quality numbers or downloads another model needs a new decision.
 5. The guard's PROGRESS remedy text (it prints `wf-progress.sh render`, but the wrapper already appends render) is queued as a kit wording fix for after the release. No change now.
+
+---
+
+## DECISION E-045 (2026-12-10T14:17:20Z)
+
+DECISION E-045
+Chosen option: B, in this form: commit the stray stub record in the main checkout now, and replace T-233 with T-234, the same run-log fix without the stray-record precondition and step
+Reason: T-233's P1 and S3 assumed the untracked record would be visible in the lane-2 worktree. Untracked files exist only in the main checkout, so that was a card error, not an executor one. Option A would commit a copy on the lane-2 branch while the untracked original stays in the main checkout, and git refuses to merge a branch that adds a path present in the target as an untracked file, so the lane merge would fail later. Committing the record in the main checkout follows S3's own rule: the 15 earlier stub records are tracked, as the lane-2 worktree shows. It also leaves no copy anywhere.
+Scope: one commit of that record in the main checkout; card T-234 from E-045-cards.md, added with add-task; T-233 superseded by T-234. In E-044 rule 3, T-234 takes T-233's place. Nothing else changes.
+Rule:
+1. In the main checkout, first confirm that `git ls-files data/bench/runs/stub/` lists the 15 records pandas-dev__pandas-64104__S__0__a1.json to S__14__a1.json and that data/bench/runs/stub/pandas-dev__pandas-64104__S__15__a1.json is untracked and 4,378 bytes. Then `git add` that one file and commit it alone with the message `stub record from a docker-marked test run (tests/bench/test_endpoint.py)`, with no attribution lines. If a check fails, stop and report.
+2. Append the T-234 card in ~/Downloads/E-045-cards.md verbatim to PLAN-ADDED.md and run `bash scripts/wf.sh add-task T-234 --reason "E-045"`, then `bash scripts/wf.sh supersede T-233 --by T-234`. If the kit refuses either, report the exact error and stop.
+3. T-234 runs in lane 2. T-220's S1 requires T-234, not T-233, to be accepted before the code freeze.
+4. Do not change tests/bench/test_endpoint.py. Do not copy any file into a worktree.
