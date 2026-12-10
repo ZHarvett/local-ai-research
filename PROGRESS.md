@@ -68,8 +68,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T23:11:10Z escalated T-237 — E-048 (problem)
 - 2026-12-10T23:33:06Z unblocked T-237 — restored to in-progress
 - 2026-12-10T23:33:06Z note T-237 — decision E-048 recorded
 - 2026-12-10T23:33:24Z resumed T-237 — from S3
 - 2026-12-10T23:38:02Z escalated T-237 — E-049 (problem)
+- 2026-12-10T23:38:42Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
