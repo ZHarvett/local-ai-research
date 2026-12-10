@@ -1,0 +1,50 @@
+[
+  {
+    "task": "T-231",
+    "started_utc": "2026-12-10T09:23:35Z",
+    "git_commit": "ae52a3253c2c40561727edad6d0ee6d66a8a5444",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "grep -q '^## Layer 2' docs/recon/step2/quant-study.md && uv run python tools/check_doc_numbers.py docs/recon/step2/quant-study.md",
+        "exit_code": 0,
+        "output_sha256": "c3a44c6e0d9b714d20e9d47d8fc901af89ab4e5357e9df0b3043d7cd00ee286e",
+        "output_bytes": 83,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND quant hours=(([0-9]|1[0-9]|2[0-3])\\.[0-9]{2}|24\\.00) cap=24\\.00$' && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "test \"$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)\" -ge 30 && git diff --quiet step-1-final -- data/bench/sets/dev.json data/bench/sets/milestone.json data/bench/sets/reserved.json && git diff --quiet HEAD -- configs/bench/step2/model.toml configs/bench/step2/server/qwen4-64k.toml",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "Every configuration ran the same 10 tasks once each, in the same order, with the same arm, cap and build; only the model files, engram file and expert cache differed; the set manifests are dev.json copies checked by E-041's rule 2; no recommendation is made; the chosen configurations' files were deleted afterwards."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/quant-study.md": {
+        "exists": true,
+        "sha256": "dbae416cb2221ba650d7042da8fbb8d5c43add59200eaa727de3330c915a2871",
+        "bytes": 18281
+      }
+    },
+    "finished_utc": "2026-12-10T09:23:35Z",
+    "failures": 0
+  }
+]

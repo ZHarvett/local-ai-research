@@ -203,3 +203,87 @@ KIND scouting hours=0.66 cap=4.00
 
 T-230 complete: S1 read the pins, S2 built and tested the tools, S3 measured C1 to C7 and
 deleted every non-baseline model file, and S4 wrote this record. Nothing here is evidence.
+
+
+## Layer 2
+
+T-231, 10 December 2026. Layer 2 of the quant study under E-043: the 10 dev tasks run once
+each, arm B, 30-minute cap, on C1 and on the two configurations Zack chose from Layer 1
+(C2 and C6). Not evidence: the scout build, one run per task, and dev tasks only; no figure
+here is a Step 2 result or is compared with a Step 2 measurement.
+
+<!-- sources: data/bench/probe/step2/quant/layer2.json, data/bench/sets/dev.json, data/bench/sets/quant1.json, data/bench/sets/quant2.json, data/bench/sets/quant3.json, data/bench/gpu-ledger-step2.jsonl -->
+
+All three campaigns used the same build (b13085), context 65,536 with one slot, MTP depth 1,
+the D21 sampling, arm B (pass-through proxy, effort high) and the 30-minute cap. The scratch
+server configs differ only in the model path; the engram is the same IQ4_NL file in all
+three (byte-identical, symlinked from the D21 directory for C2 and C6), and the expert cache
+is 7,168 MiB in all three. The tasks ran in `data/bench/sets/dev.json` order. Generated
+tokens are the sum of `predicted_n` over all requests in the run; decode tokens per second
+is the sum of `predicted_n` over the sum of `predicted_ms` over the main requests. The
+16,384-token replies are main replies stopped by the response limit; the 8,192-token ones
+are compaction replies stopped at their own limit (the request classifier labels both kinds
+main, so the split is by `predicted_n`). Template errors are upstream responses whose body
+names a template error.
+
+Per task, C1 beside C2 and C6:
+
+```text
+task                                       C1 outcome  C1 agent s  C1 gen tok  C2 outcome  C2 agent s  C2 gen tok  C6 outcome  C6 agent s  C6 gen tok
+pandas-dev__pandas-64104                   unresolved        303      14,139  unresolved        763      68,975  unresolved      1,577     136,569
+oemof__tespy-921                           unresolved      1,800     101,510  resolved        1,041      80,620  unresolved      1,800     152,574
+koxudaxi__datamodel-code-generator-3071    unresolved        658      25,950  unresolved      1,077      97,239  unresolved        959      61,854
+koxudaxi__datamodel-code-generator-2993    unresolved      1,800     101,014  unresolved        981      84,429  unresolved      1,039      82,302
+line__line-bot-sdk-python-981_interface    unresolved        411      19,443  resolved          765      66,822  resolved          773      63,709
+python-wheel-build__fromager-1106          resolved          651      34,531  resolved          365      33,782  resolved          377      30,358
+sunpy__sunpy-8548_interface                unresolved        994      59,688  unresolved      1,676     157,655  unresolved      1,800     149,760
+beever-ai__beever-atlas-102                unresolved      1,800      47,697  resolved        1,230      27,016  resolved        1,337      31,439
+sissbruecker__linkding-1291                unresolved      1,801      80,003  unresolved        947      62,197  unresolved        837      45,775
+conan-io__conan-19735_interface            resolved          701      40,855  resolved          352      31,659  unresolved        506      45,678
+```
+
+Totals, medians and the per-configuration counts:
+
+```text
+metric                                C1       C2       C6
+resolved runs (of 10)                  2        5        3
+total agent time (s)              10,919    9,197   11,005
+median agent time (s)              847.5    964.0    999.0
+median generated tokens/run       44,276   67,898.5 62,781.5
+decode tokens/s (main requests)    67.52   108.09    97.37
+runs ended by time cap                 4        0        2
+runs ended by request cap              0        1        0
+runs ended by a reply at the limit     1        1        2
+replies at 16,384 tokens               1        1        2
+replies at 8,192 tokens               10        1        7
+tool calls                           679      982      856
+tool-call parse errors                 0        0        0
+template errors                        0        0        0
+non-200 responses                      2        1        2
+compaction events (total)             28       36       40
+compaction events (median/run)       1.5      3.0      3.0
+```
+
+The five non-200 responses are all 502 `upstream error: Cannot write to closing transport`,
+each on the last request when the cap stopped the agent: C1 on koxudaxi-2993 and oemof, C2
+on sunpy, C6 on oemof and sunpy. Tool-call arguments were parsed as JSON from the streamed
+replies: no parse error in any campaign. No template error occurred. Compaction events are
+the runner count of dsh compactions from the session log (E-024).
+
+The C2 first pass (a1) hit the same fixed log-directory collision as C6 and is not an
+effective attempt: the run-log directory is keyed by task, arm and index only, not by
+campaign, so all ten a1 units found the C1 directories and ended as server-health
+infrastructure errors before any request. The single automatic re-run of each unit (a2) is
+the effective record; the zero-request a1 records are kept in `data/bench/runs/s2-quant2/`.
+
+The C6 first two attempts for pandas (a1 and a2) ended the same way, against the C1 and C2
+directories for that task; both no-measurement records are preserved under
+`data/bench/runs/s2-quant3/infra/`. The log directories of the earlier campaigns were moved
+aside to `<name>.quant1` and `<name>.quant2` (still on disk), freeing the fixed names; the
+unit was re-run (the effective record starts at 06:08:02 UTC) and the detached job
+`t231-c6-rest-20261210T063507Z` finished the remaining nine with exit 0.
+
+Ten tasks run once each can show only large differences: there is no within-task variance,
+the dev tasks were meant for scouting, and one run per task cannot separate a configuration
+effect from run-to-run noise. The table above is a comparison with C1 under those limits.
+No recommendation is made.
