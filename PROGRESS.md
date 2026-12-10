@@ -40,12 +40,11 @@ files; change them through the scripts only.
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
-| T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | ready | 1 | none |
+| T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | done (judgement) | 1 | none |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
-- lane 1: **T-231** Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence)
 
 ## Escalation queue
 
@@ -63,8 +62,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-09T22:25:49Z step-done T-230 — S3
-- 2026-12-09T22:27:45Z step-done T-230 — S4
-- 2026-12-09T22:27:45Z done T-230 — accept run at 2026-12-09T22:26:59Z
-- 2026-12-09T22:27:45Z ready T-231 — dependencies satisfied
-- 2026-12-09T22:29:05Z lane-merged — lane 3
+- 2026-12-10T09:17:10Z machine-lock-stale T-231 — removed machine lock /dev/shm/local-ai-research-machine.lock (holder pid 1182566 is gone)
+- 2026-12-10T09:17:10Z resumed T-231 — from S2
+- 2026-12-10T09:19:34Z step-done T-231 — S2
+- 2026-12-10T09:23:33Z step-done T-231 — S3
+- 2026-12-10T09:24:07Z done T-231 — accept run at 2026-12-10T09:23:35Z
