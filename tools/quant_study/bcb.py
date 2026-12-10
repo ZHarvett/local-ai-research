@@ -424,8 +424,6 @@ def evaluate(model: str) -> dict:
             selective_ids(),
             "--parallel",
             "2",
-            "--pass_k",
-            "1",
             "--save_pass_rate=False",
         ],
         work_dir,

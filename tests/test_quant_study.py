@@ -453,6 +453,7 @@ def test_bcb_evaluate_selects_exactly_the_kept_tasks(tmp_path, monkeypatch):
     bcb.evaluate("C2")
 
     evaluate_call = calls[1]
+    assert "--pass_k" not in evaluate_call
     selected = evaluate_call[evaluate_call.index("--selective_evaluate") + 1].split(",")
     assert selected == [entry["task_id"] for entry in schedule["tasks"]]
     assert not set(selected) & set(schedule["excluded"])
