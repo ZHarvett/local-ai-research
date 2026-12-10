@@ -46,7 +46,7 @@ files; change them through the scripts only.
 | T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | accepted (judgement) | 2 | post |
 | T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | done (judgement) | 1 | none |
 | T-236 | Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU) | done (judgement) | 1 | none |
-| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | in-progress | 1 | none |
+| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | blocked-decision | 1 | none |
 
 ## READY (grouped by lane)
 
@@ -54,7 +54,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-049** (problem, task T-237) — open
 
 ## Review queue
 
@@ -68,8 +68,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T23:07:45Z step-done T-237 — S2
 - 2026-12-10T23:11:10Z escalated T-237 — E-048 (problem)
 - 2026-12-10T23:33:06Z unblocked T-237 — restored to in-progress
 - 2026-12-10T23:33:06Z note T-237 — decision E-048 recorded
 - 2026-12-10T23:33:24Z resumed T-237 — from S3
+- 2026-12-10T23:38:02Z escalated T-237 — E-049 (problem)
