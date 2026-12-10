@@ -1,5 +1,5 @@
 {
-  "checksum": "96b3e80e98b62c93df96c8c9f7401f5046e49baf48da74c0a92c641f2fd0a472",
+  "checksum": "4c77cf211685b982e3d77ba13fb71914c330366d0a4917a98327c3643287c764",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -9145,6 +9145,27 @@
       "seq": 1258,
       "task": "T-237",
       "ts": "2026-12-10T19:10:04Z"
+    },
+    {
+      "detail": "lane 1, pid 1323916",
+      "event": "claimed",
+      "seq": 1259,
+      "task": "T-237",
+      "ts": "2026-12-10T20:46:56Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1260,
+      "task": "T-237",
+      "ts": "2026-12-10T20:46:56Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1261,
+      "task": "T-237",
+      "ts": "2026-12-10T20:48:03Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10578,6 +10599,7 @@
     "T-237": {
       "added_reason": "E-047",
       "card_sha256": "b22c48e30b94432a25fac45d3e77886c1807788c1ce820d3ebcf3becb367cd42",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-236"
       ],
@@ -10594,7 +10616,10 @@
       "resources": "gpu",
       "review": "none",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence)"
     }
   },

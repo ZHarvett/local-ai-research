@@ -9,7 +9,7 @@ from conftest import REPO
 
 sys.path.insert(0, str(REPO / "tools"))
 
-from quant_study import corpus, cruxeval, kld, report, run  # noqa: E402
+from quant_study import corpus, cruxeval, h2h, h2h_report, kld, report, run  # noqa: E402
 
 KLD_FIXTURE = """
 ====== Perplexity statistics ======
@@ -428,3 +428,63 @@ def test_bcb_generate_skips_finished_pairs(tmp_path, monkeypatch):
     assert saved["content"] == "code"
     assert saved["reasoning_tokens"] == 1
     assert saved["content_tokens"] == 4
+
+
+def test_h2h_ledger_hours_count_only_this_cards_quant_lines():
+    records = [
+        {"op": "start", "kind": "quant", "id": "a", "what": "quant h2h C2 block 0"},
+        {"op": "end", "kind": "quant", "id": "a", "seconds": 1800},
+        {"op": "start", "kind": "quant", "id": "b", "what": "quant h2h C6 block 0"},
+        {"op": "end", "kind": "quant", "id": "b", "seconds": 900},
+        {"op": "start", "kind": "quant", "id": "c", "what": "quant clean C2"},
+        {"op": "end", "kind": "quant", "id": "c", "seconds": 3600},
+        {"op": "start", "kind": "recon", "id": "d", "what": "recon", "reserve_minutes": 30},
+    ]
+    assert h2h.model_hours("C2", records) == 0.5
+    assert h2h.model_hours("C6", records) == 0.25
+    assert round(h2h.quant_hours(records), 3) == 1.75
+
+
+def test_h2h_infrastructure_is_missing_or_5xx(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        h2h.bcb, "result_path", lambda model, task: tmp_path / (model + "-" + task + ".json")
+    )
+
+    def saved(task, status):
+        (tmp_path / ("C2-" + task + ".json")).write_text(json.dumps({"http_status": status}))
+
+    assert h2h.infrastructure("missing", "C2") is True
+    saved("none", None)
+    saved("server", 500)
+    saved("client", 400)
+    saved("ok", 200)
+    assert h2h.infrastructure("none", "C2") is True
+    assert h2h.infrastructure("server", "C2") is True
+    assert h2h.infrastructure("client", "C2") is False
+    assert h2h.infrastructure("ok", "C2") is False
+
+
+def test_h2h_report_summary_and_percentile():
+    assert h2h_report.percentile([1, 2, 3, 4], 0.9) == 3.7
+    assert h2h_report.summary([1, 2, 3, 4]) == {"median": 2.5, "mean": 2.5, "p90": 3.7, "n": 4}
+    assert h2h_report.summary([None]) == {"median": None, "mean": None, "p90": None, "n": 0}
+
+
+def test_h2h_report_paired_counts_and_bootstrap():
+    pairs = [(True, True), (True, False), (False, True), (False, False)]
+    assert h2h_report.paired_counts(pairs) == {
+        "both": 1,
+        "only_c2": 1,
+        "only_c6": 1,
+        "neither": 1,
+        "differing": 2,
+        "n": 4,
+    }
+    first = h2h_report.bootstrap_difference(pairs)
+    assert first == h2h_report.bootstrap_difference(pairs)
+    assert first["point"] == 0.0
+    assert first["low"] <= 0.0 <= first["high"]
+    detect = h2h_report.detectability(pairs)
+    assert detect["differing_share"] == 0.5
+    assert round(detect["se"], 4) == 0.3535
+    assert round(detect["half_width_95"], 4) == 0.693

@@ -46,11 +46,11 @@ files; change them through the scripts only.
 | T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | accepted (judgement) | 2 | post |
 | T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | done (judgement) | 1 | none |
 | T-236 | Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU) | done (judgement) | 1 | none |
-| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | ready | 1 | none |
+| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | in-progress | 1 | none |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-237** Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence)
+_(none)_
 
 ## Escalation queue
 
@@ -64,12 +64,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 1268713 | - | - |
+| 1 | pid 1323916 | - | - |
 
 ## Last events
 
-- 2026-12-10T19:09:49Z step-done T-236 — S3
-- 2026-12-10T19:09:50Z step-done T-236 — S4
-- 2026-12-10T19:10:04Z step-done T-236 — S5
 - 2026-12-10T19:10:04Z done T-236 — accept run at 2026-12-10T19:09:55Z
 - 2026-12-10T19:10:04Z ready T-237 — dependencies satisfied
+- 2026-12-10T20:46:56Z claimed T-237 — lane 1, pid 1323916
+- 2026-12-10T20:46:56Z started T-237 — lane 1
+- 2026-12-10T20:48:03Z step-done T-237 — S1
