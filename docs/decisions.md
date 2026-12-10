@@ -2289,3 +2289,17 @@ Rule:
 4. Starting: the loop picks T-214 first and stops at its date gate, so start T-236 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS, as T-235's relaunch was. Do the same for T-237 after Zack's go. Do not start T-214. It stays deferred under E-043 rule 6.
 5. T-220's S1 also requires T-236 and T-237 to be done before the code freeze.
 6. Nothing measured in T-236 or T-237 is evidence. D21's model.toml and server config change only under a later switch decision, which also re-applies the head check to the chosen file as pinned.
+
+---
+
+## DECISION E-048 (2026-12-10T23:33:06Z)
+
+DECISION E-048
+Chosen option: A — evaluate only the 143 kept tasks with the image's documented --selective_evaluate
+Reason: T-236 fixed the 5 ground-truth-failing tasks as exclusions before any model output, as E-047 planned; the harness passed all 148 problems to bigcodebench.evaluate instead of the kept set. Restricting evaluation to the kept ids applies the pre-declared design and changes no reply, seed, schedule or exclusion. B would add fake rows, C would spend GPU time on tasks whose reference solutions fail in this environment, and D only delays.
+Scope: T-237 S3 may change tools/quant_study/bcb.py and tests/test_quant_study.py to pass the kept ids, then re-run S3 on the CPU and continue S4. No GPU use, no regeneration.
+Rule:
+1. In tools/quant_study/bcb.py, pass the pinned image's --selective_evaluate with exactly the task ids in data/bench/probe/step2/quant/h2h/schedule.json (the 143 kept), in the format the image documents; change nothing else in the harness. Add a test that the argument lists exactly the schedule's ids and none of the 5 excluded ids. Run the tests, ruff and ruff format --check, and commit.
+2. Re-run S3 for C2 and C6 with --network none. Check that each configuration's results cover exactly the 143 kept ids, the same set for both, and none of the excluded ids; if not, stop and escalate.
+3. Continue S4 and the acceptance unchanged; S4 states in one sentence that evaluation used --selective_evaluate over the 143 kept tasks under E-048.
+4. The replies, seeds, schedule and exclusions stay as they are. No GPU use.

@@ -46,7 +46,7 @@ files; change them through the scripts only.
 | T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | accepted (judgement) | 2 | post |
 | T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | done (judgement) | 1 | none |
 | T-236 | Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU) | done (judgement) | 1 | none |
-| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | blocked-decision | 1 | none |
+| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | in-progress | 1 | none |
 
 ## READY (grouped by lane)
 
@@ -54,7 +54,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-048** (problem, task T-237) — open
+_(none)_
 
 ## Review queue
 
@@ -68,8 +68,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T20:48:03Z step-done T-237 — S1
-- 2026-12-10T20:50:22Z gate-wait T-237 — Quant head-to-head stage 1: about 8 to 9 hours of GPU use run continuously with C2 and C6 alternating in blocks of 10 tasks; not evidence. Light use of the PC and Sunshine is fine; avoid games and big compiles while it runs. Reply go when the PC can run it.
 - 2026-12-10T20:50:23Z gate-release T-237 — Zack said go
 - 2026-12-10T23:07:45Z step-done T-237 — S2
 - 2026-12-10T23:11:10Z escalated T-237 — E-048 (problem)
+- 2026-12-10T23:33:06Z unblocked T-237 — restored to in-progress
+- 2026-12-10T23:33:06Z note T-237 — decision E-048 recorded
