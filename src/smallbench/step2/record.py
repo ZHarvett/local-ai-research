@@ -90,6 +90,23 @@ def attempt_name(task: str, arm: str, index: int, attempt: int) -> str:
     return f"{task}__{arm}__{index}__a{attempt}"
 
 
+def server_run_name(campaign: str, task: str, arm: str, index: int, attempt: int) -> str:
+    """The server log directory's run id (T-234: it carries the campaign)."""
+    return f"step2-{campaign}__{task}__{arm}__{index}__a{attempt}"
+
+
+def find_server_run_dir(
+    data_root: Path, campaign: str, task: str, arm: str, index: int, attempt: int
+) -> Path:
+    """An attempt's server log directory; a pre-T-234 run keeps the old name."""
+    logs = Path(data_root) / "data/logs"
+    new = logs / server_run_name(campaign, task, arm, index, attempt)
+    if new.exists():
+        return new
+    old = logs / f"step2-{task}__{arm}__{index}__a{attempt}"
+    return old if old.exists() else new
+
+
 def next_attempt(runs_dir: Path, task: str, arm: str, index: int) -> int:
     used = set()
     for f in runs_dir.glob(f"{task}__{arm}__{index}__a*.json"):

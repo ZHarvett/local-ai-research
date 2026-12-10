@@ -181,6 +181,34 @@ def telemetry_min_free_vram(attempt_dir: Path, mem_total: float | None) -> float
     return max(0.0, mem_total - max(used))
 
 
+def resolve_run_dir(root: Path, current: dict) -> Path | None:
+    """The attempt's server log directory; a pre-T-234 run uses the old name.
+
+    The script is standard-library only, so this mirrors record.server_run_name rather than
+    importing it.
+    """
+    stored = current.get("server_run_dir")
+    if stored and Path(stored).exists():
+        return Path(stored)
+    task, arm = current.get("task"), current.get("arm")
+    index, attempt = current.get("index"), current.get("attempt")
+    if task and arm and index is not None and attempt is not None:
+        campaign = current.get("campaign")
+        logs = root / "data/logs"
+        new = (
+            logs / f"step2-{campaign}__{task}__{arm}__{index}__a{attempt}"
+            if campaign
+            else None
+        )
+        if new is not None and new.exists():
+            return new
+        old = logs / f"step2-{task}__{arm}__{index}__a{attempt}"
+        if old.exists():
+            return old
+        return new or (Path(stored) if stored else None)
+    return Path(stored) if stored else None
+
+
 def server_facts(root: Path, current: dict) -> dict:
     port = current.get("server_port")
     facts = {"health": "unknown", "last_token_age_s": None, "tps": None}
@@ -190,7 +218,7 @@ def server_facts(root: Path, current: dict) -> dict:
                 facts["health"] = "ok" if response.status == 200 else "down"
         except (URLError, OSError, ValueError):
             facts["health"] = "down"
-    run_dir = current.get("server_run_dir")
+    run_dir = resolve_run_dir(root, current)
     if run_dir:
         candidates = [
             Path(run_dir) / "server.log",

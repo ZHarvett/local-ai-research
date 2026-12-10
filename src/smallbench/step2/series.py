@@ -1410,8 +1410,12 @@ def _run_once(deps, series, execute, block, arm, index, cap, kind):
         / f"{block['task']}__{arm}__{index}__a{attempt_no}"
     )
     server_port = _server_port(deps)
+    from .record import server_run_name
+
     server_run_dir = (
-        Path(deps.data_root) / "data/logs" / f"step2-{block['task']}__{arm}__{index}__a{attempt_no}"
+        Path(deps.data_root)
+        / "data/logs"
+        / server_run_name(block["campaign"], block["task"], arm, index, attempt_no)
     )
     ctx = {
         "campaign": block["campaign"],
