@@ -326,7 +326,10 @@ def _attempt(
         wd.start()
         try:
             launch = deps.server.launch(
-                task_config_path(deps.root, arm_cfg), f"step2-{name}", (overhead - 2) * 60, holder
+                task_config_path(deps.root, arm_cfg),
+                record.server_run_name(campaign, task_id, arm, index, attempt),
+                (overhead - 2) * 60,
+                holder,
             )
         except ServerError as e:
             raise InfraError("server-health", str(e)) from e

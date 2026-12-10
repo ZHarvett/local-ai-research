@@ -18,7 +18,12 @@ attempt (arms file: `configs/bench/step2/arms.toml`, limits: `configs/bench/step
 4. The ledger start line is written and fsynced with the D26 kind and the reservation
    `cap_minutes + overhead_minutes` (`data/bench/gpu-ledger-step2.jsonl`).
 5. A fresh llama-server is started through `scripts/launch-server-step2.sh` with the D14
-   watchdog armed for cap + O. The server TOML is `configs/bench/step2/server/qwen4-64k.toml`;
+   watchdog armed for cap + O. Its log directory is
+   `data/logs/step2-<campaign>__<task>__<arm>__<k>__a<n>/`; the campaign keeps two campaigns'
+   attempts apart, and a launch refuses when that directory already exists. Logs written
+   before T-234 keep the old `data/logs/step2-<task>__<arm>__<k>__a<n>/` name, and the health
+   check and other readers fall back to it when the campaign-named directory does not exist.
+   The server TOML is `configs/bench/step2/server/qwen4-64k.toml`;
    the Step 2-only keys (`override_tensor`, `lazy_mode`, `jinja`, `[sampling]`) are rendered
    into llama-server's documented `LLAMA_ARG_*` environment by `src/smallbench/step2/server.py`,
    because Step 0's strict renderer has no fields for them (the T-228 first-light deviation).

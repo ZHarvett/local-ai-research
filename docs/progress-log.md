@@ -1445,3 +1445,13 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **S3:** wrote `docs/recon/step2/quant-controls.md` (first line "not evidence", sources line, one row per run, facts only). Positive control: mean KLD 0.000000, same top-token 99.988%, PPL ratio 1.006554; it does not meet both of the card's conditions (the ratio is outside 0.995 to 1.005). Every path is within 2% of the same model's CPU-only PPL except C7 corpus study (2.69%). The CPU-only PPL order is C7 < C5 < C1 on corpus and C7 < C1 < C5 on code. The document ends with `Result: path DIFFERS C7:corpus:study`. No recommendation is made.
 - **Acceptance:** A1 to A5 PASS (record: `.workflow/acceptance/T-232.json`).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-10 — T-234: Step 2 run logs: the campaign in the directory name (lane 2) — all acceptance PASS
+
+<!-- sources: src/smallbench/step2/record.py, src/smallbench/step2/run.py, src/smallbench/step2/series.py, scripts/step2-health.py, tests/test_step2_runlog.py, docs/bench/step2/run-protocol.md, escalations/E-045.md -->
+
+- **Status:** done (lane 2, review: post). No GPU use and no measurement data. T-234 replaces T-233 under E-045, and the stray stub record `data/bench/runs/stub/pandas-dev__pandas-64104__S__15__a1.json` was committed in the main checkout (e3c353b) under E-045's rule 1.
+- **What changed:** `record.server_run_name` builds the server log directory's run id as `step2-<campaign>__<task>__<arm>__<k>__a<n>`; the series runner and the `run-unit` launcher both use it, so two campaigns with the same task, arm, index and attempt no longer collide. `record.find_server_run_dir` and `scripts/step2-health.py`'s `resolve_run_dir` fall back to the pre-T-234 name `step2-<task>__<arm>__<k>__a<n>` when the campaign-named directory does not exist. No existing directory was renamed or moved, and a launch still refuses when its directory already exists. `run-protocol.md` documents the name and the fallback.
+- **Tests:** `tests/test_step2_runlog.py` has four tests: two campaigns get different directories, an old-name directory is still found, the health check finds an old-name directory, and an existing directory still refuses the launch. `tests/bench` passed 499 with 3 deselected; `ruff check` and `ruff format --check` pass; the `step-1-final` diff of the Step 1 test files is empty.
+- **Acceptance:** PASS (record: `.workflow/acceptance/T-234.json`).
+- executor model: deepseek-v4.1-flash-1017
