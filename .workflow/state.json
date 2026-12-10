@@ -1,5 +1,5 @@
 {
-  "checksum": "9b25e1859bb2521d74e0d663f1b601c39770d1056fd67db273024be61054ab48",
+  "checksum": "0d6bb6400ff3350b7d8c3814e7afdea8ed8ce95e1ea3fde63d8f15081c4f8769",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -330,6 +330,12 @@
       "status": "decided",
       "task": "",
       "type": "decision"
+    },
+    "E-048": {
+      "created_utc": "2026-12-10T23:11:10Z",
+      "status": "open",
+      "task": "T-237",
+      "type": "problem"
     }
   },
   "events": [
@@ -9187,6 +9193,13 @@
       "seq": 1264,
       "task": "T-237",
       "ts": "2026-12-10T23:07:45Z"
+    },
+    {
+      "detail": "E-048 (problem)",
+      "event": "escalated",
+      "seq": 1265,
+      "task": "T-237",
+      "ts": "2026-12-10T23:11:10Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10619,6 +10632,8 @@
     },
     "T-237": {
       "added_reason": "E-047",
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-048",
       "card_sha256": "b22c48e30b94432a25fac45d3e77886c1807788c1ce820d3ebcf3becb367cd42",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -10638,7 +10653,7 @@
       "resources": "gpu",
       "review": "none",
       "source": "added",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2"
