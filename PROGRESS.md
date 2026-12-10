@@ -23,7 +23,7 @@ files; change them through the scripts only.
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | accepted (judgement) | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | done | 1 | none |
-| T-214 | Pin day: llama.cpp tag, model re-check and canary | ready | 1 | none |
+| T-214 | Pin day: llama.cpp tag, model re-check and canary | awaiting-gate | 1 | none |
 | T-215 | Official recon on the pinned build | todo | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
 | T-217 | Speed gate | todo | 1 | none |
@@ -48,7 +48,6 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
 - lane 1: **T-235** Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence)
 
 ## Escalation queue
@@ -63,12 +62,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 1254412 | - | - |
 
 ## Last events
 
-- 2026-12-10T14:44:35Z review-verdict T-234 — accepted (cycle 1, 2 findings)
-- 2026-12-10T14:44:56Z lane-merged — lane 2
-- 2026-12-10T15:14:28Z note — decision E-046 recorded
 - 2026-12-10T15:14:31Z task-added T-235 — from PLAN-ADDED.md: E-046
 - 2026-12-10T15:14:31Z ready T-235 — dependencies satisfied
+- 2026-12-10T15:16:13Z claimed T-214 — lane 1, pid 1254412
+- 2026-12-10T15:16:13Z started T-214 — lane 1
+- 2026-12-10T15:16:30Z gate-wait T-214 — Pin day. On or after 14 December 2026, reply go. The session then picks the newest llama.cpp build that is at least 7 days old, builds it (about 5 to 10 minutes), re-checks the model files, and runs a short GPU check.

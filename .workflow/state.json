@@ -1,5 +1,5 @@
 {
-  "checksum": "27495baf382d2aeafce4eeebe93b6f2639deee23e33691e8cfa9c3589e62414b",
+  "checksum": "30253eb4298f8df87bc97532832abce09a97952386449494af79b42b107d3462",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8956,6 +8956,27 @@
       "seq": 1232,
       "task": "T-235",
       "ts": "2026-12-10T15:14:31Z"
+    },
+    {
+      "detail": "lane 1, pid 1254412",
+      "event": "claimed",
+      "seq": 1233,
+      "task": "T-214",
+      "ts": "2026-12-10T15:16:13Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1234,
+      "task": "T-214",
+      "ts": "2026-12-10T15:16:13Z"
+    },
+    {
+      "detail": "Pin day. On or after 14 December 2026, reply go. The session then picks the newest llama.cpp build that is at least 7 days old, builds it (about 5 to 10 minutes), re-checks the model files, and runs a short GPU check.",
+      "event": "gate-wait",
+      "seq": 1235,
+      "task": "T-214",
+      "ts": "2026-12-10T15:16:30Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -9813,6 +9834,7 @@
     },
     "T-214": {
       "card_sha256": "8252db1a154ffb84720e7ee6fb8d130b5e0a9597aab39e6543f7956fbf12be4b",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-213"
       ],
@@ -9827,12 +9849,14 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "Pin day. On or after 14 December 2026, reply go. The session then picks the newest llama.cpp build that is at least 7 days old, builds it (about 5 to 10 minutes), re-checks the model files, and runs a short GPU check.",
       "lane": 1,
       "phase": "P2",
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [],
       "title": "Pin day: llama.cpp tag, model re-check and canary"
     },
     "T-215": {
