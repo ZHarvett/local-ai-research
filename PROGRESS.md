@@ -62,12 +62,11 @@ _(none)_
 | lane | lock | worktree | tasks |
 |---|---|---|---|
 | 1 | - | - | - |
-| 2 | - | yes | T-233, T-234 |
 
 ## Last events
 
-- 2026-12-10T14:22:40Z step-done T-234 — S2
 - 2026-12-10T14:22:55Z step-done T-234 — S3
 - 2026-12-10T14:23:27Z done T-234 — accept run at 2026-12-10T14:22:57Z
 - 2026-12-10T14:41:29Z review-opened T-234 — cycle 1
 - 2026-12-10T14:44:35Z review-verdict T-234 — accepted (cycle 1, 2 findings)
+- 2026-12-10T14:44:56Z lane-merged — lane 2

@@ -1,5 +1,5 @@
 {
-  "checksum": "5ed44b9ee1bef46b27c47033b35578741984eab132a64053249eeaec5f56ad43",
+  "checksum": "f0fffcaac56e16d2fcec1b834baa2a6d0fb44da1c4bef7cfc856dfbf8a090060",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -8755,11 +8755,32 @@
       "ts": "2026-12-10T11:50:14Z"
     },
     {
+      "detail": "lane 2, pid 1226981",
+      "event": "claimed",
+      "seq": 0,
+      "task": "T-233",
+      "ts": "2026-12-10T11:50:15Z"
+    },
+    {
       "detail": "lane 2",
       "event": "migrated-to-lane",
       "seq": 1205,
       "task": "T-233",
       "ts": "2026-12-10T11:50:15Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "started",
+      "seq": 1,
+      "task": "T-233",
+      "ts": "2026-12-10T11:50:16Z"
+    },
+    {
+      "detail": "E-045 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 2,
+      "task": "T-233",
+      "ts": "2026-12-10T11:52:02Z"
     },
     {
       "detail": "S1",
@@ -8804,6 +8825,20 @@
       "ts": "2026-12-10T13:07:28Z"
     },
     {
+      "detail": "restored to in-progress",
+      "event": "unblocked",
+      "seq": 3,
+      "task": "T-233",
+      "ts": "2026-12-10T14:17:20Z"
+    },
+    {
+      "detail": "decision E-045 recorded",
+      "event": "note",
+      "seq": 4,
+      "task": "T-233",
+      "ts": "2026-12-10T14:17:20Z"
+    },
+    {
       "detail": "from PLAN-ADDED.md: E-045",
       "event": "task-added",
       "seq": 1212,
@@ -8818,11 +8853,81 @@
       "ts": "2026-12-10T14:17:31Z"
     },
     {
+      "detail": "by T-234",
+      "event": "superseded",
+      "seq": 5,
+      "task": "T-233",
+      "ts": "2026-12-10T14:17:32Z"
+    },
+    {
+      "detail": "lane 2, pid 1241782",
+      "event": "claimed",
+      "seq": 6,
+      "task": "T-234",
+      "ts": "2026-12-10T14:18:16Z"
+    },
+    {
       "detail": "lane 2",
       "event": "migrated-to-lane",
       "seq": 1214,
       "task": "T-234",
       "ts": "2026-12-10T14:18:16Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "started",
+      "seq": 7,
+      "task": "T-234",
+      "ts": "2026-12-10T14:18:17Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 8,
+      "task": "T-234",
+      "ts": "2026-12-10T14:22:35Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 9,
+      "task": "T-234",
+      "ts": "2026-12-10T14:22:40Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 10,
+      "task": "T-234",
+      "ts": "2026-12-10T14:22:55Z"
+    },
+    {
+      "detail": "accept run at 2026-12-10T14:22:57Z",
+      "event": "done",
+      "seq": 11,
+      "task": "T-234",
+      "ts": "2026-12-10T14:23:27Z"
+    },
+    {
+      "detail": "cycle 1",
+      "event": "review-opened",
+      "seq": 12,
+      "task": "T-234",
+      "ts": "2026-12-10T14:41:29Z"
+    },
+    {
+      "detail": "accepted (cycle 1, 2 findings)",
+      "event": "review-verdict",
+      "seq": 13,
+      "task": "T-234",
+      "ts": "2026-12-10T14:44:35Z"
+    },
+    {
+      "detail": "lane 2",
+      "event": "lane-merged",
+      "seq": 1229,
+      "task": null,
+      "ts": "2026-12-10T14:44:56Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10149,6 +10254,8 @@
     },
     "T-233": {
       "added_reason": "E-044",
+      "blocked_from": null,
+      "blocked_reason": null,
       "card_sha256": "581dad34589e9ef0200f69df07ab00552109492c7b32fc7ff7b712dee5859ab2",
       "depends_on": [
         "T-231"
@@ -10165,7 +10272,8 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "todo",
+      "status": "superseded",
+      "superseded_by": "T-234",
       "title": "Step 2 run logs: the campaign in the directory name, and the stray stub record"
     },
     "T-234": {
@@ -10185,7 +10293,7 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "todo",
+      "status": "accepted",
       "title": "Step 2 run logs: the campaign in the directory name (replaces T-233)"
     }
   },
