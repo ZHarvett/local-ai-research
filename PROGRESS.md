@@ -45,12 +45,12 @@ files; change them through the scripts only.
 | T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | superseded | 2 | post |
 | T-234 | Step 2 run logs: the campaign in the directory name (replaces T-233) | accepted (judgement) | 2 | post |
 | T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | done (judgement) | 1 | none |
-| T-236 | Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU) | in-progress | 1 | none |
-| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | todo | 1 | none |
+| T-236 | Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU) | done (judgement) | 1 | none |
+| T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | ready | 1 | none |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-237** Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence)
 
 ## Escalation queue
 
@@ -68,8 +68,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T17:59:43Z started T-236 — lane 1
-- 2026-12-10T18:02:33Z step-done T-236 — S1
-- 2026-12-10T19:09:49Z step-done T-236 — S2
 - 2026-12-10T19:09:49Z step-done T-236 — S3
 - 2026-12-10T19:09:50Z step-done T-236 — S4
+- 2026-12-10T19:10:04Z step-done T-236 — S5
+- 2026-12-10T19:10:04Z done T-236 — accept run at 2026-12-10T19:09:55Z
+- 2026-12-10T19:10:04Z ready T-237 — dependencies satisfied
