@@ -1,5 +1,5 @@
 {
-  "checksum": "a9e20981be23b9d00b0ed52d2f5bfe9b61cf60c8f142e98466ba1adc45a4a864",
+  "checksum": "315720d82d015219a94cf9865deb0af8e907c9d1b158959e7188ce0c3adf9899",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -320,6 +320,13 @@
     "E-046": {
       "created_utc": "2026-12-10T15:14:26Z",
       "decided_utc": "2026-12-10T15:14:28Z",
+      "status": "decided",
+      "task": "",
+      "type": "decision"
+    },
+    "E-047": {
+      "created_utc": "2026-12-10T17:58:52Z",
+      "decided_utc": "2026-12-10T17:58:54Z",
       "status": "decided",
       "task": "",
       "type": "decision"
@@ -9047,6 +9054,34 @@
       "seq": 1245,
       "task": "T-235",
       "ts": "2026-12-10T16:29:35Z"
+    },
+    {
+      "detail": "decision E-047 recorded",
+      "event": "note",
+      "seq": 1246,
+      "task": null,
+      "ts": "2026-12-10T17:58:54Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-047",
+      "event": "task-added",
+      "seq": 1247,
+      "task": "T-236",
+      "ts": "2026-12-10T17:59:01Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1248,
+      "task": "T-236",
+      "ts": "2026-12-10T17:59:01Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-047",
+      "event": "task-added",
+      "seq": 1249,
+      "task": "T-237",
+      "ts": "2026-12-10T17:59:03Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10446,6 +10481,50 @@
         "S3"
       ],
       "title": "Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence)"
+    },
+    "T-236": {
+      "added_reason": "E-047",
+      "card_sha256": "9bba323efa7da20d98cb9aca37a31f30a1edf52a19efadbf9e2f5f1fb4638e54",
+      "depends_on": [
+        "T-235"
+      ],
+      "files_write": [
+        "configs/bench/step2/budget.toml",
+        "tools/quant_study/",
+        "tests/test_quant_study.py",
+        "docs/recon/step2/h2h-prep.md",
+        "data/bench/probe/step2/quant/h2h/",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P1",
+      "resources": "light",
+      "review": "none",
+      "source": "added",
+      "status": "ready",
+      "title": "Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU)"
+    },
+    "T-237": {
+      "added_reason": "E-047",
+      "card_sha256": "b22c48e30b94432a25fac45d3e77886c1807788c1ce820d3ebcf3becb367cd42",
+      "depends_on": [
+        "T-236"
+      ],
+      "files_write": [
+        "tools/quant_study/",
+        "tests/test_quant_study.py",
+        "docs/recon/step2/h2h-stage1.md",
+        "data/bench/probe/step2/quant/h2h/",
+        "data/bench/gpu-ledger-step2.jsonl",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P1",
+      "resources": "gpu",
+      "review": "none",
+      "source": "added",
+      "status": "todo",
+      "title": "Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

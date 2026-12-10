@@ -2265,3 +2265,27 @@ Rule:
 3. T-220's S1 also requires T-235 to be done before the code freeze.
 4. T-235 records facts only. Zack chooses the model from docs/recon/step2/quant-clean.md, docs/recon/step2/quant-study.md and quant-controls.md, and a change of model needs a new planning-chat decision before T-214.
 5. Queued for after the release, no change now: the reviewer harness could not write REVIEW_REPORT.md (no Write allow in .claude/settings.json), and T-234's two review NOTEs.
+
+---
+
+## DECISION E-047 (2026-12-10T17:58:54Z)
+
+DECISION E-047
+Chosen option: a paired head-to-head of C2 (GSQ IQ3_XXS with the IQ4_NL table) against C6 (UD-IQ3_XXS) on BigCodeBench-Hard's instruct tasks, as Zack designed it on 10 December 2026
+Reason: Zack wants to settle the quant on real coding performance, with Q4 out. BigCodeBench-Hard's 148 practical, multi-library Python tasks, checked by unit tests, are the nearest fit to Step 2's work that fits about 4 GPU hours per model at reasoning effort high. The two models run in alternating blocks on the same tasks, seeds and settings. Zack reads the full comparison and decides himself; there is no threshold set in advance. A paired sample of this size can show a gap of roughly 10 points in tasks solved, not one of a few points.
+Scope:
+- Cards T-236 (preparation, no GPU, no gate) and T-237 (stage 1, GPU, gated), from E-047-cards.md, added with add-task.
+- Zack approved, on 10 December 2026:
+  - pulling bigcodebench/bigcodebench-evaluate:v0.2.4 (8.64 GB compressed);
+  - deleting D21's UD-Q4_K_XL first shard, D21's separate Q8_0 MTP file and the two T-235 base-logit files, while keeping D21's second shard (the IQ4_NL table) and Ornith's files;
+  - a fourth download each of C2's and C6's files;
+  - raising the uncounted quant cap from 24.0 to 30.0 GPU hours. The uncounted caps then total 63.5 hours and the step's worst case is 143.5 GPU hours.
+- No change to D21's configs until a switch decision.
+- Stage 2 (C2 with ISTA's 40.96 GB BF16 table) is approved by Zack in principle, but nothing for it is prepared or downloaded now. It comes, if he chooses it after T-237's report, as a new decision and card.
+Rule:
+1. File a task-less escalation titled "Quant head-to-head (planning-chat request)"; it must be given E-047. Record this file against it. If the kit assigns any other id, stop and report.
+2. Append the two cards in ~/Downloads/E-047-cards.md verbatim to PLAN-ADDED.md and add each with `bash scripts/wf.sh add-task T-NNN --reason "E-047"`. If the kit refuses either, report the exact error and stop.
+3. GPU use needs Zack's go every time. T-236 uses no GPU and runs without a gate. T-237 starts only after Zack replies go to its gate. Any other GPU use needs a new decision.
+4. Starting: the loop picks T-214 first and stops at its date gate, so start T-236 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS, as T-235's relaunch was. Do the same for T-237 after Zack's go. Do not start T-214. It stays deferred under E-043 rule 6.
+5. T-220's S1 also requires T-236 and T-237 to be done before the code freeze.
+6. Nothing measured in T-236 or T-237 is evidence. D21's model.toml and server config change only under a later switch decision, which also re-applies the head check to the chosen file as pinned.

@@ -235,3 +235,74 @@ estimate: 120m
 decision_rights:
   - may: the order of runs; --chunks 4 under S2's space rule; recording a run that does not start, with its log
   - must_escalate: the quant cap reached; any download not named in S2; free space on /mnt/data below 30 GB; any change to D21's model files or to configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml
+
+### T-236 — Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU)
+id: T-236
+title: Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU)
+phase: P1
+depends_on: T-235
+lane: 1
+resources: light
+files_read: configs/bench/step2/model.toml, configs/bench/step2/budget.toml, docs/recon/step2/model.md, docs/recon/step2/quant-study.md, data/bench/probe/step2/quant/pins.json, tools/, src/smallbench/, scripts/
+files_write: configs/bench/step2/budget.toml, tools/quant_study/, tests/test_quant_study.py, docs/recon/step2/h2h-prep.md, data/bench/probe/step2/quant/h2h/, docs/progress-log.md
+gates: none
+review: none
+preconditions:
+  - cmd: test -f docs/recon/step2/quant-clean.md && ! pgrep -x llama-server && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 50
+    expect: exit_code 0
+steps:
+  - S1: Budget and cleanup, under E-047, with no GPU use. Change the quant cap in configs/bench/step2/budget.toml from 24.0 to 30.0 and confirm that `uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl` prints `cap=30.00` for kind quant. Before deleting anything, search src/, scripts/ and tools/ for code that requires the D21 model files to exist (the guard, health checks, prechecks). If any does, delete none of D21's files and escalate with the file:line. Otherwise delete, in the main checkout and one file at a time (no `rm -rf`): the D21 UD-Q4_K_XL first shard (Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf), D21's separate Q8_0 MTP file, data/bench/cache/quant/base-code32.kld and data/bench/cache/quant/base-agent.kld. Keep the D21 second shard (the IQ4_NL n-gram table, which C2 and C6 use) and every Ornith file. Record each deleted path, its size and the free space before and after. Commit. (redo-safe)
+  - S2: Downloads. Download C2's file (ISTA IQ3_XXS first shard, its fourth download) and C6's file (UD-IQ3_XXS first shard, its fourth download) into models/qwen4/quant-study/C2/ and C6/ in the main checkout, as T-230 did. Check each SHA-256 against T-230's pins, and pair each with the IQ4_NL table as T-230 did. Pull `bigcodebench/bigcodebench-evaluate:v0.2.4` (8.64 GB compressed) and record its digest and unpacked size. Free space on /mnt/data must stay at 30 GB or more after each download; otherwise stop and escalate. (redo-safe)
+  - S3: MTP head check, on the CPU only. Apply D21's head rule to the MTP layer (blk.40) of C2's file and of C6's file exactly as T-206 applied it to the D21 file: the same tool, method and positive control, and HTTP range reads of Qwen's official weights under 1 GB in total. Record for each file one line `HEAD <C2|C6>: <PASS|FAIL|INCONCLUSIVE>` with its evidence. PASS means it derives from Qwen's official head; FAIL means it is proven otherwise. An INCONCLUSIVE result is escalated. A FAIL is recorded, and T-237 then runs that model with MTP off. (redo-safe)
+  - S4: BigCodeBench-Hard setup, with no GPU use. (a) The hard subset's 148 instruct tasks from the official BigCodeBench release that matches the v0.2.4 image, pinned by URL or revision and SHA-256 in data/bench/cache/quant/bcb/. Record its licence (escalate if not permissive) and check the count is 148. (b) In the pinned image, with `--network none` and the repo's container limits, run the image's ground-truth check for the hard subset and instruct split (`--check-gt-only`). Every task whose reference solution fails here is excluded for both models, and the list is fixed now, before any model output exists. (c) A harness in tools/quant_study/bcb.py. Each task becomes one chat request: the dataset's instruct prompt exactly, reasoning effort high, D21's sampling, max_tokens 32,768, and a fixed seed of 20261210 plus the task's index, the same for both models. Requests go one at a time to llama-server. The raw reply, reasoning text, finish reason, token counts (prompt, reasoning, content), timings and response code are saved per configuration and task under data/bench/cache/quant/h2h/ (gitignored), with summaries under data/bench/probe/step2/quant/h2h/. Replies are sanitized and evaluated with the image's own sanitize and evaluate entry points (the instruct split's default calibration), with `--network none`. Each task's result is pass or fail, with a failure type: no code, syntax error, runtime error, test failure or timeout. (d) The schedule: the kept tasks in dataset order, in blocks of 10, run in the order C2, C6, C6, C2, C2, C6 and so on, written to data/bench/probe/step2/quant/h2h/schedule.json before any GPU use. (e) Tests in tests/test_quant_study.py on fixtures: request building, the seed rule, result mapping and failure types, the schedule, and resume skipping finished configuration-task pairs. Run the tests, ruff and ruff format --check, and commit. (redo-safe)
+  - S5: Write docs/recon/step2/h2h-prep.md, whose first line is "Quant head-to-head, preparation; not evidence", with a sources line. Include: S1's deletions and free space; the model, image and dataset pins and the licence; both HEAD lines with their evidence; the excluded tasks with their ground-truth errors; the number of kept tasks and blocks; and whether each model will run with MTP on or off. Commit and append the progress-log entry. (redo-safe)
+acceptance:
+  - cmd: head -n 1 docs/recon/step2/h2h-prep.md | grep -q 'not evidence' && uv run python tools/check_doc_numbers.py docs/recon/step2/h2h-prep.md && test "$(grep -cE '^HEAD (C2|C6): (PASS|FAIL)$' docs/recon/step2/h2h-prep.md)" -eq 2
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND quant hours=[0-9]+\.[0-9]{2} cap=30\.00$' && ! grep -q 'T-236' data/bench/gpu-ledger-step2.jsonl
+    expect: exit_code 0
+  - cmd: uv run pytest -q tests/test_quant_study.py && uv run ruff check tools/quant_study tests/test_quant_study.py && uv run ruff format --check tools/quant_study tests/test_quant_study.py && test -f data/bench/probe/step2/quant/h2h/schedule.json
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 30 && docker image inspect bigcodebench/bigcodebench-evaluate:v0.2.4 >/dev/null
+    expect: exit_code 0
+  - expect: manual "No GPU was used; the deletions are exactly those named and the IQ4_NL table and Ornith's files remain; both heads were checked by T-206's method; the excluded tasks were fixed before any model output; the schedule was written before any GPU use; every acceptance item has a test or a recorded check."
+evidence: docs/recon/step2/h2h-prep.md, tests/test_quant_study.py
+estimate: 150m
+decision_rights:
+  - may: the harness internals; the order of downloads; one retry of a failed download
+  - must_escalate: any GPU use; a head check that is INCONCLUSIVE; code that requires D21's model files; a dataset licence that is not permissive or a count other than 148; more than 15 tasks failing the ground-truth check; free space on /mnt/data below 30 GB; any download not named in S2 or S3
+
+### T-237 — Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence)
+id: T-237
+title: Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence)
+phase: P1
+depends_on: T-236
+lane: 1
+resources: gpu
+files_read: docs/recon/step2/h2h-prep.md, docs/recon/step2/quant-study.md, data/bench/probe/step2/quant/h2h/, data/bench/cache/quant/, tools/quant_study/, scripts/run-detached.sh
+files_write: tools/quant_study/, tests/test_quant_study.py, docs/recon/step2/h2h-stage1.md, data/bench/probe/step2/quant/h2h/, data/bench/gpu-ledger-step2.jsonl, docs/progress-log.md
+gates: Quant head-to-head stage 1: about 8 to 9 hours of GPU use run continuously with C2 and C6 alternating in blocks of 10 tasks; not evidence. Light use of the PC and Sunshine is fine; avoid games and big compiles while it runs. Reply go when the PC can run it.
+review: none
+preconditions:
+  - cmd: test -f docs/recon/step2/h2h-prep.md && test -f data/bench/probe/step2/quant/h2h/schedule.json && ! pgrep -x llama-server && docker image inspect bigcodebench/bigcodebench-evaluate:v0.2.4 >/dev/null
+    expect: exit_code 0
+steps:
+  - S1: Scratch server configs in data/bench/cache/scratch/ for C2 and C6 with T-230's settings: the scout build; context 65,536; one slot; all experts on the CPU with the 7,168 MiB expert cache; batch and ubatch 4,096; f16 KV; flash attention; the IQ4_NL table placed as in T-230. MTP runs at depth 1 with the model's own head if its HEAD line in docs/recon/step2/h2h-prep.md is PASS, otherwise MTP is off. Only the model file and, if a head failed, MTP differ. (redo-safe)
+  - S2: Generation, following data/bench/probe/step2/quant/h2h/schedule.json, from a detached loop through scripts/run-detached.sh that this session polls. For each block: start that model's server with the pre-flight checks and ledger kind quant, send one warm-up request (discarded), run the block's tasks one at a time with T-236's harness, then stop the server. After each pair of blocks (the same block number done by both models), stop if either model has used 4.5 GPU hours in this card; both models then hold the same finished tasks. If the next block could pass the quant cap, stop and escalate. A task whose request failed with an infrastructure error is run once more with the same seed, and that is recorded. Resume skips finished configuration-task pairs. (redo-safe)
+  - S3: Evaluation on the CPU: sanitize and evaluate each configuration's replies in the pinned image with `--network none`, and map the results to tasks with T-236's harness. (redo-safe)
+  - S4: Write docs/recon/step2/h2h-stage1.md, whose first line is "Quant head-to-head, stage 1; not evidence", with a sources line. Facts only, with no recommendation and no threshold: the tasks finished by both models, and the excluded tasks; the solved count and share per model, and the paired table (both, only C2, only C6, neither); the difference in solved share with a 95% interval from a paired bootstrap (10,000 resamples, seed 20261210), and the share of tasks where the two differ; solved counts by BigCodeBench library domain; reasoning, content and total tokens per task (median, mean, 90th percentile), replies ending at max_tokens, and replies with no extractable code; time per task (median, mean), total generation time, decode tokens per second (sum of predicted_n over sum of predicted_ms), prefill tokens per second, and solved tasks per GPU hour; failure types per model; MTP on or off and the draft acceptance, peak RSS, major page faults and swap growth, and minimum free VRAM; non-200 responses and empty replies; GPU hours by kind; and a closing paragraph stating, from the measured share of differing tasks, how large a difference a sample of this size can and cannot show. Delete no model file; a possible stage 2 needs them. Commit and append the progress-log entry. (redo-safe)
+acceptance:
+  - cmd: head -n 1 docs/recon/step2/h2h-stage1.md | grep -q 'not evidence' && uv run python tools/check_doc_numbers.py docs/recon/step2/h2h-stage1.md
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND quant hours=(([0-9]|[12][0-9])\.[0-9]{2}|30\.00) cap=30\.00$'
+    expect: exit_code 0
+  - cmd: uv run pytest -q tests/test_quant_study.py && uv run ruff check tools/quant_study tests/test_quant_study.py && uv run ruff format --check tools/quant_study tests/test_quant_study.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 30 && git diff --quiet HEAD -- configs/bench/step2/model.toml configs/bench/step2/server/qwen4-64k.toml
+    expect: exit_code 0
+  - expect: manual "Both models ran the same kept tasks with the same seeds, settings and schedule; only the model file and, if a head failed, MTP differed; the stop rule kept the finished tasks paired; replies are stored; no recommendation or threshold is stated; every acceptance item has a test or a recorded check."
+evidence: docs/recon/step2/h2h-stage1.md
+estimate: 600m
+decision_rights:
+  - may: the loop's mechanics; one re-run of a task that failed with an infrastructure error
+  - must_escalate: the quant cap reached; a server crash that repeats on the same model; an evaluation-environment failure; free space on /mnt/data below 30 GB; any change to configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml
