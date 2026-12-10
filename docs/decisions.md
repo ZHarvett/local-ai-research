@@ -2303,3 +2303,17 @@ Rule:
 2. Re-run S3 for C2 and C6 with --network none. Check that each configuration's results cover exactly the 143 kept ids, the same set for both, and none of the excluded ids; if not, stop and escalate.
 3. Continue S4 and the acceptance unchanged; S4 states in one sentence that evaluation used --selective_evaluate over the 143 kept tasks under E-048.
 4. The replies, seeds, schedule and exclusions stay as they are. No GPU use.
+
+---
+
+## DECISION E-049 (2026-12-10T23:39:56Z)
+
+DECISION E-049
+Chosen option: B — remove the --pass_k argument so evaluate() uses its own default
+Reason: the image's Fire CLI converts --pass_k values into Python types, so 1 became an int, and an explicit "1,5,10" may be parsed into a tuple; omitting the argument uses the string default the authors' code path expects. With one sample per task only pass@1 exists, and the harness reads per-task statuses, so solved counts cannot change.
+Scope: T-237 S3 may change tools/quant_study/bcb.py and tests/test_quant_study.py to drop --pass_k, then re-run S3 on the CPU and continue S4. No GPU use, no regeneration.
+Rule:
+1. Remove the --pass_k argument from the evaluate call in tools/quant_study/bcb.py; add or update a test that the evaluate argument list contains no --pass_k and still carries --selective_evaluate with exactly the 143 kept ids. Run the tests, ruff and ruff format --check, and commit.
+2. Re-run S3 for C2 and C6 with --network none. Check that each configuration has a per-task status for exactly the 143 kept ids, the same set for both, none of the excluded ids, and every status is a pass, fail or timeout.
+3. If evaluation fails again on how the harness passes an argument to the pinned image (a type or format of a CLI argument), the session may change that one argument to the form or default the image documents, without an escalation, as long as the change does not touch the replies, seeds, schedule, exclusions, task ids, test timeouts or which tests run; record each such change in the progress log and in S4's report. Any other failure escalates as before.
+4. Continue S4 and the acceptance unchanged; S4 names E-048 and E-049 in one sentence each. No GPU use.
