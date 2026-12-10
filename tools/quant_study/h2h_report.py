@@ -308,6 +308,9 @@ def render(facts: dict) -> str:
         "data/bench/probe/step2/quant/h2h/prep.json, "
         "data/bench/gpu-ledger-step2.jsonl -->",
         "",
+        "Evaluation used the pinned image's `--selective_evaluate` over the 143 kept tasks "
+        "under decision E-048.",
+        "",
         "## Tasks",
         "",
         f"The schedule kept {facts['schedule_tasks']} tasks; both models finished "
