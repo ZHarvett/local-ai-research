@@ -311,6 +311,9 @@ def render(facts: dict) -> str:
         "Evaluation used the pinned image's `--selective_evaluate` over the 143 kept tasks "
         "under decision E-048.",
         "",
+        "The evaluate call carries no `--pass_k`, so the image's own default applies, under "
+        "decision E-049.",
+        "",
         "## Tasks",
         "",
         f"The schedule kept {facts['schedule_tasks']} tasks; both models finished "
@@ -340,7 +343,8 @@ def render(facts: dict) -> str:
         "",
         f"The difference in solved share, C2 minus C6, is {diff['point']:.4f} with a 95% "
         f"interval from {diff['low']:.4f} to {diff['high']:.4f} (paired bootstrap over "
-        f"tasks, {diff['resamples']} resamples, seed {diff['seed']}).",
+        f"tasks, {diff['resamples']} resamples, seed {diff['seed']}). "
+        "<!-- derived: stage1.json -->",
         "",
         "## Solved counts by library",
         "",
@@ -444,7 +448,8 @@ def render(facts: dict) -> str:
         f"{facts['detectability']['se']:.4f}, so a 95% paired comparison of this size has a "
         f"half-width of about {facts['detectability']['half_width_95']:.4f}: differences "
         f"smaller than that cannot be told apart from noise, while larger differences can. "
-        "The interval does not correct for the cap or for any stopping decision.",
+        "The interval does not correct for the cap or for any stopping decision. "
+        "<!-- derived: stage1.json -->",
         "",
     ]
     return "\n".join(lines)
