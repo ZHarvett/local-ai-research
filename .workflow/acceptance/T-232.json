@@ -1,0 +1,59 @@
+[
+  {
+    "task": "T-232",
+    "started_utc": "2026-12-10T13:07:23Z",
+    "git_commit": "edf99ea149a226f4b101a837966c356542f7353f",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "head -n 1 docs/recon/step2/quant-controls.md | grep -q 'not evidence' && uv run python tools/check_doc_numbers.py docs/recon/step2/quant-controls.md && grep -qE '^Result: path (CONSISTENT|DIFFERS .+)$' docs/recon/step2/quant-controls.md",
+        "exit_code": 0,
+        "output_sha256": "0f5cd3746e046fe39160cda9696c7ed934045612e6244ca9508a7e2c8b3039fa",
+        "output_bytes": 83,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND quant hours=(([0-9]|1[0-9]|2[0-3])\\.[0-9]{2}|24\\.00) cap=24\\.00$'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run pytest -q tests/test_quant_study.py && uv run ruff check tools/quant_study tests/test_quant_study.py && uv run ruff format --check tools/quant_study tests/test_quant_study.py",
+        "exit_code": 0,
+        "output_sha256": "12e2382effb82cd70c2b27faba8a9a30923b87cc2fa57a4c4c21b5d7174404f9",
+        "output_bytes": 145,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && test \"$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)\" -ge 30 && git diff --quiet HEAD -- configs/bench/step2/model.toml configs/bench/step2/server/qwen4-64k.toml",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Every control used the same build, text and chunks for a given comparison and changed only the named setting; the positive control was run; C5's and C7's files were deleted afterwards; no recommendation is made; D21's files and configs are unchanged; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/quant-controls.md": {
+        "exists": true,
+        "sha256": "455526453430508cbb690856574ae68849e5e48f579afa918acb9922e9ff1d11",
+        "bytes": 11799
+      }
+    },
+    "finished_utc": "2026-12-10T13:07:23Z",
+    "failures": 0
+  }
+]

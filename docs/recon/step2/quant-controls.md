@@ -4,7 +4,7 @@ T-232, 10 December 2026. Controls for the two-layer quant study under E-044: doe
 path compute every configuration the way the CPU-only path does? The layers themselves are in
 `docs/recon/step2/quant-study.md`; nothing in either document is evidence (D22).
 
-<!-- sources: data/bench/probe/step2/quant/controls/code.json, data/bench/probe/step2/quant/pins.json, data/bench/probe/step2/quant/C1.json, data/bench/probe/step2/quant/layer2.json, docs/recon/step2/quant-study.md -->
+<!-- sources: data/bench/probe/step2/quant/controls/code.json, data/bench/probe/step2/quant/controls/summary.json, data/bench/probe/step2/quant/pins.json, data/bench/probe/step2/quant/C1.json, data/bench/probe/step2/quant/layer2.json, docs/recon/step2/quant-study.md -->
 
 ## S1: chat templates in the GGUF metadata
 
@@ -52,11 +52,11 @@ Which template each stage's servers used:
 stage  configuration  model file                     template
 T-230  C1             UD-Q4_K_XL                     embedded, 529011
 T-230  C2             ISTA IQ3_XXS                   embedded, 32f281
-T-230  C3             ISTA IQ3_XXS + ISTA ngram      embedded, ISTA file
-T-230  C4             ISTA IQ3_S                    embedded, ISTA file
-T-230  C5             ISTA Q2_K_XL                   embedded, ISTA file
+T-230  C3             ISTA IQ3_XXS + ISTA ngram      embedded, 32f281
+T-230  C4             ISTA IQ3_S                    embedded, 32f281
+T-230  C5             ISTA Q2_K_XL                   embedded, 32f281
 T-230  C6             UD-IQ3_XXS                     embedded, 529011
-T-230  C7             UD-Q3_K_XL                     embedded, Unsloth file
+T-230  C7             UD-Q3_K_XL                     embedded, 529011
 T-231  C1             UD-Q4_K_XL                     embedded, 529011
 T-231  C2             ISTA IQ3_XXS                   embedded, 32f281
 T-231  C6             UD-IQ3_XXS                     embedded, 529011
@@ -66,7 +66,8 @@ No configuration used a template file. T-230's `tools/quant_study/run.py` writes
 chat-template key into its server TOML (`server_toml()`) and sets only `LLAMA_ARG_JINJA=1`
 (`server_env()`); T-231's scratch server configs `data/bench/cache/scratch/quant-<C>-server.toml`
 are T-213's copy of `configs/bench/step2/server/qwen4-64k.toml`, which also has no
-chat-template key. The C5 and C7 templates are re-read from their GGUF metadata in S2.
+chat-template key. The C4, C5 and C7 files were read the same way with a 33,554,432-byte range request; their
+templates are 32f281, 32f281 and 529011.
 
 ## S1: llama.cpp issues and pull requests
 
@@ -132,3 +133,79 @@ sha256  071d81b98fd58567daa6da4d26c803ef1f9e8056f6930e2dd7d2b4a686ccc884
 tokens  16,384
 chars   63,999
 ```
+
+## S2: controls
+
+Every run used the scout build's `llama-perplexity` at context 4,096 and `--chunks 4`, with one quant ledger pair and the pre-flight checks. The study path is T-230's: `-ngl 99 -cmoe --moe-cache-mib <cache> -ot per_layer_token_embd.weight=CPU --lazy-mode on -fa on -ctk f16 -ctv f16 -b 4096 -ub 4096`. Only the named setting changes in each variant. C5 and C7 were downloaded again, checked against T-230's pins, and deleted after their runs. Raw logs and one JSON record per run are in `data/bench/probe/step2/quant/controls/`.
+
+One row per run (the positive control's PPL is the KLD mode's Mean PPL(Q)):
+
+```text
+run                      model text   chunks        PPL        +-  time s warn err  outcome
+positive-control         C1    corpus      4   6.827335  0.269109    41.8   31   0  ok
+C1-corpus-study          C1    corpus      4   6.827300  0.269110    25.2   31   0  ok
+C1-corpus-b512           C1    corpus      4   6.676600  0.260610    57.4   31   0  ok
+C1-corpus-cache0         C1    corpus      4   6.827300  0.269110    23.8   31   0  ok
+C1-corpus-lazyoff        C1    corpus      4   6.827300  0.269110   178.6   31   0  ok
+C1-corpus-faoff          C1    corpus      4   6.740500  0.265040    25.8   31   0  ok
+C1-corpus-cpu            C1    corpus      4   6.717500  0.262650    71.0   30   0  ok
+C1-code-study            C1    code        4   1.966300  0.039710    19.1   31   0  ok
+C1-code-cpu              C1    code        4   1.965200  0.039730    67.9   30   0  ok
+C5-corpus-study          C5    corpus      4   5.604400  0.205690    19.3   31   0  ok
+C5-corpus-gpu            C5    corpus      4   5.675700  0.209490     9.6   30   0  ok
+C5-corpus-cpu            C5    corpus      4   5.603300  0.205170    37.5   30   0  ok
+C5-code-study            C5    code        4   2.041100  0.041310    10.9   31   0  ok
+C5-code-gpu              C5    code        4   2.042800  0.041440     9.9   30   0  ok
+C5-code-cpu              C5    code        4   2.043300  0.041500    35.1   30   0  ok
+C7-corpus-study          C7    corpus      4   5.708300  0.209630    34.7   31   0  ok
+C7-corpus-cpu            C7    corpus      4   5.558500  0.200950    47.1   30   0  ok
+C7-code-study            C7    code        4   1.899000  0.035610    12.0   31   0  ok
+C7-code-cpu              C7    code        4   1.905500  0.035910    45.3   30   0  ok
+```
+
+## What the controls show
+
+(i) Positive control:
+
+```text
+mean KLD          0.000000
+99.0% KLD         0.000034
+same top-token %  99.988
+PPL ratio         1.006554
+pass rule (card)  mean KLD below 0.001 and PPL ratio 0.995 to 1.005
+passed            no
+```
+
+(ii) Each path's PPL as a percentage difference from the same model's CPU-only PPL on the same text:
+
+```text
+model text   path                    PPL   change %
+C1    corpus study              6.827300       1.63
+C1    corpus b512               6.676600      -0.61
+C1    corpus cache0             6.827300       1.63
+C1    corpus lazyoff            6.827300       1.63
+C1    corpus faoff              6.740500       0.34
+C1    corpus cpu                6.717500       0.00
+C1    corpus positive-control   6.827335       1.64
+C1    code   study              1.966300       0.06
+C1    code   cpu                1.965200       0.00
+C5    corpus study              5.604400       0.02
+C5    corpus gpu                5.675700       1.29
+C5    corpus cpu                5.603300       0.00
+C5    code   study              2.041100      -0.11
+C5    code   gpu                2.042800      -0.02
+C5    code   cpu                2.043300       0.00
+C7    corpus study              5.708300       2.69
+C7    corpus cpu                5.558500       0.00
+C7    code   study              1.899000      -0.34
+C7    code   cpu                1.905500       0.00
+```
+
+(iii) CPU-only PPL order:
+
+```text
+corpus: C7 (5.5585) < C5 (5.6033) < C1 (6.7175)
+code: C7 (1.9055) < C1 (1.9652) < C5 (2.0433)
+```
+
+Result: path DIFFERS C7:corpus:study
