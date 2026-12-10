@@ -41,18 +41,16 @@ files; change them through the scripts only.
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
 | T-231 | Quant study, layer 2: the dev tasks on the baseline and Zack's finalists (not evidence) | done (judgement) | 1 | none |
-| T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | ready | 1 | none |
-| T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | ready | 2 | post |
+| T-232 | Quant study controls: does our setup compute the models correctly? (not evidence) | in-progress | 1 | none |
+| T-233 | Step 2 run logs: the campaign in the directory name, and the stray stub record | blocked-decision | 2 | post |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-214** Pin day: llama.cpp tag, model re-check and canary
-- lane 1: **T-232** Quant study controls: does our setup compute the models correctly? (not evidence)
-- lane 2: **T-233** Step 2 run logs: the campaign in the directory name, and the stray stub record
 
 ## Escalation queue
 
-_(none)_
+- **E-045** (assumption-mismatch, task T-233) — open
 
 ## Review queue
 
@@ -62,12 +60,13 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 1226876 | - | - |
+| 2 | pid 1226981 | yes | T-233 |
 
 ## Last events
 
-- 2026-12-10T11:41:25Z note — decision E-044 recorded
-- 2026-12-10T11:41:30Z task-added T-232 — from PLAN-ADDED.md: E-044
-- 2026-12-10T11:41:30Z ready T-232 — dependencies satisfied
-- 2026-12-10T11:41:32Z task-added T-233 — from PLAN-ADDED.md: E-044
-- 2026-12-10T11:41:32Z ready T-233 — dependencies satisfied
+- 2026-12-10T11:50:14Z started T-232 — lane 1
+- 2026-12-10T11:50:15Z claimed T-233 — lane 2, pid 1226981
+- 2026-12-10T11:50:15Z migrated-to-lane T-233 — lane 2
+- 2026-12-10T11:50:16Z started T-233 — lane 2
+- 2026-12-10T11:52:02Z escalated T-233 — E-045 (assumption-mismatch)

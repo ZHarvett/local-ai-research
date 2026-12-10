@@ -158,3 +158,73 @@ def test_cleanup_removes_directories_and_keeps_symlink_targets(tmp_path, monkeyp
     assert not list(c2.iterdir())
     assert not list(c3.iterdir())
     assert outside.read_text() == "keep"
+
+
+from quant_study import controls  # noqa: E402
+
+
+def gguf_with_template(value: bytes):
+    import struct
+
+    key = b"tokenizer.chat_template"
+    return (
+        struct.pack("<4sIQQ", b"GGUF", 3, 0, 1)
+        + struct.pack("<Q", len(key))
+        + key
+        + struct.pack("<I", controls.T_STR)
+        + struct.pack("<Q", len(value))
+        + value
+    )
+
+
+def test_gguf_template_reads_metadata_only(tmp_path):
+    path = tmp_path / "tiny.gguf"
+    path.write_bytes(gguf_with_template(b"{{ messages }}"))
+    assert controls.gguf_metadata_template(path) == "{{ messages }}"
+
+
+def test_template_diff_keeps_only_changed_lines():
+    diff = controls.template_diff("a\nsame\nold\n", "a\nsame\nnew\n", "UD", "ISTA")
+    assert "-old" in diff and "+new" in diff
+    assert " same" in diff
+
+
+def test_source_paths_filters_and_sorts():
+    names = ["z.cpp", "b.h", "a.c", "readme.md", "x.cu", "m.hpp", "n.cs"]
+    assert controls.source_paths(names) == ["a.c", "b.h", "m.hpp", "z.cpp"]
+
+
+def test_cut_text_settles_at_the_limit():
+    class CharTokens:
+        def tokenize(self, text):
+            return [ord(char) for char in text]
+
+        def detokenize(self, tokens):
+            return "".join(chr(token) for token in tokens)
+
+    text, count = controls.cut_text(CharTokens(), "abcdef", 3)
+    assert (text, count) == ("abc", 3)
+
+
+def test_parse_ppl_and_log_lines():
+    log_text = (
+        "0.00.398.609 W llama_model_loader: ignored tensor\n"
+        "0.15.137.544 E srv  server_run_i: exiting\n"
+        "0.48.234.649 I Final estimate: PPL = 6.9513 +/- 0.18547\n"
+    )
+    assert controls.parse_ppl(log_text) == {"ppl": 6.9513, "ppl_error": 0.18547}
+    lines = controls.log_lines(log_text)
+    assert lines["warnings"] == ["0.00.398.609 W llama_model_loader: ignored tensor"]
+    assert lines["errors"] == ["0.15.137.544 E srv  server_run_i: exiting"]
+
+
+def test_ppl_command_changes_only_named_settings():
+    base = controls.study_flags("model.gguf", cache=7168)
+    cpu = controls.study_flags("model.gguf", ngl=0, cmoe=False, cache=None, ot=None)
+    command = controls.ppl_command(base, "corpus.txt")
+    assert command[:2] == [str(run.PPL_BINARY), "-m"]
+    assert "-cmoe" in command and "--moe-cache-mib" in command and "7168" in command
+    assert "-ot" in command
+    cpu_command = controls.ppl_command(cpu, "corpus.txt")
+    assert "-cmoe" not in cpu_command and "--moe-cache-mib" not in cpu_command
+    assert "-ot" not in cpu_command and "-ngl" in cpu_command and "0" in cpu_command
