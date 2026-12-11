@@ -122,5 +122,67 @@
     },
     "finished_utc": "2026-12-11T15:55:52Z",
     "failures": 0
+  },
+  {
+    "task": "T-241",
+    "started_utc": "2026-12-11T15:58:17Z",
+    "git_commit": "89380cdb14a1ce2e794ba1b6e14347ddda656c4e",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "shellcheck scripts/step2-campaign.sh && uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "736e4bb25288052060ca78bb963c009c9f7dc616ba39cd928cb47ec0f23c8838",
+        "output_bytes": 2094,
+        "elapsed_s": 385.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "bash scripts/step2-campaign.sh health | python3 -c \"import re,sys; t=sys.stdin.read(); m=re.search(r'ram_used_mib=([0-9]+)', t); assert m and int(m.group(1)) < 65536; assert 'root_gb=none' not in t and 'data_gb=none' not in t\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devsmoke | grep -q ' NOT-STARTED ' && grep -q 'T-241' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used and no series was started, reset or stopped; the ancestor exclusion is tested with real processes; start prints STARTED only after the runner reports RUNNING; the health figures are in the units their labels name; no test file that existed at step-1-final changed; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/runbook.md": {
+        "exists": true,
+        "sha256": "3da699279a9ff5c98ac7400ea2825d9fe2f7e93b58d15a4ae59129a6a76f3bef",
+        "bytes": 11638
+      },
+      "tests/bench/test_step2_start_handshake.py": {
+        "exists": true,
+        "sha256": "2bb1faedb5b1312857a49612775667bc8073bd90361534b67deeeab352fa7716",
+        "bytes": 4165
+      }
+    },
+    "finished_utc": "2026-12-11T16:04:43Z",
+    "failures": 0
   }
 ]

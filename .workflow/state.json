@@ -1,5 +1,5 @@
 {
-  "checksum": "5abcdb8da59f1f0341985751064234a755ca80ef5638f804ddc869cf301582b7",
+  "checksum": "e0923c974b0c838f9ecd05506db01676161f6eeb9acbe3a0f798919459238cde",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10083,6 +10083,27 @@
       "seq": 1382,
       "task": "T-241",
       "ts": "2026-12-11T15:57:01Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1383,
+      "task": "T-241",
+      "ts": "2026-12-11T15:58:12Z"
+    },
+    {
+      "detail": "disposition F-2: reject",
+      "event": "note",
+      "seq": 1384,
+      "task": "T-241",
+      "ts": "2026-12-11T15:58:15Z"
+    },
+    {
+      "detail": "cycle 2",
+      "event": "review-opened",
+      "seq": 1385,
+      "task": "T-241",
+      "ts": "2026-12-11T16:05:12Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10136,7 +10157,7 @@
     "T-229": 1,
     "T-234": 1,
     "T-240": 1,
-    "T-241": 1
+    "T-241": 2
   },
   "review_dispositions": {
     "T-017": [
@@ -10597,6 +10618,22 @@
         "cycle": 1,
         "finding": "F-10",
         "reason": "FIX-DOC done: the doc now gives the recipe for re-checking the expert cache headroom with the chosen MTP setting - a second probe run with a --server-config carrying that MTP and a reduced plan holding only the expert_cache knob.",
+        "severity": "NOTE"
+      }
+    ],
+    "T-241": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "The assertion was vacuous (.split() yields words, so the two-word label could never match). Changed to substring assertion on done.stdout; the test passes and now observes the ancestor exclusion it claims to test.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "reject",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "Pre-existing formatting defect in the GPU line, not introduced by T-241 (which only moved the line before the no-series return); the reviewer itself marks it out of card scope. Rejecting the fix here keeps this card's diff to its scope; it should be filed on a later card.",
         "severity": "NOTE"
       }
     ]
@@ -11698,7 +11735,7 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "changes-requested",
+      "status": "in-review",
       "steps_done": [
         "S1",
         "S2",
