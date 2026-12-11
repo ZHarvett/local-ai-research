@@ -23,7 +23,7 @@ files; change them through the scripts only.
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | accepted (judgement) | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | done | 1 | none |
-| T-214 | Pin day: llama.cpp tag, model re-check and canary | awaiting-gate | 1 | none |
+| T-214 | Pin day: llama.cpp tag, model re-check and canary | in-progress | 1 | none |
 | T-215 | Official recon on the pinned build | todo | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
 | T-217 | Speed gate | todo | 1 | none |
@@ -70,8 +70,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T02:00:27Z step-done T-239 — S1
-- 2026-12-11T02:00:27Z step-done T-239 — S2
-- 2026-12-11T02:00:27Z step-done T-239 — S3
-- 2026-12-11T02:14:37Z done T-239 — accept run at 2026-12-11T02:08:18Z
-- 2026-12-11T02:26:35Z note — decision E-053 recorded
+- 2026-12-11T02:27:38Z gate-release T-214 — Zack said go
+- 2026-12-11T02:28:05Z resumed T-214 — from S1
+- 2026-12-11T02:35:44Z step-done T-214 — S1
+- 2026-12-11T02:43:07Z step-done T-214 — S2
+- 2026-12-11T02:45:49Z step-done T-214 — S3
