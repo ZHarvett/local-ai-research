@@ -1230,7 +1230,7 @@ def test_the_launch_wrappers_are_not_another_session():
         timeout=60,
     )
     assert done.returncode == 0, done.stderr
-    assert "another session" not in done.stdout.split()
+    assert "another session" not in done.stdout
 
 
 def test_a_matching_process_that_is_not_an_ancestor_is_reported():
