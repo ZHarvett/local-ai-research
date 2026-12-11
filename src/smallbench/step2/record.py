@@ -24,6 +24,8 @@ INFRA_KINDS = (
     "ledger",
 )
 LIMITS = ("time-cap", "request-cap")
+# dsh 0.2.1-rc.5's turn_end reason is an object; a reply at the token limit is this kind (E-054).
+TOKEN_LIMIT_KIND = "max-tokens"
 TIMESTAMPS = (
     "server_start",
     "server_ready",
@@ -62,7 +64,7 @@ REQUIRED = {
     "dsh_usages": list,
     "request_totals": dict,
     "max_context_tokens": (int, type(None)),
-    "turn_end_reason": (str, type(None)),
+    "turn_end_reason": (str, dict, type(None)),
     "compaction_events": int,
     "compaction_completed": int,
     "props": (dict, type(None)),
@@ -216,6 +218,17 @@ def build_requests(entries: list[dict]) -> list[dict]:
     return out
 
 
+def reason_kind(value: object) -> str | None:
+    """The kind of a turn_end reason: a string, a dict with a string "kind", or None."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict) and isinstance(value.get("kind"), str):
+        return value["kind"]
+    raise TypeError(f"turn_end_reason has an unexpected shape: {value!r}")
+
+
 def check_record(rec: dict) -> list[str]:
     errors = []
     for key, typ in REQUIRED.items():
@@ -225,6 +238,10 @@ def check_record(rec: dict) -> list[str]:
             errors.append(f"field {key} has type {type(rec[key]).__name__}, want {typ}")
     if errors:
         return errors
+    try:
+        reason_kind(rec["turn_end_reason"])
+    except TypeError as e:
+        errors.append(f"turn_end_reason: {e}")
     if rec["schema"] != SCHEMA:
         errors.append(f"schema {rec['schema']} != {SCHEMA}")
     if rec["arm"] not in ARMS:
@@ -272,7 +289,7 @@ def check_record(rec: dict) -> list[str]:
 
 def check_dir(directory: Path) -> tuple[int, list[str]]:
     problems = []
-    files = sorted(directory.glob("*.json"))
+    files = sorted(f for f in directory.glob("*.json") if _NAME_RE.match(f.name))
     for f in files:
         try:
             rec = json.loads(f.read_text(encoding="utf-8"))

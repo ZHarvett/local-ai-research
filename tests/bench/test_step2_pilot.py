@@ -21,7 +21,7 @@ def _record(
     seconds=600.0,
     outcome="resolved",
     limit=None,
-    turn="done",
+    turn=None,
     status_class="ok",
     attempt=1,
 ):
@@ -35,7 +35,7 @@ def _record(
         "cap_minutes": 45,
         "server_seconds": seconds + 60.0,
         "limit_hit": limit,
-        "turn_end_reason": turn,
+        "turn_end_reason": turn if turn is not None else {"kind": "completed"},
         "compaction_events": 0,
         "patch_bytes": 20,
         "eval": {"resolved": outcome == "resolved"},
@@ -171,7 +171,7 @@ def test_pause_configuration_error():
 def test_pause_more_than_ten_percent_limit_replies():
     records = copy.deepcopy(_base())
     for record in records[:4]:
-        record["turn_end_reason"] = "max-tokens"
+        record["turn_end_reason"] = {"kind": "max-tokens"}
     result = _analyze(records)
     assert "limit-replies" in result["reasons"]
 
@@ -219,7 +219,7 @@ def test_diagnostic_categories_and_per_run_summary():
     records[1]["eval"] = {"skipped": "empty patch (R8: unresolved)"}
     records[2]["limit_hit"] = "time-cap"
     records[3]["limit_hit"] = "request-cap"
-    records[4]["turn_end_reason"] = "max-tokens"
+    records[4]["turn_end_reason"] = {"kind": "max-tokens"}
     result = _analyze(records)
     diagnostic = result["diagnostic"]
     assert diagnostic["time cap"] >= 1

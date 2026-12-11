@@ -20,6 +20,7 @@ from pathlib import Path
 from .. import ledger
 from .. import stats as step1
 from . import series as series_mod
+from .record import TOKEN_LIMIT_KIND, reason_kind
 
 CAPS = (20, 30, 45)
 PILOT_CAP = 45
@@ -80,7 +81,7 @@ def end_category(rec: Mapping) -> str:
         return "time cap"
     if rec.get("limit_hit") == "request-cap":
         return "request cap"
-    if rec.get("turn_end_reason") == "max-tokens":
+    if reason_kind(rec.get("turn_end_reason")) == TOKEN_LIMIT_KIND:
         return "reply at the response limit ended the run"
     if rec.get("outcome") == "resolved":
         return "resolved"
@@ -192,7 +193,9 @@ def analyze(
     )
     if config_errors:
         reasons.append("configuration-error")
-    limit_replies = sum(1 for r in pool if r["record"].get("turn_end_reason") == "max-tokens")
+    limit_replies = sum(
+        1 for r in pool if reason_kind(r["record"].get("turn_end_reason")) == TOKEN_LIMIT_KIND
+    )
     if v and limit_replies / v > LIMIT_REPLY_SHARE:
         reasons.append("limit-replies")
     total_units = len(pilot_tasks) * 4
@@ -269,7 +272,10 @@ def _diagnostic(records: list[dict]) -> dict[str, int]:
 
 def _per_run(pool) -> dict:
     events = [int(r["record"].get("compaction_events") or 0) for r in pool]
-    limits = [1 if r["record"].get("turn_end_reason") == "max-tokens" else 0 for r in pool]
+    limits = [
+        1 if reason_kind(r["record"].get("turn_end_reason")) == TOKEN_LIMIT_KIND else 0
+        for r in pool
+    ]
     return {
         "compaction_events": _summary(events),
         "limit_replies": _summary(limits),

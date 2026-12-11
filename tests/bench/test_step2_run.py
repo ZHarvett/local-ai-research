@@ -163,7 +163,10 @@ class FakeTrial:
         self.events.append("agent.run")
         return AgentResult(
             exit_code=0,
-            events=json.dumps({"type": "status", "phase": "turn_end", "reason": "stop"}) + "\n",
+            events=json.dumps(
+                {"type": "status", "phase": "turn_end", "reason": {"kind": "completed"}}
+            )
+            + "\n",
             debug="",
             patch=self.patch,
             agent_start=self.clock(),
@@ -352,6 +355,10 @@ def test_proxy_in_the_path_and_every_r22_field(tmp_path):
     ]
     rec = json.loads(next((tmp_path / "data/bench/runs/s2-milestone").glob("*.json")).read_text())
     assert record.check_record(rec) == []
+    assert rec["turn_end_reason"] == {"kind": "completed"}
+    for value in ({"kind": "max-tokens"}, "completed", None):
+        assert record.check_record({**rec, "turn_end_reason": value}) == []
+    assert record.check_record({**rec, "turn_end_reason": {"kind": 1}})
     assert rec["proxy_mode"] == "passthrough"
     assert rec["requests"][0]["request_id"] == "r1"
     assert rec["requests"][0]["cache_n"] == 0
@@ -359,6 +366,11 @@ def test_proxy_in_the_path_and_every_r22_field(tmp_path):
     assert rec["requests"][0]["reasoning_tokens"] == 1
     assert rec["ledger_kind"] == "milestone"
     assert record.check_dir(tmp_path / "data/bench/runs/s2-milestone") == (0, [])
+
+
+def test_check_dir_skips_non_record_json(tmp_path):
+    (tmp_path / "s1-results.json").write_text("{}")
+    assert record.check_dir(tmp_path) == (0, [])
 
 
 def test_props_below_context_stops_before_the_proxy(tmp_path):

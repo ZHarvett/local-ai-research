@@ -15,6 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from . import series as series_mod
+from .record import TOKEN_LIMIT_KIND, reason_kind
 
 MIN_REPLIES = 10
 LEVEL_RANK = {"low": 0, "medium": 1, "high": 2, "xhigh": 3}
@@ -162,8 +163,16 @@ def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None 
         if mean_e and mean_b and sum(mean_e) / len(mean_e) < sum(mean_b) / len(mean_b):
             reduced += 1
 
-    limit_b = sum(1 for r in _effective(records_b) if r.get("turn_end_reason") == "max-tokens")
-    limit_e = sum(1 for r in _effective(records_e) if r.get("turn_end_reason") == "max-tokens")
+    limit_b = sum(
+        1
+        for r in _effective(records_b)
+        if reason_kind(r.get("turn_end_reason")) == TOKEN_LIMIT_KIND
+    )
+    limit_e = sum(
+        1
+        for r in _effective(records_e)
+        if reason_kind(r.get("turn_end_reason")) == TOKEN_LIMIT_KIND
+    )
     solved_b = sum(1 for r in _effective(records_b) if r.get("outcome") == "resolved")
     solved_e = sum(1 for r in _effective(records_e) if r.get("outcome") == "resolved")
     agent_b = sum(float(r.get("agent_seconds") or 0.0) for r in _effective(records_b))

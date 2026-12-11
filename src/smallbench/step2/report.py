@@ -16,6 +16,7 @@ from pathlib import Path
 from .. import stats as step1
 from . import censoring, shares, stats
 from . import series as series_mod
+from .record import TOKEN_LIMIT_KIND, reason_kind
 
 TICKET_LABEL = {
     "s2-milestone": "pre-release tasks, contamination not excluded",
@@ -191,7 +192,9 @@ def _per_arm_extras(valid: list[dict]) -> dict:
             "reasoning_tokens_per_run": reasoning / len(records) if records else None,
             "cache_reuse": cache_n / (prompt_n + cache_n) if prompt_n + cache_n else None,
             "generation_tok_s": predicted_n / predicted_ms * 1000.0 if predicted_ms else None,
-            "limit_replies": sum(1 for r in records if r.get("turn_end_reason") == "max-tokens"),
+            "limit_replies": sum(
+                1 for r in records if reason_kind(r.get("turn_end_reason")) == TOKEN_LIMIT_KIND
+            ),
             "compaction_median": float(statistics.median(compactions)) if compactions else None,
             "compaction_max": max(compactions) if compactions else None,
             "cpu_mean": sum(means) / len(means) if means else None,

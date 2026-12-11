@@ -237,7 +237,7 @@ def _record(
         "agent_seconds": seconds,
         "server_seconds": seconds + 60.0,
         "props": {"n_ctx_slot": props},
-        "turn_end_reason": "done",
+        "turn_end_reason": {"kind": "completed"},
         "compaction_events": 0,
         "patch_bytes": 20,
         "eval": {"resolved": outcome == "resolved"},
@@ -626,7 +626,7 @@ def _dev_record(series, arm, requests, *, outcome="resolved", seconds=600.0):
         "attempt": 1,
         "outcome": outcome,
         "agent_seconds": seconds,
-        "turn_end_reason": "done",
+        "turn_end_reason": {"kind": "completed"},
         "infra_kind": None,
         "requests": requests,
     }
