@@ -2396,3 +2396,17 @@ Rule:
 2. Add one helper in src/smallbench/step2/ that returns the kind string for a dict with a string "kind", the string for a string, and None for None, and raises on anything else; if Step 1 code already classifies these ends, the helper may import and reuse it without changing it. check_record accepts those three shapes. pilot.py, devcheck.py and report.py read the field only through the helper and compare it with the token-limit kind from rule 1, held in one named constant.
 3. Tests: the event and record shape copied from data/bench/runs/s2-recon/pandas-dev__pandas-64104__B__0__a1.json; a dict with the token-limit kind; a string; None; a malformed value. Step 2's fake dsh, in Step 2 test files only, emits the real object shape. Test files that exist at the tag step-1-final stay byte-identical to it. Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`, and commit.
 4. Run `uv run python -m smallbench step2 check-record` on data/bench/runs/s2-scout and data/bench/runs/s2-recon; both must pass with the records unchanged. Then finish S6 and the acceptance. S6's document names E-054 in one sentence, with the token-limit kind found.
+
+---
+
+## DECISION E-055 (2026-12-11T12:38:59Z)
+
+DECISION E-055
+Chosen option: diagnose why MTP failed R33's output check, with criteria fixed now (card T-240), and adopt MTP at depth 1 if the differences are numerical noise
+Reason: In T-216, MTP at depth 1 ran at 108.1 tok/s on the speed-gate prompt against 87.0 without it (T-217), about 24% faster, but matched MTP off in only 1 of 20 greedy outputs, 12 of the 19 differing streams diverging within the first 32 tokens. That pattern fits a real correctness problem (MTP changing what the model writes), a check whose MTP-on requests were not really greedy, or harmless numerical differences flipping near-tie tokens on a 3-bit model. The check as written cannot tell these apart: it has no repeatability control and does not show how close each flipped choice was. Speed matters to Zack, and the server configuration is fixed for every run from T-218 on, so this is settled now. The classification rules are set before the data. Depth 1 only: depth 2 measured 1.4% faster, within noise, and llama.cpp #33673 concerns depth 2 or more.
+Scope: card T-240 (GPU, gated) from E-055-cards.md. Ledger kind probe for the comparisons and the headroom scan (cap 6.00, 1.40 used); kind gate for the speed-gate re-run.
+Rule:
+1. File a task-less escalation titled "MTP diagnosis (planning-chat request)"; it must be given E-055. Record this file against it. If the kit assigns any other id, stop and report.
+2. Append the card in ~/Downloads/E-055-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-240 --reason "E-055"`. If the kit refuses, report the exact error and stop.
+3. R33 as amended, for the pinned build b13085 only: MTP at depth 1 with the built-in head is allowed when T-240's verdict is NOISE, in place of R33's identity-count and 32-token conditions. The rest of R33 stands, and depths 2 and 3 stay off.
+4. T-240 starts only after Zack replies go to its gate; start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. Series s2-devsmoke is not started and T-218 does not run until T-240 is done. T-220's S1 also requires T-240.
