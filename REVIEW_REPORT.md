@@ -1,4 +1,4 @@
-# Review T-241 (cycle 1)
+# Review T-241 (cycle 2)
 
 ## Model
 
@@ -6,51 +6,57 @@ deepseek-v4.1-flash-1017 (executor and reviewer share one configured model).
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-241` myself (run 2, `.workflow/acceptance/T-241.json`,
-git HEAD 7d85375). A1–A4 exit 0; A1 output was 2094 bytes, the same size as the executor's run.
+Re-ran `bash scripts/wf.sh accept T-241` myself (run 4, git HEAD `7cbb889`, failures 0,
+16:06:18Z to 16:12:38Z). A1-A4 exit 0; A1 was 379.1 s and 2094 bytes, the same byte size as
+the executor's runs. I also re-derived A2/A3/A4 by hand and ran the three new test files.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `shellcheck`, full `pytest -m "not gpu"`, `ruff check` and `ruff format --check` all exit 0 (390.6 s). Collection confirms 1750/1752 tests (2 deselected); `ruff format --check` reports 599 files — both match the progress log. |
-| A2 | PASS | Re-ran: no file under `tests/bench` that existed at `step-1-final` changed (admit/endpoint baseline unchanged). Exit 0. |
-| A3 | PASS | Re-ran: `ram_used_mib=7221`, `SPACE root_gb=25.8 data_gb=69.6 containerd_gb=69.6`, no `*_gb=none`. Exit 0. |
-| A4 | PASS | `pgrep -x llama-server` clean, `s2-devsmoke` still `NOT-STARTED`, progress log names T-241. Exit 0. |
-| A5 | FAIL | Five clauses hold (no GPU/series activity; STARTED gating; MiB units; no step-1-final test changed; checks recorded). The ancestor-exclusion clause is unsupported: its only negative test asserts nothing (F-1). |
+| A1 | PASS | Full command exit 0 (shellcheck + 1750/1752 tests, 2 deselected + `ruff check` clean). I re-derived the collection count (1750/1752) and `shellcheck` separately. `ruff format --check` says 600 files on the committed tree, not the 599 in the progress-log entry (F-1). |
+| A2 | PASS | Re-ran verbatim: exit 0. `tests/bench/test_step2_series.py` and `test_step2_health.py` did not exist at `step-1-final` (`git cat-file -e` fails), so editing them does not violate the rule; the two allowed files (admit/endpoint) are the only tagged changes. |
+| A3 | PASS | Re-ran verbatim: exit 0; `SPACE root_gb=25.8 data_gb=69.6 containerd_gb=69.6`, `MEMORY ram_used_mib=7560`. A separate read of `/proc/meminfo` computed 7564 MiB (7,745,912 kB), so the value is in MiB and the label is honest. |
+| A4 | PASS | Re-ran: no `llama-server`; `STEP2 s2-devsmoke NOT-STARTED`; `docs/progress-log.md` names T-241. `data/bench/cache/step2-series` does not exist, and `gpu-busy` (mtime 17:13 local, content `2026-12-11T15:33:00Z`) predates the task's claim at 15:28Z, so no series was started and the flag was not edited. |
+| A5 | PASS | Every clause re-derived. Ancestor exclusion is observable: in the same wrapper scenario the real `_real_process_problems()` prints `PROBLEMS: []`, while simulating the pre-fix `own = {os.getpid()}` in the child prints `PROBLEMS: ['another session']`; the fixed assertion (`"another session" not in done.stdout`, `b35309c`) therefore fails on a regression. `confirm_start` gates STARTED on `word == RUNNING`, and the failed-runner test proves no early STARTED. MiB units verified; A2 covers the step-1-final test check; S1-S3 have tests and S4 has the recorded health output. |
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MAJOR | FIX-CODE | `tests/bench/test_step2_series.py:1233` | The assertion `assert "another session" not in done.stdout.split()` is vacuously true: `.split()` yields single words, so a two-word label can never be an element. It passes whether or not the ancestor is excluded. Change it to `assert "another session" not in done.stdout` and re-run that test. I re-derived the production behaviour independently: in the same wrapper scenario the child printed `PROBLEMS: []` while raw `pgrep -f "smallbench step2 series run"` returned ancestors, so `_ancestor_pids()` is correct — only the test's assertion is wrong. |
-| F-2 | NOTE | FIX-CODE | `scripts/step2-health.py:524`, progress-log health output | Pre-existing, not introduced by T-241: the GPU line formats the booleans `present`/`compute_process` with `_value`'s default `{:.2f}`, printing `card_present=1.00 compute_process=0.00`. T-241 only moved this line before the no-series return. Out of card scope; fix on a later card if desired. |
+| F-1 | MINOR | FIX-DOC | `docs/progress-log.md:1610` | The Tests line says "`ruff format --check` reported 599 files already formatted". Both HEAD and a `git archive` copy of the accepted tree `89380cd` return **600 files** (`uv run ruff format --check`). Correct or annotate the count (append a correction if the log is append-only). Acceptance is unaffected: A1 exits 0 and the 1750/1752 test count matches. |
 
-F-1 matters because S1 is the core E-057 defect (the runner refusing on its own launch
-chain). With the current test, a regression that reintroduced the bug would still be green,
-and the A5 manual claim "the ancestor exclusion is tested with real processes" would not be
-detected as false. The fix is one line plus a re-run of the same test.
+Cycle-1 F-2 (GPU booleans printed as `card_present=1.00 compute_process=0.00`) is still
+visible in the health output. It is pre-existing, out of this card's scope, and was
+dispositioned in cycle 1 (rejected), so I do not re-file it.
 
 ## Task verdict
 
-changes-requested
+accepted
 
 ## What I did not verify
 
+- No GPU or exclusive-machine task was in progress (`nvidia-smi` compute apps empty), and the
+  card is `resources: light`, so nothing was deferred. I did not start, reset or stop a series.
 - I did not read the executor's chat reasoning (unavailable by design) and did not watch the
   work happen.
-- No heavy/GPU items existed to defer: the card is `resources: light`, no GPU job and no
-  series was running (`pgrep`, `nvidia-smi` compute apps empty). I did not start, reset or
-  stop any series, and did not touch `data/bench/cache/gpu-busy` (mtime 17:13, content
-  `2026-12-11T15:33:00Z`, both pre-date the task).
-- I could not compare the card with the planning chat's `~/Downloads/E-057-cards.md`
-  (permission denied); the card matches `docs/decisions.md` DECISION E-057 in scope.
-- I did not exercise the real `uv`/`systemd-inhibit` launch chain end to end. I did verify in
-  `/tmp` that the `( ... exec setsid ... ) &` subshell keeps its PID through `exec`, so the
-  handshake's `kill -0 "$launch_pid"` assumption holds in a non-interactive shell; the fake
-  runners cover all three handshake outcomes.
-- I did not revert S1 to prove the vacuous test still passes; the `.split()` semantics were
-  demonstrated directly on both empty and populated output, and the live wrapper scenario
-  above shows the assertion cannot observe the fix.
-- A1's captured output content is not stored, only its SHA-256; I compared byte size and
-  re-derived the counts with `pytest --collect-only` and `ruff format --check` instead.
-- The re-run produced `.workflow/acceptance/T-241.json` run 2 (tracked-file change); that is
-  the prescribed `wf.sh accept` side effect, left uncommitted.
+- I did not exercise the handshake against the real `uv`/`systemd-inhibit` launch chain end to
+  end. I did verify the PID assumption it relies on: `( exec setsid sleep 2 ) &` keeps the
+  `$!` PID alive through `exec` in a non-interactive shell and it is reaped after exit, so
+  `kill -0 "$launch_pid"` distinguishes alive from exited. The fake-runner tests cover all
+  three outcomes. E-057 records that both wrappers stay alive as parents while the runner
+  runs, which the handshake requires.
+- I did not run the new tests concurrently with the full suite. Focused runs: the three
+  process tests in `test_step2_series.py` passed, `test_step2_start_handshake.py` 3 passed,
+  `test_step2_health.py` 16 passed.
+- I did not re-derive the historical health snapshot quoted in the progress log (7194 MiB);
+  only the current run and its arithmetic were checked.
+- I did not compare the card with the planning chat's `~/Downloads/E-057-cards.md` (permission
+  denied in cycle 1; not retried). The card matches `docs/decisions.md` DECISION E-057 in
+  scope and rights.
+- The 599/600 discrepancy was checked at HEAD and at `89380cd`; I cannot reconstruct a tree
+  that yields 599 (possibly the lint ran before the handshake test file existed), but the
+  claim does not describe the committed tree.
+- Review cycle 2 was already opened by the workflow at 16:05:12Z (`.workflow/state.json`
+  event `review-opened`), so I did not run `wf.sh review-open` again; that command refuses
+  when the task is already `in-review`.
+- Acceptance run 4 modified the tracked `.workflow/acceptance/T-241.json` and left it
+  uncommitted, as the prescribed `wf.sh accept` side effect.
