@@ -1,0 +1,680 @@
+{
+ "task": "T-240",
+ "step": "S1",
+ "source": "T-216 MTP check runs read-only, before any GPU use",
+ "sampling_evidence": {
+  "where": "src/smallbench/step2/probe/mtp.py _generation + base.chat_body + base.d21_sampling; configs/bench/step2/model.toml [sampling.thinking]",
+  "stored_request_bodies": false,
+  "server_log_sampler_params": false,
+  "note": "T-216 saved no request bodies and llama-server printed no sampler settings, so these are the settings the code path sent, not a captured request.",
+  "temperature": 0,
+  "top_k": 1,
+  "other_sampling_fields": {
+   "top_p": 0.95,
+   "min_p": 0.0,
+   "presence_penalty": 0.0,
+   "repetition_penalty": 1.0
+  },
+  "seed": "not set in the request; llama-server default applies (greedy with top_k=1 and temperature 0)",
+  "sampler_chain": "built by llama-server from the request fields; top_k=1 leaves one candidate, so the chain is greedy",
+  "max_tokens": 256,
+  "reasoning_effort": "high",
+  "logprobs": true,
+  "top_logprobs": 2,
+  "cache_prompt": false,
+  "stream": false
+ },
+ "mode_differences": {
+  "request_bodies": "identical (same _generation body for both modes)",
+  "server_configs": "differ only in spec_type (draft-mtp vs none) and spec_draft_n_max (depth vs absent); the on server also loads the built-in MTP draft context, which is the MTP setting",
+  "expert_cache_mib": {
+   "on": 8448,
+   "off": 8448
+  },
+  "other_server_values": "identical",
+  "environment": "LLAMA_ARG_SPEC_DRAFT_MODEL cleared for both (base._head_env)",
+  "fresh_servers": "each mode on its own fresh server"
+ },
+ "depths": {
+  "1": {
+   "mtp_check_file": "data/bench/probe/step2/mtp-20261211T111956Z/mtp-check.json",
+   "mtp_on_server_log": "data/logs/probe-mtp-on-20261211T111956Z-345945850/server.log",
+   "mtp_off_server_log": "data/logs/probe-mtp-off-20261211T112052Z-046745022/server.log",
+   "identical": 1,
+   "differing_streams": 19,
+   "divergences": [
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 1,
+     "prompt_sha256": "2b93e2605d5911ffdb3f99007d8daa78e0d49ad5bdf42c516af9d17fed6d3c1d",
+     "first_divergence_index": 40,
+     "mtp_off_top2_gap_nats": 0.009304046630859375,
+     "mtp_on_token": " be",
+     "mtp_off_token": " respond",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 2,
+     "prompt_sha256": "dba8c5c574750ee6691656cb5cdc0d34f99c2c412e2726f2fa3e98e20f33c06e",
+     "first_divergence_index": 30,
+     "mtp_off_top2_gap_nats": 0.1218528151512146,
+     "mtp_on_token": ".",
+     "mtp_off_token": " of",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 3,
+     "prompt_sha256": "57c50a53b6f6fbdfdd22cc4dfe9c6046792e9f9c5e2b49f4ed2e062734488ce6",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.08401882648468018,
+     "mtp_on_token": " for",
+     "mtp_off_token": " /",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 4,
+     "prompt_sha256": "9b83d35086b07aef29599796b16f37fa255c60615ba2e8c8cce57a4c7da0e83b",
+     "first_divergence_index": 38,
+     "mtp_off_top2_gap_nats": 0.0456123948097229,
+     "mtp_on_token": " description",
+     "mtp_off_token": " a",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 5,
+     "prompt_sha256": "9c77aff626916f7893d935fa917d8457401c748c1ac55c53d4a8b09ebe5f62df",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.07257270812988281,
+     "mtp_on_token": " regarding",
+     "mtp_off_token": ":",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 6,
+     "prompt_sha256": "7d5c7703b01c312f210c29b7274952d7a5ec4bfe1d51df27edc222886d2e70c1",
+     "first_divergence_index": 2,
+     "mtp_off_top2_gap_nats": 0.07856190204620361,
+     "mtp_on_token": " wants",
+     "mtp_off_token": " is",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 7,
+     "prompt_sha256": "79ae375a4a5fdaa719879f4d23817fe3d9faa03c508f3f47bcee20e7011894f5",
+     "first_divergence_index": 2,
+     "mtp_off_top2_gap_nats": 0.03653144836425781,
+     "mtp_on_token": " wants",
+     "mtp_off_token": " asks",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 8,
+     "prompt_sha256": "44a1244ee140896e215e5e3bd3ad2be771b664ee5bdab549ad70fa8328708119",
+     "first_divergence_index": 2,
+     "mtp_off_top2_gap_nats": 0.0006999969482421875,
+     "mtp_on_token": " wants",
+     "mtp_off_token": " is",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 9,
+     "prompt_sha256": "47296a6a46c300b87cae64d34070f16055daaec22e6327410f2aa26e2d6d417e",
+     "first_divergence_index": 40,
+     "mtp_off_top2_gap_nats": 0.007488250732421875,
+     "mtp_on_token": "This",
+     "mtp_off_token": "I",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 10,
+     "prompt_sha256": "f1bd7134b9673beea94328f620e32a96994ef159758a197f3d8bec91e03014a8",
+     "first_divergence_index": 15,
+     "mtp_off_top2_gap_nats": 0.09073817729949951,
+     "mtp_on_token": " on",
+     "mtp_off_token": " an",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 1,
+     "prompt_sha256": "5c68b83128af3beb2b3dcb686376065e6c7046d2767110b9631687f7a84700b7",
+     "first_divergence_index": 164,
+     "mtp_off_top2_gap_nats": 0.13578039407730103,
+     "mtp_on_token": "Output",
+     "mtp_off_token": "So",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 2,
+     "prompt_sha256": "3eea70260261c60af3f2aef84c8dc0de89a0f660c22758fee9e64578b0ef1998",
+     "first_divergence_index": 26,
+     "mtp_off_top2_gap_nats": 0.18601983785629272,
+     "mtp_on_token": " code",
+     "mtp_off_token": ".",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 4,
+     "prompt_sha256": "03e306af32778cdd5413d7646b6a8325efb80bce1c43149edfb8dca544e50e2a",
+     "first_divergence_index": 227,
+     "mtp_off_top2_gap_nats": 0.07264328002929688,
+     "mtp_on_token": "So",
+     "mtp_off_token": "Actually",
+     "mtp_on_token_rank_under_off": "outside-top2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 5,
+     "prompt_sha256": "e596e037b3620391f4c6fbe50e83ffd50c9fe0b9ea716f252d882ed344ab81fe",
+     "first_divergence_index": 89,
+     "mtp_off_top2_gap_nats": 0.13681405782699585,
+     "mtp_on_token": "Let",
+     "mtp_off_token": "Hmm",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 6,
+     "prompt_sha256": "1d5ba1855f3c763d21173ead56b3ed79a55f9e80bd7e298597d07b82ffa8cf63",
+     "first_divergence_index": 18,
+     "mtp_off_top2_gap_nats": 0.16820919513702393,
+     "mtp_on_token": " Compute",
+     "mtp_off_token": " smallest",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 7,
+     "prompt_sha256": "68df212144a505c1ce1b3fab37b963fb2ba1ffbf84203be497842b4ab8267f16",
+     "first_divergence_index": 21,
+     "mtp_off_top2_gap_nats": 0.10733222961425781,
+     "mtp_on_token": "?",
+     "mtp_off_token": " /",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 8,
+     "prompt_sha256": "38a0ac5674ca26dd0f5448dd593824b5f0329d6d6047b26f9c4b3094be434f61",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.10404777526855469,
+     "mtp_on_token": " The",
+     "mtp_off_token": " Let",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 9,
+     "prompt_sha256": "f8921fb518bd8c87feabec8474a0668ffc453468649fdeb6abe843594853911f",
+     "first_divergence_index": 12,
+     "mtp_off_top2_gap_nats": 0.19920730590820312,
+     "mtp_on_token": "'",
+     "mtp_off_token": " `",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 10,
+     "prompt_sha256": "cf13a93d135a8de97c5bee1ce31534144dd36cf1f8b1dcecfda6efee6859b421",
+     "first_divergence_index": 164,
+     "mtp_off_top2_gap_nats": 1.748535081744194,
+     "mtp_on_token": "   ",
+     "mtp_off_token": "       ",
+     "mtp_on_token_rank_under_off": "rank2"
+    }
+   ],
+   "draft_acceptance": {
+    "requests": 20,
+    "accepted": 2235,
+    "generated": 2741,
+    "aggregate_rate": 0.8153958409339657,
+    "mean_per_request": 0.821002,
+    "min_per_request": 0.69333,
+    "max_per_request": 0.97674,
+    "mean_len": 1.8204999999999998,
+    "off_log_acceptance_lines": 0
+   }
+  },
+  "2": {
+   "mtp_check_file": "data/bench/probe/step2/mtp-20261211T112432Z/mtp-check.json",
+   "mtp_on_server_log": "data/logs/probe-mtp-on-20261211T112432Z-143853175/server.log",
+   "mtp_off_server_log": "data/logs/probe-mtp-off-20261211T112523Z-845851072/server.log",
+   "identical": 1,
+   "differing_streams": 19,
+   "divergences": [
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 1,
+     "prompt_sha256": "2b93e2605d5911ffdb3f99007d8daa78e0d49ad5bdf42c516af9d17fed6d3c1d",
+     "first_divergence_index": 29,
+     "mtp_off_top2_gap_nats": 0.08452415466308594,
+     "mtp_on_token": ".",
+     "mtp_off_token": " \u2014",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 2,
+     "prompt_sha256": "dba8c5c574750ee6691656cb5cdc0d34f99c2c412e2726f2fa3e98e20f33c06e",
+     "first_divergence_index": 62,
+     "mtp_off_top2_gap_nats": 0.19337469339370728,
+     "mtp_on_token": " (",
+     "mtp_off_token": " tool",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 3,
+     "prompt_sha256": "57c50a53b6f6fbdfdd22cc4dfe9c6046792e9f9c5e2b49f4ed2e062734488ce6",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.08401882648468018,
+     "mtp_on_token": " for",
+     "mtp_off_token": " /",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 4,
+     "prompt_sha256": "9b83d35086b07aef29599796b16f37fa255c60615ba2e8c8cce57a4c7da0e83b",
+     "first_divergence_index": 66,
+     "mtp_off_top2_gap_nats": 0.14968109130859375,
+     "mtp_on_token": " schema",
+     "mtp_off_token": " JSON",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 5,
+     "prompt_sha256": "9c77aff626916f7893d935fa917d8457401c748c1ac55c53d4a8b09ebe5f62df",
+     "first_divergence_index": 40,
+     "mtp_off_top2_gap_nats": 0.025417327880859375,
+     "mtp_on_token": " fields",
+     "mtp_off_token": " the",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 6,
+     "prompt_sha256": "7d5c7703b01c312f210c29b7274952d7a5ec4bfe1d51df27edc222886d2e70c1",
+     "first_divergence_index": 10,
+     "mtp_off_top2_gap_nats": 0.0701751708984375,
+     "mtp_on_token": " implementation",
+     "mtp_off_token": " removal",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 7,
+     "prompt_sha256": "79ae375a4a5fdaa719879f4d23817fe3d9faa03c508f3f47bcee20e7011894f5",
+     "first_divergence_index": 65,
+     "mtp_off_top2_gap_nats": 0.12396812438964844,
+     "mtp_on_token": " hypothetical",
+     "mtp_off_token": " known",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 8,
+     "prompt_sha256": "44a1244ee140896e215e5e3bd3ad2be771b664ee5bdab549ad70fa8328708119",
+     "first_divergence_index": 6,
+     "mtp_off_top2_gap_nats": 0.15537071228027344,
+     "mtp_on_token": " in",
+     "mtp_off_token": ":",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 9,
+     "prompt_sha256": "47296a6a46c300b87cae64d34070f16055daaec22e6327410f2aa26e2d6d417e",
+     "first_divergence_index": 40,
+     "mtp_off_top2_gap_nats": 0.007488250732421875,
+     "mtp_on_token": "This",
+     "mtp_off_token": "I",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 10,
+     "prompt_sha256": "f1bd7134b9673beea94328f620e32a96994ef159758a197f3d8bec91e03014a8",
+     "first_divergence_index": 15,
+     "mtp_off_top2_gap_nats": 0.09073817729949951,
+     "mtp_on_token": " on",
+     "mtp_off_token": " an",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 1,
+     "prompt_sha256": "5c68b83128af3beb2b3dcb686376065e6c7046d2767110b9631687f7a84700b7",
+     "first_divergence_index": 164,
+     "mtp_off_top2_gap_nats": 0.13578039407730103,
+     "mtp_on_token": "Output",
+     "mtp_off_token": "So",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 2,
+     "prompt_sha256": "3eea70260261c60af3f2aef84c8dc0de89a0f660c22758fee9e64578b0ef1998",
+     "first_divergence_index": 228,
+     "mtp_off_top2_gap_nats": 0.05766487121582031,
+     "mtp_on_token": " reduce",
+     "mtp_off_token": " lib",
+     "mtp_on_token_rank_under_off": "outside-top2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 4,
+     "prompt_sha256": "03e306af32778cdd5413d7646b6a8325efb80bce1c43149edfb8dca544e50e2a",
+     "first_divergence_index": 1,
+     "mtp_off_top2_gap_nats": 0.027198851108551025,
+     "mtp_on_token": " code",
+     "mtp_off_token": " user",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 5,
+     "prompt_sha256": "e596e037b3620391f4c6fbe50e83ffd50c9fe0b9ea716f252d882ed344ab81fe",
+     "first_divergence_index": 97,
+     "mtp_off_top2_gap_nats": 0.013355255126953125,
+     "mtp_on_token": " plausible",
+     "mtp_off_token": " reasonable",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 6,
+     "prompt_sha256": "1d5ba1855f3c763d21173ead56b3ed79a55f9e80bd7e298597d07b82ffa8cf63",
+     "first_divergence_index": 24,
+     "mtp_off_top2_gap_nats": 0.014659881591796875,
+     "mtp_on_token": " min",
+     "mtp_off_token": " minimum",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 7,
+     "prompt_sha256": "68df212144a505c1ce1b3fab37b963fb2ba1ffbf84203be497842b4ab8267f16",
+     "first_divergence_index": 21,
+     "mtp_off_top2_gap_nats": 0.10733222961425781,
+     "mtp_on_token": " helper",
+     "mtp_off_token": " /",
+     "mtp_on_token_rank_under_off": "outside-top2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 8,
+     "prompt_sha256": "38a0ac5674ca26dd0f5448dd593824b5f0329d6d6047b26f9c4b3094be434f61",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.10404777526855469,
+     "mtp_on_token": " The",
+     "mtp_off_token": " Let",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 9,
+     "prompt_sha256": "f8921fb518bd8c87feabec8474a0668ffc453468649fdeb6abe843594853911f",
+     "first_divergence_index": 18,
+     "mtp_off_top2_gap_nats": 0.1384868621826172,
+     "mtp_on_token": "/m",
+     "mtp_off_token": "/util",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 10,
+     "prompt_sha256": "cf13a93d135a8de97c5bee1ce31534144dd36cf1f8b1dcecfda6efee6859b421",
+     "first_divergence_index": 190,
+     "mtp_off_top2_gap_nats": 0.6516704559326172,
+     "mtp_on_token": " ",
+     "mtp_off_token": "#",
+     "mtp_on_token_rank_under_off": "rank2"
+    }
+   ],
+   "draft_acceptance": {
+    "requests": 20,
+    "accepted": 2984,
+    "generated": 4018,
+    "aggregate_rate": 0.7426580388252862,
+    "mean_per_request": 0.752888,
+    "min_per_request": 0.59227,
+    "max_per_request": 0.94886,
+    "mean_len": 2.5045,
+    "off_log_acceptance_lines": 0
+   }
+  },
+  "3": {
+   "mtp_check_file": "data/bench/probe/step2/mtp-20261211T112900Z/mtp-check.json",
+   "mtp_on_server_log": "data/logs/probe-mtp-on-20261211T112900Z-616454853/server.log",
+   "mtp_off_server_log": "data/logs/probe-mtp-off-20261211T112953Z-725290294/server.log",
+   "identical": 0,
+   "differing_streams": 20,
+   "divergences": [
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 1,
+     "prompt_sha256": "2b93e2605d5911ffdb3f99007d8daa78e0d49ad5bdf42c516af9d17fed6d3c1d",
+     "first_divergence_index": 121,
+     "mtp_off_top2_gap_nats": 0.00717926025390625,
+     "mtp_on_token": " plausible",
+     "mtp_off_token": " could",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 2,
+     "prompt_sha256": "dba8c5c574750ee6691656cb5cdc0d34f99c2c412e2726f2fa3e98e20f33c06e",
+     "first_divergence_index": 39,
+     "mtp_off_top2_gap_nats": 0.00502777099609375,
+     "mtp_on_token": " this",
+     "mtp_off_token": " what",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 3,
+     "prompt_sha256": "57c50a53b6f6fbdfdd22cc4dfe9c6046792e9f9c5e2b49f4ed2e062734488ce6",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.08401882648468018,
+     "mtp_on_token": " for",
+     "mtp_off_token": " /",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 4,
+     "prompt_sha256": "9b83d35086b07aef29599796b16f37fa255c60615ba2e8c8cce57a4c7da0e83b",
+     "first_divergence_index": 9,
+     "mtp_off_top2_gap_nats": 0.057430267333984375,
+     "mtp_on_token": " `$",
+     "mtp_off_token": " schema",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 5,
+     "prompt_sha256": "9c77aff626916f7893d935fa917d8457401c748c1ac55c53d4a8b09ebe5f62df",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.07257270812988281,
+     "mtp_on_token": " /",
+     "mtp_off_token": ":",
+     "mtp_on_token_rank_under_off": "outside-top2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 6,
+     "prompt_sha256": "7d5c7703b01c312f210c29b7274952d7a5ec4bfe1d51df27edc222886d2e70c1",
+     "first_divergence_index": 2,
+     "mtp_off_top2_gap_nats": 0.07856190204620361,
+     "mtp_on_token": " wants",
+     "mtp_off_token": " is",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 7,
+     "prompt_sha256": "79ae375a4a5fdaa719879f4d23817fe3d9faa03c508f3f47bcee20e7011894f5",
+     "first_divergence_index": 91,
+     "mtp_off_top2_gap_nats": 0.08733749389648438,
+     "mtp_on_token": "info",
+     "mtp_off_token": "from",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 8,
+     "prompt_sha256": "44a1244ee140896e215e5e3bd3ad2be771b664ee5bdab549ad70fa8328708119",
+     "first_divergence_index": 102,
+     "mtp_off_top2_gap_nats": 0.01089489459991455,
+     "mtp_on_token": " _",
+     "mtp_off_token": " find",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 9,
+     "prompt_sha256": "47296a6a46c300b87cae64d34070f16055daaec22e6327410f2aa26e2d6d417e",
+     "first_divergence_index": 40,
+     "mtp_off_top2_gap_nats": 0.007488250732421875,
+     "mtp_on_token": "This",
+     "mtp_off_token": "I",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "statement-paraphrase",
+     "prompt_n": 10,
+     "prompt_sha256": "f1bd7134b9673beea94328f620e32a96994ef159758a197f3d8bec91e03014a8",
+     "first_divergence_index": 67,
+     "mtp_off_top2_gap_nats": 0.18666839599609375,
+     "mtp_on_token": " need",
+     "mtp_off_token": " should",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 1,
+     "prompt_sha256": "5c68b83128af3beb2b3dcb686376065e6c7046d2767110b9631687f7a84700b7",
+     "first_divergence_index": 164,
+     "mtp_off_top2_gap_nats": 0.13578039407730103,
+     "mtp_on_token": "Output",
+     "mtp_off_token": "So",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 2,
+     "prompt_sha256": "3eea70260261c60af3f2aef84c8dc0de89a0f660c22758fee9e64578b0ef1998",
+     "first_divergence_index": 228,
+     "mtp_off_top2_gap_nats": 0.05766487121582031,
+     "mtp_on_token": " ensure",
+     "mtp_off_token": " lib",
+     "mtp_on_token_rank_under_off": "outside-top2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 3,
+     "prompt_sha256": "7d9185d19f2bb988644063cce497a0b9f9c5f29d41231f723f2ea87b0dd948f0",
+     "first_divergence_index": 33,
+     "mtp_off_top2_gap_nats": 0.09016406536102295,
+     "mtp_on_token": " code",
+     "mtp_off_token": " source",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 4,
+     "prompt_sha256": "03e306af32778cdd5413d7646b6a8325efb80bce1c43149edfb8dca544e50e2a",
+     "first_divergence_index": 1,
+     "mtp_off_top2_gap_nats": 0.027198851108551025,
+     "mtp_on_token": " code",
+     "mtp_off_token": " user",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 5,
+     "prompt_sha256": "e596e037b3620391f4c6fbe50e83ffd50c9fe0b9ea716f252d882ed344ab81fe",
+     "first_divergence_index": 78,
+     "mtp_off_top2_gap_nats": 1.0076904892921448,
+     "mtp_on_token": " !=",
+     "mtp_off_token": " in",
+     "mtp_on_token_rank_under_off": "outside-top2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 6,
+     "prompt_sha256": "1d5ba1855f3c763d21173ead56b3ed79a55f9e80bd7e298597d07b82ffa8cf63",
+     "first_divergence_index": 24,
+     "mtp_off_top2_gap_nats": 0.014659881591796875,
+     "mtp_on_token": " min",
+     "mtp_off_token": " minimum",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 7,
+     "prompt_sha256": "68df212144a505c1ce1b3fab37b963fb2ba1ffbf84203be497842b4ab8267f16",
+     "first_divergence_index": 53,
+     "mtp_off_top2_gap_nats": 0.5374070107936859,
+     "mtp_on_token": "):",
+     "mtp_off_token": ":",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 8,
+     "prompt_sha256": "38a0ac5674ca26dd0f5448dd593824b5f0329d6d6047b26f9c4b3094be434f61",
+     "first_divergence_index": 8,
+     "mtp_off_top2_gap_nats": 0.10404777526855469,
+     "mtp_on_token": " The",
+     "mtp_off_token": " Let",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 9,
+     "prompt_sha256": "f8921fb518bd8c87feabec8474a0668ffc453468649fdeb6abe843594853911f",
+     "first_divergence_index": 18,
+     "mtp_off_top2_gap_nats": 0.1384868621826172,
+     "mtp_on_token": "/m",
+     "mtp_off_token": "/util",
+     "mtp_on_token_rank_under_off": "rank2"
+    },
+    {
+     "prompt_kind": "code-continuation",
+     "prompt_n": 10,
+     "prompt_sha256": "cf13a93d135a8de97c5bee1ce31534144dd36cf1f8b1dcecfda6efee6859b421",
+     "first_divergence_index": 189,
+     "mtp_off_top2_gap_nats": 0.6214942932128906,
+     "mtp_on_token": " error",
+     "mtp_off_token": " GH",
+     "mtp_on_token_rank_under_off": "rank2"
+    }
+   ],
+   "draft_acceptance": {
+    "requests": 20,
+    "accepted": 3218,
+    "generated": 5122,
+    "aggregate_rate": 0.62827020695041,
+    "mean_per_request": 0.652911,
+    "min_per_request": 0.43636,
+    "max_per_request": 0.95513,
+    "mean_len": 2.95,
+    "off_log_acceptance_lines": 0
+   }
+  }
+ }
+}
