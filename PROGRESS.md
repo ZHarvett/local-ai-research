@@ -68,8 +68,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-10T23:39:56Z note T-237 — decision E-049 recorded
 - 2026-12-10T23:40:11Z resumed T-237 — from S3
 - 2026-12-10T23:45:40Z step-done T-237 — S3
 - 2026-12-10T23:45:57Z step-done T-237 — S4
 - 2026-12-10T23:46:14Z done T-237 — accept run at 2026-12-10T23:46:01Z
+- 2026-12-11T00:28:49Z note — decision E-050 recorded

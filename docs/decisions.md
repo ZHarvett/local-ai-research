@@ -2317,3 +2317,24 @@ Rule:
 2. Re-run S3 for C2 and C6 with --network none. Check that each configuration has a per-task status for exactly the 143 kept ids, the same set for both, none of the excluded ids, and every status is a pass, fail or timeout.
 3. If evaluation fails again on how the harness passes an argument to the pinned image (a type or format of a CLI argument), the session may change that one argument to the form or default the image documents, without an escalation, as long as the change does not touch the replies, seeds, schedule, exclusions, task ids, test timeouts or which tests run; record each such change in the progress log and in S4's report. Any other failure escalates as before.
 4. Continue S4 and the acceptance unchanged; S4 names E-048 and E-049 in one sentence each. No GPU use.
+
+---
+
+## DECISION E-050 (2026-12-11T00:28:49Z)
+
+DECISION E-050
+Chosen option: switch Step 2's model under test from D21's UD-Q4_K_XL to C2 (ISTA-DASLab GSQ-RCO IQ3_XXS main weights with Unsloth's IQ4_NL per-layer embedding table and the main file's built-in MTP head), as Zack chose on 11 December 2026
+Reason: Zack ruled Q4 out on 10 December. T-237's head-to-head could not tell C2 and C6 apart on BigCodeBench-Hard: 39 and 43 of 143 tasks solved, a difference of -2.8 points with a 95% paired interval from -9.8 to +4.2, and the earlier 10-task dev result (C2 5, C6 3) was too small to mean anything either way. Zack therefore treats them as equal in quality and decides on the measured difference that is not in doubt: C2 decoded faster in every run (106.0 against 95.7, 108.1 against 97.4 and 110.0 against 98.1 tok/s), prefilled about 26% faster in T-237, and uses about 1.5 GB less RAM. Stage 2 (ISTA's 40.96 GB BF16 table) is dropped: a table change alone is unlikely to move quality by the roughly 7 points the test can detect, and the table does not fit in RAM beside the model.
+Scope:
+- Card T-238 (no GPU, no gate) from E-050-cards.md, added with add-task.
+- D21 is amended as rule 3 states; PLAN.md stays frozen and unedited.
+- Zack approved, on 11 December 2026: deleting C6's file and every other unpinned .gguf file under models/qwen4/ (T-238 S4).
+- No download is approved by this decision, and no GPU use.
+Rule:
+1. File a task-less escalation titled "Model switch to C2 (planning-chat request)"; it must be given E-050. Record this file against it. If the kit assigns any other id, stop and report.
+2. Append the card in ~/Downloads/E-050-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-238 --reason "E-050"`. If the kit refuses, report the exact error and stop.
+3. D21 as amended: the model under test is Qwen4-35B-A3B as C2: ISTA-DASLab's GSQ-RCO IQ3_XXS main file, paired with the IQ4_NL per-layer embedding table from D21's pinned Unsloth revision, with the main file's built-in MTP head (T-236: HEAD C2 PASS). It is pinned per file (repo, revision, name, bytes, SHA-256, path) in configs/bench/step2/model.toml by T-238. D21's sampling values, recommended effort line and head rule stand. The separate Q8_0 head is out: T-236 deleted it under E-047, it failed to start at 7,424 MiB of expert cache in T-213, and it belongs to Unsloth's Q4 release. R33's MTP candidates and T-216's MTP knob are therefore the built-in head at depths 1, 2 and 3 only. Where PLAN.md says UD-Q4_K_XL or "the D21 model", read C2.
+4. Pin day (T-214) under the switch: S1 re-reads the repo and revision of each file in model.toml. If either pinned file changed upstream, T-214 records the change (commit id, date, message) in docs/recon/step2/pin.md, keeps the pinned files, downloads nothing and escalates (judgement: "pinned model file changed upstream"); Zack chose C2 on measurements of the pinned file, so a different file needs a decision. S2 fills the server config's model key with model.toml's main file. S3's canary is the switched model's first check on the pinned build; no separate first-light run is made on the scout build, since T-237 already ran C2 for 143 tasks there with MTP at depth 1.
+5. T-238 uses no GPU and has no gate. Start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS, as T-236 was. Do not start T-214; it waits for its date. E-043 rule 6 is satisfied once T-238 is done.
+6. T-220's S1 also requires T-238 to be done before the code freeze.
+7. Nothing measured in T-230 to T-237 is evidence (D22). Every Step 2 write-up names the model under test as rule 3 does and says that Zack chose it on 11 December 2026 from T-237's head-to-head, with the reason above; the unchosen candidates' figures may be reported as not-evidence context only.
