@@ -267,6 +267,7 @@ class Deps:
     ledger_path: Path = ledger.LEDGER_PATH
     runs_dir: Path = REPO_ROOT / "data/bench/runs"
     transcripts_dir: Path = REPO_ROOT / "data/bench/transcripts"
+    attempts_dir: Path | None = None
     baseline: dict = field(default_factory=dict)
     sampler_factory: object = Sampler
     link_query: object = None
@@ -282,6 +283,8 @@ class Deps:
     model_line: object = executor_model
 
     def __post_init__(self):
+        if self.attempts_dir is None:
+            self.attempts_dir = self.root / "data/bench/cache/runs"
         if self.server is None:
             self.server = Server(self.root)
         if self.trial is None:
@@ -358,7 +361,7 @@ def run_unit(
         print(str(e))
         return 2
     name = record.attempt_name(task_id, arm, index, attempt)
-    attempt_dir = deps.root / "data/bench/cache/runs" / campaign / name
+    attempt_dir = deps.attempts_dir / campaign / name
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
     try:

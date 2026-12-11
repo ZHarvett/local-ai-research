@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import re
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -12,6 +14,71 @@ import pytest
 sys.modules.setdefault("conftest", sys.modules[__name__])
 
 REPO = Path(__file__).resolve().parents[1]
+
+
+def runs_snapshot(root: Path = REPO) -> dict[str, str]:
+    """sha256 of every file under data/bench/runs/ that git does not ignore (T-239).
+
+    Run records are append-only and tracked, so the suite must leave this tree alone.
+    """
+    listed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "--",
+            "data/bench/runs",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    snapshot = {}
+    for rel in sorted(p for p in listed.split("\0") if p):
+        path = root / rel
+        if path.is_file():
+            digest = hashlib.sha256()
+            with path.open("rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    digest.update(chunk)
+            snapshot[rel] = digest.hexdigest()
+    return snapshot
+
+
+def runs_violations(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    """Paths under data/bench/runs/ the suite added, changed or removed, sorted."""
+    return sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
+
+
+_runs_before: dict[str, str] | None = None
+
+
+def pytest_sessionstart(session) -> None:
+    global _runs_before
+    _runs_before = runs_snapshot()
+
+
+def pytest_sessionfinish(session, exitstatus) -> None:
+    if _runs_before is None:
+        return
+    changed = runs_violations(_runs_before, runs_snapshot())
+    if not changed:
+        return
+    message = (
+        "the test suite added, changed or removed files under data/bench/runs/ "
+        "(append-only run records, T-239/E-052): " + ", ".join(changed)
+    )
+    reporter = session.config.pluginmanager.getplugin("terminalreporter")
+    if reporter is not None:
+        reporter.write_line(message, red=True)
+    else:
+        print(message, file=sys.stderr)
+    session.exitstatus = 1
 
 
 def plan_version_from_header() -> str:

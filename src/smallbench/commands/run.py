@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ..endpoint.config import load_endpoint
 from ..endpoint.run import run_endpoint_unit
+from ..images import ImageManager
 from ..run import env, record, unit
 
 
@@ -22,6 +23,12 @@ def register(subparsers) -> None:
     p.add_argument("--index", type=int, required=True)
     p.add_argument("--cap-minutes", type=float)
     p.add_argument("--block-position", type=int)
+    p.add_argument(
+        "--out-root",
+        type=Path,
+        help="write the bench's data (runs, transcripts, attempts, image index) under ROOT "
+        "instead of the repo; tests use it to keep the repo's data/ untouched",
+    )
     p.add_argument(
         "--endpoint",
         type=Path,
@@ -52,7 +59,16 @@ def _unit(args: argparse.Namespace) -> int:
     try:
         # an endpoint run without [llama_server] starts no server: no R13 baseline is needed
         baseline = env.load_baseline() if endpoint is None or endpoint.starts_server else {}
-        deps = unit.Deps(baseline=baseline)
+        out = {}
+        if args.out_root is not None:
+            bench = args.out_root / "data/bench"
+            out = {
+                "runs_dir": bench / "runs",
+                "transcripts_dir": bench / "transcripts",
+                "attempts_dir": bench / "cache/runs",
+                "mgr": ImageManager(root=args.out_root),
+            }
+        deps = unit.Deps(baseline=baseline, **out)
     except OSError as e:
         print(
             f"run unit: no R13 baseline ({e}); write it with `smallbench run baseline`",

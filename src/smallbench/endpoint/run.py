@@ -55,7 +55,7 @@ def run_endpoint_unit(
         print(str(e))
         return 2
     name = record.attempt_name(task_id, arm, index, attempt)
-    attempt_dir = deps.root / "data/bench/cache/runs" / campaign / name
+    attempt_dir = deps.attempts_dir / campaign / name
     attempt_dir.mkdir(parents=True, exist_ok=True)
     machine = tomllib.loads((deps.root / "configs/machine.toml").read_text())["server"]
     port = int(machine["port"])

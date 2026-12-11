@@ -510,8 +510,10 @@ def test_container_ready_keeps_the_records_whole_second_precision(endpoint_root)
 @pytest.mark.docker
 def test_dsh_on_the_spike_task_against_the_stub(tmp_path):
     spike = json.loads((ROOT / "data/bench/sources/spike-task.json").read_text())["instance_id"]
-    runs = ROOT / "data/bench/runs/stub"
-    index = len(list(runs.glob("*.json")))  # a new unit per run: records are never overwritten
+    # --out-root keeps every artifact in tmp_path: the suite never writes the repo's data/ (T-239)
+    out = tmp_path / "out"
+    runs = out / "data/bench/runs/stub"
+    index = 0
     script = [
         reply(
             "",
@@ -553,6 +555,8 @@ def test_dsh_on_the_spike_task_against_the_stub(tmp_path):
                 "5",
                 "--endpoint",
                 str(ep),
+                "--out-root",
+                str(out),
             ],
             cwd=ROOT,
             capture_output=True,
@@ -572,5 +576,5 @@ def test_dsh_on_the_spike_task_against_the_stub(tmp_path):
     assert rec["ledger_id"] is None and rec["props"] is None
     assert rec["endpoint"]["base_url"] == stub.base_url
     assert rec["requests"] and all(r["status"] == 200 for r in rec["requests"])
-    events = (ROOT / "data/bench/transcripts/stub" / f"{name}.events.jsonl").read_text()
+    events = (out / "data/bench/transcripts/stub" / f"{name}.events.jsonl").read_text()
     assert "stub-tool-call" in events  # the tool-call reply reached dsh and was executed

@@ -603,7 +603,7 @@ def test_real_spike_task_passes_r15(tmp_path):
     spike = json.loads(
         (Path(__file__).resolve().parents[2] / "data/bench/sources/spike-task.json").read_text()
     )
-    mgr = ImageManager()
+    mgr = ImageManager(root=tmp_path)  # the repo's image index stays untouched (T-239)
     checks_, info, verdict = job.admit_one(
         task, mgr, ContainerRunner(), HUB_CACHE, 2, evidence_root=tmp_path
     )
@@ -617,12 +617,12 @@ def test_real_spike_task_passes_r15(tmp_path):
 
 
 @pytest.mark.docker
-def test_real_container_priority_and_no_network():
+def test_real_container_priority_and_no_network(tmp_path):
     from smallbench.admit.checks import blkio_supported
     from smallbench.tasks.loader import load_tasks
 
     task = load_tasks()[0]
-    info = ImageManager().ensure(task.image)
+    info = ImageManager(root=tmp_path).ensure(task.image)
     runner = ContainerRunner(blkio=True)
     cid = runner.start(info["name"])
     try:
