@@ -375,3 +375,68 @@ bytes, below the 1,000,000,000-byte limit.
 
 The head rule's outcome: both heads are official, so the newest revision stays pinned and the
 separate Q8_0 head may enter the tuning probe (R33).
+
+## Switch to C2 (decision E-050, 11 December 2026)
+
+<!-- sources: configs/bench/step2/model.toml, data/bench/probe/step2/quant/pins.json, docs/recon/step2/h2h-prep.md, docs/recon/step2/head-check.md -->
+
+Zack switched the model under test to C2 on 11 December 2026: T-237 could not tell the two
+models apart on BigCodeBench-Hard, and C2 was faster in every run and uses less memory.
+
+Both pins, now in `configs/bench/step2/model.toml`:
+
+```text
+C2 main file
+  repo     ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF
+  revision 5ad37d0645bfce69cab202c1077fad1243e25bed
+  name     Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+  bytes    15537914144
+  sha256   6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033
+  path     models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+IQ4_NL per-layer embedding table (D21's second shard)
+  repo     unsloth/Qwen4-35B-A3B-GGUF
+  revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c
+  name     UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+  bytes    11520258240
+  sha256   419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+  path     models/qwen4/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+```
+
+The pairing is a symlink named as C2's second shard
+(`models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf`) pointing at
+the absolute path of the IQ4_NL table, so llama.cpp loads the pair as one two-shard model.
+
+The built-in MTP head remains Qwen's: C2's own file passed T-206 S4's control and all 27
+compared tensors as T-236 S3 ran them; the numbers are in `docs/recon/step2/head-check.md`
+section 9 and the outcome is `HEAD c2-builtin OFFICIAL`. The separate Q8_0 head is out: it
+belongs to Unsloth's Q4 release, failed to start at 7,424 MiB of expert cache in T-213, and
+was deleted under E-047. R33's candidates and T-216's MTP knob therefore use the built-in
+head at depths 1, 2 and 3 only.
+
+Cleanup under E-050 (one file at a time, no `rm -rf`):
+
+```text
+deleted                                                        bytes
+models/qwen4/quant-study/C6/UD-IQ3_XXS/
+  Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf          17214963808
+models/qwen4/quant-study/C6/UD-IQ3_XXS/
+  Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf          symlink to the kept IQ4_NL table
+free on /mnt/data before                                53289500672
+free on /mnt/data after                                 70445670400
+```
+
+No other `.gguf` file remains under `models/qwen4/` except the two pinned files and the C2
+pairing link. Ornith's files and everything outside `models/qwen4/` are untouched.
+
+E-050 rule 4, for pin day (T-214):
+
+```text
+4. Pin day (T-214) under the switch: S1 re-reads the repo and revision of each file in
+model.toml. If either pinned file changed upstream, T-214 records the change (commit id,
+date, message) in docs/recon/step2/pin.md, keeps the pinned files, downloads nothing and
+escalates (judgement: "pinned model file changed upstream"); Zack chose C2 on measurements
+of the pinned file, so a different file needs a decision. S2 fills the server config's
+model key with model.toml's main file. S3's canary is the switched model's first check on
+the pinned build; no separate first-light run is made on the scout build, since T-237
+already ran C2 for 143 tasks there with MTP at depth 1.
+```
