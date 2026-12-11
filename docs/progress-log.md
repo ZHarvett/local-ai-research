@@ -1579,3 +1579,34 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **S5:** wrote `docs/recon/step2/mtp-diagnosis.md` (first line, sources, S1 tables for all three depths, the four comparisons, the verdict line, S4 and the upstream table) and appended an MTP-diagnosis section to `probe.md` naming the final MTP setting as off. `tools/check_doc_numbers.py` passes on both docs. Tests: `uv run pytest -q -m "not gpu"` passed 1742 with 2 deselected; `uv run ruff check` passed; `uv run ruff format --check` reported 595 files already formatted. One pre-existing test was stale after T-216 filled `probe-plan.toml`'s `lazy_mode_flag`: `test_probe_plan_drops_lazy_candidates_until_the_flag_is_named` now removes the key itself before testing the pre-flag plan; production code was unchanged. T-240 changed no test file that exists at `step-1-final` (`tests/bench/test_step2_probe.py` is not in that tag); the tree-wide proof command is red only because T-239 changed `tests/bench/test_admit.py` and `tests/bench/test_endpoint.py` under E-052.
 - **Acceptance:** A1 to A5 PASS; A6 manual confirmed (the verdict follows S3's rules on the recorded numbers; the four comparisons used the same 20 prompts and greedy settings on fresh servers; only the MTP setting and the expert cache changed, and the expert cache only between R1/R3 configurations, never on a NOISE adoption because there was none; depths 2 and 3 were not tried; s2-devsmoke was not started; every acceptance item has a test or a recorded check). Record: `.workflow/acceptance/T-240.json`.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-11 — T-241: Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) (lane 1) — all acceptance PASS
+
+<!-- sources: src/smallbench/step2/series.py, scripts/step2-campaign.sh, scripts/step2-health.py, tests/bench/test_step2_series.py, tests/bench/test_step2_health.py, tests/bench/test_step2_start_handshake.py, docs/bench/step2/runbook.md -->
+
+- **Status:** done (lane 1, review: post). Under E-057. No GPU use; no series was started, reset or stopped; `data/bench/cache/gpu-busy` was neither deleted nor edited.
+- **S1:** `_real_process_problems()` now subtracts `_ancestor_pids()` — this process and every ancestor up to PID 1, read from `/proc/<pid>/stat` — instead of only its own PID, so `systemd-inhibit` and `uv run` (whose argv carry `smallbench step2 series run`) are no longer "another session". The admission-job, llama-server and effortctl-proxy patterns are unchanged. New real-process tests in `tests/bench/test_step2_series.py`: a matching ancestor is not reported, a matching non-ancestor is reported, and the three other labels still fire.
+- **S2:** `scripts/step2-campaign.sh start` now captures the launch chain's PID and waits up to 15 minutes for `STEP2 <series> RUNNING`; it prints `STARTED <SERIES>` only then. If the chain exits it prints `START FAILED <SERIES>: <last log line>`, removes the gpu-busy flag this start wrote (a pre-existing flag is left to expire) and exits non-zero. On the time limit it prints `START UNCONFIRMED <SERIES> log=<path>` and exits non-zero without stopping the runner. `tests/bench/test_step2_start_handshake.py` covers all three outcomes with fake runners; `docs/bench/step2/runbook.md` describes the handshake.
+- **S3:** the MEMORY line now divides the `/proc/meminfo` kB values by 1024 (MiB), and `collect()` fills SPACE and the GPU facts before the no-series early return, so free space is always shown. New unit tests in `tests/bench/test_step2_health.py` check the MiB figures and the no-series SPACE/GPU lines.
+- **Health (S4), verbatim:**
+
+```
+RUNNER alive=false heartbeat_age_s=none
+SERVER health=unknown last_token_age_s=none tps=none
+GPU card_present=1.00 compute_process=0.00 min_free_vram_mib=none
+SPACE root_gb=25.8 data_gb=69.6 containerd_gb=69.6
+MEMORY ram_used_mib=7194 swap_used_mib=3258 swap_growth_mib=none
+PAGEFAULT majflt_rate=none/s recorded=0.00/s
+HOURS counted=0.00/80.00 uncounted=16.40 remaining=80.00
+UNCOUNTED gate used=0.06 remaining=0.94 cap=1.00
+UNCOUNTED probe used=1.54 remaining=4.46 cap=6.00
+UNCOUNTED quant used=13.50 remaining=16.50 cap=30.00
+UNCOUNTED recon used=0.65 remaining=3.35 cap=4.00
+UNCOUNTED scouting used=0.66 remaining=3.34 cap=4.00
+ETA projected_total_hours=none pause_threshold_hours=none
+HEALTH STOPPED no-series
+```
+
+- **Tests:** `shellcheck scripts/step2-campaign.sh` passed; `uv run pytest -q -m "not gpu"` passed 1750 with 2 deselected; `uv run ruff check` passed; `uv run ruff format --check` reported 599 files already formatted.
+- **Acceptance:** A1 to A4 PASS; A5 manual confirmed (no GPU was used and no series was started, reset or stopped; the ancestor exclusion is tested with real processes; start prints STARTED only after the runner reports RUNNING; the health figures are in the units their labels name; no test file that existed at step-1-final changed; every acceptance item has a test or a recorded check). Record: `.workflow/acceptance/T-241.json`.
+- executor model: deepseek-v4.1-flash-1017
