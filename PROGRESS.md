@@ -48,10 +48,11 @@ files; change them through the scripts only.
 | T-236 | Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU) | done (judgement) | 1 | none |
 | T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | done (judgement) | 1 | none |
 | T-238 | Model switch to C2: pin, head record and cleanup (no GPU) | done (judgement) | 1 | none |
+| T-239 | Tests must not write run records into the repo's data/ (no GPU) | ready | 1 | none |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-239** Tests must not write run records into the repo's data/ (no GPU)
 
 ## Escalation queue
 
@@ -69,8 +70,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T00:59:39Z step-done T-238 — S3
-- 2026-12-11T00:59:59Z step-done T-238 — S4
 - 2026-12-11T01:15:53Z step-done T-238 — S5
 - 2026-12-11T01:15:53Z done T-238 — accept run at 2026-12-11T01:08:45Z
 - 2026-12-11T01:42:51Z note — decision E-052 recorded
+- 2026-12-11T01:43:00Z task-added T-239 — from PLAN-ADDED.md: E-052
+- 2026-12-11T01:43:00Z ready T-239 — dependencies satisfied

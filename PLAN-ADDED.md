@@ -343,3 +343,32 @@ estimate: 90m
 decision_rights:
   - may: the layout of model.toml beyond the named keys; how each reader is adapted; re-running the head check on the CPU as S3 allows
   - must_escalate: any GPU use; any download; a SHA-256 that differs from T-236's check; a head that is not OFFICIAL; a reader that sits in a frozen file or a Step 0 or Step 1 file; any server value changed other than the model path; a hard rule's wording in CLAUDE.md; free space on /mnt/data below 30 GB
+### T-239 — Tests must not write run records into the repo's data/ (no GPU)
+id: T-239
+title: Tests must not write run records into the repo's data/ (no GPU)
+phase: P1
+depends_on: T-238
+lane: 1
+resources: light
+files_read: tests/, src/smallbench/, data/bench/runs/stub/, docs/progress-log.md
+files_write: tests/, src/smallbench/, docs/progress-log.md
+gates: none
+review: none
+preconditions:
+  - cmd: test -z "$(git status --porcelain -- data/bench/runs)" && ! pgrep -x llama-server
+    expect: exit_code 0
+steps:
+  - S1: Under E-052, find every test that writes into the repository's own data/ directory, starting with the endpoint tests that wrote data/bench/runs/stub/ records __S__16 to __S__19 during T-238's full test run; record each with file:line and the code path that chooses its output directory. (redo-safe)
+  - S2: Make each such test write only under pytest's tmp_path, by passing or monkeypatching the output root in the test; if the code offers no way to do that, add an optional parameter whose default keeps today's behaviour, so where real runs write does not change. Add a session-level check in tests/conftest.py that fails the run if the suite added or changed any file under data/bench/runs/ that git does not ignore (compare before and after the session), with a test that the check catches a write. Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`, and commit. (redo-safe)
+  - S3: Append the progress-log entry: the tests found, the fix, and that E-052 committed the four stray records in the main checkout as E-045 did. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check && test -z "$(git status --porcelain -- data/bench/runs)"
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && grep -q 'T-239' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used; where real runs write is unchanged; a full test run leaves data/bench/runs/ unchanged; the conftest check would fail a test that writes there; every acceptance item has a test or a recorded check."
+evidence: tests/conftest.py
+estimate: 45m
+decision_rights:
+  - may: how each test is redirected; the form of the conftest check
+  - must_escalate: any GPU use; a change to where real runs write by default; a test that cannot be redirected without changing a Step 0 or Step 1 file; any deletion under data/
