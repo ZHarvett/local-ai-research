@@ -27,7 +27,7 @@ files; change them through the scripts only.
 | T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
-| T-218 | Dev smoke runs, the decision point and policy v1 | awaiting-gate | 1 | post |
+| T-218 | Dev smoke runs, the decision point and policy v1 | blocked-decision | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
@@ -58,7 +58,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-058** (problem, task T-218) — open
 
 ## Review queue
 
@@ -72,8 +72,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T15:57:01Z review-verdict T-241 — changes-requested (cycle 1, 2 findings)
-- 2026-12-11T15:58:12Z note T-241 — disposition F-1: accept
-- 2026-12-11T15:58:15Z note T-241 — disposition F-2: reject
 - 2026-12-11T16:05:12Z review-opened T-241 — cycle 2
 - 2026-12-11T16:14:49Z review-verdict T-241 — accepted (cycle 2, 1 findings)
+- 2026-12-11T23:48:12Z gate-release T-218 — Zack said go
+- 2026-12-11T23:48:27Z resumed T-218 — from S1
+- 2026-12-11T23:55:19Z escalated T-218 — E-058 (problem)

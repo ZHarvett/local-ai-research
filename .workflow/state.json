@@ -1,5 +1,5 @@
 {
-  "checksum": "6ada6635c66acb365cf2ff83c2360ae447966505fa0084e7f1ad4caba67f0666",
+  "checksum": "f8a7b2ee1b128b30c721660a1174b22b37a08536f07ef1335a660119eb9d6edb",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -399,6 +399,12 @@
       "decided_utc": "2026-12-11T15:27:27Z",
       "status": "decided",
       "task": "",
+      "type": "problem"
+    },
+    "E-058": {
+      "created_utc": "2026-12-11T23:55:18Z",
+      "status": "open",
+      "task": "T-218",
       "type": "problem"
     }
   },
@@ -10111,6 +10117,27 @@
       "seq": 1386,
       "task": "T-241",
       "ts": "2026-12-11T16:14:49Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1387,
+      "task": "T-218",
+      "ts": "2026-12-11T23:48:12Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1388,
+      "task": "T-218",
+      "ts": "2026-12-11T23:48:27Z"
+    },
+    {
+      "detail": "E-058 (problem)",
+      "event": "escalated",
+      "seq": 1389,
+      "task": "T-218",
+      "ts": "2026-12-11T23:55:19Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11112,6 +11139,8 @@
       "title": "Speed gate"
     },
     "T-218": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-058",
       "card_sha256": "1462119de4643a50b0ee5c68c360f4f13d775a13fe14a7374d90377482836e39",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -11137,7 +11166,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "awaiting-gate",
+      "status": "blocked-decision",
       "steps_done": [],
       "title": "Dev smoke runs, the decision point and policy v1"
     },
