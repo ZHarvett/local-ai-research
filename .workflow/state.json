@@ -1,5 +1,5 @@
 {
-  "checksum": "8acf2dd6d1b61274d7bebb65d864b841e970324a6547b387225048d84a9ca468",
+  "checksum": "730ff21263400bbe38be6e827e188b99eddf0514ef88612e02e37dc7b4d5bef2",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -372,6 +372,12 @@
       "status": "decided",
       "task": "",
       "type": "decision"
+    },
+    "E-054": {
+      "created_utc": "2026-12-11T03:42:59Z",
+      "status": "open",
+      "task": "T-215",
+      "type": "problem"
     }
   },
   "events": [
@@ -9551,6 +9557,97 @@
       "seq": 1310,
       "task": "T-215",
       "ts": "2026-12-11T02:46:46Z"
+    },
+    {
+      "detail": "lane 1, pid 1814283",
+      "event": "claimed",
+      "seq": 1311,
+      "task": "T-215",
+      "ts": "2026-12-11T02:48:08Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1312,
+      "task": "T-215",
+      "ts": "2026-12-11T02:48:08Z"
+    },
+    {
+      "detail": "Official recon on the pinned build (daytime, about 2 to 3 hours of GPU use). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
+      "event": "gate-wait",
+      "seq": 1313,
+      "task": "T-215",
+      "ts": "2026-12-11T02:50:47Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1314,
+      "task": "T-215",
+      "ts": "2026-12-11T02:51:52Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1315,
+      "task": "T-215",
+      "ts": "2026-12-11T02:52:00Z"
+    },
+    {
+      "detail": "Official recon on the pinned build (daytime, about 2 to 3 hours of GPU use). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
+      "event": "gate-wait",
+      "seq": 1316,
+      "task": "T-215",
+      "ts": "2026-12-11T02:53:09Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1317,
+      "task": "T-215",
+      "ts": "2026-12-11T02:53:22Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1318,
+      "task": "T-215",
+      "ts": "2026-12-11T02:55:50Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1319,
+      "task": "T-215",
+      "ts": "2026-12-11T02:59:37Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1320,
+      "task": "T-215",
+      "ts": "2026-12-11T03:42:42Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1321,
+      "task": "T-215",
+      "ts": "2026-12-11T03:42:42Z"
+    },
+    {
+      "detail": "S5",
+      "event": "step-done",
+      "seq": 1322,
+      "task": "T-215",
+      "ts": "2026-12-11T03:42:42Z"
+    },
+    {
+      "detail": "E-054 (problem)",
+      "event": "escalated",
+      "seq": 1323,
+      "task": "T-215",
+      "ts": "2026-12-11T03:42:59Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10439,7 +10536,10 @@
       "title": "Pin day: llama.cpp tag, model re-check and canary"
     },
     "T-215": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-054",
       "card_sha256": "cf124b167fe84eaac08ac81ccd33cbe3b69e1d6c2a7c3b20da8bdeca29fac8ae",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-214",
         "T-212"
@@ -10458,12 +10558,20 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "Official recon on the pinned build (daytime, about 2 to 3 hours of GPU use). Light use of the PC and Sunshine are fine; avoid games and big compiles. Reply go when the PC can be used this way.",
       "lane": 1,
       "phase": "P2",
       "resources": "gpu",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
       "title": "Official recon on the pinned build"
     },
     "T-216": {
