@@ -1,5 +1,5 @@
 {
-  "checksum": "3c6397a8c1d01a8e4f898cb77e2bfa6361dc6f100f45ad1bee270f23ae39891f",
+  "checksum": "a2ecf9a4a096ed8009412eef6f148199bbe50b58f18c9f1f96a4f8baea1ca6f4",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -351,6 +351,13 @@
       "status": "decided",
       "task": "",
       "type": "decision"
+    },
+    "E-051": {
+      "created_utc": "2026-12-11T00:40:40Z",
+      "decided_utc": "2026-12-11T00:50:15Z",
+      "status": "decided",
+      "task": "T-238",
+      "type": "problem"
     }
   },
   "events": [
@@ -9313,6 +9320,55 @@
       "seq": 1279,
       "task": "T-238",
       "ts": "2026-12-11T00:28:54Z"
+    },
+    {
+      "detail": "lane 1, pid 1466676",
+      "event": "claimed",
+      "seq": 1280,
+      "task": "T-238",
+      "ts": "2026-12-11T00:29:45Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1281,
+      "task": "T-238",
+      "ts": "2026-12-11T00:29:45Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1282,
+      "task": "T-238",
+      "ts": "2026-12-11T00:30:11Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1283,
+      "task": "T-238",
+      "ts": "2026-12-11T00:31:57Z"
+    },
+    {
+      "detail": "E-051 (problem)",
+      "event": "escalated",
+      "seq": 1284,
+      "task": "T-238",
+      "ts": "2026-12-11T00:40:40Z"
+    },
+    {
+      "detail": "restored to in-progress",
+      "event": "unblocked",
+      "seq": 1285,
+      "task": "T-238",
+      "ts": "2026-12-11T00:50:15Z"
+    },
+    {
+      "detail": "decision E-051 recorded",
+      "event": "note",
+      "seq": 1286,
+      "task": "T-238",
+      "ts": "2026-12-11T00:50:16Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10777,7 +10833,10 @@
     },
     "T-238": {
       "added_reason": "E-050",
+      "blocked_from": null,
+      "blocked_reason": null,
       "card_sha256": "1e0f2b9aaf723fcfaa26f4365e054eacc15fbcf1cafcd8ceacca37a24d997f74",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-237"
       ],
@@ -10798,7 +10857,10 @@
       "resources": "light",
       "review": "none",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Model switch to C2: pin, head record and cleanup (no GPU)"
     }
   },

@@ -47,11 +47,11 @@ files; change them through the scripts only.
 | T-235 | Quant study: clean closeness of C2 and C6 to UD-Q4_K_XL (not evidence) | done (judgement) | 1 | none |
 | T-236 | Quant head-to-head, preparation: cleanup, downloads, MTP head check, BigCodeBench-Hard setup (no GPU) | done (judgement) | 1 | none |
 | T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | done (judgement) | 1 | none |
-| T-238 | Model switch to C2: pin, head record and cleanup (no GPU) | ready | 1 | none |
+| T-238 | Model switch to C2: pin, head record and cleanup (no GPU) | in-progress | 1 | none |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-238** Model switch to C2: pin, head record and cleanup (no GPU)
+_(none)_
 
 ## Escalation queue
 
@@ -65,12 +65,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 1323916 | - | - |
+| 1 | pid 1466676 | - | - |
 
 ## Last events
 
-- 2026-12-10T23:45:57Z step-done T-237 — S4
-- 2026-12-10T23:46:14Z done T-237 — accept run at 2026-12-10T23:46:01Z
-- 2026-12-11T00:28:49Z note — decision E-050 recorded
-- 2026-12-11T00:28:54Z task-added T-238 — from PLAN-ADDED.md: E-050
-- 2026-12-11T00:28:54Z ready T-238 — dependencies satisfied
+- 2026-12-11T00:30:11Z resumed T-238 — from S1
+- 2026-12-11T00:31:57Z step-done T-238 — S1
+- 2026-12-11T00:40:40Z escalated T-238 — E-051 (problem)
+- 2026-12-11T00:50:15Z unblocked T-238 — restored to in-progress
+- 2026-12-11T00:50:16Z note T-238 — decision E-051 recorded

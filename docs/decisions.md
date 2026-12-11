@@ -2338,3 +2338,17 @@ Rule:
 5. T-238 uses no GPU and has no gate. Start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS, as T-236 was. Do not start T-214; it waits for its date. E-043 rule 6 is satisfied once T-238 is done.
 6. T-220's S1 also requires T-238 to be done before the code freeze.
 7. Nothing measured in T-230 to T-237 is evidence (D22). Every Step 2 write-up names the model under test as rule 3 does and says that Zack chose it on 11 December 2026 from T-237's head-to-head, with the reason above; the unchosen candidates' figures may be reported as not-evidence context only.
+
+---
+
+## DECISION E-051 (2026-12-11T00:50:15Z)
+
+DECISION E-051
+Chosen option: A — apply ruff's own formatting to scripts/step2-health.py in a separate, formatting-only commit
+Reason: The file already fails the repo-wide `ruff format --check` at HEAD (left so by T-234 at bb27eb4), so T-238's acceptance cannot pass whatever T-238 does. The fix is the locked formatter's own deterministic output on one statement, changes no behaviour and makes CI's own check pass again, as E-037 did. B would leave CI failing for every later card, and C would stall the model switch and with it T-214 and the code freeze. The repo-wide check in T-238's acceptance was the planning chat's choice and assumed a clean tree without verifying it.
+Scope: T-238 may change scripts/step2-health.py, and under rule 3 any other file the check flags, by formatting only. Nothing else in T-238's card, steps or acceptance changes.
+Rule:
+1. Run `uv run ruff format scripts/step2-health.py` with the locked ruff (0.17.4). Check that the file's AST is identical to that of `git show HEAD:scripts/step2-health.py` (ast.dump of both) and that the diff touches only that file. Commit it on its own, with a message that names E-051 and says formatting only.
+2. Re-run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; all three must exit 0. Then continue T-238 from S3 as written.
+3. If `ruff format --check` then flags another file that T-238 did not change, the session may fix it the same way under this decision (AST check, separate commit), unless it is a frozen file under the plan's rule 2 or a Step 0 or Step 1 file. Such a file, or any AST difference, escalates.
+4. The progress-log entry lists every file formatted under this decision and notes that T-234 left scripts/step2-health.py unformatted at bb27eb4.
