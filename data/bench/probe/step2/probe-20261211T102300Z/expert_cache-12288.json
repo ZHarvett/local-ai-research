@@ -1,0 +1,13 @@
+{
+ "choice": {
+  "override_tensor": [
+   "per_layer_token_embd.weight"
+  ],
+  "lazy_mode": "on",
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "moe_cache_mib": 12288
+ },
+ "ok": false,
+ "error": "0.00.072.634 I srv  llama_server: initializing ...\n0.00.072.645 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)\n0.00.073.269 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)\n0.00.074.880 I srv    load_model: loading model '/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'\n0.00.410.969 W common_fit_params: failed to fit params to free device memory: model_params::tensor_buft_overrides already set by user, abort\n0.00.510.192 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance\n0.00.967.312 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 1377.41 MiB on device 0: cudaMalloc failed: out of memory\n0.00.967.316 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 1444315776\n0.00.967.316 E graph_reserve: failed to allocate compute buffers\n0.00.978.406 E llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers\n0.00.978.410 E cmn  common_init_: failed to create context with model '/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'\n0.00.978.414 E cmn  common_init_: failed to create context with model '/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'\n0.00.978.416 E srv    load_model: failed to create_context with model '/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf'\n0.00.978.432 I srv    operator(): operator(): cleaning up before exit...\n0.00.978.738 E srv  server_run_i: exiting due to model loading error\nlaunch-server-step2.sh: error: server exited with code 1 before becoming healthy (/mnt/data/local-ai-research/data/logs/probe-expert_cache-12288-20261211T104236Z-079474440)"
+}

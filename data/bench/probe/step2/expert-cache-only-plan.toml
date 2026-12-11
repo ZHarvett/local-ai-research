@@ -1,0 +1,9 @@
+# T-216 S2: expert-cache recheck with the chosen MTP setting (R33 result: MTP off).
+# Reduced plan holding only the expert_cache knob (docs/bench/step2/probe-tools.md).
+
+[[knobs]]
+name = "expert_cache"
+metric = "fit"
+rule = "largest_fit"
+default = 0
+scan = { min_mib = 1024, max_mib = 12288, step_mib = 256, min_free_mib = 512 }

@@ -1,5 +1,5 @@
 {
-  "checksum": "a46ecd93c54c2f344da7166104b77a52c24436556e12497f58e364a8d252ed58",
+  "checksum": "b9ec64916fee12e14c2356e3d717f46dc88bb6760b462b02823941558df777a7",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -9705,6 +9705,76 @@
       "seq": 1331,
       "task": "T-216",
       "ts": "2026-12-11T10:19:12Z"
+    },
+    {
+      "detail": "lane 1, pid 1899693",
+      "event": "claimed",
+      "seq": 1332,
+      "task": "T-216",
+      "ts": "2026-12-11T10:19:57Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1333,
+      "task": "T-216",
+      "ts": "2026-12-11T10:19:57Z"
+    },
+    {
+      "detail": "Tuning probe (daytime, up to 6 hours of GPU use, with two task containers running at times). Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.",
+      "event": "gate-wait",
+      "seq": 1334,
+      "task": "T-216",
+      "ts": "2026-12-11T10:20:11Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1335,
+      "task": "T-216",
+      "ts": "2026-12-11T10:21:21Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1336,
+      "task": "T-216",
+      "ts": "2026-12-11T10:21:44Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1337,
+      "task": "T-216",
+      "ts": "2026-12-11T11:19:56Z"
+    },
+    {
+      "detail": "removed machine lock /dev/shm/local-ai-research-machine.lock (holder pid 1900734 is gone)",
+      "event": "machine-lock-stale",
+      "seq": 1338,
+      "task": "T-216",
+      "ts": "2026-12-11T11:49:02Z"
+    },
+    {
+      "detail": "from S2",
+      "event": "resumed",
+      "seq": 1339,
+      "task": "T-216",
+      "ts": "2026-12-11T11:49:02Z"
+    },
+    {
+      "detail": "S2: expert_cache=10240 rechecked with MTP off (spec_type=none); MTP depths 1-3 all FAIL (identical 1/20,1/20,0/20, divergences_ok=no), MTP off per R33; no soak/dev runs needed; recheck job t216-s2-recheck-20261211T113411Z exit 0",
+      "event": "step-done",
+      "seq": 1340,
+      "task": "T-216",
+      "ts": "2026-12-11T11:52:17Z"
+    },
+    {
+      "detail": "accept run at 2026-12-11T11:54:17Z",
+      "event": "done",
+      "seq": 1341,
+      "task": "T-216",
+      "ts": "2026-12-11T11:54:23Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10635,6 +10705,7 @@
     },
     "T-216": {
       "card_sha256": "a20f448c8eb13f2f8bcf09665e73219cd3caa9267de06cbd81308c6a71b33570",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-215"
       ],
@@ -10648,12 +10719,17 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "Tuning probe (daytime, up to 6 hours of GPU use, with two task containers running at times). Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.",
       "lane": 1,
       "phase": "P2",
       "resources": "gpu",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Tuning probe: stock, vendor-recommended features only"
     },
     "T-217": {

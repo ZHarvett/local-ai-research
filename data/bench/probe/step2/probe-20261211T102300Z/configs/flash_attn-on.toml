@@ -1,0 +1,38 @@
+# Step 2 server config for Qwen4, 64K context, one slot (D23).
+# Every value is provisional: T-216's tuning probe selects the final configuration and T-214
+# fills the binary and model paths on pin day. The keys below `profile` are the ones Step 0's
+# renderer understands; the Step 2-only keys at the end are rendered by
+# src/smallbench/step2/server.py into llama-server's documented LLAMA_ARG_* environment
+# (T-228's first-light deviation), because Step 0's strict schema has no fields for them.
+profile = "tuned"                                  # provisional, T-216 selects
+binary = "/mnt/data/local-ai-research/third_party/llama.cpp-b13085/build/bin/llama-server"  # T-214 S2: the pinned build (E-053)
+model = "/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"  # T-214 S2: C2 main file (E-050)
+host = "127.0.0.1"                                 # provisional, T-216 selects
+port = 8080                                        # provisional, T-216 selects; explicit, never 9931
+context = 65536                                    # provisional, T-216 selects
+cpu_moe = true                                     # provisional, T-216 selects
+moe_cache_mib = 8448
+batch = 4096
+ubatch = 4096
+cache_type_k = "f16"
+cache_type_v = "f16"
+flash_attn = "on"
+parallel = 1                                       # provisional, T-216 selects
+cache_ram = 2048                                   # provisional, T-216 selects
+spec_type = "draft-mtp"                            # provisional, T-216 selects
+spec_draft_n_max = 1                               # provisional, T-216 selects
+
+# Step 2-only renderer keys (T-209 S3). `override_tensor` lists model.toml's ple_tensors,
+# which the renderer appends "=CPU" to for -ot; `lazy_mode`, `jinja` and `[sampling]` are the
+# D21 thinking-mode defaults. No reasoning budget is set (the server default -1 applies).
+override_tensor = ["per_layer_token_embd.weight"]
+lazy_mode = "on"
+jinja = true                                       # provisional, T-216 selects
+
+[sampling]
+temperature = 1.0        # provisional, T-216 selects; D21 thinking-mode values
+top_p = 0.95             # provisional, T-216 selects
+top_k = 20               # provisional, T-216 selects
+min_p = 0.0              # provisional, T-216 selects
+presence_penalty = 0.0   # provisional, T-216 selects
+repetition_penalty = 1.0 # provisional, T-216 selects

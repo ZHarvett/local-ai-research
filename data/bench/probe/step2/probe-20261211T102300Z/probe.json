@@ -1,0 +1,41 @@
+{
+ "chosen": {
+  "override_tensor": [
+   "per_layer_token_embd.weight"
+  ],
+  "lazy_mode": "on",
+  "cache_type_k": "f16",
+  "cache_type_v": "f16",
+  "moe_cache_mib": 8448,
+  "batch": 4096,
+  "ubatch": 4096,
+  "flash_attn": "on",
+  "cache_ram": 4096
+ },
+ "lines": [
+  [
+   "ple_placement",
+   "lazy-on"
+  ],
+  [
+   "kv_cache",
+   "f16"
+  ],
+  [
+   "expert_cache",
+   "8448"
+  ],
+  [
+   "batch_ubatch",
+   "4096/4096"
+  ],
+  [
+   "flash_attn",
+   "on"
+  ],
+  [
+   "cache_ram",
+   "4096"
+  ]
+ ]
+}

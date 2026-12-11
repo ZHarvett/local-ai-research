@@ -1,38 +1,38 @@
 # Step 2 server config for Qwen4, 64K context, one slot (D23).
-# Every value is provisional: T-216's tuning probe selects the final configuration and T-214
-# fills the binary and model paths on pin day. The keys below `profile` are the ones Step 0's
-# renderer understands; the Step 2-only keys at the end are rendered by
-# src/smallbench/step2/server.py into llama-server's documented LLAMA_ARG_* environment
-# (T-228's first-light deviation), because Step 0's strict schema has no fields for them.
-profile = "tuned"                                  # provisional, T-216 selects
+# The tuning probe (T-216) selected every probe knob below; docs/recon/step2/probe.md records
+# every candidate, the rule that chose each value and the raw result files. The keys below
+# `profile` are the ones Step 0's renderer understands; the Step 2-only keys at the end are
+# rendered by src/smallbench/step2/server.py into llama-server's documented LLAMA_ARG_*
+# environment (T-228's first-light deviation), because Step 0's strict schema has no fields
+# for them.
+profile = "tuned"                                  # fixed by the Step 2 cards
 binary = "/mnt/data/local-ai-research/third_party/llama.cpp-b13085/build/bin/llama-server"  # T-214 S2: the pinned build (E-053)
 model = "/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"  # T-214 S2: C2 main file (E-050)
-host = "127.0.0.1"                                 # provisional, T-216 selects
-port = 8080                                        # provisional, T-216 selects; explicit, never 9931
-context = 65536                                    # provisional, T-216 selects
-cpu_moe = true                                     # provisional, T-216 selects
-moe_cache_mib = 7424                               # provisional, T-216 selects; T-228's first-light value
-batch = 4096                                       # provisional, T-216 selects
-ubatch = 4096                                      # provisional, T-216 selects
-cache_type_k = "f16"                               # provisional, T-216 selects
-cache_type_v = "f16"                               # provisional, T-216 selects
-flash_attn = "on"                                  # provisional, T-216 selects
-parallel = 1                                       # provisional, T-216 selects
-cache_ram = 2048                                   # provisional, T-216 selects
-spec_type = "draft-mtp"                            # provisional, T-216 selects
-spec_draft_n_max = 1                               # provisional, T-216 selects
+host = "127.0.0.1"                                 # fixed: explicit loopback
+port = 8080                                        # fixed: explicit, never 9931
+context = 65536                                    # probe: every candidate and fit check ran at a full 64K, one slot
+cpu_moe = true                                     # probe: CPU experts with the VRAM expert cache throughout
+moe_cache_mib = 10240                              # PROBE expert_cache chosen=10240 (MTP-off recheck; 607 MiB free at 64K)
+batch = 4096                                       # PROBE batch_ubatch chosen=4096/4096 (prefill 2104.36 t/s, the best)
+ubatch = 4096                                      # PROBE batch_ubatch chosen=4096/4096
+cache_type_k = "f16"                               # PROBE kv_cache chosen=f16 (q8_0 was 1.93% slower, inside the 2% tie to the default)
+cache_type_v = "f16"                               # PROBE kv_cache chosen=f16
+flash_attn = "on"                                  # PROBE flash_attn chosen=on (started; off not tried)
+parallel = 1                                       # fixed: one slot, 64K per slot (D23)
+cache_ram = 4096                                   # PROBE cache_ram chosen=4096 (largest paging decode within 2% of the best, swap 0.04 MiB)
+spec_type = "none"                                 # MTP off: depths 1-3 all FAIL R33's output check
 
 # Step 2-only renderer keys (T-209 S3). `override_tensor` lists model.toml's ple_tensors,
 # which the renderer appends "=CPU" to for -ot; `lazy_mode`, `jinja` and `[sampling]` are the
 # D21 thinking-mode defaults. No reasoning budget is set (the server default -1 applies).
-override_tensor = ["per_layer_token_embd.weight"]  # provisional, T-216 selects
-lazy_mode = "on"                                   # provisional, T-216 selects
-jinja = true                                       # provisional, T-216 selects
+override_tensor = ["per_layer_token_embd.weight"]  # PROBE ple_placement chosen=lazy-on (with the PLE tensors on the CPU)
+lazy_mode = "on"                                   # PROBE ple_placement chosen=lazy-on (paging decode 115.16 t/s, the best)
+jinja = true                                       # D21 thinking-template default, not a probe knob
 
 [sampling]
-temperature = 1.0        # provisional, T-216 selects; D21 thinking-mode values
-top_p = 0.95             # provisional, T-216 selects
-top_k = 20               # provisional, T-216 selects
-min_p = 0.0              # provisional, T-216 selects
-presence_penalty = 0.0   # provisional, T-216 selects
-repetition_penalty = 1.0 # provisional, T-216 selects
+temperature = 1.0        # D21 thinking-mode values, not probe knobs
+top_p = 0.95             # D21 thinking-mode values
+top_k = 20               # D21 thinking-mode values
+min_p = 0.0              # D21 thinking-mode values
+presence_penalty = 0.0   # D21 thinking-mode values
+repetition_penalty = 1.0 # D21 thinking-mode values
