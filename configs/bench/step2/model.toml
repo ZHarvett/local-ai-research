@@ -1,15 +1,19 @@
-# Qwen4-35B-A3B pin (D21). Files live in the main checkout under models/qwen4/, gitignored.
-# `path` is relative to the main checkout (the parent of `git rev-parse
-# --path-format=absolute --git-common-dir`); `sha256` is the LFS value published by the
-# Hugging Face tree API and was re-checked on the local files with sha256sum.
+# Qwen4-35B-A3B pin for Step 2, as C2 (decision E-050). Files live in the main checkout
+# under models/qwen4/, gitignored. `path` is relative to the main checkout (the parent of
+# `git rev-parse --path-format=absolute --git-common-dir`); each `sha256` was re-checked on
+# the local file with sha256sum on 2026-12-11.
 #
-# The quant was chosen by Zack on 8 December 2026 (UD-Q4_K_XL). The head rule's evidence and
-# the tensor comparison are in docs/recon/step2/head-check.md; both heads were judged OFFICIAL.
+# The quant was chosen by Zack on 11 December 2026 (E-050). The head rule's evidence and
+# the tensor comparison are in docs/recon/step2/head-check.md, section "C2 as pinned".
 
-repo = "unsloth/Qwen4-35B-A3B-GGUF"
-revision = "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c"
-revision_date = "2026-12-07T21:12:51Z"  # "Fix script" (MTP/graft_mtp.py only)
-date = "2026-12-08"
+repo = "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+revision = "5ad37d0645bfce69cab202c1077fad1243e25bed"
+revision_date = "2026-12-08T09:39:40Z"
+date = "2026-12-11"
+
+quant = "C2: ISTA-DASLab GSQ-RCO IQ3_XXS main weights with Unsloth's IQ4_NL per-layer embedding table"
+chosen = "Zack, 11 December 2026, decision E-050"
+pairing = "A symlink named as C2's second shard points at the absolute D21 IQ4_NL-table file, so llama.cpp loads the pair as one two-shard model."
 
 # The only PLE tensor in the GGUF (S3): the n-gram table, stored alone in the second
 # shard. T-228, T-209 and T-216 use these names for `-ot`.
@@ -17,23 +21,20 @@ ple_tensors = ["per_layer_token_embd.weight"]
 
 
 [[files]]
-name = "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
-bytes = 24719106144
-sha256 = "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6"
-path = "models/qwen4/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+repo = "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+revision = "5ad37d0645bfce69cab202c1077fad1243e25bed"
+name = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+bytes = 15537914144
+sha256 = "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033"
+path = "models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
 
 [[files]]
+repo = "unsloth/Qwen4-35B-A3B-GGUF"
+revision = "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c"
 name = "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
 bytes = 11520258240
 sha256 = "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
 path = "models/qwen4/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
-
-# Used only by the tuning probe (R33); D21's head check judged it OFFICIAL.
-[mtp_head]
-name = "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
-bytes = 2006805984
-sha256 = "09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6"
-path = "models/qwen4/252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
 
 [sampling.thinking]
 temperature = 1.0

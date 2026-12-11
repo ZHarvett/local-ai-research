@@ -495,8 +495,6 @@ def _libcudart(binary: Path) -> Path | None:
 
 def _model_entries(root: Path, model_cfg: dict, *, full: bool) -> list[dict]:
     entries = list(model_cfg.get("files", []))
-    if isinstance(model_cfg.get("mtp_head"), dict):
-        entries.append(model_cfg["mtp_head"])
     out = []
     for entry in entries:
         path = Path(root) / entry["path"]

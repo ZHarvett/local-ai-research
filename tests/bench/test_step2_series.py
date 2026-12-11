@@ -390,6 +390,20 @@ def test_r24_uncommitted_and_committed():
     assert series.r24_reason(Path("/x"), "abc", git=git({"diff": "docs/x.md"})) is None
 
 
+def test_model_entries_covers_exactly_the_files_list(tmp_path):
+    (tmp_path / "main.gguf").write_bytes(b"x")
+    (tmp_path / "table.gguf").write_bytes(b"y")
+    cfg = {
+        "files": [
+            {"path": "main.gguf", "repo": "a/b", "revision": "r1"},
+            {"path": "table.gguf", "repo": "c/d", "revision": "r2"},
+        ],
+        "mtp_head": {"path": "main.gguf"},  # an old key: E-050 removed it from the config
+    }
+    entries = series._model_entries(tmp_path, cfg, full=False)
+    assert [e["path"] for e in entries] == ["main.gguf", "table.gguf"]
+
+
 def test_r23_light_check_catches_model_mtime():
     baseline = {
         "kernel": "k",

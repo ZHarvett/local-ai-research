@@ -24,7 +24,7 @@ import httpx
 
 from ... import ledger
 from .. import budget as budget_mod
-from .. import configs, series
+from .. import configs
 from ..preflight import preflight as default_preflight
 from ..proxy import Proxy
 from ..server import Step2Server
@@ -389,18 +389,6 @@ def percentile(values: list[float], share: float) -> float:
         raise ValueError("percentile of no values")
     rank = max(1, int(round(share * len(ordered))))
     return ordered[min(len(ordered) - 1, rank - 1)]
-
-
-def main_checkout(root: Path = REPO_ROOT) -> Path:
-    return series.main_checkout(root)
-
-
-def mtp_head_path(deps: Deps) -> Path:
-    entry = deps.model.get("mtp_head") or {}
-    path = entry.get("path")
-    if not path:
-        raise Refusal("model.toml has no [mtp_head].path for --head q8")
-    return main_checkout(deps.root) / path
 
 
 class VramSampler:

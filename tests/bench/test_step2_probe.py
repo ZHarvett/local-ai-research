@@ -208,7 +208,6 @@ def make_deps(tmp_path: Path, server, *, proxy=None, arms=None, model=None, budg
         model=model
         or {
             "sampling": {"thinking": {"temperature": 1.0, "top_p": 0.95, "top_k": 20}},
-            "mtp_head": {"path": "models/qwen4/head.gguf"},
         },
         now=lambda: datetime.now(UTC),
     )
@@ -398,7 +397,10 @@ def test_mtp_content_match_cannot_hide_a_token_divergence():
     assert mtp.compare(on, off) == (0, False)
 
 
-def test_mtp_heads_and_depth_set_the_server(tmp_path, capsys):
+def test_mtp_builtin_head_and_depth_set_the_server(tmp_path, capsys, monkeypatch):
+    # E-050 removed the separate Q8_0 head; a stale inherited draft-model variable must not
+    # leak into either launch (the file no longer exists on disk).
+    monkeypatch.setenv("LLAMA_ARG_SPEC_DRAFT_MODEL", "/stale/mtp-Qwen4-35B-A3B-Q8_0.gguf")
     seqs = [["a"] * 40 for _ in range(20)]
     with (
         Stub(
@@ -414,7 +416,7 @@ def test_mtp_heads_and_depth_set_the_server(tmp_path, capsys):
             server_config=config_file(tmp_path),
             prompts=write_mtp_prompts(tmp_path),
             depth=3,
-            head="q8",
+            head="builtin",
             kind="probe",
             deps=deps,
         )
@@ -424,10 +426,9 @@ def test_mtp_heads_and_depth_set_the_server(tmp_path, capsys):
     off_config = tomllib.loads(server.launched[1]["config"].read_text())
     assert on_config["spec_type"] == "draft-mtp" and on_config["spec_draft_n_max"] == 3
     assert off_config["spec_type"] == "none" and "spec_draft_n_max" not in off_config
-    assert server.launched[0]["env"]["LLAMA_ARG_SPEC_DRAFT_MODEL"].endswith(
-        "models/qwen4/head.gguf"
-    )
+    assert "LLAMA_ARG_SPEC_DRAFT_MODEL" not in server.launched[0]["env"]
     assert "LLAMA_ARG_SPEC_DRAFT_MODEL" not in server.launched[1]["env"]
+    assert os.environ["LLAMA_ARG_SPEC_DRAFT_MODEL"] == "/stale/mtp-Qwen4-35B-A3B-Q8_0.gguf"
 
 
 def test_soak_pass_and_crash(tmp_path, capsys):

@@ -16,7 +16,6 @@ from .base import (
     effort_field,
     load_prompts,
     load_speed_prompt,
-    mtp_head_path,
     server_session,
     timings,
     token_logprobs,
@@ -36,10 +35,9 @@ MTP_EXPECTED_MINUTES = 25
 SOAK_EXPECTED_MINUTES = 30
 
 
-def _head_env(deps: Deps, head: str) -> dict:
-    # None clears the variable, so an inherited draft model cannot leak into the MTP-off run
-    if head == "q8":
-        return {"LLAMA_ARG_SPEC_DRAFT_MODEL": str(mtp_head_path(deps))}
+def _head_env() -> dict:
+    # None clears the variable, so an inherited draft model cannot leak into the run; E-050
+    # keeps only the built-in head.
     return {"LLAMA_ARG_SPEC_DRAFT_MODEL": None}
 
 
@@ -133,7 +131,7 @@ def check(
         raw_dir=raw_dir,
         expected_minutes=MTP_EXPECTED_MINUTES,
         overrides=_on_overrides(depth),
-        extra_env=_head_env(deps, head),
+        extra_env=_head_env(),
     ) as session:
         http = client(session.base_url)
         try:
@@ -148,7 +146,7 @@ def check(
         raw_dir=raw_dir,
         expected_minutes=MTP_EXPECTED_MINUTES,
         overrides=_off_overrides(),
-        extra_env=_head_env(deps, "builtin"),
+        extra_env=_head_env(),
     ) as session:
         http = client(session.base_url)
         try:
@@ -200,7 +198,7 @@ def soak(
         raw_dir=raw_dir,
         expected_minutes=SOAK_EXPECTED_MINUTES,
         overrides=_on_overrides(depth),
-        extra_env=_head_env(deps, head),
+        extra_env=_head_env(),
     ) as session:
         body = chat_body(
             [{"role": "user", "content": text}],
