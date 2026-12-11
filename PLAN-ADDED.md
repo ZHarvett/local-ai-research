@@ -306,3 +306,40 @@ estimate: 600m
 decision_rights:
   - may: the loop's mechanics; one re-run of a task that failed with an infrastructure error
   - must_escalate: the quant cap reached; a server crash that repeats on the same model; an evaluation-environment failure; free space on /mnt/data below 30 GB; any change to configs/bench/step2/model.toml or configs/bench/step2/server/qwen4-64k.toml
+### T-238 — Model switch to C2: pin, head record and cleanup (no GPU)
+id: T-238
+title: Model switch to C2: pin, head record and cleanup (no GPU)
+phase: P1
+depends_on: T-237
+lane: 1
+resources: light
+files_read: configs/bench/step2/model.toml, configs/bench/step2/server/qwen4-64k.toml, docs/recon/step2/model.md, docs/recon/step2/head-check.md, docs/recon/step2/h2h-prep.md, docs/recon/step2/h2h-stage1.md, docs/recon/step2/quant-study.md, data/bench/probe/step2/quant/pins.json, CLAUDE.md, src/, scripts/, tools/, tests/
+files_write: configs/bench/step2/model.toml, configs/bench/step2/server/qwen4-64k.toml, docs/recon/step2/model.md, docs/recon/step2/head-check.md, CLAUDE.md, src/smallbench/, scripts/, tools/, tests/, docs/progress-log.md
+gates: none
+review: none
+preconditions:
+  - cmd: test -f docs/recon/step2/h2h-stage1.md && grep -qE '^HEAD C2: PASS$' docs/recon/step2/h2h-prep.md && ! pgrep -x llama-server
+    expect: exit_code 0
+steps:
+  - S1: Inventory, read-only and with no GPU use. (a) List with file:line every reader of configs/bench/step2/model.toml and every place in src/, scripts/, tools/, tests/ and configs/bench/step2/ that names a Step 2 model file, repo or quant (search at least for model.toml, mtp_head, UD-Q4_K_XL, unsloth/ and the D21 file names), and any code that re-runs the acceptance of a card that is already done. (b) List every .gguf file and every link under models/qwen4/ in the main checkout with its size, and record how C2's main file is paired with the IQ4_NL table (the mechanism T-230 set up and T-237 used). (c) Check C2's main file and the IQ4_NL table with sha256sum against data/bench/probe/step2/quant/pins.json and against the values T-236 checked in docs/recon/step2/h2h-prep.md; a mismatch escalates. Keep these records for S5. (redo-safe)
+  - S2: Pin C2, under E-050. Rewrite configs/bench/step2/model.toml: `files` lists C2's main file first and the IQ4_NL table second, each with `repo`, `revision`, `name`, `bytes`, `sha256` and `path` (relative to the main checkout) taken from pins.json and checked in S1; the top-level `repo` and `revision` name the main file's repo and revision; add `quant` ("C2: ISTA-DASLab GSQ-RCO IQ3_XXS main weights with Unsloth's IQ4_NL per-layer embedding table"), `chosen` ("Zack, 11 December 2026, decision E-050") and `pairing` (S1's mechanism in one line); remove the `mtp_head` table; keep `ple_tensors`, the sampling values with their source line and the effort line unchanged. In configs/bench/step2/server/qwen4-64k.toml change only what names the model file, so that it names C2's main file by absolute path under /mnt/data/local-ai-research (rule 4), or leave it for T-214 if it is still unfilled; no other value changes. Adapt every reader S1 found so that it works with per-file repo and revision and without mtp_head, with a test for each change. Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`, and commit. (redo-safe)
+  - S3: Head record, on the CPU only. Confirm that the pinned main file's SHA-256 is the one T-236 S3 checked. Append to docs/recon/step2/head-check.md a section headed "C2 as pinned (decision E-050)" that carries over, with docs/recon/step2/h2h-prep.md as its source, T-236 S3's method reference, positive control and per-tensor numbers for C2, and ends with the two lines `CONTROL c2 <PASS|FAIL> cos=<x.xxxx> relerr=<x.xxxx>` and `HEAD c2-builtin <OFFICIAL|NOT-OFFICIAL|INCONCLUSIVE>` (T-236's PASS is OFFICIAL). If T-236's record lacks the positive control or the per-tensor numbers, run the check again on the pinned file exactly as T-206 S4 did instead (CPU only; HTTP range reads under 1 GB in total, reusing tensors already cached under data/bench/cache/hf/). Anything but OFFICIAL escalates. Commit. (redo-safe)
+  - S4: Cleanup, under E-050 and Zack's rule that unchosen model files are removed. In the main checkout, one file at a time and with no `rm -rf`: delete C6's main file under models/qwen4/quant-study/C6/ and every other .gguf file under models/qwen4/ that is neither of the two pinned files nor a link S1 found pairing them; then remove directories left empty with rmdir. Keep Ornith's files and everything outside models/qwen4/. Record each deleted path with its size, and the free space on /mnt/data before and after. (redo-safe)
+  - S5: In CLAUDE.md change only lines that name the quant or the model files under test, so that they agree with E-050; list each changed line before and after in the progress-log entry; if no line does, change nothing and say so; if a hard rule's wording would change, escalate instead. Append to docs/recon/step2/model.md a section headed "Switch to C2 (decision E-050, 11 December 2026)" with a sources line: Zack's choice and reason in one sentence (T-237 could not tell the two models apart on BigCodeBench-Hard, and C2 was faster in every run and uses less memory); both pins; the pairing; the head result with a pointer to head-check.md; that the separate Q8_0 head is out; the deleted files with sizes and free space; and E-050 rule 4, quoted, for pin day. Run tools/check_doc_numbers.py on model.md and head-check.md. Commit and append the progress-log entry. (redo-safe)
+acceptance:
+  - cmd: R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && python3 -c "import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); fs=m['files']; assert len(fs)==2 and 'mtp_head' not in m and m['ple_tensors'] and all(f['repo'] and f['revision'] for f in fs) and m['repo']==fs[0]['repo']; print('\n'.join(f['sha256']+'  '+f['path'] for f in fs))" | (cd "$R" && sha256sum -c --quiet)
+    expect: exit_code 0
+  - cmd: python3 -c "import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); print(m['files'][0]['sha256'])" | xargs -I{} grep -q {} data/bench/probe/step2/quant/pins.json && grep -qE '^CONTROL c2 PASS ' docs/recon/step2/head-check.md && grep -qE '^HEAD c2-builtin OFFICIAL$' docs/recon/step2/head-check.md
+    expect: exit_code 0
+  - cmd: R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && ! find "$R/models/qwen4/quant-study/C6" -name '*.gguf' 2>/dev/null | grep -q . && uv run python tools/check_doc_numbers.py docs/recon/step2/model.md && uv run python tools/check_doc_numbers.py docs/recon/step2/head-check.md
+    expect: exit_code 0
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && ! grep -q 'T-238' data/bench/gpu-ledger-step2.jsonl && test "$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)" -ge 30
+    expect: exit_code 0
+  - expect: manual "No GPU was used and nothing was downloaded; model.toml pins exactly C2's main file and the IQ4_NL table with the SHA-256 values T-236 checked and T-237 ran; no other .gguf file remains under models/qwen4/ apart from links that pair them; Ornith's files are untouched; the server config differs only in the model path; the head record matches the pinned SHA-256; every reader of model.toml works with the new layout and has a test; CLAUDE.md changed only lines that name the quant."
+evidence: docs/recon/step2/model.md, docs/recon/step2/head-check.md, configs/bench/step2/model.toml
+estimate: 90m
+decision_rights:
+  - may: the layout of model.toml beyond the named keys; how each reader is adapted; re-running the head check on the CPU as S3 allows
+  - must_escalate: any GPU use; any download; a SHA-256 that differs from T-236's check; a head that is not OFFICIAL; a reader that sits in a frozen file or a Step 0 or Step 1 file; any server value changed other than the model path; a hard rule's wording in CLAUDE.md; free space on /mnt/data below 30 GB
