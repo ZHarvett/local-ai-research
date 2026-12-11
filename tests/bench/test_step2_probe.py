@@ -431,6 +431,92 @@ def test_mtp_builtin_head_and_depth_set_the_server(tmp_path, capsys, monkeypatch
     assert os.environ["LLAMA_ARG_SPEC_DRAFT_MODEL"] == "/stale/mtp-Qwen4-35B-A3B-Q8_0.gguf"
 
 
+def mtp_compare_pair(tmp_path, *, reference, other, gap=0.2):
+    state = dict(reference=0, other=0)
+
+    def make(side, contents):
+        def chat(body):
+            index = state[side]
+            state[side] += 1
+            tokens = [token_entry(t, gap=gap) for t in contents[index]]
+            return completion("".join(contents[index]), logprobs=tokens)
+
+        return chat
+
+    reference_config = config_file(tmp_path)
+    other_config = tmp_path / "other.toml"
+    other_config.write_text(
+        reference_config.read_text().replace('spec_type = "draft-mtp"', 'spec_type = "none"')
+    )
+    out_dir = tmp_path / "diag"
+    with Stub(make("reference", reference)) as ref_stub, Stub(make("other", other)) as other_stub:
+        server = FakeServer([ref_stub, other_stub])
+        deps = make_deps(tmp_path, server)
+        code = mtp.compare_configs(
+            reference_config=reference_config,
+            other_config=other_config,
+            prompts=write_mtp_prompts(tmp_path),
+            label="R0",
+            kind="probe",
+            deps=deps,
+            out_dir=out_dir,
+        )
+    return code, out_dir, server, ref_stub
+
+
+def test_mtp_compare_saves_gap_and_rank_per_position(tmp_path, capsys):
+    reference = [["a"] * 40 for _ in range(20)]
+    other = [list(seq) for seq in reference]
+    other[3][35] = "a~"
+    other[7][5] = "X"
+    code, out_dir, _, _ = mtp_compare_pair(tmp_path, reference=reference, other=other)
+    assert code == 0
+    assert capsys.readouterr().out.strip() == "MTP-COMPARE label=R0 identical=18/20"
+    data = json.loads((out_dir / "R0.json").read_text())
+    assert data["identical"] == 18
+    assert data["settings"]["temperature"] == 0
+    assert data["settings"]["top_k"] == 1
+    assert data["settings"]["max_tokens"] == 256
+    stream = data["streams"][3]
+    assert stream["first_divergence_index"] == 35
+    assert stream["reference_top2_gap_nats"][35] == pytest.approx(0.2)
+    assert stream["other_token_rank"][35] == "rank2"
+    assert stream["divergence_other_token_rank"] == "rank2"
+    outside = data["streams"][7]
+    assert outside["first_divergence_index"] == 5
+    assert outside["divergence_other_token_rank"] == "outside-top2"
+
+
+def test_mtp_compare_one_fresh_server_per_config(tmp_path):
+    seqs = [["a"] * 40 for _ in range(20)]
+    code, _, server, ref_stub = mtp_compare_pair(tmp_path, reference=seqs, other=seqs)
+    assert code == 0
+    assert len(server.launched) == 2
+    import tomllib
+
+    reference = tomllib.loads(server.launched[0]["config"].read_text())
+    other = tomllib.loads(server.launched[1]["config"].read_text())
+    assert reference["spec_type"] == "draft-mtp" and other["spec_type"] == "none"
+    body = ref_stub.seen[0]["body"]
+    assert body["temperature"] == 0 and body["top_k"] == 1
+    assert body["max_tokens"] == 256 and body["stream"] is False
+    assert body["cache_prompt"] is False
+    assert len([r for r in ledger_events(tmp_path / "ledger.jsonl") if r["op"] == "start"]) == 2
+
+
+def test_mtp_compare_needs_20_prompts(tmp_path):
+    with pytest.raises(ValueError):
+        mtp.compare_configs(
+            reference_config=config_file(tmp_path),
+            other_config=config_file(tmp_path),
+            prompts=write_mtp_prompts(tmp_path, 19),
+            label="R0",
+            kind="probe",
+            deps=make_deps(tmp_path, FakeServer([])),
+            out_dir=tmp_path / "diag",
+        )
+
+
 def test_soak_pass_and_crash(tmp_path, capsys):
     values = [20.0] * 10
     calls = {"n": 0}
@@ -699,6 +785,7 @@ def test_choose_best_within_2pct_largest_respects_swap():
 
 def test_probe_plan_drops_lazy_candidates_until_the_flag_is_named():
     plan = tuning.load_plan(REPO_ROOT / "configs/bench/step2/probe-plan.toml")
+    plan["ple"].pop("lazy_mode_flag", None)  # T-216 filled it; test the pre-flag plan
     ple = next(knob for knob in plan["knobs"] if knob["name"] == "ple_placement")
     names = [candidate["name"] for candidate in tuning.knob_candidates(ple, plan)]
     assert "lazy-on" not in names and "cpu-ot" in names

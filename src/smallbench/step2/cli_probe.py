@@ -29,6 +29,15 @@ def register_step2(subparsers) -> None:
     p.add_argument("--kind", required=True)
     p.set_defaults(func=_mtp_check)
 
+    p = subparsers.add_parser("mtp-compare", help="T-240: compare two configs on the MTP prompts")
+    p.add_argument("--label", required=True)
+    p.add_argument("--reference-config", type=Path, required=True)
+    p.add_argument("--other-config", type=Path, required=True)
+    p.add_argument("--prompts", type=Path, required=True)
+    p.add_argument("--out-dir", type=Path, default=None)
+    p.add_argument("--kind", required=True)
+    p.set_defaults(func=_mtp_compare)
+
     p = subparsers.add_parser("soak", help="R33: the generation soak")
     p.add_argument("--server-config", type=Path, required=True)
     p.add_argument("--depth", type=int, required=True)
@@ -81,6 +90,21 @@ def _mtp_check(args) -> int:
             prompts=args.prompts,
             depth=args.depth,
             head=args.head,
+            kind=args.kind,
+            deps=base.Deps(),
+        ),
+    )
+
+
+def _mtp_compare(args) -> int:
+    return _guard(
+        "mtp-compare",
+        lambda: mtp.compare_configs(
+            reference_config=args.reference_config,
+            other_config=args.other_config,
+            prompts=args.prompts,
+            label=args.label,
+            out_dir=args.out_dir,
             kind=args.kind,
             deps=base.Deps(),
         ),

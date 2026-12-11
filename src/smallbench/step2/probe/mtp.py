@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -49,8 +50,9 @@ def _off_overrides() -> dict:
     return {"spec_type": "none", "spec_draft_n_max": None}
 
 
-def _generation(http, prompt: str, deps: Deps, effort: str) -> dict:
-    body = chat_body(
+def generation_body(prompt: str, deps: Deps, effort: str) -> dict:
+    """The one greedy request body T-240 S2 records and both modes send."""
+    return chat_body(
         [{"role": "user", "content": prompt}],
         sampling=d21_sampling(deps),
         effort_field=effort,
@@ -60,6 +62,10 @@ def _generation(http, prompt: str, deps: Deps, effort: str) -> dict:
         top_k=1,
         logprobs=True,
     )
+
+
+def _generation(http, prompt: str, deps: Deps, effort: str) -> dict:
+    body = generation_body(prompt, deps, effort)
     response = chat(http, body)
     entries = token_logprobs(response)
     return {
@@ -113,6 +119,117 @@ def compare(on: list[dict], off: list[dict]) -> tuple[int, bool]:
         if gap is None or gap >= MAX_GAP_NATS:
             divergences_ok = False
     return identical, divergences_ok
+
+
+def _rank(token: str | None, entry: dict | None) -> str:
+    tops = (entry or dict()).get("top_logprobs") or []
+    tokens = [item.get("token") for item in tops]
+    if token is None or not tokens:
+        return "unknown"
+    if token in tokens:
+        return f"rank{tokens.index(token) + 1}"
+    return f"outside-top{len(tokens)}"
+
+
+def _positions(reference: list[dict], other_tokens: list[str]) -> tuple[list, list]:
+    gaps = []
+    ranks = []
+    for index, entry in enumerate(reference):
+        gaps.append(_gap(entry))
+        token = other_tokens[index] if index < len(other_tokens) else None
+        ranks.append(_rank(token, entry))
+    return gaps, ranks
+
+
+def _run_config(
+    config_path: Path,
+    texts: list[str],
+    deps: Deps,
+    effort: str,
+    kind: str,
+    raw_dir: Path,
+    label: str,
+    side: str,
+) -> list[dict]:
+    """One fresh server, the 20 prompts, greedy settings; the config carries the MTP mode."""
+    with server_session(
+        deps,
+        tool=f"mtp-diag-{label.lower()}-{side}",
+        config_path=config_path,
+        kind=kind,
+        raw_dir=raw_dir,
+        expected_minutes=MTP_EXPECTED_MINUTES,
+        extra_env=_head_env(),
+    ) as session:
+        http = client(session.base_url)
+        try:
+            return [_generation(http, text, deps, effort) for text in texts]
+        finally:
+            http.close()
+
+
+def compare_configs(
+    *,
+    reference_config: Path,
+    other_config: Path,
+    prompts: Path,
+    label: str,
+    kind: str,
+    deps: Deps,
+    out_dir: Path | None = None,
+) -> int:
+    """T-240 S2: two arbitrary configurations, one fresh server each, per-position diagnosis."""
+    texts = load_prompts(prompts)
+    if len(texts) != CHECK_PROMPTS:
+        raise ValueError(f"T-240 needs {CHECK_PROMPTS} prompts, {prompts} has {len(texts)}")
+    effort = effort_field(deps)
+    settings = generation_body("", deps, effort)
+    settings.pop("messages")
+    raw_dir = out_dir or deps.raw_root / f"mtp-diag-{utc_stamp()}"
+    reference = _run_config(
+        reference_config, texts, deps, effort, kind, raw_dir, label, "reference"
+    )
+    other = _run_config(other_config, texts, deps, effort, kind, raw_dir, label, "other")
+    streams = []
+    identical = 0
+    for index, (ref, oth) in enumerate(zip(reference, other, strict=False)):
+        tokens_ref = ref["tokens"]
+        tokens_other = oth["tokens"]
+        if tokens_ref and tokens_ref == tokens_other:
+            identical += 1
+        first = _first_divergence(ref, oth)
+        gaps, ranks = _positions(ref["logprobs"], tokens_other)
+        streams.append(
+            dict(
+                prompt_index=index + 1,
+                prompt_sha256=hashlib.sha256(texts[index].encode()).hexdigest(),
+                reference_tokens=tokens_ref,
+                other_tokens=tokens_other,
+                reference_top2_gap_nats=gaps,
+                other_token_rank=ranks,
+                first_divergence_index=first,
+                divergence_gap_nats=(
+                    gaps[first] if first is not None and first < len(gaps) else None
+                ),
+                divergence_other_token_rank=(
+                    ranks[first] if first is not None and first < len(ranks) else "unknown"
+                ),
+            )
+        )
+    write_raw(
+        raw_dir,
+        f"{label}.json",
+        dict(
+            label=label,
+            reference_config=str(reference_config),
+            other_config=str(other_config),
+            settings=settings,
+            identical=identical,
+            streams=streams,
+        ),
+    )
+    print(f"MTP-COMPARE label={label} identical={identical}/{CHECK_PROMPTS}")
+    return 0
 
 
 def check(
