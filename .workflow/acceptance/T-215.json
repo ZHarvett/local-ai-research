@@ -132,5 +132,72 @@
     },
     "finished_utc": "2026-12-11T10:10:21Z",
     "failures": 0
+  },
+  {
+    "task": "T-215",
+    "started_utc": "2026-12-11T10:11:50Z",
+    "git_commit": "0b91ef0dd96c1f62c4620d9a6c6f3f83fbe1bcb6",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "grep -qE '^Result: recon PASS$|^Resolved by decision E-[0-9]+' docs/recon/step2/recon.md && uv run python tools/check_doc_numbers.py docs/recon/step2/recon.md",
+        "exit_code": 0,
+        "output_sha256": "f2cc9a62f3bbdafaba309c32f501f635913cd116355c6fea53d4c5a3fa26cb8a",
+        "output_bytes": 77,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "python3 -c \"import tomllib; a=tomllib.load(open('configs/bench/step2/arms.toml','rb')); assert all(isinstance(a[k], bool) for k in ('reattach_reasoning','enforce_effort','strip_sampling')) and a['budget_field'] and (a['budget_field']!='none' or 'SWITCH verdict=SAFE' in open('docs/recon/step2/recon.md').read()); l=tomllib.load(open('configs/bench/step2/limits.toml','rb')); assert l['overhead_minutes']>=5 and l['watchdog_no_progress_minutes']>=10\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -qE '^LEAK alternations=5 leaks=0 restores_reused=([0-9]+)/\\1 verdict=PASS$' docs/recon/step2/recon.md && grep -qE '^SWITCH verdict=(SAFE|UNSAFE) ' docs/recon/step2/recon.md && grep -qE '^OVERHEAD median_ms=' docs/recon/step2/recon.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python -m smallbench step2 check-record data/bench/runs/s2-recon && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "02468c782aeeff9cc34790e5e123ba8f9422bf61d558d45bcc6f791aa0233e65",
+        "output_bytes": 59,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "These checks are recorded with evidence: the chat template with --jinja and tool-call parsing; reasoning separated from content, and whether earlier reasoning is resent or re-attached; the effort level passed through on every main and compaction request; multi-turn and parallel tool calls; usage and cache fields and their identity; the 16,384-token reply limit at the B level; the compaction trigger arithmetic; text-only with no multimodal projector; the template's default level. R29's and R30's outcomes follow their rules; D23's fallbacks were set from scouting and re-run at most once, only as D23 pre-decides; O and W follow their derivations."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/recon.md": {
+        "exists": true,
+        "sha256": "2f921331fd677cfa1662a9033727d99bfc1c1bfb992fa7b0f6f18c75080b9cdc",
+        "bytes": 12177
+      },
+      "docs/recon/step2/speed-prompt.json": {
+        "exists": true,
+        "sha256": "deb6d0999a6bd25927587316e42787ae30b4610b1ea5bb8fe2b6451f40b8348f",
+        "bytes": 122375
+      },
+      "docs/recon/step2/mtp-prompts.jsonl": {
+        "exists": true,
+        "sha256": "6b0e9dcf3c974156cd1e3b5add6b0e5acf46503b44f88cc7093e72a314ac4fdb",
+        "bytes": 10223
+      }
+    },
+    "finished_utc": "2026-12-11T10:11:50Z",
+    "failures": 0
   }
 ]

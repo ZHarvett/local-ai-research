@@ -24,8 +24,8 @@ files; change them through the scripts only.
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | done | 1 | none |
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | done | 1 | none |
-| T-215 | Official recon on the pinned build | done (judgement) | 1 | post |
-| T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
+| T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
+| T-216 | Tuning probe: stock, vendor-recommended features only | ready | 1 | post |
 | T-217 | Speed gate | todo | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | todo | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
@@ -52,7 +52,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-216** Tuning probe: stock, vendor-recommended features only
 
 ## Escalation queue
 
@@ -70,8 +70,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T09:56:17Z unblocked T-215 — restored to in-progress
-- 2026-12-11T09:56:17Z note T-215 — decision E-054 recorded
-- 2026-12-11T09:56:42Z resumed T-215 — from S6
 - 2026-12-11T10:10:17Z step-done T-215 — S6
 - 2026-12-11T10:10:23Z done T-215 — accept run at 2026-12-11T10:10:20Z
+- 2026-12-11T10:19:10Z review-opened T-215 — cycle 1
+- 2026-12-11T10:19:12Z review-verdict T-215 — accepted (cycle 1, 6 findings)
+- 2026-12-11T10:19:12Z ready T-216 — dependencies satisfied
