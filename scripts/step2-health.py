@@ -195,11 +195,7 @@ def resolve_run_dir(root: Path, current: dict) -> Path | None:
     if task and arm and index is not None and attempt is not None:
         campaign = current.get("campaign")
         logs = root / "data/logs"
-        new = (
-            logs / f"step2-{campaign}__{task}__{arm}__{index}__a{attempt}"
-            if campaign
-            else None
-        )
+        new = logs / f"step2-{campaign}__{task}__{arm}__{index}__a{attempt}" if campaign else None
         if new is not None and new.exists():
             return new
         old = logs / f"step2-{task}__{arm}__{index}__a{attempt}"
