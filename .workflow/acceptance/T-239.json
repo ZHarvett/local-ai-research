@@ -1,0 +1,80 @@
+[
+  {
+    "task": "T-239",
+    "started_utc": "2026-12-11T02:08:18Z",
+    "git_commit": "59ff92b460df3985d777aa8e5b8d6fb563c2c1df",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && test -z \"$(git status --porcelain -- data/bench/runs)\"",
+        "exit_code": 0,
+        "output_sha256": "b81a586fee87001339330304cb378813357b6a7e27e456cd3ffd00d1fab99809",
+        "output_bytes": 2094,
+        "elapsed_s": 374.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "! pgrep -x llama-server && grep -q 'T-239' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "verdict": "judgement",
+        "description": "No GPU was used; where real runs write is unchanged; a full test run leaves data/bench/runs/ unchanged; the conftest check would fail a test that writes there; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "tests/conftest.py": {
+        "exists": true,
+        "sha256": "2185260b935d2c2fb041e5b340873928e2685e3aea8c4615039500d879276563",
+        "bytes": 3872
+      }
+    },
+    "finished_utc": "2026-12-11T02:14:33Z",
+    "failures": 0
+  },
+  {
+    "task": "T-239",
+    "started_utc": "2026-12-11T02:15:44Z",
+    "git_commit": "13eabdcc614c0597b9cbccda70a7bd5331838fe8",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && test -z \"$(git status --porcelain -- data/bench/runs)\"",
+        "exit_code": 0,
+        "output_sha256": "76349447f85a7b1d9a02169d03b5c3aa0ccab82f9f7ff91db010c01f1c07495b",
+        "output_bytes": 2094,
+        "elapsed_s": 372.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "! pgrep -x llama-server && grep -q 'T-239' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "verdict": "judgement",
+        "description": "No GPU was used; where real runs write is unchanged; a full test run leaves data/bench/runs/ unchanged; the conftest check would fail a test that writes there; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "tests/conftest.py": {
+        "exists": true,
+        "sha256": "2185260b935d2c2fb041e5b340873928e2685e3aea8c4615039500d879276563",
+        "bytes": 3872
+      }
+    },
+    "finished_utc": "2026-12-11T02:21:56Z",
+    "failures": 0
+  }
+]
