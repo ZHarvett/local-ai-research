@@ -51,5 +51,58 @@
     },
     "finished_utc": "2026-12-11T11:54:17Z",
     "failures": 0
+  },
+  {
+    "task": "T-216",
+    "started_utc": "2026-12-11T11:55:58Z",
+    "git_commit": "7881898760f43de2e29147bbeb71b522bd811403",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "grep -cE '^PROBE [a-z_-]+ chosen=' docs/recon/step2/probe.md | grep -qE '^([6-9]|1[0-9])$'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qE '^MTP-CHECK depth=1 head=builtin identical=[0-9]+/20 divergences_ok=(yes|no) verdict=(PASS|FAIL)$' docs/recon/step2/probe.md && uv run python tools/check_doc_numbers.py docs/recon/step2/probe.md && ! grep -q 'reasoning-budget' configs/bench/step2/server/qwen4-64k.toml",
+        "exit_code": 0,
+        "output_sha256": "f15a972be602b75bc0dbfa58286f900fbf3db7c42de9e86137954492377c4b42",
+        "output_bytes": 77,
+        "elapsed_s": 0.3,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND probe hours=([0-5]\\.[0-9]{2}|6\\.00) cap=6\\.00$' && ! pgrep -x llama-server",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "Only stock, vendor-documented settings were tried; every choice follows its stated metric and the tie rule; depth 2 or 3 was chosen only after both the output check and the soak passed; the expert cache's headroom was re-checked after the MTP choice; every measurement is recorded."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/probe.md": {
+        "exists": true,
+        "sha256": "0eed0836fa12720ef95e57ecb5fbd99538cb56c2b1414e7d0d5777a765443b35",
+        "bytes": 15013
+      },
+      "configs/bench/step2/server/qwen4-64k.toml": {
+        "exists": true,
+        "sha256": "2feb84f993d00d2ebfac9b960ebc186410ecc1360fb3c6369b4002536a14458d",
+        "bytes": 3227
+      }
+    },
+    "finished_utc": "2026-12-11T11:55:59Z",
+    "failures": 0
   }
 ]

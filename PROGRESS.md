@@ -25,8 +25,8 @@ files; change them through the scripts only.
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | done | 1 | none |
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | done | 1 | none |
 | T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
-| T-216 | Tuning probe: stock, vendor-recommended features only | done (judgement) | 1 | post |
-| T-217 | Speed gate | todo | 1 | none |
+| T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
+| T-217 | Speed gate | ready | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | todo | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
@@ -52,7 +52,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-217** Speed gate
 
 ## Escalation queue
 
@@ -70,8 +70,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T11:19:56Z step-done T-216 — S1
-- 2026-12-11T11:49:02Z machine-lock-stale T-216 — removed machine lock /dev/shm/local-ai-research-machine.lock (holder pid 1900734 is gone)
-- 2026-12-11T11:49:02Z resumed T-216 — from S2
 - 2026-12-11T11:52:17Z step-done T-216 — S2: expert_cache=10240 rechecked with MTP off (spec_type=none); MTP depths 1-3 all FAIL (identical 1/20,1/20,0/20, divergences_ok=no), MTP off per R33; no soak/dev runs needed; recheck job t216-s2-recheck-20261211T113411Z exit 0
 - 2026-12-11T11:54:23Z done T-216 — accept run at 2026-12-11T11:54:17Z
+- 2026-12-11T12:00:56Z review-opened T-216 — cycle 1
+- 2026-12-11T12:00:58Z review-verdict T-216 — accepted (cycle 1, 3 findings)
+- 2026-12-11T12:00:58Z ready T-217 — dependencies satisfied
