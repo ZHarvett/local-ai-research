@@ -240,6 +240,18 @@ def make_root(tmp_path: Path) -> Path:
     return root
 
 
+def test_read_model_sha_matches_the_main_file_in_a_multi_file_pin(tmp_path):
+    root = make_root(tmp_path)
+    (root / "configs/bench/step2/model.toml").write_text(
+        f'[[files]]\npath = "models/main.gguf"\nrepo = "a/b"\nrevision = "r1"\n'
+        f'sha256 = "{"a" * 64}"\n'
+        f'[[files]]\npath = "models/table.gguf"\nrepo = "c/d"\nrevision = "r2"\n'
+        f'sha256 = "{"b" * 64}"\n'
+    )
+    server = root / "configs/bench/step2/server/qwen4-64k.toml"
+    assert run._read_model_sha(root, server) == "a" * 64
+
+
 def deps(
     tmp_path,
     *,
