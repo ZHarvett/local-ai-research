@@ -13,7 +13,9 @@
 # mounted; the Docker daemon silent; R24; R23; the Step 2 quiet check from
 # configs/bench/step2/quiet-check.toml; an arm that is not fully configured; a status that
 # does not allow running. It then starts `smallbench step2 series run` detached under
-# systemd-inhibit with its log under /tmp, prints the log path and STARTED.
+# systemd-inhibit with its log under /tmp, prints the log path, and waits up to 15 minutes
+# for the series' status to say RUNNING: STARTED only then; START FAILED with the log's last
+# line if the runner exits; START UNCONFIRMED with the log path on the time limit.
 #
 # status, stop, stop-soon, health and reset-stale need only bash, coreutils, procps and the
 # system python3, so they work as one-line commands over a non-interactive SSH session with
@@ -123,6 +125,25 @@ newest_summary() {
   [ -n "$newest" ] && cat "$newest"
 }
 
+series_status_word() {
+  py status "$1" 2>/dev/null | awk -v series="$1" '
+    $1 == "STEP2" && $2 == series { print $3; exit }'
+}
+
+# 0: status RUNNING; 1: the launch chain exited; 2: still unconfirmed after the limit.
+confirm_start() {
+  local series="$1" pid="$2"
+  local limit="${STEP2_START_CONFIRM_SECONDS:-900}" waited=0 word
+  while :; do
+    word="$(series_status_word "$series")"
+    [ "$word" = RUNNING ] && return 0
+    kill -0 "$pid" 2>/dev/null || return 1
+    [ "$waited" -ge "$limit" ] && return 2
+    sleep 2
+    waited=$((waited + 2))
+  done
+}
+
 wait_for_runner() {
   local series="$1"
   local pidfile="$state_root/$series/runner.pid"
@@ -135,7 +156,7 @@ wait_for_runner() {
 }
 
 start_series() {
-  local series="$1" uv logdir logfile quiet
+  local series="$1" uv logdir logfile quiet had_busy=0 rc=0 last launch_pid
   [ $# -eq 1 ] || die "usage: $(basename "$0") start SERIES"
 
   if process_running 'smallbench step2 series run' ||
@@ -146,6 +167,9 @@ start_series() {
   fi
 
   mkdir -p "$main/data/bench/cache"
+  if [ -e "$main/data/bench/cache/gpu-busy" ]; then
+    had_busy=1
+  fi
   write_gpu_busy
   local waited=0
   while tierb_container_running; do
@@ -172,13 +196,33 @@ start_series() {
   logdir="$(mktemp -d /tmp/local-ai-research-step2-XXXXXX)"
   logfile="$logdir/session.log"
   # shellcheck disable=SC2094  # the runner records --log; the shell redirects its output to it
-  (cd "$repo" && setsid nohup systemd-inhibit --what=sleep:idle --who=smallbench \
-    --why="step2 series $series" --mode=block \
-    "$uv" run --frozen --quiet python -m smallbench step2 series run "$series" \
-    --quiet-mean "$quiet" --uv "$uv" --log "$logfile" \
-    >"$logfile" 2>&1 </dev/null &)
+  (
+    cd "$repo"
+    exec setsid nohup systemd-inhibit --what=sleep:idle --who=smallbench \
+      --why="step2 series $series" --mode=block \
+      "$uv" run --frozen --quiet python -m smallbench step2 series run "$series" \
+      --quiet-mean "$quiet" --uv "$uv" --log "$logfile" \
+      >"$logfile" 2>&1 </dev/null
+  ) &
+  launch_pid=$!
   echo "log: $logfile"
-  echo "STARTED $series"
+  confirm_start "$series" "$launch_pid" || rc=$?
+  case "$rc" in
+    0) echo "STARTED $series" ;;
+    1)
+      last="$(tail -n 1 "$logfile" 2>/dev/null || true)"
+      echo "START FAILED $series: $last"
+      # Remove only the flag this start wrote; a pre-existing one expires by itself (E-057).
+      if [ "$had_busy" = 0 ]; then
+        rm -f "$main/data/bench/cache/gpu-busy"
+      fi
+      exit 1
+      ;;
+    *)
+      echo "START UNCONFIRMED $series log=$logfile"
+      exit 1
+      ;;
+  esac
 }
 
 case "${1:-}" in

@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
+import sys
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -1201,3 +1205,58 @@ def test_watchdog_ignores_the_expected_post_run_stops():
         watchdog.evaluate(watchdog.Snapshot(**{**base, "progress_age_s": 601}), **args)
         == "no-progress"
     )
+
+
+# --------------------------------------------------------------- real processes (T-241 S1)
+
+
+SLEEP_CODE = "import time; time.sleep(60)"
+
+
+def test_the_launch_wrappers_are_not_another_session():
+    """systemd-inhibit and uv carry the pattern in their argv; they are our ancestors."""
+    child = "import smallbench.step2.series as s; print(' '.join(s._real_process_problems()))"
+    wrapper = (
+        "import subprocess, sys\n"
+        f"r = subprocess.run([sys.executable, '-c', {child!r}], capture_output=True, text=True)\n"
+        "sys.stdout.write(r.stdout)\n"
+        "sys.stderr.write(r.stderr)\n"
+        "raise SystemExit(r.returncode)\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", wrapper, "smallbench step2 series run"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert done.returncode == 0, done.stderr
+    assert "another session" not in done.stdout.split()
+
+
+def test_a_matching_process_that_is_not_an_ancestor_is_reported():
+    proc = subprocess.Popen([sys.executable, "-c", SLEEP_CODE, "smallbench step2 series run"])
+    try:
+        time.sleep(0.3)
+        assert "another session" in series._real_process_problems()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
+
+
+def test_the_other_process_checks_are_unchanged(tmp_path: Path):
+    admission = subprocess.Popen([sys.executable, "-c", SLEEP_CODE, "smallbench admit run"])
+    proxy = subprocess.Popen([sys.executable, "-c", SLEEP_CODE, "effortctl serve"])
+    server = tmp_path / "llama-server"
+    shutil.copy(shutil.which("sleep"), server)
+    server.chmod(0o755)
+    named = subprocess.Popen([str(server), "60"])
+    try:
+        time.sleep(0.3)
+        problems = series._real_process_problems()
+        assert "an admission job" in problems
+        assert "a llama-server" in problems
+        assert "an effortctl proxy" in problems
+    finally:
+        for proc in (admission, proxy, named):
+            proc.terminate()
+            proc.wait(timeout=10)

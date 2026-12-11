@@ -86,8 +86,12 @@ the first 8 milestone blocks are the pilot).
 9. the status allows running.
 
 Then it starts `smallbench step2 series run` detached under systemd-inhibit, prints the log
-path and `STARTED <SERIES>`, and returns. The session log is under `/tmp`; the health check
-reads it.
+path, and confirms the runner. It waits up to 15 minutes for the series' status to say
+`RUNNING` and only then prints `STARTED <SERIES>`. If the runner exits first it prints
+`START FAILED <SERIES>: <last line of the session log>`, removes the GPU-busy flag that start
+wrote (a pre-existing flag is left to expire) and exits non-zero. If the time limit passes
+first it prints `START UNCONFIRMED <SERIES> log=<path>` and exits non-zero without stopping
+the runner. The session log is under `/tmp`; the health check reads it.
 
 ## The status line
 
@@ -148,9 +152,10 @@ The detail lines show the runner and heartbeat, the series, task and run index, 
 elapsed time (`attempt_elapsed_s`, from the attempt's start, against the agent-time cap),
 llama-server's `/health`, the time since the last generated token and recent tokens per second,
 whether the GPU card answers and whether a compute process is present, minimum free VRAM, free
-space, RAM and swap, the server's major page-fault rate over the last 5 minutes (from the
-telemetry CSV), the session log's last error lines, the GPU hours and the R25 projection. The
-health check never prints the arm or the proxy mode (R34).
+space, RAM and swap (both in MiB), the server's major page-fault rate over the last 5 minutes
+(from the telemetry CSV), the session log's last error lines, the GPU hours and the R25
+projection. Free space and the GPU line are shown even when no series has run. The health
+check never prints the arm or the proxy mode (R34).
 
 ## Remote use
 

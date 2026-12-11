@@ -265,3 +265,53 @@ def test_hours_and_projection_lines(tmp_path):
     assert "HOURS counted=1.00/80.00 uncounted=0.50 remaining=79.00" in result.stdout
     assert "UNCOUNTED probe used=0.50 remaining=5.50 cap=6.00" in result.stdout
     assert "ETA projected_total_hours=42.50 pause_threshold_hours=70.00" in result.stdout
+
+
+def test_memory_line_reports_mib():
+    module = load_module()
+    report = {
+        "series": None,
+        "status": {},
+        "runner_alive": False,
+        "heartbeat_age_s": None,
+        "current": {},
+        "server": {},
+        "gpu": {"present": False, "compute_process": False},
+        "min_free_vram_mib": None,
+        "space": {"root": 1.0, "data": 1.0, "containerd": 1.0},
+        "memory": {
+            "MemTotal": 2 * 1024 * 1024,
+            "MemAvailable": 1024 * 1024,
+            "SwapTotal": 4 * 1024 * 1024,
+            "SwapFree": 3 * 1024 * 1024,
+        },
+        "swap_growth_kib": None,
+        "majflt_rate": None,
+        "recorded_majflt_rate": None,
+        "speed_median": None,
+        "log_errors": [],
+        "log_error_age_s": None,
+        "hours": {},
+        "projection": {},
+    }
+    lines = module.format_report(report)
+    assert "MEMORY ram_used_mib=1024 swap_used_mib=1024 swap_growth_mib=none" in lines
+
+
+def test_no_series_still_reports_space_and_gpu(tmp_path, monkeypatch):
+    module = load_module()
+    root = make_root(tmp_path)
+    shutil.rmtree(root / "data/bench/cache/step2-series")
+    monkeypatch.setattr(module, "disk_free_gb", lambda path: 42.0)
+    monkeypatch.setattr(
+        module,
+        "gpu_facts",
+        lambda: {"present": True, "compute_process": False, "on_gpu": False},
+    )
+    report = module.collect(root, None)
+    assert report["series"] is None
+    assert report["space"] == {"root": 42.0, "data": 42.0, "containerd": 42.0}
+    lines = module.format_report(report)
+    assert "SPACE root_gb=42.0 data_gb=42.0 containerd_gb=42.0" in lines
+    gpu_line = next(line for line in lines if line.startswith("GPU "))
+    assert "card_present=none" not in gpu_line

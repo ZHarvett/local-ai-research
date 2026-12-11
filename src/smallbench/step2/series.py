@@ -800,10 +800,24 @@ class Deps:
             self.preflight = _real_preflight
 
 
+def _ancestor_pids() -> set[int]:
+    """This process and every ancestor up to PID 1, read from /proc/<pid>/stat."""
+    pids = set()
+    pid = os.getpid()
+    while pid > 0 and pid not in pids:
+        pids.add(pid)
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+            pid = int(stat.rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    return pids
+
+
 def _real_process_problems() -> list[str]:
     """No other session, admission job, llama-server or proxy may be running."""
     out = []
-    own = os.getpid()
+    own = _ancestor_pids()
     for pattern, label, exact in (
         ("smallbench step2 series run", "another session", False),
         ("smallbench admit run", "an admission job", False),
@@ -813,7 +827,7 @@ def _real_process_problems() -> list[str]:
         p = subprocess.run(
             ["pgrep", "-x" if exact else "-f", pattern], capture_output=True, text=True
         )
-        pids = {int(raw) for raw in p.stdout.split() if raw.isdigit()} - {own}
+        pids = {int(raw) for raw in p.stdout.split() if raw.isdigit()} - own
         if pids:
             out.append(label)
     return out

@@ -412,6 +412,13 @@ def collect(root: Path, series: str | None) -> dict:
         },
         "projection": {},
     }
+    # Free space and the GPU are shown even before any series has run (E-057 problem 2).
+    report["gpu"] = gpu_facts()
+    report["space"] = {
+        "root": disk_free_gb("/"),
+        "data": disk_free_gb("/mnt/data"),
+        "containerd": disk_free_gb("/var/lib/containerd"),
+    }
     if series is None:
         return report
     status = read_json(status_path(root, series))
@@ -421,17 +428,11 @@ def collect(root: Path, series: str | None) -> dict:
     current = status.get("current") or {}
     report["current"] = current
     report["server"] = server_facts(root, current)
-    gpu = gpu_facts()
-    report["gpu"] = gpu
+    gpu = report["gpu"]
     if current.get("attempt_dir"):
         report["min_free_vram_mib"] = telemetry_min_free_vram(
             Path(current["attempt_dir"]), gpu.get("mem_total_mib")
         )
-    report["space"] = {
-        "root": disk_free_gb("/"),
-        "data": disk_free_gb("/mnt/data"),
-        "containerd": disk_free_gb("/var/lib/containerd"),
-    }
     swap_total = report["memory"].get("SwapTotal")
     swap_free = report["memory"].get("SwapFree")
     start_swap = swap_start_kib(root, series)
@@ -538,9 +539,11 @@ def format_report(report: dict) -> list[str]:
     swap_free = memory.get("SwapFree", 0)
     growth = report.get("swap_growth_kib")
     growth_mib = growth / 1024 if growth is not None else None
+    ram_used_mib = (memory.get("MemTotal", 0) - memory.get("MemAvailable", 0)) // 1024
+    swap_used_mib = (swap_total - swap_free) // 1024
     lines.append(
-        f"MEMORY ram_used_mib={memory.get('MemTotal', 0) - memory.get('MemAvailable', 0)} "
-        f"swap_used_mib={swap_total - swap_free} "
+        f"MEMORY ram_used_mib={ram_used_mib} "
+        f"swap_used_mib={swap_used_mib} "
         f"swap_growth_mib={_value(growth_mib, '{:.1f}')}"
     )
     lines.append(
