@@ -282,3 +282,65 @@ standalone file that `MTP/README.md` calls "the official Qwen4-35B-A3B MTP ... l
 The Q8_0 file also carries `token_embd.weight` and `output.weight`; those are the trunk's
 shared embeddings, not MTP-head tensors, and are not part of this judgement. They were in the
 32-name intersection only because the standalone file includes them.
+
+## 9. C2 as pinned (decision E-050)
+
+T-238 S3, 11 December 2026. C2's main file as pinned in `configs/bench/step2/model.toml`,
+`models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf`, has
+SHA-256 `6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033`, the value
+T-236 S3 checked (`docs/recon/step2/h2h-prep.md` section 3; per-tensor lines in
+`data/bench/probe/step2/quant/h2h/head-c2.txt`).
+
+T-236 S3 applied T-206 S4's tool, method and match criterion (sections 2 to 7 above) to the
+built-in head (`blk.40.*`) of that file: the same 27 non-expert tensors, the same per-type
+thresholds, and the same positive control (`blk.3.attn_output.weight` of the file under
+test against the official layer 3 output projection), reusing T-206's cached official
+tensors. No new range bytes were fetched. The positive control:
+
+<!-- sources: docs/recon/step2/h2h-prep.md, data/bench/probe/step2/quant/h2h/head-c2.txt, configs/bench/step2/model.toml -->
+
+```text
+CONTROL PASS cos=0.9989 relerr=0.0462 type=Q5_K
+```
+
+All 27 compared tensors pass:
+
+```text
+TENSOR blk.40.indexer.q_proj.weight BF16 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.k_proj.weight BF16 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.attn_q.weight Q4_K cos=0.9962 relerr=0.0878 PASS
+TENSOR blk.40.attn_k.weight Q4_K cos=0.9951 relerr=0.0993 PASS
+TENSOR blk.40.attn_v.weight Q4_K cos=0.9951 relerr=0.0992 PASS
+TENSOR blk.40.attn_output.weight Q4_K cos=0.9968 relerr=0.0806 PASS
+TENSOR blk.40.attn_q_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.attn_k_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.q_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.indexer.k_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.eh_proj.weight Q4_K cos=0.9985 relerr=0.0550 PASS
+TENSOR blk.40.nextn.enorm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hnorm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hc_head_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.nextn.hc_head_down.weight Q4_K cos=0.9964 relerr=0.0847 PASS
+TENSOR blk.40.nextn.hc_head_up.weight Q4_K cos=0.9959 relerr=0.0903 PASS
+TENSOR blk.40.hc_attn_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.hc_attn_down_inject.weight Q4_K cos=0.9964 relerr=0.0851 PASS
+TENSOR blk.40.hc_attn_up.weight Q4_K cos=0.9969 relerr=0.0784 PASS
+TENSOR blk.40.hc_ffn_norm.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.hc_ffn_down_inject.weight Q4_K cos=0.9960 relerr=0.0900 PASS
+TENSOR blk.40.hc_ffn_up.weight Q4_K cos=0.9960 relerr=0.0896 PASS
+TENSOR blk.40.ffn_gate_inp.weight F32 cos=1.0000 relerr=0.0000 PASS
+TENSOR blk.40.ffn_gate_shexp.weight Q4_K cos=0.9954 relerr=0.0960 PASS
+TENSOR blk.40.ffn_up_shexp.weight Q4_K cos=0.9955 relerr=0.0951 PASS
+TENSOR blk.40.ffn_down_shexp.weight Q4_K cos=0.9964 relerr=0.0847 PASS
+TENSOR blk.40.ffn_gate_inp_shexp.weight F32 cos=1.0000 relerr=0.0000 PASS
+```
+
+The three routed-expert tensors were not compared, as in section 8. The judgement is carried
+over from T-236 S3: the control passes, every compared tensor matches the official BF16
+values within its GGUF type's error, and T-236 recorded the check as PASS, so the built-in
+head is Qwen's.
+
+```text
+CONTROL c2 PASS cos=0.9989 relerr=0.0462
+HEAD c2-builtin OFFICIAL
+```
