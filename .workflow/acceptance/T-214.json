@@ -1,0 +1,50 @@
+[
+  {
+    "task": "T-214",
+    "started_utc": "2026-12-11T02:46:44Z",
+    "git_commit": "9a3b3d86e4491f91211dffcfcc14b071106015ba",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "python3 -c \"import tomllib; l=tomllib.load(open('configs/bench/step2/llama.toml','rb')); assert int(l['tag'][1:]) >= 12969; print(l['llama_server_sha256']+'  '+l['binary'])\" | tail -n 1 | sha256sum -c --quiet",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qE '^Result: canary PASS$' docs/recon/step2/pin.md && test -z \"$(git status --porcelain -- third_party/llama.cpp data/env/build-info.json)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -qE '^TIERB (NOT-STARTED|RUNNING|COMPLETE|STOPPED) ' docs/recon/step2/pin.md && grep -q 'T-214' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/pin.md": {
+        "exists": true,
+        "sha256": "4a42620985625f87d624af1402cfa71955d57c383dc17c3199b02f8c14af0bff",
+        "bytes": 12805
+      },
+      "configs/bench/step2/llama.toml": {
+        "exists": true,
+        "sha256": "0baee6556f4985a81c101b84bf6181020fd64f10e57bb4f1b59517903f2b5ce0",
+        "bytes": 456
+      }
+    },
+    "finished_utc": "2026-12-11T02:46:44Z",
+    "failures": 0
+  }
+]

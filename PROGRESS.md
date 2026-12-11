@@ -23,8 +23,8 @@ files; change them through the scripts only.
 | T-211 | Step 2 statistics, pilot rule, shares, report and criteria | accepted (judgement) | 3 | post |
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | done | 1 | none |
-| T-214 | Pin day: llama.cpp tag, model re-check and canary | in-progress | 1 | none |
-| T-215 | Official recon on the pinned build | todo | 1 | post |
+| T-214 | Pin day: llama.cpp tag, model re-check and canary | done | 1 | none |
+| T-215 | Official recon on the pinned build | ready | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
 | T-217 | Speed gate | todo | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | todo | 1 | post |
@@ -52,7 +52,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-215** Official recon on the pinned build
 
 ## Escalation queue
 
@@ -66,12 +66,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 1618112 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-11T02:27:38Z gate-release T-214 — Zack said go
-- 2026-12-11T02:28:05Z resumed T-214 — from S1
-- 2026-12-11T02:35:44Z step-done T-214 — S1
 - 2026-12-11T02:43:07Z step-done T-214 — S2
 - 2026-12-11T02:45:49Z step-done T-214 — S3
+- 2026-12-11T02:46:42Z step-done T-214 — S4
+- 2026-12-11T02:46:46Z done T-214 — accept run at 2026-12-11T02:46:44Z
+- 2026-12-11T02:46:46Z ready T-215 — dependencies satisfied
