@@ -1,0 +1,36 @@
+[
+  {
+    "task": "T-217",
+    "started_utc": "2026-12-11T12:07:32Z",
+    "git_commit": "0dc62fc33400ac282d0c8442989fdf3b1add0789",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "grep -qE '^Result: speed CONTINUE$|^Resolved by decision E-[0-9]+' docs/recon/step2/speed-gate.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qE '^SPEED median_tps=[0-9]+\\.[0-9] n=5$' docs/recon/step2/speed-gate.md && uv run python tools/check_doc_numbers.py docs/recon/step2/speed-gate.md",
+        "exit_code": 0,
+        "output_sha256": "1eaef1e5aa0a103a434441a0d129d291f9377579af9d11e4dcc32f7e5b9d4564",
+        "output_bytes": 82,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/speed-gate.md": {
+        "exists": true,
+        "sha256": "96c757886a2806a7ffb6694d3cf1b95ba290b9d73250f95f03c9d6cdda368f20",
+        "bytes": 2384
+      }
+    },
+    "finished_utc": "2026-12-11T12:07:32Z",
+    "failures": 0
+  }
+]

@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)  
-**Phase:** P2
+**Phase:** P3
 
 ## Tasks
 
@@ -26,8 +26,8 @@ files; change them through the scripts only.
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | done | 1 | none |
 | T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
-| T-217 | Speed gate | in-progress | 1 | none |
-| T-218 | Dev smoke runs, the decision point and policy v1 | todo | 1 | post |
+| T-217 | Speed gate | done | 1 | none |
+| T-218 | Dev smoke runs, the decision point and policy v1 | ready | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
@@ -52,7 +52,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-218** Dev smoke runs, the decision point and policy v1
 
 ## Escalation queue
 
@@ -66,12 +66,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 1936555 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-11T12:01:40Z claimed T-217 — lane 1, pid 1936555
-- 2026-12-11T12:01:40Z started T-217 — lane 1
-- 2026-12-11T12:01:51Z gate-wait T-217 — Speed gate: about 15 minutes of GPU use. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.
 - 2026-12-11T12:02:46Z gate-release T-217 — Zack said go
 - 2026-12-11T12:02:56Z resumed T-217 — from S1
+- 2026-12-11T12:07:31Z step-done T-217 — S1
+- 2026-12-11T12:07:35Z done T-217 — accept run at 2026-12-11T12:07:32Z
+- 2026-12-11T12:07:35Z ready T-218 — dependencies satisfied
