@@ -70,8 +70,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T12:00:58Z ready T-217 — dependencies satisfied
 - 2026-12-11T12:01:40Z claimed T-217 — lane 1, pid 1936555
 - 2026-12-11T12:01:40Z started T-217 — lane 1
 - 2026-12-11T12:01:51Z gate-wait T-217 — Speed gate: about 15 minutes of GPU use. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.
 - 2026-12-11T12:02:46Z gate-release T-217 — Zack said go
+- 2026-12-11T12:02:56Z resumed T-217 — from S1
