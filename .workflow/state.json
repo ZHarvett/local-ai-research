@@ -1,5 +1,5 @@
 {
-  "checksum": "5ff803ba943379f0d4c22621e10b930754c8f8dc95d36ba492ae5c0a4abfe5c1",
+  "checksum": "5d2bbd0394c238b7d12094330ab146152ef3bf4d8480903ed127ec80541ff6b6",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -9796,6 +9796,34 @@
       "seq": 1344,
       "task": "T-217",
       "ts": "2026-12-11T12:00:58Z"
+    },
+    {
+      "detail": "lane 1, pid 1936555",
+      "event": "claimed",
+      "seq": 1345,
+      "task": "T-217",
+      "ts": "2026-12-11T12:01:40Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1346,
+      "task": "T-217",
+      "ts": "2026-12-11T12:01:40Z"
+    },
+    {
+      "detail": "Speed gate: about 15 minutes of GPU use. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.",
+      "event": "gate-wait",
+      "seq": 1347,
+      "task": "T-217",
+      "ts": "2026-12-11T12:01:51Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1348,
+      "task": "T-217",
+      "ts": "2026-12-11T12:02:46Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10756,6 +10784,7 @@
     },
     "T-217": {
       "card_sha256": "7ae88680f67b1980c059a73129e6d90d8a3e1be266e0d3ab5d20b640c7c48c27",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-216"
       ],
@@ -10765,12 +10794,14 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "Speed gate: about 15 minutes of GPU use. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.",
       "lane": 1,
       "phase": "P2",
       "resources": "gpu",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [],
       "title": "Speed gate"
     },
     "T-218": {

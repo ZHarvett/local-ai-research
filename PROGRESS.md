@@ -26,7 +26,7 @@ files; change them through the scripts only.
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | done | 1 | none |
 | T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
-| T-217 | Speed gate | ready | 1 | none |
+| T-217 | Speed gate | in-progress | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | todo | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
@@ -52,7 +52,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-217** Speed gate
+_(none)_
 
 ## Escalation queue
 
@@ -66,12 +66,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 1936555 | - | - |
 
 ## Last events
 
-- 2026-12-11T11:52:17Z step-done T-216 — S2: expert_cache=10240 rechecked with MTP off (spec_type=none); MTP depths 1-3 all FAIL (identical 1/20,1/20,0/20, divergences_ok=no), MTP off per R33; no soak/dev runs needed; recheck job t216-s2-recheck-20261211T113411Z exit 0
-- 2026-12-11T11:54:23Z done T-216 — accept run at 2026-12-11T11:54:17Z
-- 2026-12-11T12:00:56Z review-opened T-216 — cycle 1
-- 2026-12-11T12:00:58Z review-verdict T-216 — accepted (cycle 1, 3 findings)
 - 2026-12-11T12:00:58Z ready T-217 — dependencies satisfied
+- 2026-12-11T12:01:40Z claimed T-217 — lane 1, pid 1936555
+- 2026-12-11T12:01:40Z started T-217 — lane 1
+- 2026-12-11T12:01:51Z gate-wait T-217 — Speed gate: about 15 minutes of GPU use. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.
+- 2026-12-11T12:02:46Z gate-release T-217 — Zack said go
