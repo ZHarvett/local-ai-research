@@ -49,10 +49,11 @@ files; change them through the scripts only.
 | T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | done (judgement) | 1 | none |
 | T-238 | Model switch to C2: pin, head record and cleanup (no GPU) | done (judgement) | 1 | none |
 | T-239 | Tests must not write run records into the repo's data/ (no GPU) | done (judgement) | 1 | none |
+| T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-240** MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise
 
 ## Escalation queue
 
@@ -70,8 +71,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T12:07:35Z ready T-218 — dependencies satisfied
-- 2026-12-11T12:08:01Z claimed T-218 — lane 1, pid 1939746
 - 2026-12-11T12:08:02Z started T-218 — lane 1
 - 2026-12-11T12:08:18Z gate-wait T-218 — Dev smoke runs: 10 dev tasks on the baseline, up to about 8.5 hours of GPU use; light use of the PC and Sunshine are fine. The series has NOT started yet, so start it now with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devsmoke. Check it with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-devsmoke. When the status line no longer says RUNNING, reply go and paste that line (the start command also resumes a series that stopped early, so if it stopped, run it again). Current status line: STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 uncounted_hours=16.26 reason=none
 - 2026-12-11T12:38:59Z note — decision E-055 recorded
+- 2026-12-11T12:39:07Z task-added T-240 — from PLAN-ADDED.md: E-055
+- 2026-12-11T12:39:07Z ready T-240 — dependencies satisfied

@@ -372,3 +372,41 @@ estimate: 45m
 decision_rights:
   - may: how each test is redirected; the form of the conftest check
   - must_escalate: any GPU use; a change to where real runs write by default; a test that cannot be redirected without changing a Step 0 or Step 1 file; any deletion under data/
+
+### T-240 — MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise
+id: T-240
+title: MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise
+phase: P2
+depends_on: T-217
+lane: 1
+resources: gpu
+files_read: docs/recon/step2/probe.md, docs/recon/step2/speed-gate.md, docs/recon/step2/mtp-prompts.jsonl, docs/bench/step2/probe-tools.md, configs/bench/step2/server/qwen4-64k.toml, configs/bench/step2/probe-plan.toml, data/bench/probe/step2/, src/smallbench/step2/, scripts/step2-health.py
+files_write: src/smallbench/step2/, scripts/step2-health.py, tests/, configs/bench/step2/server/qwen4-64k.toml, docs/recon/step2/mtp-diagnosis.md, docs/recon/step2/probe.md, docs/recon/step2/speed-gate.md, docs/upstream/, data/bench/probe/step2/, data/bench/gpu-ledger-step2.jsonl, docs/progress-log.md
+gates: MTP diagnosis: about 1 to 1.5 hours of GPU use for short output checks and (if MTP is adopted) a VRAM headroom scan and a speed-gate re-run. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && test -f data/bench/probe/step2/mtp-20261211T111956Z/mtp-check.json && uv run python -m smallbench step2 series status s2-devsmoke | grep -q ' NOT-STARTED '
+    expect: exit_code 0
+steps:
+  - S1: Read-only, before any GPU use. From T-216's three mtp-check.json files (depths 1, 2 and 3) record per differing stream: the prompt, the first divergence index, the MTP-off top-2 log-probability gap there, and whether the MTP-on token was MTP-off's second choice, outside its top 2, or unknown from the file. From the stored responses or server logs record the sampling each MTP-on and MTP-off request actually ran with (generation settings: temperature, top_k, sampler chain, seed) and the draft acceptance rate per depth. Read step2 mtp-check's code and record every difference between the two modes' requests and server configs other than the MTP setting (the expert cache in particular). (redo-safe)
+  - S2: If step2 mtp-check cannot compare two arbitrary server configurations, or cannot save per position the top-2 gap and the other run's token rank, extend it so it can, with tests, before any GPU use. Then, with ledger kind probe and the pre-flight checks, run four comparisons with mtp-check's prompts and settings (the 20 prompts in docs/recon/step2/mtp-prompts.jsonl, effort high, temperature 0, top_k 1, 256 tokens), each configuration on its own fresh server, saving each response's generation settings under data/bench/probe/step2/mtp-diag-<UTC>/: R0 MTP depth 1 against MTP off, both at expert cache 8448 and otherwise the final configuration; R1 MTP off against MTP off on the final configuration; R2 MTP depth 1 against MTP depth 1 at expert cache 8448; R3 MTP off at expert cache 10240 against MTP off at expert cache 8448. For each record the identical count and, per differing stream, the first divergence index, the reference run's top-2 gap there and the other run's token rank under the reference run. (redo-safe)
+  - S3: Classify by these rules, fixed by E-055 before the data, and record exactly one line `MTP-DIAG verdict=<TOOL|NOISE|BUG|INCONCLUSIVE> r0_identical=<n>/20 r1_identical=<n>/20 r2_identical=<n>/20 r3_identical=<n>/20`. TOOL: an MTP-on request ran with sampling other than temperature 0 and top_k 1; or the two modes' requests or configs differ in anything besides the MTP setting; or R2 differs in more than 2 of 20 streams while R1 differs in at most 2. NOISE: not TOOL; R2 differs in at most 2 of 20 streams; and at every R0 divergence the MTP-off top-2 gap is below 0.5 nats and the MTP-on token is MTP-off's second choice. BUG: not TOOL; and at least one R0 divergence where the MTP-on token is outside MTP-off's top 2 or the gap is 1.0 nats or more. INCONCLUSIVE: anything else. Report R1 and R3 beside the verdict as context. (redo-safe)
+  - S4: Apply the verdict. NOISE: MTP at depth 1 with the built-in head is adopted under E-055 rule 3. Re-run the expert-cache headroom scan at a full 64K context with MTP at depth 1 exactly as T-216 S2 did (the largest 256 MiB step that leaves at least 512 MiB free); write configs/bench/step2/server/qwen4-64k.toml with MTP at depth 1 and that cache, each changed value commented with E-055 and its result, no other value changed; record the new configuration's per-turn speeds and major page-fault rate in probe.md as T-216 S3 did, ending with its `majflt rate` line, since the health check reads the last one; re-run the speed gate (R32) on it with ledger kind gate and append it to docs/recon/step2/speed-gate.md in a section headed "Re-run under decision E-055", keeping T-217's result above it; make every reader of the speed gate's median (the health check included) use the newest result, with a test. TOOL: fix the tool so both modes send identical greedy requests, with tests, re-run R0 once and classify again by S3; a second TOOL escalates. BUG: MTP stays off and no config changes; search llama.cpp's issues and pull requests, read-only, for MTP or speculative-decoding output problems with Qwen4 or hybrid models, and record each with its state; write an issue draft docs/upstream/llamacpp-mtp-qwen4-output.md with the evidence (not filed); escalate only if a merged fix exists. INCONCLUSIVE: escalate with the tables. Depths 2 and 3 are not tried. (not redo-safe)
+  - S5: Write docs/recon/step2/mtp-diagnosis.md, whose first line is "MTP diagnosis on the pinned build", with a sources line: S1's findings, the four comparison tables, the MTP-DIAG line, what was applied and, if MTP was adopted, the headroom scan and both speed-gate results. Add a short section to probe.md pointing to it and naming the final MTP setting. Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; commit and append the progress-log entry. (redo-safe)
+acceptance:
+  - cmd: grep -qE '^MTP-DIAG verdict=(TOOL|NOISE|BUG|INCONCLUSIVE) ' docs/recon/step2/mtp-diagnosis.md && uv run python tools/check_doc_numbers.py docs/recon/step2/mtp-diagnosis.md && uv run python tools/check_doc_numbers.py docs/recon/step2/probe.md
+    expect: exit_code 0
+  - cmd: { ! grep -qE '^MTP-DIAG verdict=NOISE ' docs/recon/step2/mtp-diagnosis.md || { grep -q 'E-055' configs/bench/step2/server/qwen4-64k.toml && grep -q 'decision E-055' docs/recon/step2/speed-gate.md; }; } && { grep -qE '^MTP-DIAG verdict=NOISE ' docs/recon/step2/mtp-diagnosis.md || ! grep -q 'E-055' configs/bench/step2/server/qwen4-64k.toml; }
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench ledger kinds --ledger data/bench/gpu-ledger-step2.jsonl | grep -qE '^KIND probe hours=([0-5]\.[0-9]{2}|6\.00) cap=6\.00$'
+    expect: exit_code 0
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devsmoke | grep -q ' NOT-STARTED ' && grep -q 'T-240' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "The verdict follows S3's rules applied to the recorded numbers; every comparison used the same 20 prompts and greedy settings on fresh servers; only the MTP setting and the expert cache changed in the server config and only on a NOISE verdict; depths 2 and 3 were not tried; s2-devsmoke was not started; every acceptance item has a test or a recorded check."
+evidence: docs/recon/step2/mtp-diagnosis.md
+estimate: 150m
+decision_rights:
+  - may: extending step2 mtp-check to compare two configurations; how many log-probabilities each request asks for; how generation settings are captured; one re-run of a comparison that failed for an infrastructure reason
+  - must_escalate: an INCONCLUSIVE verdict; a second TOOL verdict; a BUG verdict with a merged upstream fix; the probe cap reached; any change to a server value other than MTP and the expert cache; trying depth 2 or 3; any change to the arms, effort or sampling; starting any series

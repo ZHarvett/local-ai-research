@@ -1,5 +1,5 @@
 {
-  "checksum": "3c70ff05b2405ec76db595fe197425692bbbbf66693d7f9b08268699be72946b",
+  "checksum": "5fa43194ba88c116685da806dd89f2ebbfca0549e595f0ee1cde03aa5eed755b",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -9887,6 +9887,20 @@
       "seq": 1356,
       "task": null,
       "ts": "2026-12-11T12:38:59Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-055",
+      "event": "task-added",
+      "seq": 1357,
+      "task": "T-240",
+      "ts": "2026-12-11T12:39:07Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1358,
+      "task": "T-240",
+      "ts": "2026-12-11T12:39:07Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11442,6 +11456,33 @@
         "S3"
       ],
       "title": "Tests must not write run records into the repo's data/ (no GPU)"
+    },
+    "T-240": {
+      "added_reason": "E-055",
+      "card_sha256": "4f743370bb8056a1d0594799431ddcfc1ce3e970b66b2a301d1e77822f7f7503",
+      "depends_on": [
+        "T-217"
+      ],
+      "files_write": [
+        "src/smallbench/step2/",
+        "scripts/step2-health.py",
+        "tests/",
+        "configs/bench/step2/server/qwen4-64k.toml",
+        "docs/recon/step2/mtp-diagnosis.md",
+        "docs/recon/step2/probe.md",
+        "docs/recon/step2/speed-gate.md",
+        "docs/upstream/",
+        "data/bench/probe/step2/",
+        "data/bench/gpu-ledger-step2.jsonl",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "gpu",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
