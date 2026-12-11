@@ -4,8 +4,8 @@ effort_level = "high"          # D23: the baseline level, Zack's choice of 8 Dec
 reattach_reasoning = false     # R30; T-215 records the outcome
 enforce_effort = false         # D23 fallback; T-213/T-215 turn it on if dsh cannot ask
 strip_sampling = false         # D23 fallback; T-213/T-215 turn it on if dsh sends sampling
-effort_field = ""              # T-215 sets the wire field name
-budget_field = ""              # T-215 sets the wire field name ("" until then)
+effort_field = "reasoning_effort"          # T-215 S2: the field the server and dsh use
+budget_field = "reasoning_budget_tokens"   # T-215 S2: accepted beside thinking_budget_tokens
 
 [arms.B]
 server_config = "configs/bench/step2/server/qwen4-64k.toml"

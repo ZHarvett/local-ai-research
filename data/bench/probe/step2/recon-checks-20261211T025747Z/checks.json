@@ -1,0 +1,252 @@
+{
+ "props": {
+  "status": 200,
+  "build_info": "b13085-aa16847d7",
+  "total_slots": 1,
+  "modalities": {
+   "vision": false,
+   "video": false,
+   "audio": false
+  },
+  "chat_template_caps": {
+   "supports_object_arguments": true,
+   "supports_parallel_tool_calls": true,
+   "supports_preserve_reasoning": true,
+   "supports_reasoning_effort": true,
+   "supports_string_content": true,
+   "supports_system_role": true,
+   "supports_tool_calls": true,
+   "supports_tools": true,
+   "supports_typed_content": true,
+   "reasoning_effort_levels": [
+    "low",
+    "high",
+    "xhigh"
+   ],
+   "reasoning_effort_rejected": [
+    "minimal",
+    "medium",
+    "max"
+   ]
+  },
+  "default_sampling": {
+   "seed": 4294967295,
+   "temperature": 1.0,
+   "dynatemp_range": 0.0,
+   "dynatemp_exponent": 1.0,
+   "top_k": 20,
+   "top_p": 0.949999988079071,
+   "min_p": 0.0,
+   "top_n_sigma": -1.0,
+   "xtc_probability": 0.0,
+   "xtc_threshold": 0.10000000149011612,
+   "typical_p": 1.0,
+   "repeat_last_n": 64,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "dry_multiplier": 0.0,
+   "dry_base": 1.75,
+   "dry_allowed_length": 2,
+   "dry_penalty_last_n": 64,
+   "mirostat": 0,
+   "mirostat_tau": 5.0,
+   "mirostat_eta": 0.10000000149011612,
+   "adaptive_target": -1.0,
+   "adaptive_decay": 0.8999999761581421,
+   "max_tokens": -1,
+   "n_predict": -1,
+   "n_keep": 0,
+   "n_discard": 0,
+   "ignore_eos": false,
+   "stream": false,
+   "n_probs": 0,
+   "min_keep": 0,
+   "chat_format": "Content-only",
+   "reasoning_format": "none",
+   "reasoning_in_content": false,
+   "generation_prompt": "",
+   "samplers": [
+    "penalties",
+    "dry",
+    "top_n_sigma",
+    "top_k",
+    "typ_p",
+    "top_p",
+    "min_p",
+    "xtc",
+    "temperature"
+   ],
+   "speculative.types": "none",
+   "timings_per_token": false,
+   "post_sampling_probs": false,
+   "backend_sampling": false,
+   "lora": []
+  }
+ },
+ "server_start_s": 1.203,
+ "mmproj": {
+  "argv_has_mmproj": false,
+  "log_mentions_mmproj": false,
+  "props_has_modalities": true
+ },
+ "effort_levels": {
+  "high": {
+   "status": 200,
+   "has_reasoning_content": true,
+   "body": null,
+   "predicted_n": 16
+  },
+  "low": {
+   "status": 200,
+   "has_reasoning_content": true,
+   "body": null,
+   "predicted_n": 16
+  },
+  "xhigh": {
+   "status": 200,
+   "has_reasoning_content": true,
+   "body": null,
+   "predicted_n": 16
+  },
+  "off": {
+   "status": 200,
+   "has_reasoning_content": false,
+   "body": null,
+   "predicted_n": 16
+  },
+  "medium": {
+   "status": 400,
+   "has_reasoning_content": false,
+   "body": {
+    "error": {
+     "code": 400,
+     "message": "reasoning_effort \"medium\" is not supported by the chat template, supported levels: low, high, xhigh",
+     "type": "invalid_request_error"
+    }
+   },
+   "predicted_n": null
+  }
+ },
+ "budget_field": {
+  "control": {
+   "field": null,
+   "status": 200,
+   "reasoning_chars": 96,
+   "reasoning_tokens": 30,
+   "predicted_n": 242,
+   "content_chars": 669
+  },
+  "reasoning_budget_tokens": {
+   "field": "reasoning_budget_tokens",
+   "status": 200,
+   "reasoning_chars": 6,
+   "reasoning_tokens": 1,
+   "predicted_n": 100,
+   "content_chars": 318
+  },
+  "thinking_budget_tokens": {
+   "field": "thinking_budget_tokens",
+   "status": 200,
+   "reasoning_chars": 6,
+   "reasoning_tokens": 1,
+   "predicted_n": 100,
+   "content_chars": 318
+  },
+  "reasoning_budget": {
+   "field": "reasoning_budget",
+   "status": 200,
+   "reasoning_chars": 96,
+   "reasoning_tokens": 30,
+   "predicted_n": 242,
+   "content_chars": 669
+  }
+ },
+ "template_default": {
+  "none": {
+   "status": 200,
+   "sha256": "ae84fe00324bd17c6ab6f7cbb0742160fb118dcbfcfd10b29547da8d57dee5cc",
+   "chars": 150
+  },
+  "high": {
+   "status": 200,
+   "sha256": "ae84fe00324bd17c6ab6f7cbb0742160fb118dcbfcfd10b29547da8d57dee5cc",
+   "chars": 150
+  },
+  "off": {
+   "status": 200,
+   "sha256": "c1b16938f4678c6b1ce3efaa6c51b3b2463ee5e2ca1224f542a20e095adac564",
+   "chars": 157
+  },
+  "default_is_high": true,
+  "default_is_off": false
+ },
+ "parallel_tools": {
+  "status": 200,
+  "calls": 2,
+  "names": [
+   "get_weather",
+   "get_weather"
+  ],
+  "arguments": [
+   "{\"city\":\"Paris\"}",
+   "{\"city\":\"London\"}"
+  ],
+  "content_chars": 0,
+  "finish_reason": "tool_calls"
+ },
+ "copied_requests": {
+  "oemof__tespy-921__B__0__a1.proxy.jsonl.zst": {
+   "title": {
+    "messages": 2,
+    "prompt_text_chars": 2005,
+    "has_chat_template_kwargs": false,
+    "reasoning_effort": "low",
+    "status": 200,
+    "content_type": "text/event-stream"
+   },
+   "main": {
+    "messages": 5,
+    "prompt_text_chars": 5461,
+    "has_chat_template_kwargs": false,
+    "reasoning_effort": "high",
+    "status": 200,
+    "content_type": "text/event-stream"
+   },
+   "compaction": {
+    "messages": 72,
+    "prompt_text_chars": 110287,
+    "has_chat_template_kwargs": false,
+    "reasoning_effort": "high",
+    "status": 200,
+    "content_type": "text/event-stream"
+   }
+  },
+  "pandas-dev__pandas-64104__B__0__a1.proxy.jsonl.zst": {
+   "title": {
+    "messages": 2,
+    "prompt_text_chars": 4610,
+    "has_chat_template_kwargs": false,
+    "reasoning_effort": "low",
+    "status": 200,
+    "content_type": "text/event-stream"
+   },
+   "main": {
+    "messages": 4,
+    "prompt_text_chars": 10033,
+    "has_chat_template_kwargs": false,
+    "reasoning_effort": "high",
+    "status": 200,
+    "content_type": "text/event-stream"
+   },
+   "compaction": {
+    "messages": 72,
+    "prompt_text_chars": 111979,
+    "has_chat_template_kwargs": false,
+    "reasoning_effort": "high",
+    "status": 200,
+    "content_type": "text/event-stream"
+   }
+  }
+ }
+}
