@@ -2,14 +2,21 @@
 # It is still read for the compaction classifier and the error patterns, so the
 # turn class is computed identically in both arms (R22, D31).
 #
-# The level names and the switching outcome are placeholders: T-215 fills the
-# template-valid level set and the switching outcome from the pinned build.
+# T-215 S5: the pinned template's valid levels are low, high and xhigh (medium is a 400);
+# R29 found switching UNSAFE (cache-unsafe), so the one D23 level is used for the whole
+# conversation; the accepted per-request budget field is reasoning_budget_tokens.
+# Compaction classifier: dsh 0.2.1-rc.5 sends no `purpose` field, so request_kind() cannot
+# label a compaction from it (S3). The content markers, for T-218's classifier:
+#   title:      first message is a developer message beginning
+#               "Create a concise title for an AI coding-assistant session"
+#   compaction: the last message begins
+#               "You are now acting as a compaction engine for this AI coding assistant."
 
 effort_field = "none"
-budget_field = "none"
-switching = "unknown"
+budget_field = "reasoning_budget_tokens"
+switching = "cache-unsafe"
 compaction_purpose = "compaction"
-levels = ["high", "medium", "low"]
+levels = ["low", "high", "xhigh"]
 error_patterns = ["(?im)^error", "(?i)traceback", "(?i)command not found"]
 
 [classes.first]

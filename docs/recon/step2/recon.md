@@ -4,7 +4,7 @@ T-215. Checks run on the pinned llama.cpp b13085 and the C2 model
 (`configs/bench/step2/model.toml`), with the server configuration
 `configs/bench/step2/server/qwen4-64k.toml`.
 
-<!-- sources: docs/recon/step2/speed-prompt.json, docs/recon/step2/mtp-prompts.jsonl, data/bench/sets/dev.json, data/bench/probe/step2/recon-speed-prompt-20261211T025512Z/speed-prompt-build.json, data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json, data/bench/probe/step2/switch-20261211T025821Z/switch.json, data/bench/probe/step2/leak-20261211T025835Z/leak.json, data/bench/probe/step2/overhead-20261211T025846Z/overhead.json, data/bench/gpu-ledger-step2.jsonl, configs/bench/step2/model.toml -->
+<!-- sources: docs/recon/step2/speed-prompt.json, docs/recon/step2/mtp-prompts.jsonl, data/bench/sets/dev.json, data/bench/probe/step2/recon-speed-prompt-20261211T025512Z/speed-prompt-build.json, data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json, data/bench/probe/step2/switch-20261211T025821Z/switch.json, data/bench/probe/step2/leak-20261211T025835Z/leak.json, data/bench/probe/step2/overhead-20261211T025846Z/overhead.json, data/bench/probe/step2/recon-devcheck-20261211T033757Z.json, data/bench/runs/s2-recon/pandas-dev__pandas-64104__B__0__a1.json, data/bench/runs/s2-recon/oemof__tespy-921__B__0__a1.json, data/bench/gpu-ledger-step2.jsonl, configs/bench/step2/model.toml, docs/recon/dsh-compaction.md -->
 
 ## S1: the fixed prompts
 
@@ -71,3 +71,72 @@ pre-decided one-level outcome; the budget field changes neither the rendered pro
 cache (ratio well above R29's threshold), so the policy may control reasoning through
 `reasoning_budget_tokens`. The leak check PASSes. The proxy's added latency is reported above
 (B15's recorded overhead).
+
+## S3: the two dev runs in arm B
+
+The two runs used the pinned build, C2, the shared server config, the pass-through proxy and a
+20-minute agent cap; both are unresolved (pandas ended its turn with no limit after 1,042 s;
+oemof hit the time cap at 1,200 s). Requests by content, after decompressing the proxy logs:
+
+```text
+task     title  main  compaction  high on main+compaction  sampling fields  chat_template_kwargs
+pandas   1      95    4           99 of 99                0                0
+oemof    1      111   8           119 of 119              0                0
+```
+
+The only title request per run is `low`; every main and compaction request carries
+`reasoning_effort: high`, so `enforce_effort` is not needed. No request carried any sampling
+field (temperature, top_p, top_k, min_p, either penalty, seed, stop) or
+`chat_template_kwargs`, so `strip_sampling` is not needed and D21's sampling stays the server
+default.
+
+Reasoning resend: pandas has 1,393 assistant messages in the requests, 1,285 of them carrying
+`reasoning_content`; the 108 exceptions are 4 distinct messages. oemof has 1,634, 1,494 with
+it; the 140 exceptions are 6 distinct messages. Those distinct messages are exactly replies
+that produced no reasoning at all (no first reasoning delta, `reasoning_tokens` null): pandas
+has 4 such main replies and oemof 7 (6 of which were later resent). A reply with reasoning is
+always resent, so R30's pre-attachment check is answered: dsh does resend.
+
+Usage and timings, paired by request id: `prompt_tokens = prompt_n + cache_n` on 100 of 100
+paired requests (pandas) and 119 of 119 (oemof); `completion_tokens = predicted_n` on the same
+counts. Main replies at the 16,384-token cap: 0 of the 95 pandas main replies and 0 of the 111
+oemof main replies (0.0%), so the more-than-5% escalation does not arise. One oemof reply is
+at its 8,192-token compaction cap (the truncated summary below). Tool calls: 97 (pandas) and
+118 (oemof); the events logs and debug logs hold no parse-error string.
+
+Compaction: pandas 4 starts, 4 summaries, 4 ends. oemof 8 starts, 8 ends, 7 summaries and one
+`summarization truncated at the token cap (incomplete checkpoint)`. The trigger arithmetic from
+its compaction config and the 64K window:
+
+```text
+floor(min(W * 0.8, W - O - B)) = floor(min(52,428.8, 65,536 - 16,384 - 8,192)) = 40,960
+```
+
+The largest prompt contexts seen were 42,432 (pandas) and 42,740 (oemof), above the trigger
+because it is checked between turns. Title requests are recognised by their first developer
+message beginning "Create a concise title for an AI coding-assistant session" and their `low`
+effort and 4,096-token allowance; compaction requests by their last user message beginning
+"You are now acting as a compaction engine for this AI coding assistant" and their
+8,192-token allowance. dsh sends no `purpose` field on any request, so the proxy's
+purpose-based classifier labels both as `main`; the content markers above are recorded for
+T-218 in `effortctl/policies/passthrough.toml`.
+
+Server health was 2 s (pandas) and 3 s (oemof). The non-agent server time was 4 s and 6 s.
+
+## S4: R30 re-attachment
+
+No re-attachment runs: S3 shows dsh resends reasoning (`reasoning_content`) whenever a reply
+produced reasoning, so R30's condition for the 2-task A/B run does not arise.
+`configs/bench/step2/arms.toml` keeps `reattach_reasoning = false`.
+
+## S5: limits and policy headers
+
+D14's O: the longest non-agent server time in S3 is 6 s; 1.5 times it is 9 s, which rounds up to 1 minute, and the larger of 5 minutes and that is 5. `overhead_minutes` is 5. <!-- derived: D14's O rule, 1.5 x the longest non-agent server time; 9 s rounds up to 1 minute, floor 5 -->
+W: the longest gap without progress outside agent time is the 2 s server start to healthy; twice it is far
+below the floor, so `watchdog_no_progress_minutes` stays 10 (the floor). G stays 2.
+
+`effortctl/policies/passthrough.toml` now records the template-valid levels (low, high,
+xhigh), `switching = "cache-unsafe"` (R29's one-level outcome), the accepted budget field
+`reasoning_budget_tokens`, and the compaction classifier markers. `example.toml` is the tests'
+fixture; its header records the same findings while its values stay the illustrative ones its
+tests read, including `budget_field = "reasoning_budget"`.
