@@ -69,8 +69,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T00:58:55Z step-done T-238 — S2
 - 2026-12-11T00:59:39Z step-done T-238 — S3
 - 2026-12-11T00:59:59Z step-done T-238 — S4
 - 2026-12-11T01:15:53Z step-done T-238 — S5
 - 2026-12-11T01:15:53Z done T-238 — accept run at 2026-12-11T01:08:45Z
+- 2026-12-11T01:42:51Z note — decision E-052 recorded

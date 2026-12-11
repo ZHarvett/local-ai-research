@@ -2352,3 +2352,18 @@ Rule:
 2. Re-run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; all three must exit 0. Then continue T-238 from S3 as written.
 3. If `ruff format --check` then flags another file that T-238 did not change, the session may fix it the same way under this decision (AST check, separate commit), unless it is a frozen file under the plan's rule 2 or a Step 0 or Step 1 file. Such a file, or any AST difference, escalates.
 4. The progress-log entry lists every file formatted under this decision and notes that T-234 left scripts/step2-health.py unformatted at bb27eb4.
+
+---
+
+## DECISION E-052 (2026-12-11T01:42:51Z)
+
+DECISION E-052
+Chosen option: commit the four stray stub records as E-045 did, and fix the tests that write them (card T-239), before pin day
+Reason: T-238's full test run left four untracked run records in the main checkout (data/bench/runs/stub/ records __S__16 to __S__19), written by endpoint tests into the real repo; E-045 already committed an earlier one. They would make wf-loop's dirty-tree check stop pin day's session, and every later full test run (T-220's code-freeze checks included) would leave more. data/ is append-only, so the records are committed unchanged rather than deleted, and the leak is fixed at its source.
+Scope: one commit of the four records in the main checkout; card T-239 (tests only, no GPU, no gate) from E-052-cards.md. Nothing measured changes.
+Rule:
+1. File a task-less escalation titled "Stray stub records from tests (planning-chat request)"; it must be given E-052. Record this file against it. If the kit assigns any other id, stop and report.
+2. In the main checkout, commit the four untracked files under data/bench/runs/stub/ unchanged, in one commit whose message names E-052 and says they are test artifacts, not measurements. Commit nothing else with them. If other untracked files exist under data/, list them and stop.
+3. Append the card in ~/Downloads/E-052-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-239 --reason "E-052"`. If the kit refuses, report the exact error and stop.
+4. T-239 uses no GPU and has no gate. Start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS, as T-238 was. Do not start T-214.
+5. T-220's S1 also requires T-239 to be done before the code freeze.
