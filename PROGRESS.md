@@ -70,8 +70,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T01:43:58Z started T-239 — lane 1
 - 2026-12-11T02:00:27Z step-done T-239 — S1
 - 2026-12-11T02:00:27Z step-done T-239 — S2
 - 2026-12-11T02:00:27Z step-done T-239 — S3
 - 2026-12-11T02:14:37Z done T-239 — accept run at 2026-12-11T02:08:18Z
+- 2026-12-11T02:26:35Z note — decision E-053 recorded

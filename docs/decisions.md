@@ -2367,3 +2367,18 @@ Rule:
 3. Append the card in ~/Downloads/E-052-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-239 --reason "E-052"`. If the kit refuses, report the exact error and stop.
 4. T-239 uses no GPU and has no gate. Start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS, as T-238 was. Do not start T-214.
 5. T-220's S1 also requires T-239 to be done before the code freeze.
+
+---
+
+## DECISION E-053 (2026-12-11T02:26:35Z)
+
+DECISION E-053
+Chosen option: pin llama.cpp b13085 now, the build T-228 made for first light and scouting and on which T-230 to T-237 ran C2, instead of waiting for 14 December and the newest tag at least 7 days old
+Reason: b13085 includes the 5 to 7 December fixes (b13004 to b13041) and has run Qwen4 on this PC for about 15 GPU hours (first light, scouting, the quant study and the 143-task head-to-head) with no crash or infrastructure error. Every C2 measurement behind Zack's model choice was taken on it. That record on this model and machine serves the purpose the 7-day age rule was meant to serve, and pinning it now removes three idle days.
+Scope: D22's pin-day date and tag rule, and T-214 S1's date check and tag choice. Nothing else in T-214 or any later card changes.
+Rule:
+1. File a task-less escalation titled "Pin b13085 now (planning-chat request)"; it must be given E-053. Record this file against it. If the kit assigns any other id, stop and report.
+2. D22 as amended: the pinned build is b13085. Pin day is the day Zack replies go to T-214's gate, after T-239 is done; there is no date condition. Zack withdrew his 8 December rule "pin day never before 14 December" on 11 December.
+3. T-214 under this decision: S1 skips the date check and the tag choice. It records in docs/recon/step2/pin.md b13085's commit and GitHub publish time, the line "Tag chosen under decision E-053", the state of #33673 and #33682, and any open issue reporting a problem with Qwen4 on b13085 or earlier. An open issue reporting a crash or wrong output with Qwen4 under the settings T-214 to T-217 use (MTP at depth 1, f16 KV, flash attention, experts on the CPU) escalates; #33673 (draft depth 2 or more) is recorded and left to R33's checks in T-216. The model re-check follows E-050 rule 4. The system-version check and the Tier B status line are unchanged. S2 to S4 are unchanged: b13085 is built by scripts/build-llama-pinned.sh into its own tree third_party/llama.cpp-b13085/, and the scout tree is not touched.
+4. The session that starts T-214 after Zack's go gives its executor this file and rule 3. If the executor runs without it, S1's date check re-opens the gate, which is safe; the go is then given again with this file.
+5. Step 2 write-ups name the pinned build and the testing it had on this PC; they describe no rule for choosing it.
