@@ -1556,3 +1556,13 @@ Newest entry last. Each entry: date, WP, status, commit, key results, open issue
 - **GPU time:** the probe ledger reads `KIND probe hours=1.40 cap=6.00`; all three detached jobs exited 0 and no llama-server was left.
 - **Acceptance:** A1 to A3 PASS; A4 judgement confirmed (only stock, vendor-documented settings; every choice follows its stated metric and tie rule; no depth-2/3 candidate passed, so no soak/dev run was required; the expert cache was re-checked after the MTP choice; every measurement is in `probe.md` or its raw JSON). Record: `.workflow/acceptance/T-216.json`.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-11 — T-217: Speed gate (lane 1) — all acceptance PASS
+
+<!-- sources: docs/recon/step2/speed-gate.md, data/bench/probe/step2/speed-20261211T120349Z/speed.json, data/bench/probe/step2/speed-20261211T120349Z/configs/speed.toml, data/logs/jobs/t217-speed-20261211T120349Z/job.log, data/bench/gpu-ledger-step2.jsonl -->
+
+- **Status:** done (lane 1, review: none). Zack released the Speed gate at 12:02:46Z. One gate run, 154.257092 s of gate time (reserve 12 minutes); no push; nothing here is evidence (D22).
+- **S1:** `step2 speed --server-config configs/bench/step2/server/qwen4-64k.toml --prompt docs/recon/step2/speed-prompt.json --repeats 5 --kind gate` ran detached as job `t217-speed-20261211T120349Z` (exit 0) on the pinned b13085 and the C2 main file, with one warm-up request then five at effort high, D21 sampling, max_tokens 1024 and `cache_prompt: false`. It printed `SPEED median_tps=87.0 n=5`; the five speeds were 86.65671286268545, 86.90454669636995, 87.06754960935352, 86.97535179744384 and 87.024561342618 t/s (median 86.97535179744384). The measured config's SHA-256 is `2feb84f993d00d2ebfac9b960ebc186410ecc1360fb3c6369b4002536a14458d`; the prepared copy differs only by the trailing newline. The server stopped by SIGINT with exit code 0, and no llama-server process or port 8080 listener remained. `docs/recon/step2/speed-gate.md` records the sources, the SPEED line, the five speeds and the SHA-256, and ends `Result: speed CONTINUE` because the median is at or above 60 tokens per second.
+- **GPU time:** `KIND gate hours=0.04 cap=1.00`, from the ledger pair start 12:03:49Z and end 12:06:24Z.
+- **Acceptance:** A1 and A2 PASS (record: `.workflow/acceptance/T-217.json`).
+- executor model: deepseek-v4.1-flash-1017
