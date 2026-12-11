@@ -57,7 +57,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-057** (problem, task -) — open
+_(none)_
 
 ## Review queue
 
@@ -71,8 +71,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T14:23:05Z step-done T-240 — S4
 - 2026-12-11T14:41:46Z done T-240 — accept run at 2026-12-11T14:35:16Z
 - 2026-12-11T15:02:43Z review-opened T-240 — cycle 1
 - 2026-12-11T15:02:58Z review-verdict T-240 — accepted (cycle 1, 2 findings)
 - 2026-12-11T15:22:24Z note — decision E-056 recorded
+- 2026-12-11T15:27:27Z note — decision E-057 recorded

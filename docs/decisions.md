@@ -2423,3 +2423,16 @@ Rule:
 1. File a task-less escalation titled "Step 1 test files edited by T-239 (planning-chat request)"; it must be given E-056. Record this file against it. If the kit assigns any other id, stop and report.
 2. Rule 2's test proof is, from now on: every file under tests/bench that exists at step-1-final is unchanged against step-1-final, except tests/bench/test_admit.py and tests/bench/test_endpoint.py, which are unchanged against commit 1723d15.
 3. Any other edit to a test file that existed at step-1-final still needs a decision first; a session that finds one escalates.
+
+---
+
+## DECISION E-057 (2026-12-11T15:27:27Z)
+
+DECISION E-057
+Chosen option: problem 1, options A and D; problem 2, option A; all in one card, T-241 (no GPU, no gate)
+Reason: The runner counts its own launch wrappers (systemd-inhibit and uv run, whose argv carry "smallbench step2 series run") as another session, so no series can start; excluding its ancestor chain is the smallest exact fix. The start script printed STARTED although the runner refused at once, and Zack relies on that line when he leaves the PC running, so start must confirm that the runner reached RUNNING; option D is required, not optional. The health check prints RAM and swap in KiB labelled MiB and leaves free space blank when no series exists; both mislead a person reading it during a session. T-210's tests used fakes and missed problem 1, so the new tests start real processes.
+Scope: card T-241 from E-057-cards.md: src/smallbench/step2/series.py, scripts/step2-campaign.sh, scripts/step2-health.py, Step 2 test files and the runbook. No GPU use; no series started, reset or stopped; no measurement data or criteria changed.
+Rule:
+1. Append the card in ~/Downloads/E-057-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-241 --reason "E-057"`. If the kit refuses, report the exact error and stop.
+2. T-241 uses no GPU and has no gate. Start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. It must not start, reset or stop any series, and must not delete or edit data/bench/cache/gpu-busy, which expires by itself.
+3. When T-241 is done, Zack starts s2-devsmoke again himself; T-218's gate is unchanged. T-220's S1 also requires T-241.
