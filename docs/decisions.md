@@ -2410,3 +2410,16 @@ Rule:
 2. Append the card in ~/Downloads/E-055-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-240 --reason "E-055"`. If the kit refuses, report the exact error and stop.
 3. R33 as amended, for the pinned build b13085 only: MTP at depth 1 with the built-in head is allowed when T-240's verdict is NOISE, in place of R33's identity-count and 32-token conditions. The rest of R33 stands, and depths 2 and 3 stay off.
 4. T-240 starts only after Zack replies go to its gate; start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. Series s2-devsmoke is not started and T-218 does not run until T-240 is done. T-220's S1 also requires T-240.
+
+---
+
+## DECISION E-056 (2026-12-11T15:22:24Z)
+
+DECISION E-056
+Chosen option: approve T-239's edits to two Step 1 test files as an exception to rule 2, and compare those two files with T-239's commit from now on
+Reason: Rule 2 says no card edits a test file that existed at step-1-final, and T-239 edited tests/bench/test_admit.py and tests/bench/test_endpoint.py; T-240's review (F-3) found the rule-2 test proof now fails. The planning chat read the diff: it only points the tests' image index and run output at pytest's tmp_path (`ImageManager(root=tmp_path)`, `--out-root`); no assertion changed and no test was removed. Reverting the edits would make the suite write into the repo's data/ again, which E-052 fixed, and the endpoint test cannot be redirected without editing it.
+Scope: these two files only; no code, test or data change.
+Rule:
+1. File a task-less escalation titled "Step 1 test files edited by T-239 (planning-chat request)"; it must be given E-056. Record this file against it. If the kit assigns any other id, stop and report.
+2. Rule 2's test proof is, from now on: every file under tests/bench that exists at step-1-final is unchanged against step-1-final, except tests/bench/test_admit.py and tests/bench/test_endpoint.py, which are unchanged against commit 1723d15.
+3. Any other edit to a test file that existed at step-1-final still needs a decision first; a session that finds one escalates.
