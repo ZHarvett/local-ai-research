@@ -49,7 +49,7 @@ files; change them through the scripts only.
 | T-237 | Quant head-to-head, stage 1: C2 against C6 on BigCodeBench-Hard (not evidence) | done (judgement) | 1 | none |
 | T-238 | Model switch to C2: pin, head record and cleanup (no GPU) | done (judgement) | 1 | none |
 | T-239 | Tests must not write run records into the repo's data/ (no GPU) | done (judgement) | 1 | none |
-| T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | done (judgement) | 1 | post |
+| T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -71,8 +71,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T14:11:35Z gate-release T-240 — Zack said go
-- 2026-12-11T14:21:37Z step-done T-240 — S2
 - 2026-12-11T14:21:50Z step-done T-240 — S3
 - 2026-12-11T14:23:05Z step-done T-240 — S4
 - 2026-12-11T14:41:46Z done T-240 — accept run at 2026-12-11T14:35:16Z
+- 2026-12-11T15:02:43Z review-opened T-240 — cycle 1
+- 2026-12-11T15:02:58Z review-verdict T-240 — accepted (cycle 1, 2 findings)

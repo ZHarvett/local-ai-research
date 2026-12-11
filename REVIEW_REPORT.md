@@ -1,53 +1,64 @@
-# Review T-216 (cycle 1)
+# Review T-240 (cycle 1)
 
 ## Model
 
 Running as: deepseek-v4.1-flash-1017 — the single model configured for executor and reviewer
-(`.workflow/config.toml`). Reviewed from the committed tree (`7881898`) against the card,
-`.workflow/acceptance/T-216.json`, the archived evidence and the raw JSON, without the
-executor's reasoning. The diff reviewed is `5324bb0..7881898`.
+(`.workflow/config.toml`). Reviewed from the committed tree (`4473d84`) against the card, the
+acceptance record, the archived evidence and the raw JSON, without the executor's reasoning.
+The diff reviewed is `0dc62fc..HEAD`.
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-216` myself (run 2, failures: 0). The two evidence-file
-hashes still match the record. No GPU or exclusive-machine task was in progress, so nothing was
-deferred; none of the acceptance commands is heavy. I also re-derived every table in
-`docs/recon/step2/probe.md` from the committed JSON and the server/job logs.
+Re-ran `bash scripts/wf.sh accept T-240` myself (run 2, failures: 0; record
+`.workflow/acceptance/T-240.json`). No GPU or exclusive-machine task was in progress, so nothing
+was deferred; none of the acceptance commands is heavy. I also re-derived every comparison
+number from the committed JSON, the server logs and the ledger.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | Exit 0; the document holds 7 `PROBE … chosen=` lines — the six S1 knobs plus S2's `expert_cache chosen=10240` — and they match `probe-20261211T102300Z/probe.json` and the recheck's `probe.json`. |
-| A2 | PASS | Exit 0; the depth-1 `MTP-CHECK` line is present with `identical=1/20 divergences_ok=no verdict=FAIL`; `check_doc_numbers` reports 3 numbers verified, 54 sources (all 54 exist); the final server TOML has no `reasoning_budget` key (checked both spellings, not just the hyphen the command greps). |
-| A3 | PASS | Exit 0; `KIND probe hours=1.40 cap=6.00`. I re-summed the ledger's probe end records: 40 pairs, 1.3968 h, all dated 2026-12-11 10:25–11:47 UTC. `pgrep -x llama-server` finds nothing. |
-| A4 | PASS | Judgement item, supported. Re-derived: every candidate's decode/prefill/VRAM/swap/faults from its JSON (S1 23 candidates, S2 8); the six choice rules are followed (PLE 115.16 vs 109.85; KV 89.07 vs 87.38 inside the 2 % tie to the f16 default; expert cache the largest 256 MiB step with ≥512 MiB free; batch 2104.36 prefill; flash on; cache-ram the largest paging decode within 2 % of the best); depths 1–3 all fail R33's identity count, so no depth 2/3 was chosen and no soak/dev run was owed; the expert cache was re-checked with MTP off (10240, 607 MiB free); every measurement in the card's S3 list is in the doc or its JSON. |
+| A1 | PASS | Exit 0; `MTP-DIAG verdict=BUG …` is present and `check_doc_numbers.py` passes on both `mtp-diagnosis.md` and `probe.md`. |
+| A2 | PASS | Exit 0; the verdict is BUG, so the command's second branch applies — `configs/bench/step2/server/qwen4-64k.toml` is unchanged and contains no `E-055` (git diff confirms it is not in the task's file list). |
+| A3 | PASS | Exit 0; `KIND probe hours=1.54 cap=6.00`. Independently re-summed: 1.5358 h cumulative, including T-240's 8 pairs (500 s). |
+| A4 | PASS | Exit 0; `pytest -m "not gpu"`, `ruff check` and `ruff format --check` all pass (375.4 s in this run). |
+| A5 | PASS | Exit 0; no `llama-server`, `s2-devsmoke` is `NOT-STARTED`, and `docs/progress-log.md` has the T-240 entry. |
+| A6 | PASS | Judgement item, re-derived: S3's fixed rules applied to R0–R3 give exactly BUG (TOOL no, NOISE no, BUG yes); all four comparisons used the same 20 prompts and greedy settings on fresh servers; the final config did not change; depths 2 and 3 were not tried; every acceptance item has a test or a recorded check. |
 
-## Evidence re-derivation (spot checks that matter)
+## Evidence re-derivation
 
-- PLE table: 89.48/2099.71/14700/1611/104.22/106.89/14; cpu-ot; lazy-on 115.16; lazy-auto
-  109.85; lazy-off — all match the five JSONs exactly.
-- Expert cache S1: 1024/6656/7936/8192/8448/recheck-8448 match; 8704 "server disconnected",
-  9472/12288 CUDA OOM, as the doc says. S2 recheck: 1024/6656/9472/10240/recheck-10240 match;
-  10496 disconnected, 11008/12288 OOM.
-- MTP: recomputed the 20-pair token streams from `logprobs` (not just `tokens`): identical 1/1/0,
-  early divergences 12/10/8 — exactly the doc's table. Medians 108.1/109.6/102.3 re-derived
-  (108.1103, 109.5717, 102.2741).
-- Final configuration: parse-equal to the recheck-10240 candidate (no TOML value differs), and
-  its sampling equals `configs/bench/step2/model.toml`'s D21 thinking values. The reported
-  76.43046356424924 / 2242.266420373856 / 88.77611293440005 t/s figures match the JSON; the
-  1553.46 ms paging total is `task 300` in the recheck server log, whose eval line is 88.78 t/s.
-- Jobs: S1, MTP and recheck `status.json` all exit 0; the MTP scratch script used
-  `docs/recon/step2/mtp-prompts.jsonl`, `--head builtin`, depths 1–3.
+- **R0–R3 identical counts** (`data/bench/probe/step2/mtp-diag-20261211T141149Z/R*.json`):
+  recomputed 1/20, 20/20, 20/20, 20/20. R0 has 19 differing streams; the first divergences,
+  gaps and ranks match the document's table and the S1 depth-1 table exactly.
+- **S1 depth tables** (`mtp-s1-analysis.json` + T-216's `mtp-check.json`): recomputed every
+  first divergence, MTP-off top-2 gap and MTP-on token rank for all 58 differing streams across
+  depths 1–3 — 0 mismatches. Draft acceptance recomputed from the three MTP-on server logs:
+  0.815396, 0.742658 and 0.628270 (document rounds 0.8154, 0.7427, 0.6283).
+- **S3 classification**: TOOL no (temperature 0 / top_k 1 recorded, configs differ only in
+  `spec_type`/`spec_draft_n_max`, R2 differs 0 while R1 differs 0); NOISE no (prompt 20 gap
+  1.748535 nats and prompt 14 outside top 2); BUG yes (same two). Verdict BUG is forced by the
+  rules fixed in E-055.
+- **R0 reproduces T-216**: R0's reference and other token streams equal T-216's depth-1 off/on
+  streams in 20/20 prompts, and the 8 server directories under `data/logs/probe-mtp-diag-*`
+  match the 8 ledger pairs (14:11:52–14:20:21 UTC).
+- **Configs**: per-run `server.toml` confirms R0 differs only in the MTP keys at 8448; R1 is
+  off/off at 10240; R2 is depth-1/depth-1 at 8448 (a repeatability control); R3 is off at
+  10240 vs off at 8448. The final server config is byte-unchanged.
+- **Prompts**: all four R files' 20 prompt SHA-256 values match `mtp-prompts.jsonl`; the 20
+  prompts are the same set in every comparison.
+- **Ledger**: 8 `probe` start/end pairs, all paired, 500 s total; cumulative probe 1.5358 h of
+  the 6.00 cap. No unpaired line was introduced.
 
-No BLOCKER or MAJOR finding: the executor's report and this re-run agree, the evidence files
-are machine-produced and hash-stable, and the cards' settings are stock llama-server options.
+No BLOCKER or MAJOR finding: the executor's report and this re-run agree, and the raw evidence
+is machine-produced and internally consistent. The findings below are documentation notes.
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MINOR | FIX-DOC | `configs/bench/step2/server/qwen4-64k.toml:18`; `data/bench/probe/step2/probe-20261211T102300Z/kv_cache-f16.json`, `kv_cache-q8_0.json` | The comment says "q8_0 was 1.93% slower". Against the best speed (f16 89.0653 t/s), q8_0 (87.3798 t/s) is 1.892% lower; 1.93% is the reciprocal (f16 relative to q8_0). Both readings are inside the 2% tie, so the default-f16 choice is unchanged. Write 1.89% (or state the ratio's direction). |
-| F-2 | MINOR | FIX-DOC | `docs/recon/step2/probe.md:145`; same file's MTP table line 136-140; `data/bench/probe/step2/mtp-20261211T111956Z/mtp-check.json` etc. | "the divergences that do occur are early" is contradicted by the table's own data: 7 of 19 (depth 1), 9 of 19 (depth 2) and 12 of 20 (depth 3) differing streams first diverge at or after index 32. The verdict is unaffected — the identity count alone fails R33 — but the sentence overstates the evidence. Say "many first diverge early; the identity count alone fails R33". |
-| F-3 | MINOR | FIX-DOC | `docs/recon/step2/probe.md:27` vs `:190`; `data/bench/probe/step2/probe-20261211T113411Z/expert_cache-recheck-10240.json` | The S1 preamble says prefill is "about 8,192 new tokens at about 24K depth", but every recorded candidate has `prefill_prompt_n` 9,197–12,265 with 21,600–24,668 cached, and line 190 itself says 12,265 new at 21,600. The per-candidate actuals are recorded, so the comparison stands, but the description should state the actual range. |
+| F-1 | MINOR | FIX-DOC | `docs/recon/step2/mtp-diagnosis.md` §S2 (R2 line); `data/bench/probe/step2/mtp-diag-20261211T141149Z/configs/mtp-diag-r2-{reference,other}.toml` (both `moe_cache_mib = 8448`) | R2 is a repeatability control (depth 1 at 8448 against itself), not a cache comparison. The diagnosis doc's "R2 MTP depth 1 against MTP depth 1 at expert cache 8448" can be read as a 10240-vs-8448 comparison, which the run was not. The progress log and the upstream draft already say "against itself". Add that wording in `mtp-diagnosis.md`; no number or verdict changes. |
+| F-2 | MINOR | FIX-DOC | `docs/bench/step2/probe-tools.md` (lifetime table and result lines); `src/smallbench/step2/cli_probe.py:32` (`mtp-compare`); `src/smallbench/step2/probe/mtp.py:32` (`MTP_EXPECTED_MINUTES = 25`) | The new `step2 mtp-compare` subcommand is not listed in `probe-tools.md`; R25 says each probe tool states its expected lifetime there. It reuses `mtp-check`'s 25 min / 30 min reservation, which the ledger confirms. The T-240 card's `files_write` did not include `probe-tools.md`, so add the row in a card that names the file (e.g. with T-220). |
+| F-3 | NOTE | none | `docs/progress-log.md` T-240 entry; `git diff --stat step-1-final -- tests/bench` | The rule-2 proof command (`git diff --quiet step-1-final -- … tests/bench`) is red because T-239 changed `test_admit.py`/`test_endpoint.py` under E-052. T-240's changed test file (`tests/bench/test_step2_probe.py`) is not in `step-1-final`, and the executor disclosed the reason. Not a T-240 defect. |
+| F-4 | NOTE | none | `docs/recon/step2/mtp-diagnosis.md` §S1; `data/bench/probe/step2/mtp-s1-analysis.json` (`sampling_evidence`) | The greedy settings are the code path's body (`generation_body`), not a captured wire body, because the stored responses and server logs do not carry them. The document states this. The TOOL rule is still satisfied: both modes use the same builder, and R1/R2 show each mode is deterministic. |
+| F-5 | NOTE | none | `docs/upstream/llamacpp-mtp-qwen4-output.md`; `docs/recon/step2/mtp-diagnosis.md` §S4 | The six upstream issue/PR states were not independently re-checked by this reviewer (no GitHub read was made). The draft is explicitly unfiled, and no escalation was owed because the search found no merged fix; this rests on the recorded search. |
 
 ## Task verdict
 
@@ -55,21 +66,19 @@ accepted
 
 ## What I did not verify
 
-- Did not re-run the GPU probe (S1, MTP, recheck). The card marks S1/S2 "not redo-safe", the
-  measurement is device- and load-dependent, and the acceptance commands are cheap. I re-ran
-  only acceptance and re-derived all numbers from the committed data and logs.
-- Did not verify that the two dev-task test suites were actually running during each paging
-  window. `default_paging` starts them in threads and silently drops a suite that raises
-  (`src/smallbench/step2/probe/base.py:471-513`), and no container outcome is committed. The
-  paging `decode/swap/major_faults` values themselves are raw and recorded; this is a
-  reproducibility limit of the probe tool, not a change in T-216.
-- Did not re-tokenize the speed-gate or MTP prompt files; I checked that the MTP job used
-  `docs/recon/step2/mtp-prompts.jsonl` and that the 20 outputs are present.
-- Did not exercise the `--lazy-mode`/`-ot` env path directly. The server logs cannot show env
-  vars; I confirmed the flag name in the pinned binary's `--help`, that each candidate config
-  carries the expected keys, and that the five PLE candidates produced distinct measurements.
-- Did not run the non-GPU test suite or ruff; T-216 changed no `src/` or `tests/` code.
-- Did not assess the operational consequence of the recorded `majflt rate = 0.0 /s`: the health
-  check warns on any positive rate (`scripts/step2-health.py:458-461`), which the document
-  itself notes. That is faithful to the measurement, but the planning chat may want a floor
-  before the campaign.
+- Did not re-run the GPU comparisons. T-216's raw runs already exist, S4's BUG path was
+  applied, and every number is re-derivable from the committed JSON and the (gitignored) server
+  logs; the acceptance has no GPU item. I did not independently reproduce the token streams by
+  re-querying the server.
+- Did not verify the upstream issue/PR states with GitHub (`#34210`, `#34213`, `#23335`,
+  `#34117`, `#33673`, `#34216`); the issue draft is not filed, and this claim is recorded, not
+  independently confirmed.
+- Did not re-tokenize `mtp-prompts.jsonl`; I verified the four comparisons' prompt SHA-256
+  values equal the prompt file's.
+- Did not re-check the pinned binary's SHA-256 or the C2 model file; both are outside this card
+  and were verified in T-214/T-216.
+- Did not read the executor's session reasoning (not available). Did not inspect the
+  `scripts/step2-health.py` "newest speed-gate median" path, which belongs to the NOISE branch
+  and was correctly not taken.
+- Did not run `pytest` from a pristine checkout; the acceptance run used the current tree with
+  only the uncommitted acceptance record.
