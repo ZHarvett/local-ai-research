@@ -410,3 +410,37 @@ estimate: 150m
 decision_rights:
   - may: extending step2 mtp-check to compare two configurations; how many log-probabilities each request asks for; how generation settings are captured; one re-run of a comparison that failed for an infrastructure reason
   - must_escalate: an INCONCLUSIVE verdict; a second TOOL verdict; a BUG verdict with a merged upstream fix; the probe cap reached; any change to a server value other than MTP and the expert cache; trying depth 2 or 3; any change to the arms, effort or sampling; starting any series
+### T-241 — Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU)
+id: T-241
+title: Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU)
+phase: P2
+depends_on: T-240
+lane: 1
+resources: light
+files_read: src/smallbench/step2/series.py, src/smallbench/step2/cli_series.py, src/smallbench/step2/sessions.py, scripts/step2-campaign.sh, scripts/step2-health.py, tests/bench/test_step2_series.py, tests/bench/test_step2_health.py, docs/bench/step2/runbook.md, escalations/E-057.md
+files_write: src/smallbench/step2/series.py, scripts/step2-campaign.sh, scripts/step2-health.py, tests/bench/test_step2_series.py, tests/bench/test_step2_health.py, tests/bench/test_step2_start_handshake.py, docs/bench/step2/runbook.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devsmoke | grep -q ' NOT-STARTED '
+    expect: exit_code 0
+steps:
+  - S1: Under E-057 (problem 1, option A), make `_real_process_problems()` in src/smallbench/step2/series.py exclude the runner's whole ancestor chain (walk PPid from os.getpid() to PID 1 through /proc) as well as its own PID, so that the systemd-inhibit and uv run wrappers that launch it are never reported as another session; the other patterns it checks behave as before. Tests that start real processes: an ancestor whose argv contains "smallbench step2 series run" is not reported; a process with that argv that is not an ancestor is reported; the admission-job, llama-server and proxy checks are unchanged. (redo-safe)
+  - S2: Under E-057 (problem 1, option D), make `start` in scripts/step2-campaign.sh confirm the runner after launching it: wait until the series' status says RUNNING or the runner process has exited, for at most 15 minutes. Print `STARTED <SERIES>` only on RUNNING. If the runner exited, print `START FAILED <SERIES>: ` followed by the last line of its session log, remove the gpu-busy flag that this start wrote, and exit non-zero. On the time limit, print `START UNCONFIRMED <SERIES> log=<path>` and exit non-zero without stopping the runner. Tests in tests/bench/test_step2_start_handshake.py with fake runners for all three outcomes. Update docs/bench/step2/runbook.md. (redo-safe)
+  - S3: Under E-057 (problem 2, option A), in scripts/step2-health.py print the MEMORY line's RAM and swap in MiB (the /proc/meminfo kB values divided by 1024), and fill the SPACE line (and the GPU line if it needs no series) before the early return taken when no series exists, so free space is always shown. Tests in tests/bench/test_step2_health.py for the units and for the no-series SPACE line. (redo-safe)
+  - S4: Run `shellcheck scripts/step2-campaign.sh`, `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; run `bash scripts/step2-campaign.sh health` once and keep its output for the progress log. Commit and append the progress-log entry, naming E-057. No series is started, reset or stopped, and data/bench/cache/gpu-busy is neither deleted nor edited. (redo-safe)
+acceptance:
+  - cmd: shellcheck scripts/step2-campaign.sh && uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: bash scripts/step2-campaign.sh health | python3 -c "import re,sys; t=sys.stdin.read(); m=re.search(r'ram_used_mib=([0-9]+)', t); assert m and int(m.group(1)) < 65536; assert 'root_gb=none' not in t and 'data_gb=none' not in t"
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devsmoke | grep -q ' NOT-STARTED ' && grep -q 'T-241' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used and no series was started, reset or stopped; the ancestor exclusion is tested with real processes; start prints STARTED only after the runner reports RUNNING; the health figures are in the units their labels name; no test file that existed at step-1-final changed; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/runbook.md, tests/bench/test_step2_start_handshake.py
+estimate: 60m
+decision_rights:
+  - may: how the ancestor chain is read; the polling interval of the start handshake; small refactors inside the three files needed for testing
+  - must_escalate: any GPU use; starting, resetting or stopping a series; any change to a refusal other than the self-detection; any change to a test file that existed at step-1-final; any change to measurement data, criteria or the runner's run logic

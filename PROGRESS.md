@@ -50,6 +50,7 @@ files; change them through the scripts only.
 | T-238 | Model switch to C2: pin, head record and cleanup (no GPU) | done (judgement) | 1 | none |
 | T-239 | Tests must not write run records into the repo's data/ (no GPU) | done (judgement) | 1 | none |
 | T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
+| T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -67,12 +68,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 1948300 | - | - |
+| 1 | pid 2067382 | - | - |
 
 ## Last events
 
-- 2026-12-11T14:41:46Z done T-240 — accept run at 2026-12-11T14:35:16Z
-- 2026-12-11T15:02:43Z review-opened T-240 — cycle 1
-- 2026-12-11T15:02:58Z review-verdict T-240 — accepted (cycle 1, 2 findings)
-- 2026-12-11T15:22:24Z note — decision E-056 recorded
-- 2026-12-11T15:27:27Z note — decision E-057 recorded
+- 2026-12-11T15:40:57Z step-done T-241 — S1
+- 2026-12-11T15:40:57Z step-done T-241 — S2
+- 2026-12-11T15:40:57Z step-done T-241 — S3
+- 2026-12-11T15:40:57Z step-done T-241 — S4
+- 2026-12-11T15:48:10Z done T-241 — accept run at 2026-12-11T15:41:34Z

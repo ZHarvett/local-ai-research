@@ -1,5 +1,5 @@
 {
-  "checksum": "4aa5d1637bd6149f7a2444700eb128ee1315941cc04c17a5e812443f1dbdbea3",
+  "checksum": "7b3dfe30b1aad75fa6b2953f151232d33a61f75eac8d8877f983cb6fc5c7901a",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10006,6 +10006,69 @@
       "seq": 1371,
       "task": null,
       "ts": "2026-12-11T15:27:27Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-057",
+      "event": "task-added",
+      "seq": 1372,
+      "task": "T-241",
+      "ts": "2026-12-11T15:27:38Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1373,
+      "task": "T-241",
+      "ts": "2026-12-11T15:27:38Z"
+    },
+    {
+      "detail": "lane 1, pid 2067382",
+      "event": "claimed",
+      "seq": 1374,
+      "task": "T-241",
+      "ts": "2026-12-11T15:28:38Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1375,
+      "task": "T-241",
+      "ts": "2026-12-11T15:28:40Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1376,
+      "task": "T-241",
+      "ts": "2026-12-11T15:40:57Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1377,
+      "task": "T-241",
+      "ts": "2026-12-11T15:40:57Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1378,
+      "task": "T-241",
+      "ts": "2026-12-11T15:40:57Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1379,
+      "task": "T-241",
+      "ts": "2026-12-11T15:40:57Z"
+    },
+    {
+      "detail": "accept run at 2026-12-11T15:41:34Z",
+      "event": "done",
+      "seq": 1380,
+      "task": "T-241",
+      "ts": "2026-12-11T15:48:10Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11597,6 +11660,37 @@
         "S4"
       ],
       "title": "MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise"
+    },
+    "T-241": {
+      "added_reason": "E-057",
+      "card_sha256": "e2cb2be51f743e018849ccbeeb46d5dbf925af8bdbcf6d74858391502b6287c6",
+      "claimed_by_lane": 1,
+      "depends_on": [
+        "T-240"
+      ],
+      "files_write": [
+        "src/smallbench/step2/series.py",
+        "scripts/step2-campaign.sh",
+        "scripts/step2-health.py",
+        "tests/bench/test_step2_series.py",
+        "tests/bench/test_step2_health.py",
+        "tests/bench/test_step2_start_handshake.py",
+        "docs/bench/step2/runbook.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
