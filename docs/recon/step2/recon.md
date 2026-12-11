@@ -4,7 +4,7 @@ T-215. Checks run on the pinned llama.cpp b13085 and the C2 model
 (`configs/bench/step2/model.toml`), with the server configuration
 `configs/bench/step2/server/qwen4-64k.toml`.
 
-<!-- sources: docs/recon/step2/speed-prompt.json, docs/recon/step2/mtp-prompts.jsonl, data/bench/sets/dev.json, data/bench/probe/step2/recon-speed-prompt-20261211T025512Z/speed-prompt-build.json, data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json, data/bench/probe/step2/switch-20261211T025821Z/switch.json, data/bench/probe/step2/leak-20261211T025835Z/leak.json, data/bench/probe/step2/overhead-20261211T025846Z/overhead.json, data/bench/probe/step2/recon-devcheck-20261211T033757Z.json, data/bench/runs/s2-recon/pandas-dev__pandas-64104__B__0__a1.json, data/bench/runs/s2-recon/oemof__tespy-921__B__0__a1.json, data/bench/gpu-ledger-step2.jsonl, configs/bench/step2/model.toml, docs/recon/dsh-compaction.md -->
+<!-- sources: docs/recon/step2/speed-prompt.json, docs/recon/step2/mtp-prompts.jsonl, data/bench/sets/dev.json, data/bench/probe/step2/recon-speed-prompt-20261211T025512Z/speed-prompt-build.json, data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json, data/bench/probe/step2/switch-20261211T025821Z/switch.json, data/bench/probe/step2/leak-20261211T025835Z/leak.json, data/bench/probe/step2/overhead-20261211T025846Z/overhead.json, data/bench/probe/step2/recon-devcheck-20261211T033757Z.json, data/bench/runs/s2-recon/pandas-dev__pandas-64104__B__0__a1.json, data/bench/runs/s2-recon/oemof__tespy-921__B__0__a1.json, data/bench/gpu-ledger-step2.jsonl, configs/bench/step2/model.toml, docs/recon/dsh-compaction.md, third_party/node/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js -->
 
 ## S1: the fixed prompts
 
@@ -140,3 +140,39 @@ xhigh), `switching = "cache-unsafe"` (R29's one-level outcome), the accepted bud
 `reasoning_budget_tokens`, and the compaction classifier markers. `example.toml` is the tests'
 fixture; its header records the same findings while its values stay the illustrative ones its
 tests read, including `budget_field = "reasoning_budget"`.
+
+## E-054: the turn_end reason
+
+E-054: dsh 0.2.1-rc.5's `turn_end` reason is one of `completed`, `aborted`, `blocked`, `error`, `max-tokens`, `interrupted` or `forked`, and the kind for a reply that hit the token limit is `max-tokens` — the kind the four pilot-v2 runs Step 1 counted carry, while the s2-scout and s2-recon records store the same reason object (Step 1's parser stored it unchanged), so the Step 2 readers now normalize the dict, string and None shapes through one helper.
+
+## S6: result table
+
+| check | PASS or FAIL or INFO | evidence |
+|---|---|---|
+| R32 fixed speed prompt built and hashed | PASS | docs/recon/step2/speed-prompt.json |
+| R33 MTP prompts built and hashed | PASS | docs/recon/step2/mtp-prompts.jsonl |
+| Build, slots, modalities and no multimodal projector | PASS | data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json |
+| Hand-built effort levels | PASS | data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json |
+| Requests copied from the s2-scout proxy logs | PASS | data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json |
+| Accepted budget field and template default | PASS | data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json |
+| Parallel tool calls parsed | PASS | data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json |
+| Server start time | PASS | data/bench/probe/step2/recon-checks-20261211T025747Z/checks.json |
+| R29 switching | INFO | data/bench/probe/step2/switch-20261211T025821Z/switch.json |
+| R29 budget field changes neither prompt nor cache | PASS | data/bench/probe/step2/switch-20261211T025821Z/switch.json |
+| Leak check | PASS | data/bench/probe/step2/leak-20261211T025835Z/leak.json |
+| Proxy overhead | INFO | data/bench/probe/step2/overhead-20261211T025846Z/overhead.json |
+| Effort level on every main and compaction request | PASS | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| D21 sampling unchanged | PASS | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| Reasoning resent on assistant messages | INFO | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| Usage and timings identity | PASS | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| Replies at the 16,384-token limit below 5% | PASS | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| Tool-call parse errors | PASS | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| Compaction events and trigger arithmetic | INFO | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| Compaction and title request recognition | PASS | effortctl/policies/passthrough.toml |
+| R30 re-attachment | INFO | data/bench/probe/step2/recon-devcheck-20261211T033757Z.json |
+| D14 O and W derivations | PASS | configs/bench/step2/limits.toml |
+| Policy headers | PASS | effortctl/policies/passthrough.toml |
+| E-054 turn_end reason reading | PASS | data/bench/runs/s2-recon/pandas-dev__pandas-64104__B__0__a1.json |
+| check-record on s2-scout and s2-recon | PASS | data/bench/runs/s2-scout/pandas-dev__pandas-64104__B__0__a1.json |
+
+Result: recon PASS
