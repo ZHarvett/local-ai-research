@@ -1,5 +1,5 @@
 {
-  "checksum": "31056928cd7ffba61049f6d68a4227b97daadb22980e4cb7b72a0411d63b9fa3",
+  "checksum": "54a79c42a3d372273768d6ee20c05d9f3719915f98027d840a3b97c537f05e66",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -9852,6 +9852,27 @@
       "seq": 1352,
       "task": "T-218",
       "ts": "2026-12-11T12:07:35Z"
+    },
+    {
+      "detail": "lane 1, pid 1939746",
+      "event": "claimed",
+      "seq": 1353,
+      "task": "T-218",
+      "ts": "2026-12-11T12:08:01Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1354,
+      "task": "T-218",
+      "ts": "2026-12-11T12:08:02Z"
+    },
+    {
+      "detail": "Dev smoke runs: 10 dev tasks on the baseline, up to about 8.5 hours of GPU use; light use of the PC and Sunshine are fine. The series has NOT started yet, so start it now with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devsmoke. Check it with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-devsmoke. When the status line no longer says RUNNING, reply go and paste that line (the start command also resumes a series that stopped early, so if it stopped, run it again). Current status line: STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 uncounted_hours=16.26 reason=none",
+      "event": "gate-wait",
+      "seq": 1355,
+      "task": "T-218",
+      "ts": "2026-12-11T12:08:18Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -10836,6 +10857,7 @@
     },
     "T-218": {
       "card_sha256": "1462119de4643a50b0ee5c68c360f4f13d775a13fe14a7374d90377482836e39",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-217",
         "T-210",
@@ -10853,12 +10875,14 @@
         "configs/bench/step2/arms.toml",
         "docs/progress-log.md"
       ],
+      "gate_message": "Dev smoke runs: 10 dev tasks on the baseline, up to about 8.5 hours of GPU use; light use of the PC and Sunshine are fine. The series has NOT started yet, so start it now with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devsmoke. Check it with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-devsmoke. When the status line no longer says RUNNING, reply go and paste that line (the start command also resumes a series that stopped early, so if it stopped, run it again). Current status line: STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 uncounted_hours=16.26 reason=none",
       "lane": 1,
       "phase": "P3",
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [],
       "title": "Dev smoke runs, the decision point and policy v1"
     },
     "T-219": {

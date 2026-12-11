@@ -27,7 +27,7 @@ files; change them through the scripts only.
 | T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
-| T-218 | Dev smoke runs, the decision point and policy v1 | ready | 1 | post |
+| T-218 | Dev smoke runs, the decision point and policy v1 | awaiting-gate | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
@@ -52,7 +52,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-218** Dev smoke runs, the decision point and policy v1
+_(none)_
 
 ## Escalation queue
 
@@ -66,12 +66,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 1939746 | - | - |
 
 ## Last events
 
-- 2026-12-11T12:02:46Z gate-release T-217 — Zack said go
-- 2026-12-11T12:02:56Z resumed T-217 — from S1
-- 2026-12-11T12:07:31Z step-done T-217 — S1
 - 2026-12-11T12:07:35Z done T-217 — accept run at 2026-12-11T12:07:32Z
 - 2026-12-11T12:07:35Z ready T-218 — dependencies satisfied
+- 2026-12-11T12:08:01Z claimed T-218 — lane 1, pid 1939746
+- 2026-12-11T12:08:02Z started T-218 — lane 1
+- 2026-12-11T12:08:18Z gate-wait T-218 — Dev smoke runs: 10 dev tasks on the baseline, up to about 8.5 hours of GPU use; light use of the PC and Sunshine are fine. The series has NOT started yet, so start it now with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devsmoke. Check it with: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-devsmoke. When the status line no longer says RUNNING, reply go and paste that line (the start command also resumes a series that stopped early, so if it stopped, run it again). Current status line: STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 uncounted_hours=16.26 reason=none
