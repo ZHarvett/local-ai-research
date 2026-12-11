@@ -211,3 +211,12 @@ KIND probe hours=1.40 cap=6.00
 
 The two probe jobs (S1 plus the recheck) and the MTP job are inside the 6-hour cap. The three
 detached jobs exited 0, and no llama-server process was left running.
+
+## MTP diagnosis (T-240)
+
+T-240 diagnosed the failed MTP output check with four fresh-server comparisons and applied
+E-055's fixed classification rules: the verdict is BUG. The built-in MTP head at depth 1 changes
+the greedy token stream, so the final setting stays MTP off (`spec_type = "none"`; depths 2 and
+3 were not tried). The evidence and the classification are in
+`docs/recon/step2/mtp-diagnosis.md`; the read-only upstream search and the unfiled issue draft
+are in `docs/upstream/llamacpp-mtp-qwen4-output.md`.
