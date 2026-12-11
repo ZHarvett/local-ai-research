@@ -1,5 +1,5 @@
 {
-  "checksum": "5fa43194ba88c116685da806dd89f2ebbfca0549e595f0ee1cde03aa5eed755b",
+  "checksum": "137ed1b2847652cd138a4a274ab36c1c9e0b15ab1b79348d093899fc9eb093b9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -9901,6 +9901,69 @@
       "seq": 1358,
       "task": "T-240",
       "ts": "2026-12-11T12:39:07Z"
+    },
+    {
+      "detail": "lane 1, pid 1948300",
+      "event": "claimed",
+      "seq": 1359,
+      "task": "T-240",
+      "ts": "2026-12-11T14:02:55Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1360,
+      "task": "T-240",
+      "ts": "2026-12-11T14:02:55Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1361,
+      "task": "T-240",
+      "ts": "2026-12-11T14:07:17Z"
+    },
+    {
+      "detail": "MTP diagnosis: about 1 to 1.5 hours of GPU use for short output checks and (if MTP is adopted) a VRAM headroom scan and a speed-gate re-run. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.",
+      "event": "gate-wait",
+      "seq": 1362,
+      "task": "T-240",
+      "ts": "2026-12-11T14:11:32Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1363,
+      "task": "T-240",
+      "ts": "2026-12-11T14:11:35Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1364,
+      "task": "T-240",
+      "ts": "2026-12-11T14:21:37Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1365,
+      "task": "T-240",
+      "ts": "2026-12-11T14:21:50Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1366,
+      "task": "T-240",
+      "ts": "2026-12-11T14:23:05Z"
+    },
+    {
+      "detail": "accept run at 2026-12-11T14:35:16Z",
+      "event": "done",
+      "seq": 1367,
+      "task": "T-240",
+      "ts": "2026-12-11T14:41:46Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11460,6 +11523,7 @@
     "T-240": {
       "added_reason": "E-055",
       "card_sha256": "4f743370bb8056a1d0594799431ddcfc1ce3e970b66b2a301d1e77822f7f7503",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-217"
       ],
@@ -11476,12 +11540,19 @@
         "data/bench/gpu-ledger-step2.jsonl",
         "docs/progress-log.md"
       ],
+      "gate_message": "MTP diagnosis: about 1 to 1.5 hours of GPU use for short output checks and (if MTP is adopted) a VRAM headroom scan and a speed-gate re-run. Please keep the PC quiet: no games or big compiles; Sunshine is fine. Reply go when it can run.",
       "lane": 1,
       "phase": "P2",
       "resources": "gpu",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise"
     }
   },
