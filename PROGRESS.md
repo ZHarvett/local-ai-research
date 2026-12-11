@@ -24,7 +24,7 @@ files; change them through the scripts only.
 | T-212 | Probe tools: speed, MTP check, switching, leak and overhead tests | accepted (judgement) | 2 | post |
 | T-213 | Scouting with dsh on the newest build (daytime; never evidence) | done | 1 | none |
 | T-214 | Pin day: llama.cpp tag, model re-check and canary | done | 1 | none |
-| T-215 | Official recon on the pinned build | blocked-decision | 1 | post |
+| T-215 | Official recon on the pinned build | in-progress | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | todo | 1 | post |
 | T-217 | Speed gate | todo | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | todo | 1 | post |
@@ -56,7 +56,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-054** (problem, task T-215) — open
+_(none)_
 
 ## Review queue
 
@@ -70,8 +70,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T02:59:37Z step-done T-215 — S2
-- 2026-12-11T03:42:42Z step-done T-215 — S3
 - 2026-12-11T03:42:42Z step-done T-215 — S4
 - 2026-12-11T03:42:42Z step-done T-215 — S5
 - 2026-12-11T03:42:59Z escalated T-215 — E-054 (problem)
+- 2026-12-11T09:56:17Z unblocked T-215 — restored to in-progress
+- 2026-12-11T09:56:17Z note T-215 — decision E-054 recorded
