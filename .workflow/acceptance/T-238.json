@@ -1,0 +1,154 @@
+[
+  {
+    "task": "T-238",
+    "started_utc": "2026-12-11T01:01:01Z",
+    "git_commit": "26f3890083e7d87f46027e0bc6e8c2ec16c88d78",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "R=$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\") && python3 -c \"import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); fs=m['files']; assert len(fs)==2 and 'mtp_head' not in m and m['ple_tensors'] and all(f['repo'] and f['revision'] for f in fs) and m['repo']==fs[0]['repo']; print('\\n'.join(f['sha256']+'  '+f['path'] for f in fs))\" | (cd \"$R\" && sha256sum -c --quiet)",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 14.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "python3 -c \"import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); print(m['files'][0]['sha256'])\" | xargs -I{} grep -q {} data/bench/probe/step2/quant/pins.json && grep -qE '^CONTROL c2 PASS ' docs/recon/step2/head-check.md && grep -qE '^HEAD c2-builtin OFFICIAL$' docs/recon/step2/head-check.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "R=$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\") && ! find \"$R/models/qwen4/quant-study/C6\" -name '*.gguf' 2>/dev/null | grep -q . && uv run python tools/check_doc_numbers.py docs/recon/step2/model.md && uv run python tools/check_doc_numbers.py docs/recon/step2/head-check.md",
+        "exit_code": 0,
+        "output_sha256": "cbdbbfc40b4a6e10df396fef770458a8f150a714cfe73397b06aea65700e13e0",
+        "output_bytes": 155,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "e48c559443b7e89128022a66850b53083c355578d638488826f9236d26a85bb8",
+        "output_bytes": 2014,
+        "elapsed_s": 383.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "! pgrep -x llama-server && ! grep -q 'T-238' data/bench/gpu-ledger-step2.jsonl && test \"$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)\" -ge 30",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "No GPU was used and nothing was downloaded; model.toml pins exactly C2's main file and the IQ4_NL table with the SHA-256 values T-236 checked and T-237 ran; no other .gguf file remains under models/qwen4/ apart from links that pair them; Ornith's files are untouched; the server config differs only in the model path; the head record matches the pinned SHA-256; every reader of model.toml works with the new layout and has a test; CLAUDE.md changed only lines that name the quant."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/model.md": {
+        "exists": true,
+        "sha256": "3f9879255a19c3103c7a48b8090cccd1d867423d1b02f271db3b87ff3b8efabf",
+        "bytes": 19980
+      },
+      "docs/recon/step2/head-check.md": {
+        "exists": true,
+        "sha256": "a626f765b6e3be08a55e392c772e77920dd1ba96956015ca22556c9d0c266304",
+        "bytes": 19162
+      },
+      "configs/bench/step2/model.toml": {
+        "exists": true,
+        "sha256": "3c971d2e915d9b2ce414e2142f31a299f8752d14fb3572f10bc5d9febc96563e",
+        "bytes": 2573
+      }
+    },
+    "finished_utc": "2026-12-11T01:07:40Z",
+    "failures": 0
+  },
+  {
+    "task": "T-238",
+    "started_utc": "2026-12-11T01:08:45Z",
+    "git_commit": "b877049b33deaad78d44075b07bf2c2b213d3c9b",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "R=$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\") && python3 -c \"import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); fs=m['files']; assert len(fs)==2 and 'mtp_head' not in m and m['ple_tensors'] and all(f['repo'] and f['revision'] for f in fs) and m['repo']==fs[0]['repo']; print('\\n'.join(f['sha256']+'  '+f['path'] for f in fs))\" | (cd \"$R\" && sha256sum -c --quiet)",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 14.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "python3 -c \"import tomllib; m=tomllib.load(open('configs/bench/step2/model.toml','rb')); print(m['files'][0]['sha256'])\" | xargs -I{} grep -q {} data/bench/probe/step2/quant/pins.json && grep -qE '^CONTROL c2 PASS ' docs/recon/step2/head-check.md && grep -qE '^HEAD c2-builtin OFFICIAL$' docs/recon/step2/head-check.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "R=$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\") && ! find \"$R/models/qwen4/quant-study/C6\" -name '*.gguf' 2>/dev/null | grep -q . && uv run python tools/check_doc_numbers.py docs/recon/step2/model.md && uv run python tools/check_doc_numbers.py docs/recon/step2/head-check.md",
+        "exit_code": 0,
+        "output_sha256": "cbdbbfc40b4a6e10df396fef770458a8f150a714cfe73397b06aea65700e13e0",
+        "output_bytes": 155,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "2401d7965a5d586bfdad9e18b519396398760269193414ab4b0c63758521550a",
+        "output_bytes": 2014,
+        "elapsed_s": 383.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "! pgrep -x llama-server && ! grep -q 'T-238' data/bench/gpu-ledger-step2.jsonl && test \"$(df --output=avail -BG /mnt/data | tail -n 1 | tr -dc 0-9)\" -ge 30",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "No GPU was used and nothing was downloaded; model.toml pins exactly C2's main file and the IQ4_NL table with the SHA-256 values T-236 checked and T-237 ran; no other .gguf file remains under models/qwen4/ apart from links that pair them; Ornith's files are untouched; the server config differs only in the model path; the head record matches the pinned SHA-256; every reader of model.toml works with the new layout and has a test; CLAUDE.md changed only lines that name the quant."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/model.md": {
+        "exists": true,
+        "sha256": "3f9879255a19c3103c7a48b8090cccd1d867423d1b02f271db3b87ff3b8efabf",
+        "bytes": 19980
+      },
+      "docs/recon/step2/head-check.md": {
+        "exists": true,
+        "sha256": "a626f765b6e3be08a55e392c772e77920dd1ba96956015ca22556c9d0c266304",
+        "bytes": 19162
+      },
+      "configs/bench/step2/model.toml": {
+        "exists": true,
+        "sha256": "3c971d2e915d9b2ce414e2142f31a299f8752d14fb3572f10bc5d9febc96563e",
+        "bytes": 2573
+      }
+    },
+    "finished_utc": "2026-12-11T01:15:24Z",
+    "failures": 0
+  }
+]
