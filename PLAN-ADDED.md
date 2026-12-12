@@ -478,3 +478,38 @@ estimate: 45m
 decision_rights:
   - may: how link_query() shares the argv with the per-run sampler; the error marker's form; small refactors inside sessions.py and series.py needed for testing
   - must_escalate: any GPU work; starting or resetting a series; a change to R27's link rule or its thresholds; a change to src/smallbench/run/unit.py or any other Step 1 file; a cause that S1 cannot reproduce
+
+### T-243 — Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted
+id: T-243
+title: Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted
+phase: P2
+depends_on: T-217, T-210, T-211, T-203
+lane: 1
+resources: light
+files_read: docs/bench/step2/decision-point.md, data/bench/analysis/s2-devsmoke-shares.json, data/bench/runs/s2-devsmoke/, data/bench/env/step2-sessions/, effortctl/policies/v1.toml, effortctl/tests/, effortctl/docs/policy.md, configs/bench/step2/arms.toml, escalations/E-058.md, escalations/E-059.md, PLAN.md
+files_write: data/bench/analysis/s2-devsmoke-shares.json, docs/bench/step2/decision-point.md, effortctl/policies/v1.toml, effortctl/tests/, effortctl/docs/policy.md, configs/bench/step2/arms.toml, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: git merge-base --is-ancestor dc763f3 HEAD && git merge-base --is-ancestor 75ec5bd HEAD && git merge-base --is-ancestor fb6a912 HEAD && test -f effortctl/policies/v1.toml && test -f docs/bench/step2/decision-point.md && ! pgrep -x llama-server
+    expect: exit_code 0
+steps:
+  - S1: Under E-059, check without redoing that T-218's S1 to S3 are complete as T-218's card describes them: the s2-devsmoke records and session files committed (dc763f3); docs/bench/step2/decision-point.md written by S2 with its SHARES line and E-058's link sentence (75ec5bd); policy v1 with its tests, effortctl/docs/policy.md and arm E pointing at it in configs/bench/step2/arms.toml (fb6a912). Re-run `uv run python -m smallbench step2 check-record data/bench/runs/s2-devsmoke` and `uv run python -m smallbench step2 shares s2-devsmoke` and confirm that the SHARES line in decision-point.md matches; correct only a mismatch, inside files_write, and record it. (redo-safe)
+  - S2: Append the progress-log entry: T-218 is superseded by T-243 under E-059 because T-218's A1 expects COMPLETE while E-058 keeps the series ESCALATE; T-243's acceptance is T-218's with A1 amended; T-218's S1 to S3 work was checked, not redone. Commit. (redo-safe)
+acceptance:
+  - cmd: uv run python -m smallbench step2 series status s2-devsmoke | grep -qE '^STEP2 s2-devsmoke ESCALATE blocks=10/10 runs=10 excluded=0 .* reason=escalate-link$' && grep -q 'E-058' docs/bench/step2/decision-point.md
+    expect: exit_code 0
+  - cmd: grep -qE '^SHARES reasoning=[0-9.]+ output=[0-9.]+ cache_miss_prefill=[0-9.]+ other_prefill=[0-9.]+ compaction=[0-9.]+ non_server=[0-9.]+ verdict=(KEEP|ESCALATE)$' docs/bench/step2/decision-point.md
+    expect: exit_code 0
+  - cmd: { grep -q 'verdict=KEEP$' docs/bench/step2/decision-point.md || grep -qE '^Resolved by decision E-[0-9]+' docs/bench/step2/decision-point.md; } && uv run python tools/check_doc_numbers.py docs/bench/step2/decision-point.md
+    expect: exit_code 0
+  - cmd: test -f effortctl/policies/v1.toml && grep -q 'effortctl/policies/v1.toml' configs/bench/step2/arms.toml && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check effortctl && uv run ruff format --check effortctl && uv run python tools/check_doc_numbers.py effortctl/docs/policy.md
+    expect: exit_code 0
+  - cmd: test -z "$(git status --porcelain -- data/bench/runs data/bench/env docs/bench effortctl configs)"
+    expect: exit_code 0
+  - expect: manual "The shares follow D32's definitions; policy v1 was designed from dev smoke data only (R28), stays inside D31's family and R29's outcome, and its tests check every class mapping; T-218's S1 to S3 work was checked, not redone; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/decision-point.md, data/bench/analysis/s2-devsmoke-shares.json, effortctl/docs/policy.md
+estimate: 30m
+decision_rights:
+  - may: correcting a mismatch between decision-point.md and the re-run shares; fixes asked for by the post review inside files_write
+  - must_escalate: any GPU use; any change to the dev smoke records or session files; an ESCALATE verdict at the decision point; any policy rule outside D31's family; any wish to read a milestone or Tier B task

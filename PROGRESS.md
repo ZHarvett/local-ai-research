@@ -27,7 +27,7 @@ files; change them through the scripts only.
 | T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
-| T-218 | Dev smoke runs, the decision point and policy v1 | in-progress (judgement) | 1 | post |
+| T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
@@ -52,10 +52,12 @@ files; change them through the scripts only.
 | T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
 | T-242 | The series link sampler records real samples (no GPU) | ready | 1 | post |
+| T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | ready | 1 | post |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-242** The series link sampler records real samples (no GPU)
+- lane 1: **T-243** Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted
 
 ## Escalation queue
 
@@ -73,8 +75,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T00:07:03Z step-done T-218 — S2
-- 2026-12-12T00:08:18Z step-done T-218 — S3
-- 2026-12-12T00:09:18Z escalated T-218 — E-059 (assumption-mismatch)
-- 2026-12-12T00:22:53Z unblocked T-218 — restored to in-progress
 - 2026-12-12T00:22:54Z note T-218 — decision E-059 recorded
+- 2026-12-12T00:22:57Z task-added T-243 — from PLAN-ADDED.md: E-059
+- 2026-12-12T00:22:57Z ready T-243 — dependencies satisfied
+- 2026-12-12T00:22:58Z superseded T-218 — by T-243
+- 2026-12-12T00:22:58Z dependency-repointed T-219 — T-218 -> T-243

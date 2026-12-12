@@ -1,5 +1,5 @@
 {
-  "checksum": "ff4a8e1a85b671c32416818d19ef0011157bef6a08cf0b256d6e11ea4e1a130e",
+  "checksum": "a47675b7cbf8d7b4a6732fff64d2906af68b7a9a04db5747ce44ba40538fedca",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10223,6 +10223,34 @@
       "seq": 1400,
       "task": "T-218",
       "ts": "2026-12-12T00:22:54Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-059",
+      "event": "task-added",
+      "seq": 1401,
+      "task": "T-243",
+      "ts": "2026-12-12T00:22:57Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1402,
+      "task": "T-243",
+      "ts": "2026-12-12T00:22:57Z"
+    },
+    {
+      "detail": "by T-243",
+      "event": "superseded",
+      "seq": 1403,
+      "task": "T-218",
+      "ts": "2026-12-12T00:22:58Z"
+    },
+    {
+      "detail": "T-218 -> T-243",
+      "event": "dependency-repointed",
+      "seq": 1404,
+      "task": "T-219",
+      "ts": "2026-12-12T00:22:58Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11251,18 +11279,19 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "superseded",
       "steps_done": [
         "S1",
         "S2",
         "S3"
       ],
+      "superseded_by": "T-243",
       "title": "Dev smoke runs, the decision point and policy v1"
     },
     "T-219": {
       "card_sha256": "f5a923ce25f11c26e6d3671aca7b09c9ec31540508cd0116a1d6c0420c26bd24",
       "depends_on": [
-        "T-218"
+        "T-243"
       ],
       "files_write": [
         "data/bench/runs/s2-devpolicy/",
@@ -11889,6 +11918,32 @@
       "source": "added",
       "status": "ready",
       "title": "The series link sampler records real samples (no GPU)"
+    },
+    "T-243": {
+      "added_reason": "E-059",
+      "card_sha256": "c42ae0dcf34c60f03b586bccda88c531e1363e36270b216e40532a33e6abd9b5",
+      "depends_on": [
+        "T-217",
+        "T-210",
+        "T-211",
+        "T-203"
+      ],
+      "files_write": [
+        "data/bench/analysis/s2-devsmoke-shares.json",
+        "docs/bench/step2/decision-point.md",
+        "effortctl/policies/v1.toml",
+        "effortctl/tests/",
+        "effortctl/docs/policy.md",
+        "configs/bench/step2/arms.toml",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
