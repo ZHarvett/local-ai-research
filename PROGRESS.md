@@ -75,8 +75,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T01:53:01Z task-added T-244 — from PLAN-ADDED.md: E-062
 - 2026-12-12T01:53:01Z ready T-244 — dependencies satisfied
 - 2026-12-12T01:53:48Z claimed T-244 — lane 1, pid 2477966
 - 2026-12-12T01:53:50Z started T-244 — lane 1
 - 2026-12-12T02:07:46Z step-done T-244 — S1
+- 2026-12-12T02:09:07Z step-done T-244 — S2
