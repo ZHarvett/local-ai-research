@@ -1,5 +1,5 @@
 {
-  "checksum": "a47675b7cbf8d7b4a6732fff64d2906af68b7a9a04db5747ce44ba40538fedca",
+  "checksum": "76320c2f2af33502aa8f7f5bb2fdb873056ae1dfe025c463b1bc4d97c37f83ad",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10251,6 +10251,27 @@
       "seq": 1404,
       "task": "T-219",
       "ts": "2026-12-12T00:22:58Z"
+    },
+    {
+      "detail": "lane 1, pid 2312820",
+      "event": "claimed",
+      "seq": 1405,
+      "task": "T-243",
+      "ts": "2026-12-12T00:23:26Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1406,
+      "task": "T-243",
+      "ts": "2026-12-12T00:23:26Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1407,
+      "task": "T-243",
+      "ts": "2026-12-12T00:24:10Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11922,6 +11943,7 @@
     "T-243": {
       "added_reason": "E-059",
       "card_sha256": "c42ae0dcf34c60f03b586bccda88c531e1363e36270b216e40532a33e6abd9b5",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-217",
         "T-210",
@@ -11942,7 +11964,10 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted"
     }
   },
