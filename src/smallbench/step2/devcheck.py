@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from types import SimpleNamespace
 
+from . import classify as classify_mod
 from . import series as series_mod
 from .record import TOKEN_LIMIT_KIND, reason_kind
 
@@ -117,8 +118,13 @@ def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None 
     effort_level = str(arms.get("effort_level") or "high")
     policy_path = (Path(root) / arms["arms"]["E"]["policy"]).resolve()
     policy = _load_policy(policy_path)
-    effective_b = _effective(_records(root, data_root, series_b))
-    effective_e = _effective(_records(root, data_root, series_e))
+    raw_b = _records(root, data_root, series_b)
+    raw_e = _records(root, data_root, series_e)
+    # Dev data only (R28): records written before T-244 carry the old purpose-field classes.
+    classify_mod.reclassify(raw_b, data_root)
+    classify_mod.reclassify(raw_e, data_root)
+    effective_b = _effective(raw_b)
+    effective_e = _effective(raw_e)
     records_b, records_e = effective_b, effective_e
 
     config_errors = 0

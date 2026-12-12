@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from effortctl.policy import PolicyError, load_policy
+
 from smallpc import requests
 from smallpc.telemetry import Sampler
 
@@ -436,7 +438,7 @@ def _attempt(
 
         # R22: reasoning token counts, after agent end and before the server stops
         entries = record.load_log(st["proxy_log"])
-        reqs = record.build_requests(entries)
+        reqs = record.build_requests(entries, _policy(deps, arm_cfg))
         reason_by_id = {
             e.get("request_id"): record.reasoning_text(e) for e in entries if isinstance(e, dict)
         }
@@ -534,7 +536,7 @@ def _attempt(
             st,
             st["result"],
             dsh.parse_events(st["result"].events) if st["result"] else None,
-            record.build_requests(entries),
+            record.build_requests(entries, _policy(deps, arm_cfg)),
             link_samples,
             None,
             "infrastructure-error",
@@ -576,6 +578,16 @@ def _server_binary(root: Path, server_config: Path) -> Path | None:
         binary = server.get("binary")
         return Path(binary) if binary else None
     except (OSError, tomllib.TOMLDecodeError):
+        return None
+
+
+def _policy(deps, arm_cfg):
+    path = arm_cfg.get("policy")
+    if not path:
+        return None
+    try:
+        return load_policy(deps.root / path)
+    except (OSError, PolicyError):
         return None
 
 

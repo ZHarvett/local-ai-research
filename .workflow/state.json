@@ -1,5 +1,5 @@
 {
-  "checksum": "ab980acb12f98d128f9613002cfdc9b5f35b1e1707fadbd5a993716940eea48d",
+  "checksum": "2a2d724b85504f45ce9cdf277bcda064f370e778b12f78b1657a960f794f94cf",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10475,6 +10475,27 @@
       "seq": 1433,
       "task": "T-244",
       "ts": "2026-12-12T01:53:01Z"
+    },
+    {
+      "detail": "lane 1, pid 2477966",
+      "event": "claimed",
+      "seq": 1434,
+      "task": "T-244",
+      "ts": "2026-12-12T01:53:48Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1435,
+      "task": "T-244",
+      "ts": "2026-12-12T01:53:50Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1436,
+      "task": "T-244",
+      "ts": "2026-12-12T02:07:46Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12192,6 +12213,7 @@
     "T-244": {
       "added_reason": "E-062",
       "card_sha256": "30598f76a38b4b8fd6f33876586f5202dab92c7f47788a35acd278dbe2b08e21",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-243"
       ],
@@ -12210,7 +12232,10 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU)"
     }
   },

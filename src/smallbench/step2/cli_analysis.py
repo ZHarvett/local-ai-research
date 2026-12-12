@@ -15,6 +15,14 @@ def register_step2(subparsers) -> None:
 
     p = subparsers.add_parser("shares", help="D32: shares of pooled agent time")
     p.add_argument("series", help="the series whose runs are pooled, e.g. s2-measured")
+    p.add_argument(
+        "--reclassify",
+        action="store_true",
+        help="re-derive request kinds and turn classes from the proxy logs (dev data only)",
+    )
+    p.add_argument(
+        "--out", type=Path, help="output JSON (default data/bench/analysis/<series>-shares.json)"
+    )
     p.set_defaults(func=_shares)
 
     p = subparsers.add_parser("devcheck", help="T-219's dev policy check")
@@ -55,7 +63,13 @@ def _pilot(args) -> int:
 def _shares(args) -> int:
     code_root, data_root = _roots()
     try:
-        shares.analyze_series(args.series, root=code_root, data_root=data_root)
+        shares.analyze_series(
+            args.series,
+            root=code_root,
+            data_root=data_root,
+            reclassify=args.reclassify,
+            out=args.out,
+        )
     except (KeyError, OSError, RuntimeError, ValueError) as e:
         print(f"shares: {e}", file=sys.stderr)
         return 1

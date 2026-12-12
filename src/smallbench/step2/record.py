@@ -8,6 +8,9 @@ import os
 import re
 from pathlib import Path
 
+from effortctl.policy import Policy
+from effortctl.turns import request_kind, turn_class
+
 SCHEMA = 2
 ARMS = ("B", "E")
 OUTCOMES = ("resolved", "unresolved", "infrastructure-error")
@@ -182,7 +185,31 @@ def classify_upstream(status: int | None, body, kind: str | None) -> str:
     return "ok"
 
 
-def build_requests(entries: list[dict]) -> list[dict]:
+def request_body(entry: dict) -> dict | None:
+    """The chat body the proxy logged for this request, if any."""
+    body = entry.get("request_body")
+    if isinstance(body, dict):
+        return body
+    if isinstance(body, str) and body:
+        try:
+            value = json.loads(body)
+        except ValueError:
+            return None
+        return value if isinstance(value, dict) else None
+    return None
+
+
+def classify_entry(entry: dict, policy: Policy | None) -> tuple[str | None, str | None]:
+    """The request kind and turn class from the body (T-244); the log's values without one."""
+    body = request_body(entry)
+    if body is None:
+        return entry.get("kind"), entry.get("turn_class")
+    purpose = policy.compaction_purpose if policy is not None else "compaction"
+    patterns = policy.error_res if policy is not None else ()
+    return request_kind(body, purpose), turn_class(body, purpose, patterns)
+
+
+def build_requests(entries: list[dict], policy: Policy | None = None) -> list[dict]:
     """R22: one record per proxied request, all fields paired by request_id."""
     out = []
     for e in entries:
@@ -191,12 +218,13 @@ def build_requests(entries: list[dict]) -> list[dict]:
         timings = e.get("timings") or {}
         usage = e.get("usage") or {}
         status = e.get("upstream_status")
+        kind, turn = classify_entry(e, policy)
         out.append(
             {
                 "request_id": e["request_id"],
                 "path": e.get("path"),
-                "kind": e.get("kind"),
-                "turn_class": e.get("turn_class"),
+                "kind": kind,
+                "turn_class": turn,
                 "prompt_n": timings.get("prompt_n"),
                 "cache_n": timings.get("cache_n"),
                 "predicted_n": timings.get("predicted_n"),
@@ -211,7 +239,7 @@ def build_requests(entries: list[dict]) -> list[dict]:
                 "t_first_non_reasoning_delta": e.get("t_first_non_reasoning_delta"),
                 "t_last_delta": e.get("t_last_delta"),
                 "status": status,
-                "status_class": classify_upstream(status, e.get("response_body"), e.get("kind")),
+                "status_class": classify_upstream(status, e.get("response_body"), kind),
                 "reasoning_tokens": None,
             }
         )

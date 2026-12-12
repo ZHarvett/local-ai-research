@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from effortctl.turns import request_kind, turn_class
+from effortctl.turns import TITLE_PROMPT, request_class, request_kind, turn_class
 
 PATTERNS = (re.compile("(?im)^error"), re.compile("(?i)traceback"))
 
@@ -17,6 +17,35 @@ def test_request_kind():
     assert request_kind({}, "compaction") == "main"
     assert request_kind({"purpose": "compaction"}, "compaction") == "compaction"
     assert request_kind({"purpose": "session-title"}, "compaction") == "other"
+
+
+def test_compaction_content_marker_wins_over_first():
+    body = {
+        "messages": [
+            {"role": "developer", "content": "system"},
+            {
+                "role": "user",
+                "content": (
+                    "You are now acting as a compaction engine for this AI coding assistant. "
+                    "Condense"
+                ),
+            },
+        ]
+    }
+    assert request_class(body, "compaction") == "compaction"
+    assert cls(body) == "compaction"
+
+
+def test_title_content_marker_classifies_as_title_but_kind_other():
+    body = {
+        "messages": [
+            {"role": "developer", "content": TITLE_PROMPT + " from the supplied human messages."},
+            {"role": "user", "content": "Generate the session title."},
+        ]
+    }
+    assert request_class(body, "compaction") == "title"
+    assert request_kind(body, "compaction") == "other"
+    assert cls(body) == "first"
 
 
 def test_first():

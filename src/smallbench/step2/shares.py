@@ -14,6 +14,7 @@ import json
 from collections.abc import Mapping
 from pathlib import Path
 
+from . import classify
 from . import series as series_mod
 
 KEEP_SHARE = 15.0
@@ -72,6 +73,7 @@ def compute(records: list[dict]) -> dict:
                     seconds["other_prefill"] += prompt_ms / 1000.0
                 previous = request
             else:
+                # D32: compaction requests and every auxiliary request (titles are kind other).
                 seconds["compaction"] += (prompt_ms + predicted_ms) / 1000.0
         seconds["non_server"] += agent - server
     total = agent_total
@@ -109,13 +111,22 @@ def print_line(result: Mapping) -> str:
     )
 
 
-def analyze_series(series: str, *, root: Path, data_root: Path | None = None) -> dict:
+def analyze_series(
+    series: str,
+    *,
+    root: Path,
+    data_root: Path | None = None,
+    reclassify: bool = False,
+    out: Path | None = None,
+) -> dict:
     data_root = Path(data_root or root)
     cfg = series_mod.load_series(root).get(series)
     campaigns = series_mod.campaigns_of(cfg, series) if cfg else [series]
     records = series_mod.load_records(data_root, campaigns)
+    if reclassify:
+        classify.reclassify(records, data_root)
     result = compute(records)
-    out = Path(data_root) / f"data/bench/analysis/{series}-shares.json"
+    out = Path(out) if out else Path(data_root) / f"data/bench/analysis/{series}-shares.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(print_line(result))

@@ -496,6 +496,45 @@ def test_requests_pair_by_id_not_by_order():
     assert reqs[0]["status_class"] == "ok"
 
 
+def test_build_requests_classifies_from_the_logged_body():
+    prompt = "You are now acting as a compaction engine for this AI coding assistant. Condense"
+    title = "Create a concise title for an AI coding-assistant session"
+    entries = [
+        {
+            "request_id": "c",
+            "path": "/v1/chat/completions",
+            "kind": "main",
+            "turn_class": "other",
+            "request_body": {
+                "messages": [
+                    {"role": "developer", "content": "system"},
+                    {"role": "assistant", "content": "reply"},
+                    {"role": "user", "content": prompt},
+                ]
+            },
+            "upstream_status": 200,
+        },
+        {
+            "request_id": "t",
+            "path": "/v1/chat/completions",
+            "kind": "main",
+            "turn_class": "first",
+            "request_body": {
+                "messages": [
+                    {"role": "developer", "content": title},
+                    {"role": "user", "content": "Generate the session title"},
+                ]
+            },
+            "upstream_status": 200,
+        },
+    ]
+    reqs = record.build_requests(entries)
+    assert [(r["kind"], r["turn_class"]) for r in reqs] == [
+        ("compaction", "compaction"),
+        ("other", "first"),
+    ]
+
+
 def test_preflight_writes_the_busy_flag_and_refreshes_it(tmp_path):
     flag = tmp_path / "data/bench/cache/gpu-busy"
 

@@ -749,6 +749,50 @@ def test_devcheck_policy_mismatch_fails(tmp_path):
     assert result["verdict"] == "FAIL"
 
 
+def test_devcheck_reclassifies_an_old_record_from_its_proxy_log(tmp_path):
+    # A limited "other" class: the old record calls compactions "other" main replies, which
+    # would wrongly judge the class; the classifier moves them out of the main-reply count.
+    policy = DEV_POLICY.replace(
+        '[classes.other]\nlevel = "high"\nbudget = "none"',
+        '[classes.other]\nlevel = "high"\nbudget = 4096',
+    )
+    root = _dev_root(tmp_path, policy_text=policy)
+    b = _class_requests(12, "other", "high", None, 100)  # the old purpose-field class
+    e = _class_requests(12, "other", "high", 4096, 50)
+    b_rec = _dev_record("s2-devsmoke", "B", b)
+    b_rec["campaign"] = "s2-devsmoke"
+    _write_records(root, "s2-devsmoke", [b_rec])
+    _write_records(root, "s2-devpolicy", [_dev_record("s2-devpolicy", "E", e)])
+    transcript = (
+        root / "data/bench/transcripts/s2-devsmoke" / "s2-devsmoke-task__B__0__a1.proxy.jsonl"
+    )
+    transcript.parent.mkdir(parents=True)
+    prompt = "You are now acting as a compaction engine for this AI coding assistant. Condense"
+    transcript.write_text(
+        "\n".join(
+            json.dumps(
+                {
+                    "request_id": r["request_id"],
+                    "request_body": {
+                        "messages": [
+                            {"role": "developer", "content": "system"},
+                            {"role": "assistant", "content": "reply"},
+                            {"role": "user", "content": prompt},
+                        ]
+                    },
+                }
+            )
+            for r in b
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    result = devcheck.compute("s2-devsmoke", "s2-devpolicy", root=root, data_root=root)
+    assert result["classes_judged"] == 0
+    assert result["classes_insufficient"] == 4
+    assert result["verdict"] == "FAIL"
+
+
 def test_tier_b_one_run_per_arm_borrows_tier_a_variances(tmp_path):
     root = _good_root(tmp_path)
     scope_path = root / "data/bench/runs/s2-measured/scope.json"
