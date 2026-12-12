@@ -1,5 +1,5 @@
 {
-  "checksum": "c10c744556a4b5bf1588449d3e65bc6cc99856437484e5e185a4c9094157a60d",
+  "checksum": "7f2100ef7c33418d0c80391735e79a6c86d50c59a3cec76b0c6a07d8b300e85a",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -491,6 +491,12 @@
       "status": "decided",
       "task": "",
       "type": "decision"
+    },
+    "E-071": {
+      "created_utc": "2026-12-12T21:29:58Z",
+      "status": "open",
+      "task": "T-220",
+      "type": "problem"
     }
   },
   "events": [
@@ -11000,6 +11006,55 @@
       "seq": 1500,
       "task": "T-247",
       "ts": "2026-12-12T21:22:57Z"
+    },
+    {
+      "detail": "lane 1, pid 3144504",
+      "event": "claimed",
+      "seq": 1501,
+      "task": "T-220",
+      "ts": "2026-12-12T21:26:26Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1502,
+      "task": "T-220",
+      "ts": "2026-12-12T21:26:26Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1503,
+      "task": "T-220",
+      "ts": "2026-12-12T21:27:13Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1504,
+      "task": "T-220",
+      "ts": "2026-12-12T21:27:18Z"
+    },
+    {
+      "detail": "Tier B admission and the code freeze. Wait until the Tier B generation job is no longer running: `cat /mnt/data/local-ai-research/data/bench/cache/tierb-job/status.txt` prints a line that does not start with `TIERB RUNNING`. Then reply go and paste that line.",
+      "event": "gate-wait",
+      "seq": 1505,
+      "task": "T-220",
+      "ts": "2026-12-12T21:27:18Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1506,
+      "task": "T-220",
+      "ts": "2026-12-12T21:27:23Z"
+    },
+    {
+      "detail": "E-071 (problem)",
+      "event": "escalated",
+      "seq": 1507,
+      "task": "T-220",
+      "ts": "2026-12-12T21:29:58Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12071,7 +12126,10 @@
       "title": "Policy check on dev tasks, and freeze"
     },
     "T-220": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-071",
       "card_sha256": "2889efa6527aa5d359471fcec9e5058205a3846e5538d11b657a2aee21d01f4c",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-246",
         "T-208",
@@ -12091,12 +12149,17 @@
         "docs/bench/step2/pre-measurement.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Tier B admission and the code freeze. Wait until the Tier B generation job is no longer running: `cat /mnt/data/local-ai-research/data/bench/cache/tierb-job/status.txt` prints a line that does not start with `TIERB RUNNING`. Then reply go and paste that line.",
       "lane": 1,
       "phase": "P3",
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Tier B admission, campaign plans, identity baseline and pre-measurement checks"
     },
     "T-221": {

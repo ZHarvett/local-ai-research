@@ -29,7 +29,7 @@ files; change them through the scripts only.
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
-| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | ready | 1 | post |
+| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | blocked-decision | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
@@ -60,11 +60,11 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-220** Tier B admission, campaign plans, identity baseline and pre-measurement checks
+_(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-071** (problem, task T-220) — open
 
 ## Review queue
 
@@ -78,8 +78,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T20:52:17Z step-done T-247 — S2
-- 2026-12-12T20:52:23Z step-done T-247 — S3
-- 2026-12-12T21:06:07Z done T-247 — accept run at 2026-12-12T20:59:42Z
-- 2026-12-12T21:22:55Z review-opened T-247 — cycle 1
-- 2026-12-12T21:22:57Z review-verdict T-247 — accepted (cycle 1, 3 findings)
+- 2026-12-12T21:27:13Z step-done T-220 — S1
+- 2026-12-12T21:27:18Z step-done T-220 — S2
+- 2026-12-12T21:27:18Z gate-wait T-220 — Tier B admission and the code freeze. Wait until the Tier B generation job is no longer running: `cat /mnt/data/local-ai-research/data/bench/cache/tierb-job/status.txt` prints a line that does not start with `TIERB RUNNING`. Then reply go and paste that line.
+- 2026-12-12T21:27:23Z gate-release T-220 — Zack said go
+- 2026-12-12T21:29:58Z escalated T-220 — E-071 (problem)
