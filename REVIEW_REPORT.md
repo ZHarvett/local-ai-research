@@ -1,4 +1,4 @@
-# Review T-241 (cycle 2)
+# Review T-243 (cycle 1)
 
 ## Model
 
@@ -6,27 +6,27 @@ deepseek-v4.1-flash-1017 (executor and reviewer share one configured model).
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-241` myself (run 4, git HEAD `7cbb889`, failures 0,
-16:06:18Z to 16:12:38Z). A1-A4 exit 0; A1 was 379.1 s and 2094 bytes, the same byte size as
-the executor's runs. I also re-derived A2/A3/A4 by hand and ran the three new test files.
+Re-ran `bash scripts/wf.sh accept T-243` myself (run 2, failures 0): A1–A5 exit 0, A6 is
+the manual item. I also re-ran `step2 check-record`, `step2 shares` and `step2 series
+status` directly, and re-derived the decision-point and policy numbers from the committed
+run records and proxy logs (see A2/A6). Git HEAD `7ea966c`.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | Full command exit 0 (shellcheck + 1750/1752 tests, 2 deselected + `ruff check` clean). I re-derived the collection count (1750/1752) and `shellcheck` separately. `ruff format --check` says 600 files on the committed tree, not the 599 in the progress-log entry (F-1). |
-| A2 | PASS | Re-ran verbatim: exit 0. `tests/bench/test_step2_series.py` and `test_step2_health.py` did not exist at `step-1-final` (`git cat-file -e` fails), so editing them does not violate the rule; the two allowed files (admit/endpoint) are the only tagged changes. |
-| A3 | PASS | Re-ran verbatim: exit 0; `SPACE root_gb=25.8 data_gb=69.6 containerd_gb=69.6`, `MEMORY ram_used_mib=7560`. A separate read of `/proc/meminfo` computed 7564 MiB (7,745,912 kB), so the value is in MiB and the label is honest. |
-| A4 | PASS | Re-ran: no `llama-server`; `STEP2 s2-devsmoke NOT-STARTED`; `docs/progress-log.md` names T-241. `data/bench/cache/step2-series` does not exist, and `gpu-busy` (mtime 17:13 local, content `2026-12-11T15:33:00Z`) predates the task's claim at 15:28Z, so no series was started and the flag was not edited. |
-| A5 | PASS | Every clause re-derived. Ancestor exclusion is observable: in the same wrapper scenario the real `_real_process_problems()` prints `PROBLEMS: []`, while simulating the pre-fix `own = {os.getpid()}` in the child prints `PROBLEMS: ['another session']`; the fixed assertion (`"another session" not in done.stdout`, `b35309c`) therefore fails on a regression. `confirm_start` gates STARTED on `word == RUNNING`, and the failed-runner test proves no early STARTED. MiB units verified; A2 covers the step-1-final test check; S1-S3 have tests and S4 has the recorded health output. |
+| A1 | PASS | `STEP2 s2-devsmoke ESCALATE blocks=10/10 runs=10 excluded=0 counted_hours=0.00 uncounted_hours=19.83 reason=escalate-link` matches the regex; `docs/bench/step2/decision-point.md` contains `E-058`. The status line is identical to the newest session summary (`s2-devsmoke-20261211T192645Z-summary.txt`). |
+| A2 | PASS | The SHARES line matches the regex and the tool. I recomputed all six components independently from the 10 `data/bench/runs/s2-devsmoke/*.json` records (D32 formulas, ms→s): reasoning 6607.8 s (53.9%), output 2802.8 (22.8%), cache-miss prefill 558.0 (4.5%), other prefill 368.6 (3.0%), compaction 0.0 (0.0%), non-server 1929.9 (15.7%); pooled agent time 12,267.0 s. Every figure equals `data/bench/analysis/s2-devsmoke-shares.json` and the doc. |
+| A3 | PASS | `verdict=KEEP` present (SHARES line) and `tools/check_doc_numbers.py docs/bench/step2/decision-point.md` exits 0. The KEEP verdict itself is correct under D32: reasoning 53.9% is the largest share and exceeds 15.0%. |
+| A4 | PASS | `effortctl/policies/v1.toml` exists and `configs/bench/step2/arms.toml` `[arms.E]` points at it; `pytest -q effortctl/tests`, `ruff check`, `ruff format --check` and `check_doc_numbers.py effortctl/docs/policy.md` all exit 0. |
+| A5 | PASS | `git status --porcelain -- data/bench/runs data/bench/env docs/bench effortctl configs` is empty. The only working-tree change is `.workflow/acceptance/T-243.json`, written by my own `wf.sh accept` re-run; nothing under the five guarded paths moved. |
+| A6 | PASS | Verified, not just asserted: (a) the doc's six shares and the sensitivity paragraph reproduce from the records/proxy logs — with the 46 compaction and 10 title content markers reclassified, reasoning is 40.0% and compaction 24.2%, exactly as written; (b) the policy's per-class table reproduces from the 10 records — first 20 req/540 tok/median 17/p95 86/max 96, success 701/375462/158/2196 (12 null), error 57/30948/200/2164, other 81/160915/825/8192, repeat and compaction 0, and the 43/689 and 4/57 over-budget shares match the doc (40.0% and 33.3% of reasoning time); (c) the budgets follow the stated rule and stay inside D31's set `{none,1024,2048,4096,8192,12288}` with D23's `high` level; (d) `switching="cache-unsafe"` matches R29's outcome, and `test_policy_v1.py` proves `apply_policy` sets only `reasoning_budget_tokens` and asserts all six class mappings; (e) T-218's commits contain what the progress log says — `dc763f3` (10 records, start snapshot/summary, 20 ledger lines), `75ec5bd` (decision point + shares json), `fb6a912` (v1.toml, tests, policy.md, arm E); nothing was redone. |
 
 ## Findings
 
+No findings. Every acceptance item passed re-derivation; the evidence files' numbers
+support the claims, and no hash/file mismatch was found.
+
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MINOR | FIX-DOC | `docs/progress-log.md:1610` | The Tests line says "`ruff format --check` reported 599 files already formatted". Both HEAD and a `git archive` copy of the accepted tree `89380cd` return **600 files** (`uv run ruff format --check`). Correct or annotate the count (append a correction if the log is append-only). Acceptance is unaffected: A1 exits 0 and the 1750/1752 test count matches. |
-
-Cycle-1 F-2 (GPU booleans printed as `card_present=1.00 compute_process=0.00`) is still
-visible in the health output. It is pre-existing, out of this card's scope, and was
-dispositioned in cycle 1 (rejected), so I do not re-file it.
 
 ## Task verdict
 
@@ -34,29 +34,19 @@ accepted
 
 ## What I did not verify
 
-- No GPU or exclusive-machine task was in progress (`nvidia-smi` compute apps empty), and the
-  card is `resources: light`, so nothing was deferred. I did not start, reset or stop a series.
-- I did not read the executor's chat reasoning (unavailable by design) and did not watch the
-  work happen.
-- I did not exercise the handshake against the real `uv`/`systemd-inhibit` launch chain end to
-  end. I did verify the PID assumption it relies on: `( exec setsid sleep 2 ) &` keeps the
-  `$!` PID alive through `exec` in a non-interactive shell and it is reaped after exit, so
-  `kill -0 "$launch_pid"` distinguishes alive from exited. The fake-runner tests cover all
-  three outcomes. E-057 records that both wrappers stay alive as parents while the runner
-  runs, which the handshake requires.
-- I did not run the new tests concurrently with the full suite. Focused runs: the three
-  process tests in `test_step2_series.py` passed, `test_step2_start_handshake.py` 3 passed,
-  `test_step2_health.py` 16 passed.
-- I did not re-derive the historical health snapshot quoted in the progress log (7194 MiB);
-  only the current run and its arithmetic were checked.
-- I did not compare the card with the planning chat's `~/Downloads/E-057-cards.md` (permission
-  denied in cycle 1; not retried). The card matches `docs/decisions.md` DECISION E-057 in
-  scope and rights.
-- The 599/600 discrepancy was checked at HEAD and at `89380cd`; I cannot reconstruct a tree
-  that yields 599 (possibly the lint ran before the handshake test file existed), but the
-  claim does not describe the committed tree.
-- Review cycle 2 was already opened by the workflow at 16:05:12Z (`.workflow/state.json`
-  event `review-opened`), so I did not run `wf.sh review-open` again; that command refuses
-  when the task is already `in-review`.
-- Acceptance run 4 modified the tracked `.workflow/acceptance/T-241.json` and left it
-  uncommitted, as the prescribed `wf.sh accept` side effect.
+- The GPU-side link facts behind E-058 (the 350 counted per-run samples all Gen4 x8 and the
+  420 empty series-sampler lines). I read E-058 and the committed `link_samples`, but did not
+  parse all samples or re-run `nvidia-smi`.
+- T-215's cache-unsafe finding and the budget-field cache result (R29). I took the committed
+  `effortctl/policies/passthrough.toml` / T-215 record as the input; re-running that probe is
+  GPU work and out of this card's scope.
+- The full repository test suite; only A4's `effortctl` tests and lints were run. I did not
+  re-run the `-m "not gpu"` suite.
+- The shares tool's implementation in `src/smallbench/step2/` (T-211's accepted scope). I
+  verified its output against an independent recomputation from the records, not its code.
+- The session log at `/tmp/local-ai-research-step2-jWHst2/session.log` (outside the readable
+  sandbox, as E-058 records).
+- The proxy logs beyond the request bodies used for content markers and the timing fields
+  used for the sensitivity recomputation; I did not audit them line by line.
+- No heavy (GPU or exclusive-machine) items were deferred: T-243's acceptance is light and no
+  GPU task was in progress.

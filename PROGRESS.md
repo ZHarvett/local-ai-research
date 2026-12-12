@@ -28,7 +28,7 @@ files; change them through the scripts only.
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
-| T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
+| T-219 | Policy check on dev tasks, and freeze | ready | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
@@ -52,10 +52,11 @@ files; change them through the scripts only.
 | T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
 | T-242 | The series link sampler records real samples (no GPU) | ready | 1 | post |
-| T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | done (judgement) | 1 | post |
+| T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
+- lane 1: **T-219** Policy check on dev tasks, and freeze
 - lane 1: **T-242** The series link sampler records real samples (no GPU)
 
 ## Escalation queue
@@ -74,8 +75,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T00:23:26Z claimed T-243 — lane 1, pid 2312820
-- 2026-12-12T00:23:26Z started T-243 — lane 1
-- 2026-12-12T00:24:10Z step-done T-243 — S1
 - 2026-12-12T00:24:49Z step-done T-243 — S2
 - 2026-12-12T00:24:50Z done T-243 — accept run at 2026-12-12T00:24:34Z
+- 2026-12-12T00:28:57Z review-opened T-243 — cycle 1
+- 2026-12-12T00:28:57Z review-verdict T-243 — accepted (cycle 1, 0 findings)
+- 2026-12-12T00:28:57Z ready T-219 — dependencies satisfied
