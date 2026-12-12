@@ -60,5 +60,67 @@
     },
     "finished_utc": "2026-12-12T21:06:02Z",
     "failures": 0
+  },
+  {
+    "task": "T-247",
+    "started_utc": "2026-12-12T21:10:53Z",
+    "git_commit": "dd56d701f4c1ec055ac7da9679f078f9f89fc8a8",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && shellcheck scripts/step2-campaign.sh",
+        "exit_code": 0,
+        "output_sha256": "39886097bd72d21183ef1df23150baf90cea4544486bea148a8b20c5b833b5e4",
+        "output_bytes": 2094,
+        "elapsed_s": 379.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench step2 series authorize-change --help >/dev/null && test -z \"$(git status --porcelain -- data/bench/runs data/bench/env)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' NOT-STARTED ' && grep -q 'T-247' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used and no series was started, reset or authorized; authorize-change refuses every case S1 names, each with a test; a protected path (policy, arms, model, server, series) can never be authorized; R24 still refuses any unauthorized change; segments appear in records, status and the report; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/runbook.md": {
+        "exists": true,
+        "sha256": "506ea491f1213988ba7c8fb64641150465f4fcc6bceb2e3608105346f04d28e5",
+        "bytes": 14120
+      },
+      "tests/bench/test_step2_r24_segments.py": {
+        "exists": true,
+        "sha256": "5eafab87f8f65a94e46604f5dde495dbb395120c7fcedc3326ac19823c866242",
+        "bytes": 11897
+      }
+    },
+    "finished_utc": "2026-12-12T21:17:13Z",
+    "failures": 0
   }
 ]
