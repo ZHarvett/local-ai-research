@@ -1,0 +1,4931 @@
+{
+ "schema": 2,
+ "campaign": "s2-devpolicy",
+ "task": "koxudaxi__datamodel-code-generator-3071",
+ "arm": "E",
+ "index": 0,
+ "attempt": 1,
+ "block_position": 2,
+ "cap_minutes": 45.0,
+ "overhead_minutes": 5.0,
+ "timestamps": {
+  "server_start": "2026-12-12T11:50:09+00:00",
+  "server_ready": "2026-12-12T11:50:17+00:00",
+  "container_ready": "2026-12-12T11:50:17.909943249Z",
+  "agent_start": "2026-12-12T11:50:18+00:00",
+  "agent_end": "2026-12-12T12:07:27+00:00",
+  "evaluation_end": "2026-12-12T12:07:35+00:00"
+ },
+ "agent_seconds": 1029.0,
+ "outcome": "unresolved",
+ "infra_kind": null,
+ "infra_detail": null,
+ "escalate": false,
+ "limit_hit": null,
+ "proxy_mode": "policy",
+ "policy": "effortctl/policies/v2.toml",
+ "policy_sha256": "8eb2cc81cdd3827cbe96ead1ba7c8bfbf7d44ce1cc6b5b4d16b9ba8c4bd45b73",
+ "arms": {
+  "effort_level": "high",
+  "reattach_reasoning": false,
+  "enforce_effort": false,
+  "strip_sampling": false,
+  "effort_field": "reasoning_effort",
+  "budget_field": "reasoning_budget_tokens"
+ },
+ "mtp": "none depth None",
+ "model_sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033",
+ "server_sha256": "7cae865639971930f7e8e70de4a383deefa3be4788c5bfeac1edf58bafbb2bd6",
+ "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+ "server_health_seconds": 8.0,
+ "requests": [
+  {
+   "request_id": "e7e7da61cc524a97adf159c9c8a9532f",
+   "path": "/health",
+   "kind": null,
+   "turn_class": null,
+   "prompt_n": null,
+   "cache_n": null,
+   "predicted_n": null,
+   "prompt_ms": null,
+   "predicted_ms": null,
+   "usage": {},
+   "effort_field": "reasoning_effort",
+   "effort": null,
+   "budget_field": "reasoning_budget_tokens",
+   "budget": null,
+   "t_first_reasoning_delta": null,
+   "t_first_non_reasoning_delta": null,
+   "t_last_delta": null,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": null
+  },
+  {
+   "request_id": "f43fbda61e20448e8e5cc3ff783380a2",
+   "path": "/v1/chat/completions",
+   "kind": "other",
+   "turn_class": "first",
+   "prompt_n": 592,
+   "cache_n": 0,
+   "predicted_n": 22,
+   "prompt_ms": 1524.783,
+   "predicted_ms": 367.193,
+   "usage": {
+    "completion_tokens": 22,
+    "prompt_tokens": 592,
+    "total_tokens": 614,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "low",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 1024,
+   "t_first_reasoning_delta": 1.526542,
+   "t_first_non_reasoning_delta": 1.78588,
+   "t_last_delta": 1.877978,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 12
+  },
+  {
+   "request_id": "25d81a87ecba423fb1c16e7a5bdb97a8",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "first",
+   "prompt_n": 5871,
+   "cache_n": 0,
+   "predicted_n": 83,
+   "prompt_ms": 4077.424,
+   "predicted_ms": 1147.937,
+   "usage": {
+    "completion_tokens": 83,
+    "prompt_tokens": 5871,
+    "total_tokens": 5954,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 1024,
+   "t_first_reasoning_delta": 5.981842,
+   "t_first_non_reasoning_delta": 6.336081,
+   "t_last_delta": 7.103938,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 16
+  },
+  {
+   "request_id": "1d6cadc994b841feae543e0ada974254",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1446,
+   "cache_n": 5953,
+   "predicted_n": 186,
+   "prompt_ms": 962.388,
+   "predicted_ms": 2198.453,
+   "usage": {
+    "completion_tokens": 186,
+    "prompt_tokens": 7399,
+    "total_tokens": 7585,
+    "prompt_tokens_details": {
+     "cached_tokens": 5953
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.968309,
+   "t_first_non_reasoning_delta": 1.806058,
+   "t_last_delta": 3.143082,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 61
+  },
+  {
+   "request_id": "7b47b04fbfda4d09a3e2de94e61318e3",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1432,
+   "cache_n": 7584,
+   "predicted_n": 80,
+   "prompt_ms": 820.721,
+   "predicted_ms": 928.485,
+   "usage": {
+    "completion_tokens": 80,
+    "prompt_tokens": 9016,
+    "total_tokens": 9096,
+    "prompt_tokens_details": {
+     "cached_tokens": 7584
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.827962,
+   "t_first_non_reasoning_delta": 1.093935,
+   "t_last_delta": 1.733918,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 17
+  },
+  {
+   "request_id": "ef245baca84246159d901d300b106be3",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1387,
+   "cache_n": 9095,
+   "predicted_n": 171,
+   "prompt_ms": 817.284,
+   "predicted_ms": 1937.871,
+   "usage": {
+    "completion_tokens": 171,
+    "prompt_tokens": 10482,
+    "total_tokens": 10653,
+    "prompt_tokens_details": {
+     "cached_tokens": 9095
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.824504,
+   "t_first_non_reasoning_delta": 1.596921,
+   "t_last_delta": 2.739734,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 60
+  },
+  {
+   "request_id": "df3b6a8ae1f1465b8af670a9083fd57f",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1321,
+   "cache_n": 10652,
+   "predicted_n": 152,
+   "prompt_ms": 772.372,
+   "predicted_ms": 1723.36,
+   "usage": {
+    "completion_tokens": 152,
+    "prompt_tokens": 11973,
+    "total_tokens": 12125,
+    "prompt_tokens_details": {
+     "cached_tokens": 10652
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.7804,
+   "t_first_non_reasoning_delta": 1.858015,
+   "t_last_delta": 2.481039,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 88
+  },
+  {
+   "request_id": "99c9212ef2b949ff9ca72d847a377f10",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1590,
+   "cache_n": 12124,
+   "predicted_n": 128,
+   "prompt_ms": 844.546,
+   "predicted_ms": 1448.15,
+   "usage": {
+    "completion_tokens": 128,
+    "prompt_tokens": 13714,
+    "total_tokens": 13842,
+    "prompt_tokens_details": {
+     "cached_tokens": 12124
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.852986,
+   "t_first_non_reasoning_delta": 1.353016,
+   "t_last_delta": 2.278249,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 37
+  },
+  {
+   "request_id": "0aa9dd51c44345468e98853223a38ab7",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 885,
+   "cache_n": 13841,
+   "predicted_n": 411,
+   "prompt_ms": 619.938,
+   "predicted_ms": 4664.451,
+   "usage": {
+    "completion_tokens": 411,
+    "prompt_tokens": 14726,
+    "total_tokens": 15137,
+    "prompt_tokens_details": {
+     "cached_tokens": 13841
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.628735,
+   "t_first_non_reasoning_delta": 4.642484,
+   "t_last_delta": 5.270442,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 347
+  },
+  {
+   "request_id": "69b4db038eb34d6bad700c91c2d01624",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 2776,
+   "cache_n": 15136,
+   "predicted_n": 136,
+   "prompt_ms": 1266.102,
+   "predicted_ms": 1550.344,
+   "usage": {
+    "completion_tokens": 136,
+    "prompt_tokens": 17912,
+    "total_tokens": 18048,
+    "prompt_tokens_details": {
+     "cached_tokens": 15136
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 1.276055,
+   "t_first_non_reasoning_delta": 1.927205,
+   "t_last_delta": 2.803636,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 49
+  },
+  {
+   "request_id": "408bea4c37a9470cb26382a7f62f8c1b",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 549,
+   "cache_n": 18047,
+   "predicted_n": 99,
+   "prompt_ms": 432.666,
+   "predicted_ms": 1133.895,
+   "usage": {
+    "completion_tokens": 99,
+    "prompt_tokens": 18596,
+    "total_tokens": 18695,
+    "prompt_tokens_details": {
+     "cached_tokens": 18047
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.443302,
+   "t_first_non_reasoning_delta": 0.910056,
+   "t_last_delta": 1.554795,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 34
+  },
+  {
+   "request_id": "e00cf9d014e9403887f10d3f4bb1de46",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 2352,
+   "cache_n": 18694,
+   "predicted_n": 186,
+   "prompt_ms": 1132.741,
+   "predicted_ms": 2102.047,
+   "usage": {
+    "completion_tokens": 186,
+    "prompt_tokens": 21046,
+    "total_tokens": 21232,
+    "prompt_tokens_details": {
+     "cached_tokens": 18694
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 1.143728,
+   "t_first_non_reasoning_delta": 2.5999,
+   "t_last_delta": 3.223031,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 122
+  },
+  {
+   "request_id": "96631c9d418d460c9e62c5d6ecee4886",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 2733,
+   "cache_n": 21231,
+   "predicted_n": 2251,
+   "prompt_ms": 1263.627,
+   "predicted_ms": 25752.591,
+   "usage": {
+    "completion_tokens": 2251,
+    "prompt_tokens": 23964,
+    "total_tokens": 26215,
+    "prompt_tokens_details": {
+     "cached_tokens": 21231
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 1.275261,
+   "t_first_non_reasoning_delta": 24.786723,
+   "t_last_delta": 27.00522,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 2048
+  },
+  {
+   "request_id": "314f017c633d48f6ae673b6caf382bf5",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 243,
+   "cache_n": 26214,
+   "predicted_n": 550,
+   "prompt_ms": 288.814,
+   "predicted_ms": 6290.215,
+   "usage": {
+    "completion_tokens": 550,
+    "prompt_tokens": 26457,
+    "total_tokens": 27007,
+    "prompt_tokens_details": {
+     "cached_tokens": 26214
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.301529,
+   "t_first_non_reasoning_delta": 4.826863,
+   "t_last_delta": 6.568811,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 389
+  },
+  {
+   "request_id": "227400e7e78d46c7a4ed204145c0a4f7",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1897,
+   "cache_n": 27006,
+   "predicted_n": 198,
+   "prompt_ms": 967.323,
+   "predicted_ms": 2266.576,
+   "usage": {
+    "completion_tokens": 198,
+    "prompt_tokens": 28903,
+    "total_tokens": 29101,
+    "prompt_tokens_details": {
+     "cached_tokens": 27006
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.980812,
+   "t_first_non_reasoning_delta": 1.931945,
+   "t_last_delta": 3.224309,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 76
+  },
+  {
+   "request_id": "20b87783ef124e71aa13150ed1f70a2b",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1390,
+   "cache_n": 29100,
+   "predicted_n": 2188,
+   "prompt_ms": 781.2,
+   "predicted_ms": 25175.4,
+   "usage": {
+    "completion_tokens": 2188,
+    "prompt_tokens": 30490,
+    "total_tokens": 32678,
+    "prompt_tokens_details": {
+     "cached_tokens": 29100
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.795301,
+   "t_first_non_reasoning_delta": 24.451609,
+   "t_last_delta": 25.947761,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 2048
+  },
+  {
+   "request_id": "d39247095851464ca4a290eb2d5058d1",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 622,
+   "cache_n": 32677,
+   "predicted_n": 114,
+   "prompt_ms": 422.24,
+   "predicted_ms": 1303.547,
+   "usage": {
+    "completion_tokens": 114,
+    "prompt_tokens": 33299,
+    "total_tokens": 33413,
+    "prompt_tokens_details": {
+     "cached_tokens": 32677
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.437319,
+   "t_first_non_reasoning_delta": 0.96045,
+   "t_last_delta": 1.717814,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 38
+  },
+  {
+   "request_id": "e98aba3fa5a840b5b493e0f9b5936f52",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 430,
+   "cache_n": 33412,
+   "predicted_n": 96,
+   "prompt_ms": 331.419,
+   "predicted_ms": 1101.574,
+   "usage": {
+    "completion_tokens": 96,
+    "prompt_tokens": 33842,
+    "total_tokens": 33938,
+    "prompt_tokens_details": {
+     "cached_tokens": 33412
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.346972,
+   "t_first_non_reasoning_delta": 0.780922,
+   "t_last_delta": 1.425459,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 31
+  },
+  {
+   "request_id": "adf2112e566d4870af875112282e8f45",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1495,
+   "cache_n": 33937,
+   "predicted_n": 187,
+   "prompt_ms": 718.237,
+   "predicted_ms": 2157.712,
+   "usage": {
+    "completion_tokens": 187,
+    "prompt_tokens": 35432,
+    "total_tokens": 35619,
+    "prompt_tokens_details": {
+     "cached_tokens": 33937
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.734384,
+   "t_first_non_reasoning_delta": 1.778598,
+   "t_last_delta": 2.868834,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 83
+  },
+  {
+   "request_id": "df28c83c4fd64f6d8c87084b3b13fbd0",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 517,
+   "cache_n": 35618,
+   "predicted_n": 114,
+   "prompt_ms": 371.728,
+   "predicted_ms": 1307.62,
+   "usage": {
+    "completion_tokens": 114,
+    "prompt_tokens": 36135,
+    "total_tokens": 36249,
+    "prompt_tokens_details": {
+     "cached_tokens": 35618
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.387745,
+   "t_first_non_reasoning_delta": 1.08416,
+   "t_last_delta": 1.672227,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 54
+  },
+  {
+   "request_id": "5f4f06ec73a64835aecc348e5f706512",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1121,
+   "cache_n": 36248,
+   "predicted_n": 206,
+   "prompt_ms": 611.208,
+   "predicted_ms": 2385.554,
+   "usage": {
+    "completion_tokens": 206,
+    "prompt_tokens": 37369,
+    "total_tokens": 37575,
+    "prompt_tokens_details": {
+     "cached_tokens": 36248
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.627788,
+   "t_first_non_reasoning_delta": 2.134449,
+   "t_last_delta": 2.990152,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 122
+  },
+  {
+   "request_id": "ee4509772b63473b866081f685c81018",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 341,
+   "cache_n": 37574,
+   "predicted_n": 469,
+   "prompt_ms": 307.356,
+   "predicted_ms": 5439.495,
+   "usage": {
+    "completion_tokens": 469,
+    "prompt_tokens": 37915,
+    "total_tokens": 38384,
+    "prompt_tokens_details": {
+     "cached_tokens": 37574
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.324318,
+   "t_first_non_reasoning_delta": 4.418145,
+   "t_last_delta": 5.740358,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 345
+  },
+  {
+   "request_id": "cc6fb3a17d754d0082c6dfbd14a93b02",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 156,
+   "cache_n": 38383,
+   "predicted_n": 191,
+   "prompt_ms": 222.82,
+   "predicted_ms": 2217.365,
+   "usage": {
+    "completion_tokens": 191,
+    "prompt_tokens": 38539,
+    "total_tokens": 38730,
+    "prompt_tokens_details": {
+     "cached_tokens": 38383
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.239976,
+   "t_first_non_reasoning_delta": 1.430017,
+   "t_last_delta": 2.434191,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 95
+  },
+  {
+   "request_id": "29f1b967eb2743f3ac278f5700248a3b",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 204,
+   "cache_n": 38729,
+   "predicted_n": 153,
+   "prompt_ms": 237.819,
+   "predicted_ms": 1766.17,
+   "usage": {
+    "completion_tokens": 153,
+    "prompt_tokens": 38933,
+    "total_tokens": 39086,
+    "prompt_tokens_details": {
+     "cached_tokens": 38729
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.25538,
+   "t_first_non_reasoning_delta": 1.025108,
+   "t_last_delta": 1.998089,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 59
+  },
+  {
+   "request_id": "a8541724bcf74e149e01e67753f1927c",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1908,
+   "cache_n": 39085,
+   "predicted_n": 1757,
+   "prompt_ms": 902.187,
+   "predicted_ms": 20516.469,
+   "usage": {
+    "completion_tokens": 1757,
+    "prompt_tokens": 40993,
+    "total_tokens": 42750,
+    "prompt_tokens_details": {
+     "cached_tokens": 39085
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.920372,
+   "t_first_non_reasoning_delta": 20.105735,
+   "t_last_delta": 21.413069,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1635
+  },
+  {
+   "request_id": "7d42ab7c17d7471fa4a84011f6fa5afe",
+   "path": "/v1/chat/completions",
+   "kind": "compaction",
+   "turn_class": "compaction",
+   "prompt_n": 21528,
+   "cache_n": 10478,
+   "predicted_n": 2042,
+   "prompt_ms": 9368.139,
+   "predicted_ms": 23588.478,
+   "usage": {
+    "completion_tokens": 2042,
+    "prompt_tokens": 32006,
+    "total_tokens": 34048,
+    "prompt_tokens_details": {
+     "cached_tokens": 10478
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 9.577585,
+   "t_first_non_reasoning_delta": 15.827379,
+   "t_last_delta": 33.154393,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 540
+  },
+  {
+   "request_id": "7dd725cd73dd4b76ad0370635cf679a9",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "other",
+   "prompt_n": 14795,
+   "cache_n": 1775,
+   "predicted_n": 93,
+   "prompt_ms": 5959.52,
+   "predicted_ms": 1059.918,
+   "usage": {
+    "completion_tokens": 93,
+    "prompt_tokens": 16570,
+    "total_tokens": 16663,
+    "prompt_tokens_details": {
+     "cached_tokens": 1775
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 6.10955,
+   "t_first_non_reasoning_delta": 6.568051,
+   "t_last_delta": 7.146393,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 34
+  },
+  {
+   "request_id": "a8cf1000406b4faf89c8025cd50785c2",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 807,
+   "cache_n": 16662,
+   "predicted_n": 103,
+   "prompt_ms": 518.504,
+   "predicted_ms": 1163.715,
+   "usage": {
+    "completion_tokens": 103,
+    "prompt_tokens": 17469,
+    "total_tokens": 17572,
+    "prompt_tokens_details": {
+     "cached_tokens": 16662
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.530392,
+   "t_first_non_reasoning_delta": 1.079393,
+   "t_last_delta": 1.671359,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 42
+  },
+  {
+   "request_id": "2d4f3cf82eca4d2cbc3a50e07d257b99",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1549,
+   "cache_n": 17571,
+   "predicted_n": 87,
+   "prompt_ms": 818.293,
+   "predicted_ms": 984.688,
+   "usage": {
+    "completion_tokens": 87,
+    "prompt_tokens": 19120,
+    "total_tokens": 19207,
+    "prompt_tokens_details": {
+     "cached_tokens": 17571
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.829872,
+   "t_first_non_reasoning_delta": 1.185863,
+   "t_last_delta": 1.792152,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 25
+  },
+  {
+   "request_id": "76a329d9f79d43869a73fff177b90807",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 705,
+   "cache_n": 19206,
+   "predicted_n": 634,
+   "prompt_ms": 472.292,
+   "predicted_ms": 7202.234,
+   "usage": {
+    "completion_tokens": 634,
+    "prompt_tokens": 19911,
+    "total_tokens": 20545,
+    "prompt_tokens_details": {
+     "cached_tokens": 19206
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.483475,
+   "t_first_non_reasoning_delta": 7.075363,
+   "t_last_delta": 7.662968,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 573
+  },
+  {
+   "request_id": "19dadff144a34f73bd3d806715602013",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 1729,
+   "cache_n": 20544,
+   "predicted_n": 1828,
+   "prompt_ms": 859.167,
+   "predicted_ms": 20842.887,
+   "usage": {
+    "completion_tokens": 1828,
+    "prompt_tokens": 22273,
+    "total_tokens": 24101,
+    "prompt_tokens_details": {
+     "cached_tokens": 20544
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.871031,
+   "t_first_non_reasoning_delta": 20.779956,
+   "t_last_delta": 21.691051,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1739
+  },
+  {
+   "request_id": "52674096465b4c2bbc47d5806d502cf4",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 261,
+   "cache_n": 24100,
+   "predicted_n": 129,
+   "prompt_ms": 263.244,
+   "predicted_ms": 1463.256,
+   "usage": {
+    "completion_tokens": 129,
+    "prompt_tokens": 24361,
+    "total_tokens": 24490,
+    "prompt_tokens_details": {
+     "cached_tokens": 24100
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.275657,
+   "t_first_non_reasoning_delta": 1.125777,
+   "t_last_delta": 1.716152,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 68
+  },
+  {
+   "request_id": "b8532623034b4691ae0b9c4c43dc7a6c",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 524,
+   "cache_n": 24489,
+   "predicted_n": 100,
+   "prompt_ms": 392.136,
+   "predicted_ms": 1139.621,
+   "usage": {
+    "completion_tokens": 100,
+    "prompt_tokens": 25013,
+    "total_tokens": 25113,
+    "prompt_tokens_details": {
+     "cached_tokens": 24489
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.405084,
+   "t_first_non_reasoning_delta": 0.888167,
+   "t_last_delta": 1.521826,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 36
+  },
+  {
+   "request_id": "8369813ff41b420aa2c38f136175993a",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 790,
+   "cache_n": 25112,
+   "predicted_n": 2144,
+   "prompt_ms": 501.348,
+   "predicted_ms": 24532.686,
+   "usage": {
+    "completion_tokens": 2144,
+    "prompt_tokens": 25902,
+    "total_tokens": 28046,
+    "prompt_tokens_details": {
+     "cached_tokens": 25112
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.515608,
+   "t_first_non_reasoning_delta": 24.038095,
+   "t_last_delta": 25.025598,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 2048
+  },
+  {
+   "request_id": "4dd9b9a1b3ec44cbadea2112720ae672",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 97,
+   "cache_n": 28045,
+   "predicted_n": 99,
+   "prompt_ms": 185.286,
+   "predicted_ms": 1135.748,
+   "usage": {
+    "completion_tokens": 99,
+    "prompt_tokens": 28142,
+    "total_tokens": 28241,
+    "prompt_tokens_details": {
+     "cached_tokens": 28045
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.199443,
+   "t_first_non_reasoning_delta": 0.690378,
+   "t_last_delta": 1.311996,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 36
+  },
+  {
+   "request_id": "23055cc78df84c7a9ca999a1d24e09a0",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1080,
+   "cache_n": 28240,
+   "predicted_n": 1401,
+   "prompt_ms": 637.979,
+   "predicted_ms": 16113.907,
+   "usage": {
+    "completion_tokens": 1401,
+    "prompt_tokens": 29320,
+    "total_tokens": 30721,
+    "prompt_tokens_details": {
+     "cached_tokens": 28240
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.652067,
+   "t_first_non_reasoning_delta": 15.969724,
+   "t_last_delta": 16.74051,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1324
+  },
+  {
+   "request_id": "d8390159e5bb4197a4306e068c360ecd",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 124,
+   "cache_n": 30720,
+   "predicted_n": 1362,
+   "prompt_ms": 219.037,
+   "predicted_ms": 15679.777,
+   "usage": {
+    "completion_tokens": 1362,
+    "prompt_tokens": 30844,
+    "total_tokens": 32206,
+    "prompt_tokens_details": {
+     "cached_tokens": 30720
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.233857,
+   "t_first_non_reasoning_delta": 14.7857,
+   "t_last_delta": 15.890545,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1256
+  },
+  {
+   "request_id": "95e641e58905412ea85980712e0aeb7a",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 513,
+   "cache_n": 32205,
+   "predicted_n": 124,
+   "prompt_ms": 411.604,
+   "predicted_ms": 1432.942,
+   "usage": {
+    "completion_tokens": 124,
+    "prompt_tokens": 32718,
+    "total_tokens": 32842,
+    "prompt_tokens_details": {
+     "cached_tokens": 32205
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.426994,
+   "t_first_non_reasoning_delta": 1.199038,
+   "t_last_delta": 1.83676,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 60
+  },
+  {
+   "request_id": "c25f164cee764ba4945296300e784fcd",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1059,
+   "cache_n": 32841,
+   "predicted_n": 217,
+   "prompt_ms": 576.046,
+   "predicted_ms": 2501.134,
+   "usage": {
+    "completion_tokens": 217,
+    "prompt_tokens": 33900,
+    "total_tokens": 34117,
+    "prompt_tokens_details": {
+     "cached_tokens": 32841
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.59223,
+   "t_first_non_reasoning_delta": 1.738981,
+   "t_last_delta": 3.070348,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 92
+  },
+  {
+   "request_id": "548301e5f32044d9b2556d4d117d30df",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 180,
+   "cache_n": 34116,
+   "predicted_n": 78,
+   "prompt_ms": 243.284,
+   "predicted_ms": 896.323,
+   "usage": {
+    "completion_tokens": 78,
+    "prompt_tokens": 34296,
+    "total_tokens": 34374,
+    "prompt_tokens_details": {
+     "cached_tokens": 34116
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.259165,
+   "t_first_non_reasoning_delta": 0.554897,
+   "t_last_delta": 1.132295,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 19
+  },
+  {
+   "request_id": "a416caa2c47043d5b039bb5ae5381055",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 547,
+   "cache_n": 34373,
+   "predicted_n": 2137,
+   "prompt_ms": 396.901,
+   "predicted_ms": 24735.301,
+   "usage": {
+    "completion_tokens": 2137,
+    "prompt_tokens": 34920,
+    "total_tokens": 37057,
+    "prompt_tokens_details": {
+     "cached_tokens": 34373
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.413125,
+   "t_first_non_reasoning_delta": 24.207635,
+   "t_last_delta": 25.124524,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 2048
+  },
+  {
+   "request_id": "507c12eba4ef45cd8077023d86753db8",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 13,
+   "cache_n": 37056,
+   "predicted_n": 161,
+   "prompt_ms": 98.411,
+   "predicted_ms": 1867.624,
+   "usage": {
+    "completion_tokens": 161,
+    "prompt_tokens": 37069,
+    "total_tokens": 37230,
+    "prompt_tokens_details": {
+     "cached_tokens": 37056
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.117457,
+   "t_first_non_reasoning_delta": 0.822561,
+   "t_last_delta": 1.961766,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 53
+  },
+  {
+   "request_id": "cee8a27532bc4f40bea449320af84713",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 701,
+   "cache_n": 37229,
+   "predicted_n": 891,
+   "prompt_ms": 468.32,
+   "predicted_ms": 10363.361,
+   "usage": {
+    "completion_tokens": 891,
+    "prompt_tokens": 37930,
+    "total_tokens": 38821,
+    "prompt_tokens_details": {
+     "cached_tokens": 37229
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.485729,
+   "t_first_non_reasoning_delta": 9.706881,
+   "t_last_delta": 10.825585,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 785
+  },
+  {
+   "request_id": "1c47c380ddfb43f69666bdda68d74282",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 549,
+   "cache_n": 38820,
+   "predicted_n": 331,
+   "prompt_ms": 405.427,
+   "predicted_ms": 3855.219,
+   "usage": {
+    "completion_tokens": 331,
+    "prompt_tokens": 39369,
+    "total_tokens": 39700,
+    "prompt_tokens_details": {
+     "cached_tokens": 38820
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.423617,
+   "t_first_non_reasoning_delta": 3.362931,
+   "t_last_delta": 4.255422,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 245
+  },
+  {
+   "request_id": "85a891eeb0af4d75ad41b1fa81e30b13",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 597,
+   "cache_n": 39699,
+   "predicted_n": 2205,
+   "prompt_ms": 414.573,
+   "predicted_ms": 25752.328,
+   "usage": {
+    "completion_tokens": 2205,
+    "prompt_tokens": 40296,
+    "total_tokens": 42501,
+    "prompt_tokens_details": {
+     "cached_tokens": 39699
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.43272,
+   "t_first_non_reasoning_delta": 24.353555,
+   "t_last_delta": 26.161357,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 2048
+  },
+  {
+   "request_id": "5aea5f6d6e504956a49e92db2e34c44b",
+   "path": "/v1/chat/completions",
+   "kind": "compaction",
+   "turn_class": "compaction",
+   "prompt_n": 394,
+   "cache_n": 34292,
+   "predicted_n": 3324,
+   "prompt_ms": 345.529,
+   "predicted_ms": 38603.663,
+   "usage": {
+    "completion_tokens": 3324,
+    "prompt_tokens": 34686,
+    "total_tokens": 38010,
+    "prompt_tokens_details": {
+     "cached_tokens": 34292
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.361586,
+   "t_first_non_reasoning_delta": 11.903741,
+   "t_last_delta": 38.953584,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 992
+  },
+  {
+   "request_id": "3f5abf809e404f96ae2c8b71289cf1fb",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "other",
+   "prompt_n": 14603,
+   "cache_n": 1775,
+   "predicted_n": 224,
+   "prompt_ms": 5737.898,
+   "predicted_ms": 2535.415,
+   "usage": {
+    "completion_tokens": 224,
+    "prompt_tokens": 16378,
+    "total_tokens": 16602,
+    "prompt_tokens_details": {
+     "cached_tokens": 1775
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 5.910684,
+   "t_first_non_reasoning_delta": 6.814266,
+   "t_last_delta": 8.423832,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 78
+  },
+  {
+   "request_id": "d27ac97a20a04504aa896009532250a4",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1880,
+   "cache_n": 16601,
+   "predicted_n": 1721,
+   "prompt_ms": 924.557,
+   "predicted_ms": 19569.996,
+   "usage": {
+    "completion_tokens": 1721,
+    "prompt_tokens": 18481,
+    "total_tokens": 20202,
+    "prompt_tokens_details": {
+     "cached_tokens": 16601
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.934795,
+   "t_first_non_reasoning_delta": 19.201063,
+   "t_last_delta": 20.482066,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1605
+  },
+  {
+   "request_id": "cbc666708dc14199b88126d3c384a3b0",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1473,
+   "cache_n": 20201,
+   "predicted_n": 211,
+   "prompt_ms": 785.95,
+   "predicted_ms": 2395.746,
+   "usage": {
+    "completion_tokens": 211,
+    "prompt_tokens": 21674,
+    "total_tokens": 21885,
+    "prompt_tokens_details": {
+     "cached_tokens": 20201
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.797881,
+   "t_first_non_reasoning_delta": 2.253032,
+   "t_last_delta": 3.171011,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 120
+  },
+  {
+   "request_id": "8a54b4324e1a4e6f9ab2764682159183",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 272,
+   "cache_n": 21884,
+   "predicted_n": 264,
+   "prompt_ms": 283.801,
+   "predicted_ms": 2986.411,
+   "usage": {
+    "completion_tokens": 264,
+    "prompt_tokens": 22156,
+    "total_tokens": 22420,
+    "prompt_tokens_details": {
+     "cached_tokens": 21884
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.295279,
+   "t_first_non_reasoning_delta": 2.366445,
+   "t_last_delta": 3.259075,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 175
+  },
+  {
+   "request_id": "4c44a612b3b24ee891690b72625ea45c",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 748,
+   "cache_n": 22419,
+   "predicted_n": 1188,
+   "prompt_ms": 493.583,
+   "predicted_ms": 13563.018,
+   "usage": {
+    "completion_tokens": 1188,
+    "prompt_tokens": 23167,
+    "total_tokens": 24355,
+    "prompt_tokens_details": {
+     "cached_tokens": 22419
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.505528,
+   "t_first_non_reasoning_delta": 12.732548,
+   "t_last_delta": 14.045896,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1069
+  },
+  {
+   "request_id": "e92cdc80e20e45c08c7d784434002e99",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 54,
+   "cache_n": 24354,
+   "predicted_n": 84,
+   "prompt_ms": 155.804,
+   "predicted_ms": 953.225,
+   "usage": {
+    "completion_tokens": 84,
+    "prompt_tokens": 24408,
+    "total_tokens": 24492,
+    "prompt_tokens_details": {
+     "cached_tokens": 24354
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.168282,
+   "t_first_non_reasoning_delta": 0.525041,
+   "t_last_delta": 1.09867,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 25
+  },
+  {
+   "request_id": "c8586dbbf49a405ba8610ec320027ca0",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 807,
+   "cache_n": 24491,
+   "predicted_n": 177,
+   "prompt_ms": 529.068,
+   "predicted_ms": 2025.204,
+   "usage": {
+    "completion_tokens": 177,
+    "prompt_tokens": 25298,
+    "total_tokens": 25475,
+    "prompt_tokens_details": {
+     "cached_tokens": 24491
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.541838,
+   "t_first_non_reasoning_delta": 1.114541,
+   "t_last_delta": 2.544192,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 48
+  },
+  {
+   "request_id": "7205bae9a41848fe9cdad525c1021d75",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 29,
+   "cache_n": 25474,
+   "predicted_n": 130,
+   "prompt_ms": 112.059,
+   "predicted_ms": 1482.215,
+   "usage": {
+    "completion_tokens": 130,
+    "prompt_tokens": 25503,
+    "total_tokens": 25633,
+    "prompt_tokens_details": {
+     "cached_tokens": 25474
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.125163,
+   "t_first_non_reasoning_delta": 0.810033,
+   "t_last_delta": 1.584518,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 53
+  },
+  {
+   "request_id": "8e2b1b980d6744d5a138f510f3a63f9b",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 30,
+   "cache_n": 25632,
+   "predicted_n": 1200,
+   "prompt_ms": 111.468,
+   "predicted_ms": 13719.462,
+   "usage": {
+    "completion_tokens": 1200,
+    "prompt_tokens": 25662,
+    "total_tokens": 26862,
+    "prompt_tokens_details": {
+     "cached_tokens": 25632
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.124721,
+   "t_first_non_reasoning_delta": 1.920663,
+   "t_last_delta": 13.821168,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 156
+  },
+  {
+   "request_id": "6630f60edf2a435f8fda8eb297c82bbd",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 30,
+   "cache_n": 26861,
+   "predicted_n": 329,
+   "prompt_ms": 110.078,
+   "predicted_ms": 3790.882,
+   "usage": {
+    "completion_tokens": 329,
+    "prompt_tokens": 26891,
+    "total_tokens": 27220,
+    "prompt_tokens_details": {
+     "cached_tokens": 26861
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.123857,
+   "t_first_non_reasoning_delta": 2.496855,
+   "t_last_delta": 3.891842,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 204
+  },
+  {
+   "request_id": "f3e8d63bf915429f8c86e18ebf7595a9",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 47,
+   "cache_n": 27219,
+   "predicted_n": 121,
+   "prompt_ms": 144.182,
+   "predicted_ms": 1374.288,
+   "usage": {
+    "completion_tokens": 121,
+    "prompt_tokens": 27266,
+    "total_tokens": 27387,
+    "prompt_tokens_details": {
+     "cached_tokens": 27219
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.158656,
+   "t_first_non_reasoning_delta": 0.904385,
+   "t_last_delta": 1.509935,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 59
+  },
+  {
+   "request_id": "6d8210e403f544da9a80687796c7377b",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 258,
+   "cache_n": 27386,
+   "predicted_n": 406,
+   "prompt_ms": 281.122,
+   "predicted_ms": 4646.778,
+   "usage": {
+    "completion_tokens": 406,
+    "prompt_tokens": 27644,
+    "total_tokens": 28050,
+    "prompt_tokens_details": {
+     "cached_tokens": 27386
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.295388,
+   "t_first_non_reasoning_delta": 3.270161,
+   "t_last_delta": 4.919207,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 252
+  },
+  {
+   "request_id": "097c1b8188334aef966adddf8f329096",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 30,
+   "cache_n": 28049,
+   "predicted_n": 303,
+   "prompt_ms": 111.687,
+   "predicted_ms": 3479.483,
+   "usage": {
+    "completion_tokens": 303,
+    "prompt_tokens": 28079,
+    "total_tokens": 28382,
+    "prompt_tokens_details": {
+     "cached_tokens": 28049
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.126164,
+   "t_first_non_reasoning_delta": 0.588135,
+   "t_last_delta": 3.582604,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 39
+  },
+  {
+   "request_id": "f3eeebf215b74913ad1bf0f6d743223c",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 30,
+   "cache_n": 28381,
+   "predicted_n": 377,
+   "prompt_ms": 111.62,
+   "predicted_ms": 4319.283,
+   "usage": {
+    "completion_tokens": 377,
+    "prompt_tokens": 28411,
+    "total_tokens": 28788,
+    "prompt_tokens_details": {
+     "cached_tokens": 28381
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.12631,
+   "t_first_non_reasoning_delta": 1.168325,
+   "t_last_delta": 4.422796,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 83
+  },
+  {
+   "request_id": "1bf727276d9845908fe17996804375e2",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 32,
+   "cache_n": 28787,
+   "predicted_n": 309,
+   "prompt_ms": 115.685,
+   "predicted_ms": 3526.742,
+   "usage": {
+    "completion_tokens": 309,
+    "prompt_tokens": 28819,
+    "total_tokens": 29128,
+    "prompt_tokens_details": {
+     "cached_tokens": 28787
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.130735,
+   "t_first_non_reasoning_delta": 0.548679,
+   "t_last_delta": 3.634264,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 29
+  },
+  {
+   "request_id": "980d2bf077b041f2969b621ff0b52481",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 30,
+   "cache_n": 29127,
+   "predicted_n": 636,
+   "prompt_ms": 110.162,
+   "predicted_ms": 7331.857,
+   "usage": {
+    "completion_tokens": 636,
+    "prompt_tokens": 29157,
+    "total_tokens": 29793,
+    "prompt_tokens_details": {
+     "cached_tokens": 29127
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.125254,
+   "t_first_non_reasoning_delta": 0.526052,
+   "t_last_delta": 7.434211,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 33
+  },
+  {
+   "request_id": "1211e27a545b4e8ab1be08bc9129310c",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 971,
+   "cache_n": 29792,
+   "predicted_n": 187,
+   "prompt_ms": 577.17,
+   "predicted_ms": 2154.182,
+   "usage": {
+    "completion_tokens": 187,
+    "prompt_tokens": 30763,
+    "total_tokens": 30950,
+    "prompt_tokens_details": {
+     "cached_tokens": 29792
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.59338,
+   "t_first_non_reasoning_delta": 1.350484,
+   "t_last_delta": 2.724648,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 64
+  },
+  {
+   "request_id": "6c071b2bfa5c488395fcbd8b390efc9d",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 68,
+   "cache_n": 30949,
+   "predicted_n": 277,
+   "prompt_ms": 172.419,
+   "predicted_ms": 3185.779,
+   "usage": {
+    "completion_tokens": 277,
+    "prompt_tokens": 31017,
+    "total_tokens": 31294,
+    "prompt_tokens_details": {
+     "cached_tokens": 30949
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.189094,
+   "t_first_non_reasoning_delta": 1.946407,
+   "t_last_delta": 3.351823,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 151
+  },
+  {
+   "request_id": "71e787241b4c482395a125fbdead8fe1",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 808,
+   "cache_n": 31293,
+   "predicted_n": 102,
+   "prompt_ms": 517.755,
+   "predicted_ms": 1163.704,
+   "usage": {
+    "completion_tokens": 102,
+    "prompt_tokens": 32101,
+    "total_tokens": 32203,
+    "prompt_tokens_details": {
+     "cached_tokens": 31293
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.534273,
+   "t_first_non_reasoning_delta": 0.676857,
+   "t_last_delta": 1.674797,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 5
+  },
+  {
+   "request_id": "89782883dc524ccfbece6e1638755f85",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 971,
+   "cache_n": 32202,
+   "predicted_n": 815,
+   "prompt_ms": 540.874,
+   "predicted_ms": 9397.237,
+   "usage": {
+    "completion_tokens": 815,
+    "prompt_tokens": 33173,
+    "total_tokens": 33988,
+    "prompt_tokens_details": {
+     "cached_tokens": 32202
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.557725,
+   "t_first_non_reasoning_delta": 8.620669,
+   "t_last_delta": 9.93177,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 697
+  },
+  {
+   "request_id": "6827c3d4528a4b71aa84598672d2beeb",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 457,
+   "cache_n": 33987,
+   "predicted_n": 295,
+   "prompt_ms": 358.473,
+   "predicted_ms": 3436.116,
+   "usage": {
+    "completion_tokens": 295,
+    "prompt_tokens": 34444,
+    "total_tokens": 34739,
+    "prompt_tokens_details": {
+     "cached_tokens": 33987
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.375878,
+   "t_first_non_reasoning_delta": 2.809452,
+   "t_last_delta": 3.788725,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 201
+  },
+  {
+   "request_id": "4bed6ea916244e089ebf7eac0bac4487",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 439,
+   "cache_n": 34738,
+   "predicted_n": 147,
+   "prompt_ms": 353.982,
+   "predicted_ms": 1697.995,
+   "usage": {
+    "completion_tokens": 147,
+    "prompt_tokens": 35177,
+    "total_tokens": 35324,
+    "prompt_tokens_details": {
+     "cached_tokens": 34738
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.372016,
+   "t_first_non_reasoning_delta": 0.968763,
+   "t_last_delta": 2.046824,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 44
+  },
+  {
+   "request_id": "4f29777fd3924f05a79e29e9e20bb0f3",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 229,
+   "cache_n": 35323,
+   "predicted_n": 1559,
+   "prompt_ms": 262.826,
+   "predicted_ms": 18117.324,
+   "usage": {
+    "completion_tokens": 1559,
+    "prompt_tokens": 35552,
+    "total_tokens": 37111,
+    "prompt_tokens_details": {
+     "cached_tokens": 35323
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.280661,
+   "t_first_non_reasoning_delta": 17.08284,
+   "t_last_delta": 18.374969,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1444
+  },
+  {
+   "request_id": "b31ad0b4230b4163a6d9bba3e2a70423",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 552,
+   "cache_n": 37110,
+   "predicted_n": 2230,
+   "prompt_ms": 395.13,
+   "predicted_ms": 26001.069,
+   "usage": {
+    "completion_tokens": 2230,
+    "prompt_tokens": 37662,
+    "total_tokens": 39892,
+    "prompt_tokens_details": {
+     "cached_tokens": 37110
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.415019,
+   "t_first_non_reasoning_delta": 24.365723,
+   "t_last_delta": 26.392612,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 2048
+  },
+  {
+   "request_id": "0c5179dcd3a4412c9823b5b1d1f3a6a0",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 30,
+   "cache_n": 39891,
+   "predicted_n": 245,
+   "prompt_ms": 112.185,
+   "predicted_ms": 2863.288,
+   "usage": {
+    "completion_tokens": 245,
+    "prompt_tokens": 39921,
+    "total_tokens": 40166,
+    "prompt_tokens_details": {
+     "cached_tokens": 39891
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.131743,
+   "t_first_non_reasoning_delta": 2.06461,
+   "t_last_delta": 2.97183,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 163
+  },
+  {
+   "request_id": "fd3e7a25c1d54a9f822658bd2aded09c",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 282,
+   "cache_n": 40165,
+   "predicted_n": 324,
+   "prompt_ms": 271.428,
+   "predicted_ms": 3777.325,
+   "usage": {
+    "completion_tokens": 324,
+    "prompt_tokens": 40447,
+    "total_tokens": 40771,
+    "prompt_tokens_details": {
+     "cached_tokens": 40165
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.291229,
+   "t_first_non_reasoning_delta": 2.933211,
+   "t_last_delta": 4.045017,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 225
+  },
+  {
+   "request_id": "bd64f5d9cebe44ddb6133107c852f931",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 28,
+   "cache_n": 40770,
+   "predicted_n": 1271,
+   "prompt_ms": 84.245,
+   "predicted_ms": 14832.423,
+   "usage": {
+    "completion_tokens": 1271,
+    "prompt_tokens": 40798,
+    "total_tokens": 42069,
+    "prompt_tokens_details": {
+     "cached_tokens": 40770
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.104016,
+   "t_first_non_reasoning_delta": 1.621607,
+   "t_last_delta": 14.912905,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 123
+  },
+  {
+   "request_id": "73690a372e614189aa2f5a05c844e74c",
+   "path": "/v1/chat/completions",
+   "kind": "compaction",
+   "turn_class": "compaction",
+   "prompt_n": 394,
+   "cache_n": 33169,
+   "predicted_n": 5145,
+   "prompt_ms": 345.542,
+   "predicted_ms": 59735.934,
+   "usage": {
+    "completion_tokens": 5145,
+    "prompt_tokens": 33563,
+    "total_tokens": 38708,
+    "prompt_tokens_details": {
+     "cached_tokens": 33169
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.362515,
+   "t_first_non_reasoning_delta": 24.152393,
+   "t_last_delta": 60.086868,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 2046
+  },
+  {
+   "request_id": "2cfdb0624d5347909641cdb41d8637fc",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "other",
+   "prompt_n": 15755,
+   "cache_n": 1775,
+   "predicted_n": 475,
+   "prompt_ms": 5939.712,
+   "predicted_ms": 5361.121,
+   "usage": {
+    "completion_tokens": 475,
+    "prompt_tokens": 17530,
+    "total_tokens": 18005,
+    "prompt_tokens_details": {
+     "cached_tokens": 1775
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 6.169528,
+   "t_first_non_reasoning_delta": 10.358364,
+   "t_last_delta": 11.507826,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 370
+  },
+  {
+   "request_id": "ae5c5ebf261f43a5b57b3263d14fb322",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 45,
+   "cache_n": 18004,
+   "predicted_n": 124,
+   "prompt_ms": 128.115,
+   "predicted_ms": 1389.411,
+   "usage": {
+    "completion_tokens": 124,
+    "prompt_tokens": 18049,
+    "total_tokens": 18173,
+    "prompt_tokens_details": {
+     "cached_tokens": 18004
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.138359,
+   "t_first_non_reasoning_delta": 0.86356,
+   "t_last_delta": 1.505228,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 57
+  },
+  {
+   "request_id": "328af3e23cfe46de8a9a629bc0a53655",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 383,
+   "cache_n": 18172,
+   "predicted_n": 609,
+   "prompt_ms": 316.206,
+   "predicted_ms": 6885.238,
+   "usage": {
+    "completion_tokens": 609,
+    "prompt_tokens": 18555,
+    "total_tokens": 19164,
+    "prompt_tokens_details": {
+     "cached_tokens": 18172
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.326679,
+   "t_first_non_reasoning_delta": 2.181982,
+   "t_last_delta": 7.18948,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 157
+  },
+  {
+   "request_id": "f9f245cf958d45e5841b29c160df61ec",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 50,
+   "cache_n": 19163,
+   "predicted_n": 458,
+   "prompt_ms": 140.651,
+   "predicted_ms": 5185.082,
+   "usage": {
+    "completion_tokens": 458,
+    "prompt_tokens": 19213,
+    "total_tokens": 19671,
+    "prompt_tokens_details": {
+     "cached_tokens": 19163
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.151915,
+   "t_first_non_reasoning_delta": 4.200309,
+   "t_last_delta": 5.314513,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 356
+  },
+  {
+   "request_id": "78f7e80241ca4904a3124c976500dc12",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 38,
+   "cache_n": 19670,
+   "predicted_n": 495,
+   "prompt_ms": 136.834,
+   "predicted_ms": 5596.398,
+   "usage": {
+    "completion_tokens": 495,
+    "prompt_tokens": 19708,
+    "total_tokens": 20203,
+    "prompt_tokens_details": {
+     "cached_tokens": 19670
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.148428,
+   "t_first_non_reasoning_delta": 3.98241,
+   "t_last_delta": 5.721985,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 337
+  },
+  {
+   "request_id": "9720f567a2d74c8caf9db95a00c0194d",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 171,
+   "cache_n": 20202,
+   "predicted_n": 469,
+   "prompt_ms": 235.818,
+   "predicted_ms": 5296.27,
+   "usage": {
+    "completion_tokens": 469,
+    "prompt_tokens": 20373,
+    "total_tokens": 20842,
+    "prompt_tokens_details": {
+     "cached_tokens": 20202
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.247468,
+   "t_first_non_reasoning_delta": 4.822321,
+   "t_last_delta": 5.521185,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 397
+  },
+  {
+   "request_id": "3b5b9b4ab58e4477add598b5cd99db17",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 160,
+   "cache_n": 20841,
+   "predicted_n": 129,
+   "prompt_ms": 230.477,
+   "predicted_ms": 1449.017,
+   "usage": {
+    "completion_tokens": 129,
+    "prompt_tokens": 21001,
+    "total_tokens": 21130,
+    "prompt_tokens_details": {
+     "cached_tokens": 20841
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.242759,
+   "t_first_non_reasoning_delta": 0.697713,
+   "t_last_delta": 1.669116,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 33
+  },
+  {
+   "request_id": "195c18e0d18d43af95aa6985eccc4f99",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 31,
+   "cache_n": 21129,
+   "predicted_n": 1671,
+   "prompt_ms": 120.633,
+   "predicted_ms": 18896.233,
+   "usage": {
+    "completion_tokens": 1671,
+    "prompt_tokens": 21160,
+    "total_tokens": 22831,
+    "prompt_tokens_details": {
+     "cached_tokens": 21129
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.133574,
+   "t_first_non_reasoning_delta": 0.509364,
+   "t_last_delta": 19.007072,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 26
+  },
+  {
+   "request_id": "0b3e06bf95114d01a49f31404ad050b6",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 31,
+   "cache_n": 22830,
+   "predicted_n": 592,
+   "prompt_ms": 115.66,
+   "predicted_ms": 6720.426,
+   "usage": {
+    "completion_tokens": 592,
+    "prompt_tokens": 22861,
+    "total_tokens": 23453,
+    "prompt_tokens_details": {
+     "cached_tokens": 22830
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.128338,
+   "t_first_non_reasoning_delta": 3.233245,
+   "t_last_delta": 6.825891,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 271
+  },
+  {
+   "request_id": "317c6378a7ed48bf82c422206bf879da",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 31,
+   "cache_n": 23452,
+   "predicted_n": 238,
+   "prompt_ms": 111.025,
+   "predicted_ms": 2711.483,
+   "usage": {
+    "completion_tokens": 238,
+    "prompt_tokens": 23483,
+    "total_tokens": 23721,
+    "prompt_tokens_details": {
+     "cached_tokens": 23452
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.123953,
+   "t_first_non_reasoning_delta": 1.161986,
+   "t_last_delta": 2.812629,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 89
+  },
+  {
+   "request_id": "1c35d5c7d7cb410a96039c03db65aafb",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 285,
+   "cache_n": 23720,
+   "predicted_n": 219,
+   "prompt_ms": 276.37,
+   "predicted_ms": 2488.24,
+   "usage": {
+    "completion_tokens": 219,
+    "prompt_tokens": 24005,
+    "total_tokens": 24224,
+    "prompt_tokens_details": {
+     "cached_tokens": 23720
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.289533,
+   "t_first_non_reasoning_delta": 0.981396,
+   "t_last_delta": 2.754869,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 59
+  },
+  {
+   "request_id": "ca4f227fcf504167929ea50f65d9394c",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 70,
+   "cache_n": 24223,
+   "predicted_n": 318,
+   "prompt_ms": 162.932,
+   "predicted_ms": 3618.692,
+   "usage": {
+    "completion_tokens": 318,
+    "prompt_tokens": 24293,
+    "total_tokens": 24611,
+    "prompt_tokens_details": {
+     "cached_tokens": 24223
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.1768,
+   "t_first_non_reasoning_delta": 2.146864,
+   "t_last_delta": 3.772874,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 171
+  },
+  {
+   "request_id": "d245314808bc4bbc9af199e54e499c67",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 469,
+   "cache_n": 24610,
+   "predicted_n": 524,
+   "prompt_ms": 376.707,
+   "predicted_ms": 5989.619,
+   "usage": {
+    "completion_tokens": 524,
+    "prompt_tokens": 25079,
+    "total_tokens": 25603,
+    "prompt_tokens_details": {
+     "cached_tokens": 24610
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.390805,
+   "t_first_non_reasoning_delta": 5.09953,
+   "t_last_delta": 6.353245,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 410
+  },
+  {
+   "request_id": "8d7161313ec944648cdbb0cf780dc4c8",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 563,
+   "cache_n": 25602,
+   "predicted_n": 1161,
+   "prompt_ms": 411.665,
+   "predicted_ms": 13265.611,
+   "usage": {
+    "completion_tokens": 1161,
+    "prompt_tokens": 26165,
+    "total_tokens": 27326,
+    "prompt_tokens_details": {
+     "cached_tokens": 25602
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.426094,
+   "t_first_non_reasoning_delta": 11.479893,
+   "t_last_delta": 13.668971,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 966
+  },
+  {
+   "request_id": "8b36b1f4d9334a72865a21b39b178ac5",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 56,
+   "cache_n": 27325,
+   "predicted_n": 95,
+   "prompt_ms": 140.932,
+   "predicted_ms": 1084.128,
+   "usage": {
+    "completion_tokens": 95,
+    "prompt_tokens": 27381,
+    "total_tokens": 27476,
+    "prompt_tokens_details": {
+     "cached_tokens": 27325
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.156158,
+   "t_first_non_reasoning_delta": 0.555403,
+   "t_last_delta": 1.217506,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 27
+  },
+  {
+   "request_id": "d7fcf131ce6243b09832604bb11d2ba6",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 544,
+   "cache_n": 27475,
+   "predicted_n": 608,
+   "prompt_ms": 394.688,
+   "predicted_ms": 6972.863,
+   "usage": {
+    "completion_tokens": 608,
+    "prompt_tokens": 28019,
+    "total_tokens": 28627,
+    "prompt_tokens_details": {
+     "cached_tokens": 27475
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.409955,
+   "t_first_non_reasoning_delta": 2.145733,
+   "t_last_delta": 7.35996,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 144
+  },
+  {
+   "request_id": "1110ddfcbab742c68765988a42985a21",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 76,
+   "cache_n": 28626,
+   "predicted_n": 221,
+   "prompt_ms": 148.158,
+   "predicted_ms": 2527.091,
+   "usage": {
+    "completion_tokens": 221,
+    "prompt_tokens": 28702,
+    "total_tokens": 28923,
+    "prompt_tokens_details": {
+     "cached_tokens": 28626
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.16416,
+   "t_first_non_reasoning_delta": 1.064131,
+   "t_last_delta": 2.668426,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 71
+  },
+  {
+   "request_id": "d6a285254ba645d898bb240f62aec0d4",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1035,
+   "cache_n": 28922,
+   "predicted_n": 750,
+   "prompt_ms": 618.537,
+   "predicted_ms": 8614.267,
+   "usage": {
+    "completion_tokens": 750,
+    "prompt_tokens": 29957,
+    "total_tokens": 30707,
+    "prompt_tokens_details": {
+     "cached_tokens": 28922
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.634935,
+   "t_first_non_reasoning_delta": 6.688757,
+   "t_last_delta": 9.226393,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 524
+  },
+  {
+   "request_id": "8f2c368792ed4bc28bccc7980f7d1031",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 32,
+   "cache_n": 30706,
+   "predicted_n": 314,
+   "prompt_ms": 118.966,
+   "predicted_ms": 3602.779,
+   "usage": {
+    "completion_tokens": 314,
+    "prompt_tokens": 30738,
+    "total_tokens": 31052,
+    "prompt_tokens_details": {
+     "cached_tokens": 30706
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.137088,
+   "t_first_non_reasoning_delta": 2.205397,
+   "t_last_delta": 3.716972,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 179
+  },
+  {
+   "request_id": "b515787361f54758a742baf010bbcffe",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 39,
+   "cache_n": 31051,
+   "predicted_n": 366,
+   "prompt_ms": 130.917,
+   "predicted_ms": 4206.643,
+   "usage": {
+    "completion_tokens": 366,
+    "prompt_tokens": 31090,
+    "total_tokens": 31456,
+    "prompt_tokens_details": {
+     "cached_tokens": 31051
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.148098,
+   "t_first_non_reasoning_delta": 2.968717,
+   "t_last_delta": 4.331779,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 243
+  },
+  {
+   "request_id": "3eeb50bbca2c4e49aa6927581589f240",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 121,
+   "cache_n": 31455,
+   "predicted_n": 333,
+   "prompt_ms": 377.832,
+   "predicted_ms": 3820.719,
+   "usage": {
+    "completion_tokens": 333,
+    "prompt_tokens": 31576,
+    "total_tokens": 31909,
+    "prompt_tokens_details": {
+     "cached_tokens": 31455
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.397353,
+   "t_first_non_reasoning_delta": 2.607675,
+   "t_last_delta": 4.195192,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 190
+  },
+  {
+   "request_id": "5c6e87f2ded645fe9c0cc0fbac3df9a8",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 192,
+   "cache_n": 31908,
+   "predicted_n": 226,
+   "prompt_ms": 294.784,
+   "predicted_ms": 2596.99,
+   "usage": {
+    "completion_tokens": 226,
+    "prompt_tokens": 32100,
+    "total_tokens": 32326,
+    "prompt_tokens_details": {
+     "cached_tokens": 31908
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.312608,
+   "t_first_non_reasoning_delta": 1.365128,
+   "t_last_delta": 2.886582,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 90
+  },
+  {
+   "request_id": "4092e5daa4af40e5a32ea3a5a0e5d502",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 278,
+   "cache_n": 32325,
+   "predicted_n": 311,
+   "prompt_ms": 309.901,
+   "predicted_ms": 3617.399,
+   "usage": {
+    "completion_tokens": 311,
+    "prompt_tokens": 32603,
+    "total_tokens": 32914,
+    "prompt_tokens_details": {
+     "cached_tokens": 32325
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.327956,
+   "t_first_non_reasoning_delta": 2.502252,
+   "t_last_delta": 3.922246,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 185
+  },
+  {
+   "request_id": "aa89d1b5304547ed977993e29f7ec305",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 266,
+   "cache_n": 32913,
+   "predicted_n": 352,
+   "prompt_ms": 310.248,
+   "predicted_ms": 4071.54,
+   "usage": {
+    "completion_tokens": 352,
+    "prompt_tokens": 33179,
+    "total_tokens": 33531,
+    "prompt_tokens_details": {
+     "cached_tokens": 32913
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.328832,
+   "t_first_non_reasoning_delta": 2.547396,
+   "t_last_delta": 4.377297,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 190
+  },
+  {
+   "request_id": "1f09330e0d2d4165b532898a65239b59",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 847,
+   "cache_n": 33530,
+   "predicted_n": 1653,
+   "prompt_ms": 576.597,
+   "predicted_ms": 19228.128,
+   "usage": {
+    "completion_tokens": 1653,
+    "prompt_tokens": 34377,
+    "total_tokens": 36030,
+    "prompt_tokens_details": {
+     "cached_tokens": 33530
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.595506,
+   "t_first_non_reasoning_delta": 10.933375,
+   "t_last_delta": 19.800668,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 889
+  },
+  {
+   "request_id": "d28bb67b26d34dc294e15446cf0fa346",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 73,
+   "cache_n": 36029,
+   "predicted_n": 165,
+   "prompt_ms": 184.82,
+   "predicted_ms": 1945.232,
+   "usage": {
+    "completion_tokens": 165,
+    "prompt_tokens": 36102,
+    "total_tokens": 36267,
+    "prompt_tokens_details": {
+     "cached_tokens": 36029
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.204483,
+   "t_first_non_reasoning_delta": 0.597651,
+   "t_last_delta": 2.126463,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 32
+  },
+  {
+   "request_id": "e4d92488e8104071a64eae378543e74a",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1345,
+   "cache_n": 36266,
+   "predicted_n": 765,
+   "prompt_ms": 825.483,
+   "predicted_ms": 8908.121,
+   "usage": {
+    "completion_tokens": 765,
+    "prompt_tokens": 37611,
+    "total_tokens": 38376,
+    "prompt_tokens_details": {
+     "cached_tokens": 36266
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.888806,
+   "t_first_non_reasoning_delta": 1.139643,
+   "t_last_delta": 9.77378,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 14
+  },
+  {
+   "request_id": "afb908f0b35d48c8800268b17156e2e6",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 53,
+   "cache_n": 38375,
+   "predicted_n": 180,
+   "prompt_ms": 172.028,
+   "predicted_ms": 2261.324,
+   "usage": {
+    "completion_tokens": 180,
+    "prompt_tokens": 38428,
+    "total_tokens": 38608,
+    "prompt_tokens_details": {
+     "cached_tokens": 38375
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.192745,
+   "t_first_non_reasoning_delta": 0.976861,
+   "t_last_delta": 2.4308,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 64
+  },
+  {
+   "request_id": "4938a555206c4d5eb9ac1aabab5c8001",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 261,
+   "cache_n": 38607,
+   "predicted_n": 364,
+   "prompt_ms": 272.413,
+   "predicted_ms": 4290.701,
+   "usage": {
+    "completion_tokens": 364,
+    "prompt_tokens": 38868,
+    "total_tokens": 39232,
+    "prompt_tokens_details": {
+     "cached_tokens": 38607
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.293458,
+   "t_first_non_reasoning_delta": 3.115206,
+   "t_last_delta": 4.560719,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 237
+  },
+  {
+   "request_id": "0eeabdbe7a8840da9f150323e75a6a06",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 603,
+   "cache_n": 39231,
+   "predicted_n": 319,
+   "prompt_ms": 406.866,
+   "predicted_ms": 3723.316,
+   "usage": {
+    "completion_tokens": 319,
+    "prompt_tokens": 39834,
+    "total_tokens": 40153,
+    "prompt_tokens_details": {
+     "cached_tokens": 39231
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.428002,
+   "t_first_non_reasoning_delta": 2.505619,
+   "t_last_delta": 4.128131,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 177
+  },
+  {
+   "request_id": "5614562fa47748e8957910476c28e50d",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 917,
+   "cache_n": 40152,
+   "predicted_n": 893,
+   "prompt_ms": 538.623,
+   "predicted_ms": 10421.373,
+   "usage": {
+    "completion_tokens": 893,
+    "prompt_tokens": 41069,
+    "total_tokens": 41962,
+    "prompt_tokens_details": {
+     "cached_tokens": 40152
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.560328,
+   "t_first_non_reasoning_delta": 2.34887,
+   "t_last_delta": 10.95836,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 145
+  },
+  {
+   "request_id": "5b223415f36f4f969b47c0464b69e71d",
+   "path": "/v1/chat/completions",
+   "kind": "compaction",
+   "turn_class": "compaction",
+   "prompt_n": 394,
+   "cache_n": 32599,
+   "predicted_n": 5459,
+   "prompt_ms": 378.153,
+   "predicted_ms": 63890.923,
+   "usage": {
+    "completion_tokens": 5459,
+    "prompt_tokens": 32993,
+    "total_tokens": 38452,
+    "prompt_tokens_details": {
+     "cached_tokens": 32599
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.396187,
+   "t_first_non_reasoning_delta": 21.088621,
+   "t_last_delta": 64.275465,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1761
+  },
+  {
+   "request_id": "f07120b686fb4d4882a04f97f0017a49",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "other",
+   "prompt_n": 16841,
+   "cache_n": 1775,
+   "predicted_n": 274,
+   "prompt_ms": 6496.223,
+   "predicted_ms": 3119.363,
+   "usage": {
+    "completion_tokens": 274,
+    "prompt_tokens": 18616,
+    "total_tokens": 18890,
+    "prompt_tokens_details": {
+     "cached_tokens": 1775
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 6.635516,
+   "t_first_non_reasoning_delta": 7.688691,
+   "t_last_delta": 9.732389,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 91
+  },
+  {
+   "request_id": "c66573a4eff048abb18b214a248c1c27",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 172,
+   "cache_n": 18889,
+   "predicted_n": 784,
+   "prompt_ms": 224.804,
+   "predicted_ms": 8875.93,
+   "usage": {
+    "completion_tokens": 784,
+    "prompt_tokens": 19061,
+    "total_tokens": 19845,
+    "prompt_tokens_details": {
+     "cached_tokens": 18889
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.236138,
+   "t_first_non_reasoning_delta": 6.029087,
+   "t_last_delta": 9.089533,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 510
+  },
+  {
+   "request_id": "1b35b778d57e4b72a8de59aeccba87df",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 277,
+   "cache_n": 19844,
+   "predicted_n": 271,
+   "prompt_ms": 288.288,
+   "predicted_ms": 3060.408,
+   "usage": {
+    "completion_tokens": 271,
+    "prompt_tokens": 20121,
+    "total_tokens": 20392,
+    "prompt_tokens_details": {
+     "cached_tokens": 19844
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.300555,
+   "t_first_non_reasoning_delta": 2.244072,
+   "t_last_delta": 3.338286,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 170
+  },
+  {
+   "request_id": "7beaaa2b5f8744aeb0fd7b4ba4d63182",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 30,
+   "cache_n": 20391,
+   "predicted_n": 103,
+   "prompt_ms": 105.565,
+   "predicted_ms": 1162.635,
+   "usage": {
+    "completion_tokens": 103,
+    "prompt_tokens": 20421,
+    "total_tokens": 20524,
+    "prompt_tokens_details": {
+     "cached_tokens": 20391
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.117799,
+   "t_first_non_reasoning_delta": 0.483176,
+   "t_last_delta": 1.257812,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 31
+  },
+  {
+   "request_id": "712f3edcf6e0445782caa0bd1f9f8949",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 1396,
+   "cache_n": 20523,
+   "predicted_n": 675,
+   "prompt_ms": 734.351,
+   "predicted_ms": 7719.056,
+   "usage": {
+    "completion_tokens": 675,
+    "prompt_tokens": 21919,
+    "total_tokens": 22594,
+    "prompt_tokens_details": {
+     "cached_tokens": 20523
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.747168,
+   "t_first_non_reasoning_delta": 7.474303,
+   "t_last_delta": 8.443712,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 587
+  },
+  {
+   "request_id": "27ee819f03a8474f8a83245f89bf2ecc",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 118,
+   "cache_n": 22593,
+   "predicted_n": 536,
+   "prompt_ms": 370.334,
+   "predicted_ms": 6085.124,
+   "usage": {
+    "completion_tokens": 536,
+    "prompt_tokens": 22711,
+    "total_tokens": 23247,
+    "prompt_tokens_details": {
+     "cached_tokens": 22593
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.384467,
+   "t_first_non_reasoning_delta": 5.198249,
+   "t_last_delta": 6.442475,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 422
+  },
+  {
+   "request_id": "842548428b114ec9a24040c8a3a38520",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 20,
+   "cache_n": 23246,
+   "predicted_n": 327,
+   "prompt_ms": 81.916,
+   "predicted_ms": 3742.045,
+   "usage": {
+    "completion_tokens": 327,
+    "prompt_tokens": 23266,
+    "total_tokens": 23593,
+    "prompt_tokens_details": {
+     "cached_tokens": 23246
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.095266,
+   "t_first_non_reasoning_delta": 0.578681,
+   "t_last_delta": 3.814672,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 35
+  },
+  {
+   "request_id": "c6277abf6496466eb47cf3a124f3b4fc",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 336,
+   "cache_n": 23592,
+   "predicted_n": 365,
+   "prompt_ms": 370.528,
+   "predicted_ms": 4176.497,
+   "usage": {
+    "completion_tokens": 365,
+    "prompt_tokens": 23928,
+    "total_tokens": 24293,
+    "prompt_tokens_details": {
+     "cached_tokens": 23592
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.384475,
+   "t_first_non_reasoning_delta": 2.098317,
+   "t_last_delta": 4.538379,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 148
+  },
+  {
+   "request_id": "2d4f703fa23a4d2c98c6c77db6f89cb5",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 262,
+   "cache_n": 24292,
+   "predicted_n": 864,
+   "prompt_ms": 270.644,
+   "predicted_ms": 9886.93,
+   "usage": {
+    "completion_tokens": 864,
+    "prompt_tokens": 24554,
+    "total_tokens": 25418,
+    "prompt_tokens_details": {
+     "cached_tokens": 24292
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.284641,
+   "t_first_non_reasoning_delta": 3.086262,
+   "t_last_delta": 10.159837,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 243
+  }
+ ],
+ "dsh_usages": [
+  {
+   "inputTokens": 5871,
+   "outputTokens": 83,
+   "totalTokens": 5954
+  },
+  {
+   "inputTokens": 1446,
+   "outputTokens": 186,
+   "totalTokens": 7585,
+   "cacheReadTokens": 5953
+  },
+  {
+   "inputTokens": 1432,
+   "outputTokens": 80,
+   "totalTokens": 9096,
+   "cacheReadTokens": 7584
+  },
+  {
+   "inputTokens": 1387,
+   "outputTokens": 171,
+   "totalTokens": 10653,
+   "cacheReadTokens": 9095
+  },
+  {
+   "inputTokens": 1321,
+   "outputTokens": 152,
+   "totalTokens": 12125,
+   "cacheReadTokens": 10652
+  },
+  {
+   "inputTokens": 1590,
+   "outputTokens": 128,
+   "totalTokens": 13842,
+   "cacheReadTokens": 12124
+  },
+  {
+   "inputTokens": 885,
+   "outputTokens": 411,
+   "totalTokens": 15137,
+   "cacheReadTokens": 13841
+  },
+  {
+   "inputTokens": 2776,
+   "outputTokens": 136,
+   "totalTokens": 18048,
+   "cacheReadTokens": 15136
+  },
+  {
+   "inputTokens": 549,
+   "outputTokens": 99,
+   "totalTokens": 18695,
+   "cacheReadTokens": 18047
+  },
+  {
+   "inputTokens": 2352,
+   "outputTokens": 186,
+   "totalTokens": 21232,
+   "cacheReadTokens": 18694
+  },
+  {
+   "inputTokens": 2733,
+   "outputTokens": 2251,
+   "totalTokens": 26215,
+   "cacheReadTokens": 21231
+  },
+  {
+   "inputTokens": 243,
+   "outputTokens": 550,
+   "totalTokens": 27007,
+   "cacheReadTokens": 26214
+  },
+  {
+   "inputTokens": 1897,
+   "outputTokens": 198,
+   "totalTokens": 29101,
+   "cacheReadTokens": 27006
+  },
+  {
+   "inputTokens": 1390,
+   "outputTokens": 2188,
+   "totalTokens": 32678,
+   "cacheReadTokens": 29100
+  },
+  {
+   "inputTokens": 622,
+   "outputTokens": 114,
+   "totalTokens": 33413,
+   "cacheReadTokens": 32677
+  },
+  {
+   "inputTokens": 430,
+   "outputTokens": 96,
+   "totalTokens": 33938,
+   "cacheReadTokens": 33412
+  },
+  {
+   "inputTokens": 1495,
+   "outputTokens": 187,
+   "totalTokens": 35619,
+   "cacheReadTokens": 33937
+  },
+  {
+   "inputTokens": 517,
+   "outputTokens": 114,
+   "totalTokens": 36249,
+   "cacheReadTokens": 35618
+  },
+  {
+   "inputTokens": 1121,
+   "outputTokens": 206,
+   "totalTokens": 37575,
+   "cacheReadTokens": 36248
+  },
+  {
+   "inputTokens": 341,
+   "outputTokens": 469,
+   "totalTokens": 38384,
+   "cacheReadTokens": 37574
+  },
+  {
+   "inputTokens": 156,
+   "outputTokens": 191,
+   "totalTokens": 38730,
+   "cacheReadTokens": 38383
+  },
+  {
+   "inputTokens": 204,
+   "outputTokens": 153,
+   "totalTokens": 39086,
+   "cacheReadTokens": 38729
+  },
+  {
+   "inputTokens": 1908,
+   "outputTokens": 1757,
+   "totalTokens": 42750,
+   "cacheReadTokens": 39085
+  },
+  {
+   "inputTokens": 14795,
+   "outputTokens": 93,
+   "totalTokens": 16663,
+   "cacheReadTokens": 1775
+  },
+  {
+   "inputTokens": 807,
+   "outputTokens": 103,
+   "totalTokens": 17572,
+   "cacheReadTokens": 16662
+  },
+  {
+   "inputTokens": 1549,
+   "outputTokens": 87,
+   "totalTokens": 19207,
+   "cacheReadTokens": 17571
+  },
+  {
+   "inputTokens": 705,
+   "outputTokens": 634,
+   "totalTokens": 20545,
+   "cacheReadTokens": 19206
+  },
+  {
+   "inputTokens": 1729,
+   "outputTokens": 1828,
+   "totalTokens": 24101,
+   "cacheReadTokens": 20544
+  },
+  {
+   "inputTokens": 261,
+   "outputTokens": 129,
+   "totalTokens": 24490,
+   "cacheReadTokens": 24100
+  },
+  {
+   "inputTokens": 524,
+   "outputTokens": 100,
+   "totalTokens": 25113,
+   "cacheReadTokens": 24489
+  },
+  {
+   "inputTokens": 790,
+   "outputTokens": 2144,
+   "totalTokens": 28046,
+   "cacheReadTokens": 25112
+  },
+  {
+   "inputTokens": 97,
+   "outputTokens": 99,
+   "totalTokens": 28241,
+   "cacheReadTokens": 28045
+  },
+  {
+   "inputTokens": 1080,
+   "outputTokens": 1401,
+   "totalTokens": 30721,
+   "cacheReadTokens": 28240
+  },
+  {
+   "inputTokens": 124,
+   "outputTokens": 1362,
+   "totalTokens": 32206,
+   "cacheReadTokens": 30720
+  },
+  {
+   "inputTokens": 513,
+   "outputTokens": 124,
+   "totalTokens": 32842,
+   "cacheReadTokens": 32205
+  },
+  {
+   "inputTokens": 1059,
+   "outputTokens": 217,
+   "totalTokens": 34117,
+   "cacheReadTokens": 32841
+  },
+  {
+   "inputTokens": 180,
+   "outputTokens": 78,
+   "totalTokens": 34374,
+   "cacheReadTokens": 34116
+  },
+  {
+   "inputTokens": 547,
+   "outputTokens": 2137,
+   "totalTokens": 37057,
+   "cacheReadTokens": 34373
+  },
+  {
+   "inputTokens": 13,
+   "outputTokens": 161,
+   "totalTokens": 37230,
+   "cacheReadTokens": 37056
+  },
+  {
+   "inputTokens": 701,
+   "outputTokens": 891,
+   "totalTokens": 38821,
+   "cacheReadTokens": 37229
+  },
+  {
+   "inputTokens": 549,
+   "outputTokens": 331,
+   "totalTokens": 39700,
+   "cacheReadTokens": 38820
+  },
+  {
+   "inputTokens": 597,
+   "outputTokens": 2205,
+   "totalTokens": 42501,
+   "cacheReadTokens": 39699
+  },
+  {
+   "inputTokens": 14603,
+   "outputTokens": 224,
+   "totalTokens": 16602,
+   "cacheReadTokens": 1775
+  },
+  {
+   "inputTokens": 1880,
+   "outputTokens": 1721,
+   "totalTokens": 20202,
+   "cacheReadTokens": 16601
+  },
+  {
+   "inputTokens": 1473,
+   "outputTokens": 211,
+   "totalTokens": 21885,
+   "cacheReadTokens": 20201
+  },
+  {
+   "inputTokens": 272,
+   "outputTokens": 264,
+   "totalTokens": 22420,
+   "cacheReadTokens": 21884
+  },
+  {
+   "inputTokens": 748,
+   "outputTokens": 1188,
+   "totalTokens": 24355,
+   "cacheReadTokens": 22419
+  },
+  {
+   "inputTokens": 54,
+   "outputTokens": 84,
+   "totalTokens": 24492,
+   "cacheReadTokens": 24354
+  },
+  {
+   "inputTokens": 807,
+   "outputTokens": 177,
+   "totalTokens": 25475,
+   "cacheReadTokens": 24491
+  },
+  {
+   "inputTokens": 29,
+   "outputTokens": 130,
+   "totalTokens": 25633,
+   "cacheReadTokens": 25474
+  },
+  {
+   "inputTokens": 30,
+   "outputTokens": 1200,
+   "totalTokens": 26862,
+   "cacheReadTokens": 25632
+  },
+  {
+   "inputTokens": 30,
+   "outputTokens": 329,
+   "totalTokens": 27220,
+   "cacheReadTokens": 26861
+  },
+  {
+   "inputTokens": 47,
+   "outputTokens": 121,
+   "totalTokens": 27387,
+   "cacheReadTokens": 27219
+  },
+  {
+   "inputTokens": 258,
+   "outputTokens": 406,
+   "totalTokens": 28050,
+   "cacheReadTokens": 27386
+  },
+  {
+   "inputTokens": 30,
+   "outputTokens": 303,
+   "totalTokens": 28382,
+   "cacheReadTokens": 28049
+  },
+  {
+   "inputTokens": 30,
+   "outputTokens": 377,
+   "totalTokens": 28788,
+   "cacheReadTokens": 28381
+  },
+  {
+   "inputTokens": 32,
+   "outputTokens": 309,
+   "totalTokens": 29128,
+   "cacheReadTokens": 28787
+  },
+  {
+   "inputTokens": 30,
+   "outputTokens": 636,
+   "totalTokens": 29793,
+   "cacheReadTokens": 29127
+  },
+  {
+   "inputTokens": 971,
+   "outputTokens": 187,
+   "totalTokens": 30950,
+   "cacheReadTokens": 29792
+  },
+  {
+   "inputTokens": 68,
+   "outputTokens": 277,
+   "totalTokens": 31294,
+   "cacheReadTokens": 30949
+  },
+  {
+   "inputTokens": 808,
+   "outputTokens": 102,
+   "totalTokens": 32203,
+   "cacheReadTokens": 31293
+  },
+  {
+   "inputTokens": 971,
+   "outputTokens": 815,
+   "totalTokens": 33988,
+   "cacheReadTokens": 32202
+  },
+  {
+   "inputTokens": 457,
+   "outputTokens": 295,
+   "totalTokens": 34739,
+   "cacheReadTokens": 33987
+  },
+  {
+   "inputTokens": 439,
+   "outputTokens": 147,
+   "totalTokens": 35324,
+   "cacheReadTokens": 34738
+  },
+  {
+   "inputTokens": 229,
+   "outputTokens": 1559,
+   "totalTokens": 37111,
+   "cacheReadTokens": 35323
+  },
+  {
+   "inputTokens": 552,
+   "outputTokens": 2230,
+   "totalTokens": 39892,
+   "cacheReadTokens": 37110
+  },
+  {
+   "inputTokens": 30,
+   "outputTokens": 245,
+   "totalTokens": 40166,
+   "cacheReadTokens": 39891
+  },
+  {
+   "inputTokens": 282,
+   "outputTokens": 324,
+   "totalTokens": 40771,
+   "cacheReadTokens": 40165
+  },
+  {
+   "inputTokens": 28,
+   "outputTokens": 1271,
+   "totalTokens": 42069,
+   "cacheReadTokens": 40770
+  },
+  {
+   "inputTokens": 15755,
+   "outputTokens": 475,
+   "totalTokens": 18005,
+   "cacheReadTokens": 1775
+  },
+  {
+   "inputTokens": 45,
+   "outputTokens": 124,
+   "totalTokens": 18173,
+   "cacheReadTokens": 18004
+  },
+  {
+   "inputTokens": 383,
+   "outputTokens": 609,
+   "totalTokens": 19164,
+   "cacheReadTokens": 18172
+  },
+  {
+   "inputTokens": 50,
+   "outputTokens": 458,
+   "totalTokens": 19671,
+   "cacheReadTokens": 19163
+  },
+  {
+   "inputTokens": 38,
+   "outputTokens": 495,
+   "totalTokens": 20203,
+   "cacheReadTokens": 19670
+  },
+  {
+   "inputTokens": 171,
+   "outputTokens": 469,
+   "totalTokens": 20842,
+   "cacheReadTokens": 20202
+  },
+  {
+   "inputTokens": 160,
+   "outputTokens": 129,
+   "totalTokens": 21130,
+   "cacheReadTokens": 20841
+  },
+  {
+   "inputTokens": 31,
+   "outputTokens": 1671,
+   "totalTokens": 22831,
+   "cacheReadTokens": 21129
+  },
+  {
+   "inputTokens": 31,
+   "outputTokens": 592,
+   "totalTokens": 23453,
+   "cacheReadTokens": 22830
+  },
+  {
+   "inputTokens": 31,
+   "outputTokens": 238,
+   "totalTokens": 23721,
+   "cacheReadTokens": 23452
+  },
+  {
+   "inputTokens": 285,
+   "outputTokens": 219,
+   "totalTokens": 24224,
+   "cacheReadTokens": 23720
+  },
+  {
+   "inputTokens": 70,
+   "outputTokens": 318,
+   "totalTokens": 24611,
+   "cacheReadTokens": 24223
+  },
+  {
+   "inputTokens": 469,
+   "outputTokens": 524,
+   "totalTokens": 25603,
+   "cacheReadTokens": 24610
+  },
+  {
+   "inputTokens": 563,
+   "outputTokens": 1161,
+   "totalTokens": 27326,
+   "cacheReadTokens": 25602
+  },
+  {
+   "inputTokens": 56,
+   "outputTokens": 95,
+   "totalTokens": 27476,
+   "cacheReadTokens": 27325
+  },
+  {
+   "inputTokens": 544,
+   "outputTokens": 608,
+   "totalTokens": 28627,
+   "cacheReadTokens": 27475
+  },
+  {
+   "inputTokens": 76,
+   "outputTokens": 221,
+   "totalTokens": 28923,
+   "cacheReadTokens": 28626
+  },
+  {
+   "inputTokens": 1035,
+   "outputTokens": 750,
+   "totalTokens": 30707,
+   "cacheReadTokens": 28922
+  },
+  {
+   "inputTokens": 32,
+   "outputTokens": 314,
+   "totalTokens": 31052,
+   "cacheReadTokens": 30706
+  },
+  {
+   "inputTokens": 39,
+   "outputTokens": 366,
+   "totalTokens": 31456,
+   "cacheReadTokens": 31051
+  },
+  {
+   "inputTokens": 121,
+   "outputTokens": 333,
+   "totalTokens": 31909,
+   "cacheReadTokens": 31455
+  },
+  {
+   "inputTokens": 192,
+   "outputTokens": 226,
+   "totalTokens": 32326,
+   "cacheReadTokens": 31908
+  },
+  {
+   "inputTokens": 278,
+   "outputTokens": 311,
+   "totalTokens": 32914,
+   "cacheReadTokens": 32325
+  },
+  {
+   "inputTokens": 266,
+   "outputTokens": 352,
+   "totalTokens": 33531,
+   "cacheReadTokens": 32913
+  },
+  {
+   "inputTokens": 847,
+   "outputTokens": 1653,
+   "totalTokens": 36030,
+   "cacheReadTokens": 33530
+  },
+  {
+   "inputTokens": 73,
+   "outputTokens": 165,
+   "totalTokens": 36267,
+   "cacheReadTokens": 36029
+  },
+  {
+   "inputTokens": 1345,
+   "outputTokens": 765,
+   "totalTokens": 38376,
+   "cacheReadTokens": 36266
+  },
+  {
+   "inputTokens": 53,
+   "outputTokens": 180,
+   "totalTokens": 38608,
+   "cacheReadTokens": 38375
+  },
+  {
+   "inputTokens": 261,
+   "outputTokens": 364,
+   "totalTokens": 39232,
+   "cacheReadTokens": 38607
+  },
+  {
+   "inputTokens": 603,
+   "outputTokens": 319,
+   "totalTokens": 40153,
+   "cacheReadTokens": 39231
+  },
+  {
+   "inputTokens": 917,
+   "outputTokens": 893,
+   "totalTokens": 41962,
+   "cacheReadTokens": 40152
+  },
+  {
+   "inputTokens": 16841,
+   "outputTokens": 274,
+   "totalTokens": 18890,
+   "cacheReadTokens": 1775
+  },
+  {
+   "inputTokens": 172,
+   "outputTokens": 784,
+   "totalTokens": 19845,
+   "cacheReadTokens": 18889
+  },
+  {
+   "inputTokens": 277,
+   "outputTokens": 271,
+   "totalTokens": 20392,
+   "cacheReadTokens": 19844
+  },
+  {
+   "inputTokens": 30,
+   "outputTokens": 103,
+   "totalTokens": 20524,
+   "cacheReadTokens": 20391
+  },
+  {
+   "inputTokens": 1396,
+   "outputTokens": 675,
+   "totalTokens": 22594,
+   "cacheReadTokens": 20523
+  },
+  {
+   "inputTokens": 118,
+   "outputTokens": 536,
+   "totalTokens": 23247,
+   "cacheReadTokens": 22593
+  },
+  {
+   "inputTokens": 20,
+   "outputTokens": 327,
+   "totalTokens": 23593,
+   "cacheReadTokens": 23246
+  },
+  {
+   "inputTokens": 336,
+   "outputTokens": 365,
+   "totalTokens": 24293,
+   "cacheReadTokens": 23592
+  },
+  {
+   "inputTokens": 262,
+   "outputTokens": 864,
+   "totalTokens": 25418,
+   "cacheReadTokens": 24292
+  }
+ ],
+ "request_totals": {
+  "n": 115,
+  "by_kind": {
+   "None": 1,
+   "other": 1,
+   "main": 109,
+   "compaction": 4
+  },
+  "by_status_class": {
+   "ok": 115
+  },
+  "prompt_n": 152048,
+  "cache_n": 2961976,
+  "predicted_n": 74950
+ },
+ "max_context_tokens": 42750,
+ "turn_end_reason": {
+  "kind": "completed"
+ },
+ "compaction_events": 4,
+ "compaction_completed": 4,
+ "props": {
+  "n_ctx_slot": 65536,
+  "n_ctx_total": null,
+  "total_slots": 1,
+  "model_id": "/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+  "model_path": "/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+ },
+ "telemetry": {
+  "samples": 2062,
+  "peak_vram_mib": 15722.0,
+  "min_free_vram_mib": 589.0,
+  "majflt_growth": 93300,
+  "vmswap_growth_kib": 675560,
+  "pswpin_growth": 185562
+ },
+ "cpu_outside_run": {
+  "mean": 0.007298338496844338,
+  "p95": 0.03391636670583757,
+  "samples": 34
+ },
+ "link_samples": [
+  {
+   "time": "2026-12-12T11:50:47+00:00",
+   "raw": "4, 8, 118.46 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.46,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:51:17+00:00",
+   "raw": "4, 8, 122.29 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 122.29,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:51:47+00:00",
+   "raw": "4, 8, 120.85 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 120.85,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:52:17+00:00",
+   "raw": "4, 8, 122.19 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 122.19,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:52:47+00:00",
+   "raw": "4, 8, 145.49 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 145.49,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:53:17+00:00",
+   "raw": "4, 8, 135.65 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 135.65,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:53:47+00:00",
+   "raw": "4, 8, 118.97 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.97,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:54:17+00:00",
+   "raw": "4, 8, 118.38 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.38,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:54:47+00:00",
+   "raw": "4, 8, 118.69 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.69,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:55:17+00:00",
+   "raw": "4, 8, 118.00 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.0,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:55:47+00:00",
+   "raw": "4, 8, 118.49 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.49,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:56:17+00:00",
+   "raw": "4, 8, 118.29 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.29,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:56:47+00:00",
+   "raw": "4, 8, 93.23 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 93.23,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:57:17+00:00",
+   "raw": "4, 8, 127.44 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 127.44,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:57:47+00:00",
+   "raw": "4, 8, 117.91 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 117.91,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:58:17+00:00",
+   "raw": "4, 8, 119.02 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 119.02,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:58:47+00:00",
+   "raw": "4, 8, 117.09 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 117.09,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:59:17+00:00",
+   "raw": "4, 8, 118.26 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.26,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T11:59:47+00:00",
+   "raw": "4, 8, 118.54 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.54,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:00:17+00:00",
+   "raw": "4, 8, 118.35 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.35,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:00:47+00:00",
+   "raw": "4, 8, 118.04 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.04,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:01:17+00:00",
+   "raw": "4, 8, 118.89 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.89,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:01:47+00:00",
+   "raw": "4, 8, 118.72 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.72,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:02:17+00:00",
+   "raw": "4, 8, 117.58 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 117.58,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:02:47+00:00",
+   "raw": "4, 8, 118.29 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.29,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:03:17+00:00",
+   "raw": "4, 8, 78.27 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 78.27,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:03:47+00:00",
+   "raw": "4, 8, 115.10 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 115.1,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:04:17+00:00",
+   "raw": "4, 8, 116.95 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 116.95,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:04:47+00:00",
+   "raw": "4, 8, 117.49 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 117.49,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:05:17+00:00",
+   "raw": "4, 8, 118.10 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 118.1,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:05:47+00:00",
+   "raw": "4, 8, 119.07 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 119.07,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-12T12:06:17+00:00",
+   "raw": "1, 8, 7.69 W, P8",
+   "gen": 1,
+   "width": 8,
+   "power_w": 7.69,
+   "pstate": "P8",
+   "counted": false
+  },
+  {
+   "time": "2026-12-12T12:06:47+00:00",
+   "raw": "1, 8, 7.47 W, P8",
+   "gen": 1,
+   "width": 8,
+   "power_w": 7.47,
+   "pstate": "P8",
+   "counted": false
+  },
+  {
+   "time": "2026-12-12T12:07:17+00:00",
+   "raw": "4, 8, 83.85 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 83.85,
+   "pstate": "P1",
+   "counted": true
+  }
+ ],
+ "commit": "7e056cf8ad13725ef3cf2972d85332a37f52984a",
+ "executor_model": "deepseek-v4.1-flash-1017",
+ "patch_sha256": "756c1236f4049eee97993f8b636df571e6595b1fb80c7fe8fcf72116c9dcade9",
+ "patch_bytes": 22854,
+ "proxy_log_sha256": "e67af2fdddcd9548e93cb944b3d066f014137855bd3e50660a6abd36673f2de8",
+ "ledger_id": "a56e858359754f9da00a7b6c7e617f3f",
+ "ledger_kind": "policy",
+ "server_seconds": 1039.0,
+ "image_id": "sha256:6d502a62840d7e04c91858da36e84686a6f210bab2bbd73d3e6f5f6321bc8c3a",
+ "dsh_exit_code": 0,
+ "eval": {
+  "fail_to_pass": {
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_from_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_from_file_invalid_json": "FAILED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_from_file_invalid_encoding": "FAILED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_inline_requires_json_object": "FAILED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map_from_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map_invalid_json_file": "FAILED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map_invalid_encoding_json_file": "FAILED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map_inline_requires_json_object": "FAILED"
+  },
+  "pass_to_pass": {
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_inheritance_forward_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_inheritance_forward_ref_keep_model_order": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_type_alias_forward_ref_keep_model_order": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_type_alias_cycle_keep_model_order": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_field_references": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.10-False-False]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.10-False-True]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.10-True-False]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.10-True-True]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.11-True-False]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.11-True-True]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.12-True-False]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.12-True-True]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.13-True-False]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.13-True-True]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.14-True-False]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_keep_model_order_matrix_keep_model_order_field_references[3.14-True-True]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_pydantic_v2_model_rebuild_inheritance": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_autodetect": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_autodetect_failed": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_dataclass_frozen_keyword_only": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_nested_deep": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_nested_skip": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_external_files": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapsed_external_references": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_multiple_files": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_no_empty_collapsed_external_model": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_null_and_array": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_use_default_pydantic_v2_with_json_schema_const": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_complicated_enum_default_member[dataclasses.dataclass-complicated_enum_default_member_dataclass.py---set-default-enum-member]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_complicated_enum_default_member[dataclasses.dataclass-complicated_enum_default_member_dataclass.py-None]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_json_reuse_enum_default_member": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_invalid_model_name_failed": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_invalid_model_name_converted": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_invalid_model_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_class_name_prefix": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_class_name_suffix": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_class_name_affix_scope_models": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_class_name_suffix_with_class_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_class_name_prefix_invalid": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_class_name_suffix_invalid": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reserved_field_names": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_with_local_anchor": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_missing_anchor_reports_error": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_id_jsonschema_with_local_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_id_jsonschema_with_remote_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_id_jsonschema_self_refs_with_local_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_id_jsonschema_self_refs_with_remote_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_id_jsonschema_with_absolute_remote_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_id_jsonschema_with_absolute_local_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_remote_ref_emits_deprecation_warning": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_remote_ref_blocked_when_explicitly_disabled": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_missing_local_ref_error_message": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_id": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_id_as_stdin": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_stdin_oneof_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_ids": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_external_definitions": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_external_files_in_directory": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nested_directory": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_circular_reference": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_invalid_enum_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_invalid_enum_name_snake_case_field": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_json_reuse_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_reuse_model_collapse_inline_definitions": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_reuse_model_collapse_with_root": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_reuse_model_collapse_nested": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_json_capitalise_enum_members": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_json_capitalise_enum_members_without_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_similar_nested_array": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_require_referenced_field": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_require_referenced_field_naive_datetime": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_require_referenced_field_datetime[pydantic_v2.BaseModel-require_referenced_field_pydantic_v2]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_require_referenced_field_datetime[msgspec.Struct-require_referenced_field_msgspec]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_json_pointer": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nested_json_pointer": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_multiple_files_json_pointer": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_with_additional_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_with_additional_properties_use_generic_container_types": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_with_additional_properties_use_standard_collections": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_with_additional_properties_no_use_standard_collections": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_with_additional_properties_no_use_union_operator": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_with_additional_properties_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_multiple_files_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_multiple_files_ref_test_json": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_space_field_enum_snake_case_field": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_with_object": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_merge_same_property": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_merge_boolean_property": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_ref_with_property_override": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_multi_ref_with_property_override": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_deep_hierarchy_property_override": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_very_deep_hierarchy_property_override": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_hierarchy_property_not_in_ancestor": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_hierarchy_inline_allof": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_pattern": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_non_pydantic_output": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_without_input_file_type": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_relative_input_path": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_external_absolute_input_path": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_with_config": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_additional_props_true": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_unevaluated_props_true": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_base_model_unevaluated_props": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_base_model_unevaluated_props_true": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_unevaluated_props_false": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_use_attribute_docstrings": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name_v2_11": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_extra_allow": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_extra_forbid": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_extra_ignore": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_nested": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_nested_frozen": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_field": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_dataclass_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_model_default_dict[pydantic_v2_model_default_dict_empty.json-pydantic_v2_model_default_dict_empty.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_model_default_dict[pydantic_v2_model_default_dict_non_empty.json-pydantic_v2_model_default_dict_non_empty.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_model_default_dict[pydantic_v2_model_default_nullable_dict_empty.json-pydantic_v2_model_default_nullable_dict_empty.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_pydantic_v2_model_default_dict[pydantic_v2_model_default_nullable_dict_non_empty.json-pydantic_v2_model_default_nullable_dict_non_empty.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_from_directory": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_custom_class_name_generator": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_custom_class_name_generator_additional_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_generate_custom_class_name_generator_keep_underscores": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_http_jsonschema": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_http_jsonschema_with_http_headers_and_http_query_parameters_and_ignore_tls[headers_arguments0-headers_requests0-query_parameters_arguments0-query_parameters_requests0-False]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_http_jsonschema_with_http_headers_and_http_query_parameters_and_ignore_tls[headers_arguments1-headers_requests1-query_parameters_arguments1-query_parameters_requests1-True]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_self_reference": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_strict_types": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_strict_types_all_with_field_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_strict_types_with_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_hostname_strict_field_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_hostname_field_constraints_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_hostname_root_type_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_hostname_multiple_types_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_special_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_special_enum_special_field_name_prefix": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_special_enum_special_field_name_prefix_keep_private": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_special_model_remove_special_field_name_prefix": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_subclass_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_allof_enum_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_allof_enum_no_external_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_specialized_enums": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_specialized_enums_disabled": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_special_enum_empty_enum_field_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_special_field_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_complex_one_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_complex_any_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_combine_one_of_object": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_combine_any_of_object[None-pydantic_v2.BaseModel-combine_any_of_object_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_combine_any_of_object[left_to_right-pydantic_v2.BaseModel-combine_any_of_object_left_to_right.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_root_model_ordering[extra_args0-jsonschema_root_model_ordering.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_root_model_ordering[extra_args1-jsonschema_root_model_ordering_keep_model_order.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_include_all_keys": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_extras_field_include_all_keys": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_extras_field_extra_keys": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_extras": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_custom_base_path": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_custom_base_paths_list": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_list": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_base_class_map_empty_list": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_long_description": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_long_description_wrap_string_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_version": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_pattern_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_pattern_properties_field_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_pattern_properties_use_annotated": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_titles": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_titles_use_title_as_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_without_titles_use_title_as_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_title_with_dots": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_use_title_as_name_inline_types": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_use_title_as_name_inline_types_pydantic": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_use_title_as_name_nested_titles": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_use_title_as_name_nested_titles_pydantic": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_has_default_value": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_boolean_property": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_modular_default_enum_member": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_falsy_default_enum_member": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_union_operator": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module[extra_args0-treat_dot_as_module]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module[None-treat_dot_not_as_module]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module[extra_args2-treat_dot_not_as_module]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module_single_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_no_treat_dot_as_module_single_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module_version_style[extra_args0-treat_dot_single]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module_version_style[None-no_treat_dot_single]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module_version_style[extra_args2-no_treat_dot_single]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module_complex_refs[extra_args0-treat_dot_complex_treat]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module_complex_refs[None-treat_dot_complex_no_treat]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_treat_dot_as_module_complex_refs[extra_args2-treat_dot_complex_no_treat]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_duplicate_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_items_boolean": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_array_in_additional_properites": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_object_with_only_additional_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_unevaluated_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_unevaluated_properties_true": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_unevaluated_properties_schema": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_unevaluated_properties_multiple_types": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_nullable_object": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_ref_type_has_null": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_object_has_one_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_nullable": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_nested": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_nested_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_int": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_type_list": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_infer_type": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_bool": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_float": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_anyof_const_enum_nested": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_anyof_const_enum_nested_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_mixed_with_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_with_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_type_list_no_null": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_oneof_const_enum_object": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_json_pointer_array": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_disable_warnings_config": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_disable_warnings": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_pattern_properties_by_reference": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_copy_deep_pattern_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_pattern_properties_boolean": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_pattern_properties_merge": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_pattern_properties_all_false": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_pattern": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_pattern_field_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_min_max_length": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_no_additional": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_nested": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_enum_integers": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_allof_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_ref_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_property_names_anyof_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_field": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_deprecated_model": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_deprecated_model_preserves_existing_decorator": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_deprecated_model_with_other_decorator": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_pydantic_v2_dataclass_deprecated_model": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_pydantic_v2_dataclass_deprecated_model_with_other_decorator": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_field_py312": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_root_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nullable_any_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nullable_any_of_use_union_operator": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nested_all_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_any_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_any_of_base_class_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_one_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_null": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_special_field_name_with_inheritance_model": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_not_required_nullable": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_const": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_additional_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_enum_field_as_literal_none": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_enum_field_as_literal_one": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_enum_field_as_literal_all": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_nullable_enum_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_closed": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_extra_items": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_no_closed": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_enum_field_as_literal_map_override_global": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_x_enum_field_as_literal": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_const": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_literals[pydantic_v2.BaseModel-discriminator_literals.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_literals[msgspec.Struct-discriminator_literals_msgspec.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_prefix_items[pydantic_v2.BaseModel-prefix_items.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_prefix_items[msgspec.Struct-prefix_items_msgspec.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_prefix_items_no_tuple": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_items_array_tuple": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_literals_with_no_mapping": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_external_discriminator[pydantic_v2.BaseModel-discriminator_with_external_reference.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_external_discriminator[msgspec.Struct-discriminator_with_external_reference_msgspec.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_external_discriminator_folder[msgspec.Struct-discriminator_with_external_references_folder_msgspec]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_duplicate_field_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_duplicate_field_constraints_msgspec": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_field_defs": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_default": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_all_of_ref_self": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_array_field_constraints": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_all_of_use_default": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_one_of": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_one_of_with_sub_schema_array_item": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_with_custom_formatters": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_imports_correct": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_duration[pydantic_v2.BaseModel-duration_pydantic_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_duration[msgspec.Struct-duration_msgspec.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_time_delta[pydantic_v2.BaseModel-time_delta_pydantic_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_time_delta[msgspec.Struct-time_delta_msgspec.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_keyword_only_msgspec": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_keyword_only_msgspec_with_extra_data": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_openapi_keyword_only_msgspec_with_extra_data": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_discriminator_with_type_string": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_discriminator_with_meta": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_discriminator_without_annotated": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_null_field": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_falsy_defaults": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_invalid_import_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_alias_import_alias": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_has_same_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_has_same_name_rename_type": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_has_same_name_rename_type_cli_doc": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_type_collision_rename_type_double": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_required_and_any_of_required": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_json_pointer_escaped_segments": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_json_pointer_percent_encoded_segments": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_extra_fields[allow-pydantic_v2.BaseModel-extra_fields_v2_allow.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_extra_fields[forbid-pydantic_v2.BaseModel-extra_fields_v2_forbid.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_extra_fields[ignore-pydantic_v2.BaseModel-extra_fields_v2_ignore.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_populate_by_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_target_pydantic_v2_11": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_list_any_inheritance": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_allow_extra": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_frozen": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_attr_docstrings": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_dataclass": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_enum_only": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_with_inheritance": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_module_split": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_deep_inheritance": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_multi_root": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_circular": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_msgspec": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_generic_base_class_msgspec_forbid": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_same_name_objects": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_forwarding_reference_collapse_root": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_py312": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_with_field_description": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_with_field_description_py312": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_literal_type_alias_default": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_union_default_object_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_model_default_object_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_chain_model_default_object_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_list_model_default_object_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_nullable_model_default_object_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_nullable_list_model_default_object_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_recursive_default_list": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_inline_union_default_object": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_union_default_object_ref_any_of_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_chain_union_default_object_ref_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_union_default_object_ref_one_of_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_inline_union_default_object_one_of_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_inline_union_default_object_import_collision_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_inline_union_default_object_type_override_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_inline_union_default_object_silent_wrong_branch_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_inline_list_union_default_object_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_list_union_default_object_ref_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_inline_dict_union_default_object_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_dict_union_default_object_ref_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_union_default_object_ref_dict_alias_branch_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_union_default_object_ref_mixed_scalar_relevant_flags": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_mappings": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_mappings_with_type_prefix": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_mappings_to_type_default": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_mappings_to_boolean": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_mappings_invalid_format": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_exact_imports": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_enum": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_warning": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_no_dup": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_self_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_conflict": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_conflict_dir": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_no_conflict_dir": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_multi": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_branch": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_dataclass": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_dataclass_frozen": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reuse_scope_tree_typeddict": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_empty_items_array": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_hierarchical_aliases_scoped": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_multiple_aliases_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_no_literal_multiple_aliases_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_multiple_types_with_object": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_with_circular_ref_to_class_msgspec": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_object_values": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_empty_union": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_with_optional": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_nested_reference": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_child": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_parent": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_requires_collapse_root_models": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_multiple_wrappers": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_direct_refs": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_with_inheritance": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_nested_wrappers_child": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_nested_wrappers_parent": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_complex_child": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapse_root_models_name_strategy_complex_parent": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_file_url_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_file_url_ref_percent_encoded": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_root_model_default_value": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_root_model_default_value_no_annotated": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_root_model_default_value_branches": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_root_model_default_value_non_root": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_extras_in_oneof": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_ref_with_additional_keywords": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reserved_field_name[typing.TypedDict-reserved_field_name_schema_typed_dict.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reserved_field_name[dataclasses.dataclass-reserved_field_name_schema_dataclass.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_reserved_field_name[pydantic_v2.BaseModel-reserved_field_name_schema_pydantic.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_bundled_schema_with_id_local_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_bundled_schema_with_id_url": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_frozen_field[pydantic_v2.BaseModel-use_frozen_field_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_frozen_field[dataclasses.dataclass-use_frozen_field_dataclass.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_frozen_field_no_readonly": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_frozen_field_typed_dict[3.13-use_frozen_field_typed_dict.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_frozen_field_typed_dict[3.11-use_frozen_field_typed_dict_py311.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_frozen_field_typed_dict[3.10-use_frozen_field_typed_dict_py310.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models[dataclasses.dataclass-default_factory_nested_model_dataclass.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models[pydantic_v2.BaseModel-default_factory_nested_model_pydantic_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models[msgspec.Struct-default_factory_nested_model_msgspec.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models_with_dict[dataclasses.dataclass-default_factory_nested_model_with_dict_dataclass.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models_with_dict[pydantic_v2.BaseModel-default_factory_nested_model_with_dict_pydantic_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models_with_dict[msgspec.Struct-default_factory_nested_model_with_dict_msgspec.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_field_name_shadows_class_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_root_model_constraints_merge": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_class_hierarchy": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_root_model_constraints_none": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_root_model_constraints_merge_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nested_lookaround_array_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_lookaround_anyof_nullable_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_lookaround_mixed_constraints_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_lookaround_dict_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_lookaround_union_types_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nested_lookaround_array_generic_container": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_lookaround_dict_generic_container": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nested_lookaround_array_standard_collections": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_lookaround_dict_standard_collections": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_lookaround_dict_key_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_nullable_array_items_strict_nullable": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_snake_case": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_container_types": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_container_types_no_use_standard_collections": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version[3.10-builtin_field_names_target_python_version_310.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version[3.13-builtin_field_names_target_python_version_313.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_config_populate_by_name": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_root_model_config_frozen": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_naming_strategy_parent_prefixed": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_naming_strategy_full_path": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_duplicate_name_suffix": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_naming_strategy_complex_numbered": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_naming_strategy_complex_parent_prefixed": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_naming_strategy_complex_duplicate_suffix": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_naming_strategy_primary_first": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_naming_strategy_primary_first_multi_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_duplicate_name_suffix_invalid_json": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_parent_scoped_naming_backward_compat": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_root_model_type_alias": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_schema_id": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_model_extras[pydantic_v2.BaseModel-model_extras_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_model_extras_without_x_prefix[pydantic_v2.BaseModel-model_extras_without_x_prefix_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_model_extras_no_match[pydantic_v2.BaseModel-model_extras_no_match_v2.py]": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_non_dict_files_in_directory": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_ref_to_json_list_file": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_x_python_import_unused": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_callable": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_callable_anyof": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_compatible_set": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_builtin_dict_collision": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_fqpath": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_no_schema_type": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_custom_fqpath": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_nested_imports": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_nested_unknown_type": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_dynamic_resolve": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_union_anyof": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_default_values_override": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_default_values_allof": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_nullable_only_no_duplicate_model": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_nullable_only_strict_nullable": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_nullable_with_metadata_no_duplicate_model": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_nullable_with_constraint_creates_model": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_nullable_with_extra_uses_reference_directly": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_reduce_duplicate_field_types": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_field_validators": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_field_validators_multi_fields": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_field_validators_wrap_mode": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_field_validators_with_no_field_skipped": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_field_validators_plain_mode": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_field_validators_all_skipped": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_validators_invalid_json": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_validators_invalid_structure": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_classvar_extra_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_classvar_extra_set_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_jsonschema_classvar_extra_annotated_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_unique_items_enum_set": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_mro": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_circular_ref_with_schema_keywords": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_circular_ref_indirect": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_circular_ref_root_with_type": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_circular_ref_external_relative_keywords": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_circular_ref_external_url_keywords": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_circular_ref_ref_with_schema_keywords": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_recursive_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_recursive_ref_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_dynamic_ref": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_dynamic_ref_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_recursive_ref_no_anchor": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_recursive_ref_no_anchor_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_recursive_ref_in_defs": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_recursive_ref_in_defs_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_dynamic_ref_in_defs": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_dynamic_ref_in_defs_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_multiple_aliases_required_pydantic_v2": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_with_nonstandard_metadata": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_nullable_with_nonstandard_metadata": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_with_const": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_merge_field_metadata": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_ref_merge_additional_properties": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_exact_imports_collapse_root_models_module_class_collision": "PASSED",
+   "tests/main/jsonschema/test_main_jsonschema.py::test_main_exact_imports_collapse_root_models_title_array": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false,
+  "eval_exit": 1
+ },
+ "run_dir": "/mnt/data/local-ai-research/data/logs/step2-s2-devpolicy__koxudaxi__datamodel-code-generator-3071__E__0__a1",
+ "recorded_utc": "2026-12-12T12:07:35+00:00",
+ "transcript": "/mnt/data/local-ai-research/data/bench/transcripts/s2-devpolicy/koxudaxi__datamodel-code-generator-3071__E__0__a1.events.jsonl",
+ "session_logs": "/mnt/data/local-ai-research/data/bench/transcripts/s2-devpolicy/koxudaxi__datamodel-code-generator-3071__E__0__a1.sessions"
+}
