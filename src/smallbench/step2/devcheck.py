@@ -1,10 +1,12 @@
 """T-219's dev policy check (T-211 S3): the DEVCHECK line and its per-task table.
 
 A turn class is limited when the policy gives it a level below ``arms.toml``'s
-``effort_level`` or any budget other than ``none``. A limited class is judged when each arm
-has at least 10 main replies in it, and reduced when arm E's mean reasoning tokens per main
-reply is below arm B's; limited classes with fewer replies are counted as insufficient and
-left out of m. The check PASSes on T-219 S2's five conditions.
+``effort_level`` or any budget other than ``none``. Under E-069 a limited class is judged when
+each arm has at least 10 main replies in it and at least 10 of arm B's main replies exceed the
+class's budget; any other limited class is descriptive and left out of m. A judged class is
+reduced when arm E's mean reasoning tokens per main reply is below arm B's. The check PASSes
+on T-219 S2's five conditions, with the mismatch count scoped to main and compaction requests
+(D23 and B11; E-069).
 
 E-063 rule 3 adds a descriptive per-task table, outside the PASS rule: per task and arm, the
 main, compaction and title request counts and the reasoning, output, new-prompt, cached and
@@ -99,6 +101,25 @@ def _effective(records: list[dict]) -> list[dict]:
         if eff is not None:
             out.append(eff)
     return out
+
+
+def _left_out_label(request: Mapping) -> str:
+    """The kind of a request the mismatch check leaves out (E-069)."""
+    if request.get("path") == "/health":
+        return "health"
+    request_class = _request_class(request)
+    return request_class if request_class in ("title", "other") else str(request.get("kind"))
+
+
+def _above_budget(records: list[dict], turn_class: str, budget) -> int:
+    """Main replies whose reasoning tokens exceed the class's budget (E-069)."""
+    if budget in (None, "none"):
+        return 0
+    return sum(1 for tokens in _main_replies(records, turn_class) if tokens > float(budget))
+
+
+def _mean(values: list[float]) -> float | None:
+    return sum(values) / len(values) if values else None
 
 
 def _expected(policy, effort_level: str, turn: str):
@@ -212,8 +233,13 @@ def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None 
             )
 
     mismatches = 0
+    left_out: dict[str, int] = {}
     for r in records_e:
         for q in r.get("requests") or []:
+            if q.get("kind") not in ("main", "compaction"):
+                label = _left_out_label(q)
+                left_out[label] = left_out.get(label, 0) + 1
+                continue
             turn = q.get("turn_class")
             if turn not in policy.classes:
                 mismatches += 1
@@ -225,23 +251,47 @@ def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None 
             if not matches:
                 mismatches += 1
 
-    limited = [
-        name
-        for name, (level, budget) in policy.classes.items()
-        if LEVEL_RANK.get(level, -1) < LEVEL_RANK.get(effort_level, -1) or budget != "none"
-    ]
     judged = 0
     reduced = 0
     insufficient = 0
-    for name in limited:
-        if _main_count(records_b, name) < MIN_REPLIES or _main_count(records_e, name) < MIN_REPLIES:
-            insufficient += 1
-            continue
-        judged += 1
-        mean_b = _main_replies(records_b, name)
-        mean_e = _main_replies(records_e, name)
-        if mean_e and mean_b and sum(mean_e) / len(mean_e) < sum(mean_b) / len(mean_b):
-            reduced += 1
+    classes = []
+    for name in TURN_CLASSES:
+        level, budget = policy.classes[name]
+        limited = LEVEL_RANK.get(level, -1) < LEVEL_RANK.get(effort_level, -1) or budget != "none"
+        replies_b = _main_replies(records_b, name)
+        replies_e = _main_replies(records_e, name)
+        above = _above_budget(records_b, name, budget)
+        row = {
+            "class": name,
+            "level": level,
+            "budget": budget,
+            "limited": limited,
+            "main_B": _main_count(records_b, name),
+            "mean_B": _mean(replies_b),
+            "main_E": _main_count(records_e, name),
+            "mean_E": _mean(replies_e),
+            "above_budget_B": above,
+            "judged": False,
+            "reduced": None,
+            "state": "-",
+        }
+        if limited:
+            if (
+                row["main_B"] >= MIN_REPLIES
+                and row["main_E"] >= MIN_REPLIES
+                and above >= MIN_REPLIES
+            ):
+                row["judged"] = True
+                row["state"] = "judged"
+                judged += 1
+                if row["mean_E"] is not None and row["mean_B"] is not None:
+                    row["reduced"] = row["mean_E"] < row["mean_B"]
+                    if row["reduced"]:
+                        reduced += 1
+            else:
+                row["state"] = "descriptive"
+                insufficient += 1
+        classes.append(row)
 
     limit_b = sum(
         1
@@ -270,6 +320,8 @@ def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None 
     return {
         "config_errors": config_errors,
         "policy_mismatches": mismatches,
+        "left_out": left_out,
+        "classes": classes,
         "classes_reduced": reduced,
         "classes_judged": judged,
         "classes_insufficient": insufficient,
@@ -296,9 +348,11 @@ def _format_ratio(row: Mapping) -> str:
 
 
 def print_table(result: Mapping) -> list[str]:
-    """E-063 rule 3: the descriptive per-task rows, after the DEVCHECK line."""
+    """E-063 rule 3: the per-task rows, after the DEVCHECK line and the left-out count."""
+    left_out = result.get("left_out") or {}
+    counts = " ".join(f"{name}={left_out[name]}" for name in sorted(left_out))
+    lines = [f"LEFT-OUT {counts}" if counts else "LEFT-OUT"]
     table = result["per_task"]
-    lines = []
     for arm in ("B", "E"):
         for row in table[f"rows_{arm}"]:
             lines.append(f"PER-TASK {arm} task={row['task']} {_format_count(row)}")

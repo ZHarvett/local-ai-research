@@ -678,9 +678,9 @@ def _class_requests(count, turn, effort, budget, tokens):
 def test_devcheck_pass_line_and_limited_class_with_a_budget_at_the_b_level(tmp_path):
     root = _dev_root(tmp_path)
     b = (
-        _class_requests(12, "compaction", "high", None, 100)
-        + _class_requests(10, "repeat", "high", None, 100)
-        + _class_requests(12, "success", "high", None, 100)
+        _class_requests(12, "compaction", "high", None, 5000)
+        + _class_requests(10, "repeat", "high", None, 5000)
+        + _class_requests(12, "success", "high", None, 5000)
     )
     e = (
         _class_requests(12, "compaction", "low", 2048, 50)
@@ -704,9 +704,9 @@ def test_devcheck_pass_line_and_limited_class_with_a_budget_at_the_b_level(tmp_p
 def test_devcheck_insufficient_class_is_left_out_of_m(tmp_path):
     root = _dev_root(tmp_path)
     b = (
-        _class_requests(12, "compaction", "high", None, 100)
-        + _class_requests(4, "repeat", "high", None, 100)
-        + _class_requests(12, "success", "high", None, 100)
+        _class_requests(12, "compaction", "high", None, 5000)
+        + _class_requests(4, "repeat", "high", None, 5000)
+        + _class_requests(12, "success", "high", None, 5000)
     )
     e = (
         _class_requests(12, "compaction", "low", 2048, 50)
@@ -876,11 +876,12 @@ def test_devcheck_per_task_table_is_descriptive_and_in_the_json(tmp_path):
     }
     assert table["ratios_by_task"][0]["task"] == "dev-task"
     lines = devcheck.print_table(result)
-    assert lines[0] == (
+    assert lines[0] == "LEFT-OUT title=1"
+    assert lines[1] == (
         "PER-TASK B task=dev-task main=1 compaction=1 title=1 reasoning_tokens=8302 "
         "output_tokens=8248 prompt_n=31500 cache_n=15200 total_tokens=39748"
     )
-    assert lines[1].startswith("PER-TASK E task=dev-task ")
+    assert lines[2].startswith("PER-TASK E task=dev-task ")
     assert any(
         line.startswith("PER-TASK TOTAL B main=1 compaction=1 title=1 reasoning_tokens=8302 ")
         for line in lines
