@@ -2659,3 +2659,17 @@ Rule:
 3. E-072 rule 1 is amended: hub_dir is the absolute path of data/bench/cache/tierb-hubs/<id>/ as `tierb hub <id>` builds it, and each record also carries hub_sha256 as that command prints it.
 4. When T-249 is accepted, T-220 resumes S3. For psd-tools__psd-tools-593-001 it runs `tierb hub` and `tierb hub --check` (verdict OK required), appends a new record with the new hub_dir and hub_sha256 (the newest record wins), and repeats E-072 rule 3's dry load: the statement, both test lists and the runner must now be the Tier B task's own, and only parser.py, task.toml and environment/ may come from the source hub. Then it continues the admission. For every further candidate, `tierb hub --check` must give verdict OK before the record says admitted; a candidate whose check fails is recorded as rejected with reason hub-check. `tierb sets` and `tierb verify` then run as T-220 S3 says.
 5. T-220's S1 readiness also requires T-249, which T-220 confirms and records in the progress log before resuming.
+
+---
+
+## DECISION E-074 (2026-12-12T23:41:59Z)
+
+DECISION E-074
+Chosen option: A: two-phase records: a provisional record lets the check run, and a final record follows it (the newest record wins); no code change
+Reason: Rule 4's purpose is that no Tier B task reaches the campaign without a passing end-to-end check. With append-only, newest-wins records, a provisional record superseded by the checked final one meets that exactly, and nothing reads the records before S4 builds the plans. It needs no code change this close to the freeze, and T-249's tierb verify already refuses a task whose newest record lacks a matching hub. psd-tools__psd-tools-593-001 has already passed (bug_fail=10/10 bug_pass=96/96 fix_pass=106/106 verdict=OK).
+Scope: T-220 S3's admission procedure only. No code, card or plan change.
+Rule:
+1. For each candidate whose R31 (d) and (i) pass: build its hub with `tierb hub <id>`; append a provisional record with every R31 check, hub_dir, hub_sha256 and "stage": "pre-check"; run `tierb sets`; run `tierb hub <id> --check`. On verdict OK, append the final record with the same fields, "stage": "checked" and the TIERB-HUB line verbatim. On FAIL, append a rejection with reason hub-check and the TIERB-HUB line, then run `tierb sets` again so the set excludes it. If the readers refuse the extra "stage" or check-line fields, leave them out of the records and record the stage and the line in docs/bench/step2/tierb.md instead.
+2. For psd-tools__psd-tools-593-001, append one final record with "stage": "checked" and its check line, so that every admitted task's newest record has the same form.
+3. Continue in seed order until 15 are admitted or the candidates run out; fewer than 10 admitted escalates, as S3 says.
+4. Before S4: every task in data/bench/sets/tierb.json has a newest record that is final and checked with verdict OK; `tierb verify` passes; docs/bench/step2/tierb.md lists every candidate's check line and states that the records are two-phase under E-074.
