@@ -28,7 +28,7 @@ files; change them through the scripts only.
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
-| T-219 | Policy check on dev tasks, and freeze | awaiting-gate | 1 | post |
+| T-219 | Policy check on dev tasks, and freeze | blocked-decision | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
@@ -61,7 +61,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-065** (assumption-mismatch, task T-219) — open
 
 ## Review queue
 
@@ -71,12 +71,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 2477966 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-12T10:03:37Z step-done T-244 — S3
-- 2026-12-12T10:19:40Z done T-244 — accept run at 2026-12-12T10:12:55Z
-- 2026-12-12T10:28:19Z review-opened T-244 — cycle 1
 - 2026-12-12T10:28:21Z review-verdict T-244 — accepted (cycle 1, 2 findings)
 - 2026-12-12T13:09:06Z note — decision E-064 recorded
+- 2026-12-12T13:09:57Z gate-release T-219 — Zack said go
+- 2026-12-12T13:10:14Z resumed T-219 — from S2
+- 2026-12-12T13:12:22Z escalated T-219 — E-065 (assumption-mismatch)

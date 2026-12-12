@@ -1,5 +1,5 @@
 {
-  "checksum": "b7bf33814c4a4df5cdeab8b0ed33c948e2a2edd5007d4da96ee42de674791baf",
+  "checksum": "3b4d79d1d7aacfe7840d391876e3a413e26a985b38593255754e0e42313f9b0c",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -449,6 +449,12 @@
       "status": "decided",
       "task": "",
       "type": "decision"
+    },
+    "E-065": {
+      "created_utc": "2026-12-12T13:12:21Z",
+      "status": "open",
+      "task": "T-219",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -10580,6 +10586,27 @@
       "seq": 1446,
       "task": null,
       "ts": "2026-12-12T13:09:06Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1447,
+      "task": "T-219",
+      "ts": "2026-12-12T13:09:57Z"
+    },
+    {
+      "detail": "from S2",
+      "event": "resumed",
+      "seq": 1448,
+      "task": "T-219",
+      "ts": "2026-12-12T13:10:14Z"
+    },
+    {
+      "detail": "E-065 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 1449,
+      "task": "T-219",
+      "ts": "2026-12-12T13:12:22Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11621,6 +11648,8 @@
       "title": "Dev smoke runs, the decision point and policy v1"
     },
     "T-219": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-065",
       "card_sha256": "f5a923ce25f11c26e6d3671aca7b09c9ec31540508cd0116a1d6c0420c26bd24",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -11638,7 +11667,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "awaiting-gate",
+      "status": "blocked-decision",
       "steps_done": [
         "S1"
       ],
