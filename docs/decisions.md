@@ -2602,3 +2602,17 @@ Rule:
 2. Run `bash scripts/wf.sh supersede T-219 --by T-246` and confirm from the kit's events or state that T-220 now depends on T-246. If the kit does not re-point the dependency, stop and report.
 3. Start T-246 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
 4. T-220's S1 requires T-246 in place of T-219. T-220 does not start until Zack has brought T-246's report to the planning chat (E-064 rule 4).
+
+---
+
+## DECISION E-070 (2026-12-12T20:39:59Z)
+
+DECISION E-070
+Chosen option: before the code freeze, add a decision-gated way to continue a series after an approved code change (card T-247, no GPU); T-220 then starts under its own gate
+Reason: T-246's report is accepted: policy v2 is frozen (8eb2cc81…b45b73) after a PASS on the recorded series, with usable compaction summaries at 40 of 42 against the baseline's 34 of 46, and v2 total tokens 8% below B with 15% fewer reasoning tokens. R24 allows a code change after the first measured session only under an approved decision, but the tooling has no way to apply one: E-068 showed that any committed change to the frozen paths blocks a series for good, leaving only a fresh series. The runner needed three fixes in two days (start, link sampler, watchdog), and the measured campaign runs for days; a fresh series partway through would split the measured data or repeat blocks. A recorded segment keeps R24's protection (no change without a decision, and never to the policy, arms, model, server or block plan) while making an approved fix continuable and visible in every record and in the report. It must land before T-220, because code is frozen from the first s2-measured session.
+Scope: card T-247 (no GPU, no gate, post review) from E-070-cards.md. Nothing measured, no policy and no series state changes.
+Rule:
+1. File a task-less escalation titled "R24 segments before the code freeze (planning-chat request)"; it must be given E-070. Record this file against it. If the kit assigns any other id, stop and report.
+2. Append the card in ~/Downloads/E-070-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-247 --reason "E-070"`. If the kit refuses, report the exact error and stop.
+3. Start T-247 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+4. T-220's S1 also requires T-247. T-220 may start once T-247 is accepted and T-220's own gate is met: Zack replies go with the Tier B job's status line, as the gate says. E-064 rule 4 and E-069 rule 4 are satisfied by this report.

@@ -77,8 +77,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T19:42:10Z step-done T-246 — S2
 - 2026-12-12T19:59:05Z done T-246 — accept run at 2026-12-12T19:52:27Z
 - 2026-12-12T20:22:11Z review-opened T-246 — cycle 1
 - 2026-12-12T20:22:13Z review-verdict T-246 — accepted (cycle 1, 2 findings)
 - 2026-12-12T20:22:13Z ready T-220 — dependencies satisfied
+- 2026-12-12T20:39:59Z note — decision E-070 recorded
