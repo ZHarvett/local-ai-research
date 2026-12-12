@@ -1,5 +1,5 @@
 {
-  "checksum": "937ba06685f0fe9b6890cb397cc3c51d2241a0ced342a95cfc76eaac244f7b6c",
+  "checksum": "7a1a5d60686fae3d6150c1873f4b2575d2bc2be411ca4d741dddd7e063f9abb8",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10713,6 +10713,41 @@
       "seq": 1462,
       "task": "T-245",
       "ts": "2026-12-12T14:42:08Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1463,
+      "task": "T-245",
+      "ts": "2026-12-12T14:42:22Z"
+    },
+    {
+      "detail": "S1: S1(a) reproduced: tests/bench/test_step2_watchdog.py::test_starting_phase_without_proxy_is_not_proxy_died, ::test_slow_model_load_is_not_killed and ::test_watchdog_aborts_nothing_while_the_model_loads fail on the committed code with 'proxy-died' (watchdog.py:65-69,167-176,217-231); agent proxy death still triggers. S1(b) under E-067 rule 3: not reproducible from the committed code. Reproductions: five complete dev blocks then one infra attempt re-runs as a2 (test_recorded_sequence_reruns_the_infra_attempt passes). Rule 1 writers of the series STOPPED state: series.py:1215-1217 (from _Stop at 1212, 1288, 1362, 1374, 1376, 1403, 1406, 1413) and series.py:1235 (finally, incl. KeyboardInterrupt); also non-series status files campaign/book.py:240, campaign/run.py:242/300/303, admit/job.py:293, tierb/job.py:887; stop request scripts/step2-campaign.sh:245; reset-stale series.py:1540/1544. Rule 2 real-process scratch test: real Step2Server.launch + watchdog.abort_proxy topology has runner sid/pgid 2681871 and server pid 2681913 sid 2681906 pgid 2681913; stop-server.sh method=sigint exit_code=130, runner alive and received no signal (separate session). SIGINT to the runner during an attempt records STOPPED reason=none with summary (not infra-errors); SIGTERM leaves RUNNING with no summary. Neither reproduces the recorded state.",
+      "event": "step-done",
+      "seq": 1464,
+      "task": "T-245",
+      "ts": "2026-12-12T14:48:56Z"
+    },
+    {
+      "detail": "S2: Watchdog: Snapshot.proxy_started; evaluate() returns proxy-died only when proxy_started and not proxy_alive; AttemptProbe records proxy_started from proxy.jsonl or a live proxy pid, so the starting/loading phase is bounded only by launch-server's health timeout and W. Series: the three infra stops now name branches infra-excluded (two attempts, unit excluded), infra-consecutive (three consecutive) and incomplete-blocks (the old 1413 fall-through, distinct reason); every session end prints SESSION-STOP series=... status=... reason=... branch=... unit=... attempt=... from _session's finally (link overrides named). Tests: tests/bench/test_step2_watchdog.py (starting phase, slow load, abort not run, agent proxy death) and tests/bench/test_step2_series.py (recorded-sequence a2, infra-excluded log, infra-consecutive log, incomplete-blocks stop) all pass; runbook updated.",
+      "event": "step-done",
+      "seq": 1465,
+      "task": "T-245",
+      "ts": "2026-12-12T15:04:30Z"
+    },
+    {
+      "detail": "S3: A1: pytest 1771 passed, 2 deselected (388.20s), ruff check passed, ruff format --check 623 files already formatted, shellcheck step2-campaign.sh exit 0. A2: both git diff --quiet checks exit 0. A3: no llama-server and the recorded status line is unchanged. Committed a4070a7; progress-log entry names E-066, E-067, S1(a), the S1(b) not-reproducible finding and both causes. No series started, reset or stopped; no record, log or series state edited.",
+      "event": "step-done",
+      "seq": 1466,
+      "task": "T-245",
+      "ts": "2026-12-12T15:05:13Z"
+    },
+    {
+      "detail": "accept run at 2026-12-12T15:05:15Z",
+      "event": "done",
+      "seq": 1467,
+      "task": "T-245",
+      "ts": "2026-12-12T15:11:50Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12484,8 +12519,12 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "in-progress",
-      "steps_done": [],
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3"
+      ],
       "title": "Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU)"
     }
   },

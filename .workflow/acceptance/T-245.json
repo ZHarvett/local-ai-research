@@ -1,0 +1,55 @@
+[
+  {
+    "task": "T-245",
+    "started_utc": "2026-12-12T15:05:15Z",
+    "git_commit": "a4070a75359c272eb1c2066b02e6a29c6c68a968",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && shellcheck scripts/step2-campaign.sh",
+        "exit_code": 0,
+        "output_sha256": "8b750ce23002af5749fe3b5823537eeaec1bb43f1bfb27ead26ff2f8a2057b6a",
+        "output_bytes": 2094,
+        "elapsed_s": 390.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -qE '^STEP2 s2-devpolicy STOPPED blocks=5/10 runs=6 .* reason=infra-errors$' && grep -q 'T-245' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "No GPU was used and no series was started, reset or stopped; S1 names, with file:line, the branch that stopped the session without R17's re-run; both defects were reproduced by tests before the fix; the watchdog still catches a real proxy death; R17's rules are applied as the plan states; every session stop is logged with its branch; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/runbook.md": {
+        "exists": true,
+        "sha256": "0e2603256fd9feb727daafc0c22039c55dd4cd28843a2aa0f41540c4532f886f",
+        "bytes": 12785
+      },
+      "tests/bench/test_step2_watchdog.py": {
+        "exists": true,
+        "sha256": "9eaa264fafb67c893cd45d47521e3910de9a9f3317c0a3ba88a375c77bc85843",
+        "bytes": 3006
+      }
+    },
+    "finished_utc": "2026-12-12T15:11:45Z",
+    "failures": 0
+  }
+]

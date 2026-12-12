@@ -54,7 +54,7 @@ files; change them through the scripts only.
 | T-242 | The series link sampler records real samples (no GPU) | accepted (judgement) | 1 | post |
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 | T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | accepted (judgement) | 1 | post |
-| T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | in-progress | 1 | post |
+| T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -76,8 +76,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T13:39:50Z claimed T-245 — lane 1, pid 2676735
-- 2026-12-12T13:39:51Z started T-245 — lane 1
-- 2026-12-12T13:55:29Z escalated T-245 — E-067 (problem)
-- 2026-12-12T14:42:08Z unblocked T-245 — restored to in-progress
-- 2026-12-12T14:42:08Z note T-245 — decision E-067 recorded
+- 2026-12-12T14:42:22Z resumed T-245 — from S1
+- 2026-12-12T14:48:56Z step-done T-245 — S1: S1(a) reproduced: tests/bench/test_step2_watchdog.py::test_starting_phase_without_proxy_is_not_proxy_died, ::test_slow_model_load_is_not_killed and ::test_watchdog_aborts_nothing_while_the_model_loads fail on the committed code with 'proxy-died' (watchdog.py:65-69,167-176,217-231); agent proxy death still triggers. S1(b) under E-067 rule 3: not reproducible from the committed code. Reproductions: five complete dev blocks then one infra attempt re-runs as a2 (test_recorded_sequence_reruns_the_infra_attempt passes). Rule 1 writers of the series STOPPED state: series.py:1215-1217 (from _Stop at 1212, 1288, 1362, 1374, 1376, 1403, 1406, 1413) and series.py:1235 (finally, incl. KeyboardInterrupt); also non-series status files campaign/book.py:240, campaign/run.py:242/300/303, admit/job.py:293, tierb/job.py:887; stop request scripts/step2-campaign.sh:245; reset-stale series.py:1540/1544. Rule 2 real-process scratch test: real Step2Server.launch + watchdog.abort_proxy topology has runner sid/pgid 2681871 and server pid 2681913 sid 2681906 pgid 2681913; stop-server.sh method=sigint exit_code=130, runner alive and received no signal (separate session). SIGINT to the runner during an attempt records STOPPED reason=none with summary (not infra-errors); SIGTERM leaves RUNNING with no summary. Neither reproduces the recorded state.
+- 2026-12-12T15:04:30Z step-done T-245 — S2: Watchdog: Snapshot.proxy_started; evaluate() returns proxy-died only when proxy_started and not proxy_alive; AttemptProbe records proxy_started from proxy.jsonl or a live proxy pid, so the starting/loading phase is bounded only by launch-server's health timeout and W. Series: the three infra stops now name branches infra-excluded (two attempts, unit excluded), infra-consecutive (three consecutive) and incomplete-blocks (the old 1413 fall-through, distinct reason); every session end prints SESSION-STOP series=... status=... reason=... branch=... unit=... attempt=... from _session's finally (link overrides named). Tests: tests/bench/test_step2_watchdog.py (starting phase, slow load, abort not run, agent proxy death) and tests/bench/test_step2_series.py (recorded-sequence a2, infra-excluded log, infra-consecutive log, incomplete-blocks stop) all pass; runbook updated.
+- 2026-12-12T15:05:13Z step-done T-245 — S3: A1: pytest 1771 passed, 2 deselected (388.20s), ruff check passed, ruff format --check 623 files already formatted, shellcheck step2-campaign.sh exit 0. A2: both git diff --quiet checks exit 0. A3: no llama-server and the recorded status line is unchanged. Committed a4070a7; progress-log entry names E-066, E-067, S1(a), the S1(b) not-reproducible finding and both causes. No series started, reset or stopped; no record, log or series state edited.
+- 2026-12-12T15:11:50Z done T-245 — accept run at 2026-12-12T15:05:15Z
