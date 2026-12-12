@@ -1,5 +1,5 @@
 {
-  "checksum": "26af9d1df41b999e11ec8a8654e503e444b46ac7affdbf8061d8cf4cf6e91b91",
+  "checksum": "f0b2924b1f3137302006802754cf852bd292924c648c480160bae0f46041669e",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -498,6 +498,12 @@
       "status": "decided",
       "task": "T-220",
       "type": "problem"
+    },
+    "E-072": {
+      "created_utc": "2026-12-12T22:12:42Z",
+      "status": "open",
+      "task": "T-248",
+      "type": "decision"
     }
   },
   "events": [
@@ -11161,6 +11167,13 @@
       "seq": 1522,
       "task": "T-248",
       "ts": "2026-12-12T22:03:36Z"
+    },
+    {
+      "detail": "E-072 (decision)",
+      "event": "escalated",
+      "seq": 1523,
+      "task": "T-248",
+      "ts": "2026-12-12T22:12:42Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13035,6 +13048,8 @@
     },
     "T-248": {
       "added_reason": "E-071",
+      "blocked_from": "changes-requested",
+      "blocked_reason": "escalation E-072",
       "card_sha256": "97e07f87f8c1be29d41dc0a01cd3eefdb2cce31c2d3295038cab47889795a46d",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -13052,7 +13067,7 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "changes-requested",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2",
