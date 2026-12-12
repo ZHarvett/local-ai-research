@@ -1,5 +1,5 @@
 {
-  "checksum": "29845bac18fd204f8aea4c6bab192293d40d1259a885262ffd04ce566a517561",
+  "checksum": "ef619f2b981c47c2f51e965933cf5f3836c01dee14bf27fb1da57cae46147aee",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10419,6 +10419,34 @@
       "seq": 1426,
       "task": "T-242",
       "ts": "2026-12-12T01:34:31Z"
+    },
+    {
+      "detail": "lane 1, pid 2473885",
+      "event": "claimed",
+      "seq": 1427,
+      "task": "T-219",
+      "ts": "2026-12-12T01:35:27Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1428,
+      "task": "T-219",
+      "ts": "2026-12-12T01:35:27Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1429,
+      "task": "T-219",
+      "ts": "2026-12-12T01:35:51Z"
+    },
+    {
+      "detail": "Start the policy-check campaign: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devpolicy . Check it with: bash scripts/step2-campaign.sh status s2-devpolicy . When the status line no longer says RUNNING, reply go and paste that line.",
+      "event": "gate-wait",
+      "seq": 1430,
+      "task": "T-219",
+      "ts": "2026-12-12T01:35:54Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11460,6 +11488,7 @@
     },
     "T-219": {
       "card_sha256": "f5a923ce25f11c26e6d3671aca7b09c9ec31540508cd0116a1d6c0420c26bd24",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-243"
       ],
@@ -11469,12 +11498,16 @@
         "docs/bench/step2/policy-check.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Start the policy-check campaign: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devpolicy . Check it with: bash scripts/step2-campaign.sh status s2-devpolicy . When the status line no longer says RUNNING, reply go and paste that line.",
       "lane": 1,
       "phase": "P3",
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Policy check on dev tasks, and freeze"
     },
     "T-220": {

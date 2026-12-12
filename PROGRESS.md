@@ -28,7 +28,7 @@ files; change them through the scripts only.
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
-| T-219 | Policy check on dev tasks, and freeze | ready | 1 | post |
+| T-219 | Policy check on dev tasks, and freeze | awaiting-gate | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
@@ -56,7 +56,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-219** Policy check on dev tasks, and freeze
+_(none)_
 
 ## Escalation queue
 
@@ -70,12 +70,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 2473885 | - | - |
 
 ## Last events
 
-- 2026-12-12T01:04:30Z unblocked T-242 — restored to in-progress
-- 2026-12-12T01:04:30Z note T-242 — decision E-061 recorded
-- 2026-12-12T01:23:57Z done T-242 — accept run at 2026-12-12T01:17:24Z
-- 2026-12-12T01:34:29Z review-opened T-242 — cycle 1
 - 2026-12-12T01:34:31Z review-verdict T-242 — accepted (cycle 1, 2 findings)
+- 2026-12-12T01:35:27Z claimed T-219 — lane 1, pid 2473885
+- 2026-12-12T01:35:27Z started T-219 — lane 1
+- 2026-12-12T01:35:51Z step-done T-219 — S1
+- 2026-12-12T01:35:54Z gate-wait T-219 — Start the policy-check campaign: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devpolicy . Check it with: bash scripts/step2-campaign.sh status s2-devpolicy . When the status line no longer says RUNNING, reply go and paste that line.
