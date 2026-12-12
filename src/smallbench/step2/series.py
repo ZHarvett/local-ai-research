@@ -853,10 +853,22 @@ def compare_identity(root: Path, *, full: bool) -> tuple[bool, str, dict]:
 
 
 class _Stop(Exception):
-    def __init__(self, status: str, reason: str):
+    def __init__(self, status: str, reason: str, *, branch=None, unit=None, attempt=None):
         super().__init__(reason)
         self.status = status
         self.reason = reason
+        self.branch = branch or reason
+        self.unit = unit
+        self.attempt = attempt
+
+
+def _stop_line(series: str, status: str, reason: str, branch: str, unit, attempt) -> str:
+    """One session-log line per stop, so a recurrence names its branch (T-245, E-067)."""
+    unit_text = "/".join(str(part) for part in unit) if unit else "-"
+    return (
+        f"SESSION-STOP series={series} status={status} reason={reason} branch={branch} "
+        f"unit={unit_text} attempt={attempt if attempt is not None else '-'}"
+    )
 
 
 def _write_status(deps: Deps, series: str, **fields) -> dict:
@@ -1180,6 +1192,7 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
     thread = threading.Thread(target=heartbeat_loop, daemon=True)
     thread.start()
     final_status, final_reason = "STOPPED", "none"
+    stop_branch, stop_unit, stop_attempt = "none", None, None
     link_unverified = False
     short_session = False
     try:
@@ -1209,9 +1222,10 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
         if not ok:
             raise _Stop("ESCALATE", "escalate-identity")
         _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler)
-        raise _Stop("STOPPED", "none")
+        raise _Stop("STOPPED", "none", branch="loop-return")
     except _Stop as stop:
         final_status, final_reason = stop.status, stop.reason
+        stop_branch, stop_unit, stop_attempt = stop.branch, stop.unit, stop.attempt
         _write_status(
             deps, series, status=final_status, reason=final_reason, excluded_units=excluded
         )
@@ -1224,14 +1238,20 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
         if sessions.link_violations(link_samples):
             if final_status != "ESCALATE":
                 final_status, final_reason = "ESCALATE", "escalate-link"
+                stop_branch = "link-violations"
         elif gpu_seconds >= 900 and counted < 20 and final_status != "ESCALATE":
             final_status, final_reason = "ESCALATE", "escalate-link"
+            stop_branch = "link-unverified"
             link_unverified = True
         elif gpu_seconds < 900 and counted < 20:
             link_unverified = True
             short_session = True
         with contextlib.suppress(Exception):
             sampler.stop()
+        print(
+            _stop_line(series, final_status, final_reason, stop_branch, stop_unit, stop_attempt),
+            flush=True,
+        )
         _write_status(
             deps,
             series,
@@ -1359,7 +1379,13 @@ def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
                 if rec and has_configuration_error(rec):
                     raise _Stop("ESCALATE", "escalate-config")
                 if trigger in ("no-progress", "agent-cap", "storage"):
-                    raise _Stop("STOPPED", f"watchdog-{trigger}")
+                    raise _Stop(
+                        "STOPPED",
+                        f"watchdog-{trigger}",
+                        branch=f"watchdog-{trigger}",
+                        unit=unit,
+                        attempt=(rec or {}).get("attempt"),
+                    )
                 infra = rc == 4 or bool(rec and is_infra_attempt(rec))
                 if trigger in ("server-died", "proxy-died", "server-error"):
                     infra = True
@@ -1371,9 +1397,21 @@ def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
                     if len(attempts) >= 2:
                         _exclude(excluded, unit)
                         _write_status(deps, series, excluded_units=excluded)
-                        raise _Stop("STOPPED", "infra-errors")
+                        raise _Stop(
+                            "STOPPED",
+                            "infra-errors",
+                            branch="infra-excluded",
+                            unit=unit,
+                            attempt=len(attempts),
+                        )
                     if consecutive_infra >= 3:
-                        raise _Stop("STOPPED", "infra-errors")
+                        raise _Stop(
+                            "STOPPED",
+                            "infra-errors",
+                            branch="infra-consecutive",
+                            unit=unit,
+                            attempt=len(attempts),
+                        )
                     later = sum(
                         1
                         for other_arm, other_index in units_now[turn + 1 :]
@@ -1400,7 +1438,13 @@ def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
                             "task": block["task"],
                         },
                     )
-                    raise _Stop("STOPPED", "stop-request")
+                    raise _Stop(
+                        "STOPPED",
+                        "stop-request",
+                        branch="stop-request-run",
+                        unit=unit,
+                        attempt=(rec or {}).get("attempt"),
+                    )
                 break
         if _stop_reason(deps, series) == "block":
             raise _Stop("STOPPED", "stop-request")
@@ -1410,7 +1454,31 @@ def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
         raise _Stop("INTERIM", "interim")
     if all(block_complete(block, units, excluded, tierb_r) for block in blocks):
         raise _Stop("COMPLETE", "complete")
-    raise _Stop("STOPPED", "infra-errors")
+    raise _incomplete_blocks_stop(blocks, units, excluded, tierb_r)
+
+
+def _incomplete_blocks_stop(blocks, units, excluded, tierb_r) -> _Stop:
+    """The block loop ended with work left: a distinct, logged stop, not an R17 stop."""
+    incomplete = next(
+        (
+            (block["task"], arm, index, len(units.get((block["task"], arm, index), [])))
+            for block in blocks
+            for arm, index in units_of(block, tierb_r)
+            if not unit_settled(
+                units.get((block["task"], arm, index), []),
+                excluded,
+                (block["task"], arm, index),
+            )
+        ),
+        None,
+    )
+    return _Stop(
+        "STOPPED",
+        "incomplete-blocks",
+        branch="incomplete-blocks",
+        unit=incomplete[:3] if incomplete else None,
+        attempt=incomplete[3] if incomplete else None,
+    )
 
 
 def _run_once(deps, series, execute, block, arm, index, cap, kind):

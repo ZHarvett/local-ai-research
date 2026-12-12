@@ -126,8 +126,9 @@ Status words:
   until an approved decision, then `start` again.
 
 Reason words: `complete`, `interim`, `budget`, `stop-request`, `interrupted`,
-`infra-errors`, `escalate-<cause>` (for example `escalate-link`, `escalate-identity`,
-`escalate-frozen`, `escalate-config`, `escalate-uncounted-cap`) and
+`infra-errors` (an R17 exclusion after two attempts, or three consecutive infrastructure
+attempts), `incomplete-blocks`, `escalate-<cause>` (for example `escalate-link`,
+`escalate-identity`, `escalate-frozen`, `escalate-config`, `escalate-uncounted-cap`) and
 `watchdog-<trigger>` (for example `watchdog-no-progress`).
 
 ## The health check
@@ -178,8 +179,18 @@ adds timing noise; the run records it, and no run is excluded for it.
   with BUDGET.
 - R27's watchdog polls while a run is in flight: no progress outside agent time, agent time
   past the cap plus the grace period, the server or proxy dying, a server log with a CUDA or
-  out-of-memory error, and free space below the E-022 minimums. A clear infrastructure failure
-  gets the unit's single automatic re-run; any other trigger stops the session cleanly.
+  out-of-memory error, and free space below the E-022 minimums. A missing proxy is
+  `proxy-died` only after the attempt's proxy was started (its `proxy.jsonl` exists or its
+  process is live); while the server is loading, the attempt is bounded only by
+  launch-server's health timeout and the no-progress threshold W.
+- R17: an attempt that ends in an infrastructure error gets one automatic re-run of the same
+  unit when R25's re-run check allows. A unit is excluded after its second infrastructure
+  attempt (or when the re-run does not fit); three consecutive infrastructure attempts across
+  units stop the session. `infra-errors` is written only by those two R17 stops.
+- Every session stop writes one
+  `SESSION-STOP series=<s> status=<s> reason=<r> branch=<b> unit=<task/arm/index|-> attempt=<n|->`
+  line to the session log. A block loop that ends with work left is the distinct stop
+  `incomplete-blocks`, never `infra-errors`.
 - A stop request is read before a block (`stop`) and after each run (`stop-soon`). A
   `stop-soon` leaves `block_interrupted` in `status.json`; the next start resumes the block's
   remaining units in their planned order.

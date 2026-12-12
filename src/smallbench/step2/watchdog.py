@@ -45,6 +45,7 @@ class Snapshot:
     agent_elapsed_s: float | None
     root_free_gb: float
     data_free_gb: float
+    proxy_started: bool = False
     server_error: bool = False
 
 
@@ -62,10 +63,12 @@ def evaluate(
         return "server-error"
     # In the post phase the proxy and the server are stopped on purpose (run-unit stops the
     # proxy first, then the server, then evaluates), so a dead process is not a trigger there.
+    # While the server is starting, the proxy has not been started yet; only a proxy that was
+    # started for this attempt and is gone is proxy-died (T-245, E-066/E-067).
     if snapshot.phase in ("starting", "agent"):
         if not snapshot.server_alive:
             return "server-died"
-        if not snapshot.proxy_alive:
+        if snapshot.proxy_started and not snapshot.proxy_alive:
             return "proxy-died"
     if (
         snapshot.phase == "agent"
@@ -161,6 +164,10 @@ class AttemptProbe:
         except OSError:
             return False
 
+    def _proxy_started(self) -> bool:
+        # effortctl opens proxy.jsonl when the proxy starts, before its first request.
+        return (self.attempt_dir / "proxy.jsonl").exists() or self._proxy_alive()
+
     def _server_stopped(self) -> bool:
         return (self.server_run_dir / "stop-status.json").exists()
 
@@ -195,10 +202,12 @@ class AttemptProbe:
         )
         root = Path("/")
         data = Path("/mnt/data")
+        proxy_alive = self._proxy_alive() if phase != "pre" else True
         return Snapshot(
             phase=phase,
             server_alive=self._server_alive() if phase != "pre" else True,
-            proxy_alive=self._proxy_alive() if phase != "pre" else True,
+            proxy_alive=proxy_alive,
+            proxy_started=self._proxy_started() if phase != "pre" else False,
             progress_age_s=(now - self._last_progress_at).total_seconds(),
             agent_elapsed_s=agent_elapsed,
             root_free_gb=_free_gb(root),

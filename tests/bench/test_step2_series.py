@@ -679,7 +679,7 @@ def test_infra_error_reruns_once(repo: Path):
     assert state(repo, "s2-measured")["status"] == "COMPLETE"
 
 
-def test_second_infra_error_excludes_and_stops(repo: Path):
+def test_second_infra_error_excludes_and_stops(repo: Path, capsys):
     clock = Clock()
     series.write_plan("s2-measured", code_root=repo, data_root=repo)
     write_scope(repo, cap=20)
@@ -697,9 +697,13 @@ def test_second_infra_error_excludes_and_stops(repo: Path):
     assert status["status"] == "STOPPED"
     assert status["reason"] == "infra-errors"
     assert [MILESTONE[8], first_arm, first_index] in status["excluded_units"]
+    assert (
+        f"SESSION-STOP series=s2-measured status=STOPPED reason=infra-errors "
+        f"branch=infra-excluded unit={MILESTONE[8]}/{first_arm}/{first_index} attempt=2"
+    ) in capsys.readouterr().out
 
 
-def test_three_consecutive_infra_errors_stop(repo: Path):
+def test_three_consecutive_infra_errors_stop(repo: Path, capsys):
     clock = Clock()
     series.write_plan("s2-measured", code_root=repo, data_root=repo)
     write_scope(repo, cap=20)
@@ -719,6 +723,28 @@ def test_three_consecutive_infra_errors_stop(repo: Path):
     series.run_session("s2-measured", deps)
     assert state(repo, "s2-measured")["status"] == "STOPPED"
     assert state(repo, "s2-measured")["reason"] == "infra-errors"
+    assert "branch=infra-consecutive" in capsys.readouterr().out
+
+
+def test_incomplete_blocks_stop_is_distinct_and_logged():
+    """The old series.py:1413 fall-through is its own stop, not an R17 infra stop."""
+    blocks = [{"task": "t", "campaign": "c", "position": 0, "arm_order": [["E", 0]]}]
+    stop = series._incomplete_blocks_stop(blocks, {}, [], None)
+    assert (stop.status, stop.reason) == ("STOPPED", "incomplete-blocks")
+    line = series._stop_line("s", stop.status, stop.reason, stop.branch, stop.unit, stop.attempt)
+    assert "branch=incomplete-blocks unit=t/E/0 attempt=0" in line
+
+
+def test_recorded_sequence_reruns_the_infra_attempt(repo: Path):
+    """E-067 S1(b): five complete dev blocks, then one infrastructure attempt; a2 runs."""
+    clock = Clock()
+    for task in DEV[:5]:
+        write_rec(repo, valid_record("s2-devpolicy", task, "E", 0, 1))
+    executor = FakeExecutor(repo, actions={("s2-devpolicy", DEV[5], "E", 0): ["infra", "valid"]})
+    deps = deps_factory(repo, clock, executor)
+    series.run_session("s2-devpolicy", deps)
+    assert len([call for call in executor.calls if call[1] == DEV[5]]) == 2
+    assert state(repo, "s2-devpolicy")["status"] == "COMPLETE"
 
 
 # --------------------------------------------------------------------------- upstream classes
@@ -848,7 +874,27 @@ def test_watchdog_triggers_and_agent_stall():
     )
     assert (
         watchdog.evaluate(
-            watchdog.Snapshot(**{**base, "proxy_alive": False}),
+            watchdog.Snapshot(**{**base, "proxy_started": True, "proxy_alive": False}),
+            cap_minutes=cap,
+            no_progress_minutes=w,
+            grace_minutes=g,
+        )
+        == "proxy-died"
+    )
+    # Before the proxy starts (the model is loading) a missing proxy is not a death; the
+    # attempt is bounded by launch-server's health timeout and no-progress W instead.
+    assert (
+        watchdog.evaluate(
+            watchdog.Snapshot(**{**base, "proxy_started": False, "proxy_alive": False}),
+            cap_minutes=cap,
+            no_progress_minutes=w,
+            grace_minutes=g,
+        )
+        is None
+    )
+    assert (
+        watchdog.evaluate(
+            watchdog.Snapshot(**{**agent, "proxy_started": True, "proxy_alive": False}),
             cap_minutes=cap,
             no_progress_minutes=w,
             grace_minutes=g,
