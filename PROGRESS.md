@@ -76,8 +76,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T15:22:37Z review-opened T-245 — cycle 1
 - 2026-12-12T15:22:39Z review-verdict T-245 — accepted (cycle 1, 3 findings)
 - 2026-12-12T15:26:39Z escalated T-219 — E-068 (problem)
 - 2026-12-12T15:28:22Z unblocked T-219 — restored to in-progress
 - 2026-12-12T15:28:22Z note T-219 — decision E-068 recorded
+- 2026-12-12T15:28:35Z resumed T-219 — from S2
