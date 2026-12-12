@@ -76,7 +76,7 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 3339560 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
