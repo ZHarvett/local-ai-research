@@ -53,7 +53,7 @@ files; change them through the scripts only.
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
 | T-242 | The series link sampler records real samples (no GPU) | accepted (judgement) | 1 | post |
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
-| T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | done (judgement) | 1 | post |
+| T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -75,8 +75,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T10:00:29Z unblocked T-244 — restored to in-progress
-- 2026-12-12T10:00:29Z note T-244 — decision E-063 recorded
 - 2026-12-12T10:00:51Z resumed T-244 — from S3
 - 2026-12-12T10:03:37Z step-done T-244 — S3
 - 2026-12-12T10:19:40Z done T-244 — accept run at 2026-12-12T10:12:55Z
+- 2026-12-12T10:28:19Z review-opened T-244 — cycle 1
+- 2026-12-12T10:28:21Z review-verdict T-244 — accepted (cycle 1, 2 findings)
