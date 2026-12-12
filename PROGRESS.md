@@ -51,7 +51,7 @@ files; change them through the scripts only.
 | T-239 | Tests must not write run records into the repo's data/ (no GPU) | done (judgement) | 1 | none |
 | T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
-| T-242 | The series link sampler records real samples (no GPU) | blocked-decision | 1 | post |
+| T-242 | The series link sampler records real samples (no GPU) | in-progress | 1 | post |
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
@@ -60,7 +60,7 @@ files; change them through the scripts only.
 
 ## Escalation queue
 
-- **E-060** (problem, task T-242) — open
+_(none)_
 
 ## Review queue
 
@@ -74,8 +74,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T00:29:38Z started T-242 — lane 1
-- 2026-12-12T00:34:34Z step-done T-242 — S1
 - 2026-12-12T00:35:28Z step-done T-242 — S2
 - 2026-12-12T00:45:02Z step-done T-242 — S3
 - 2026-12-12T00:45:04Z escalated T-242 — E-060 (problem)
+- 2026-12-12T00:49:52Z unblocked T-242 — restored to in-progress
+- 2026-12-12T00:49:52Z note T-242 — decision E-060 recorded

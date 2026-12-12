@@ -2463,3 +2463,17 @@ Rule:
 2. Run `bash scripts/wf.sh supersede T-218 --by T-243` and confirm from the kit's events or state that T-219 now depends on T-243. If the kit does not re-point the dependency, stop and report.
 3. Start T-243 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. Its post review covers T-218's decision point and policy v1 (commits 75ec5bd and fb6a912) as well as T-243's own check.
 4. E-058 rule 3 now reads T-243 in place of T-218: when T-243 is done, start T-242 directly in an executor session; T-219's gate is not presented to Zack, and no series is started, until T-242 is done and T-243 is accepted. T-220's S1 requires T-243 in place of T-218.
+
+---
+
+## DECISION E-060 (2026-12-12T00:49:52Z)
+
+DECISION E-060
+Chosen option: A: T-242 fixes the stale fixture in tests/bench/test_step2_report.py itself, test-only, then completes its acceptance
+Reason: The 6 failures come from T-218's policy-v1 commit fb6a912, which changed arm E's policy line in configs/bench/step2/arms.toml and so turned the fixture's exact-string replace into a silent no-op; production code is not involved, and T-242's diagnosis proves it. The file is a Step 2 test (not frozen by rule 2), the fix is test-only and reversible, and every later card needs a green suite. A separate card (B) would add a session for a few lines.
+Scope: tests/bench/test_step2_report.py only, added to T-242's files_write by this decision. No production code, config, data or other test file changes.
+Rule:
+1. In `_root()` of tests/bench/test_step2_report.py, set arm E's policy by rewriting the `policy =` line inside the `[arms.E]` section of the copied arms.toml to the fixture's own policy file, whatever its current value, and make the helper fail loudly if no line was rewritten, so a future change to arms.toml cannot turn it into a silent no-op again. Keep every test's assertions unchanged.
+2. Commit it on its own, with a message naming E-060 and saying test-only.
+3. Re-run T-242's acceptance; A1 must pass with 0 failures. Check that the Step 1 test files are unchanged as E-056's rule 2 defines. Then mark T-242 done. The progress-log entry names E-060 and notes that T-218's and T-243's acceptance did not run the full non-GPU suite, which is why the break was missed.
+4. E-059 rule 4 is unchanged: T-219's gate is presented only after T-242 is done and T-243 is accepted.
