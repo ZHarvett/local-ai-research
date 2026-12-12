@@ -1,5 +1,5 @@
 {
-  "checksum": "32b22afd476fea83a00a8d58258d2eeb99fe5f5a04014f242a51fa71c331527a",
+  "checksum": "6de5bc8af2b002d02518c13ebfdd71cdc4470ec3a5985233c5ee0d9e2e42ef5c",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11084,6 +11084,34 @@
       "seq": 1511,
       "task": "T-248",
       "ts": "2026-12-12T21:33:00Z"
+    },
+    {
+      "detail": "lane 1, pid 3147985",
+      "event": "claimed",
+      "seq": 1512,
+      "task": "T-248",
+      "ts": "2026-12-12T21:33:10Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1513,
+      "task": "T-248",
+      "ts": "2026-12-12T21:33:11Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1514,
+      "task": "T-248",
+      "ts": "2026-12-12T21:43:18Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1515,
+      "task": "T-248",
+      "ts": "2026-12-12T21:43:18Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12935,6 +12963,7 @@
     "T-248": {
       "added_reason": "E-071",
       "card_sha256": "97e07f87f8c1be29d41dc0a01cd3eefdb2cce31c2d3295038cab47889795a46d",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-247"
       ],
@@ -12950,7 +12979,11 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "The missing Tier B commands: tierb sets and tierb verify (no GPU)"
     }
   },

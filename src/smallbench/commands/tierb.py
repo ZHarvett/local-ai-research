@@ -1,11 +1,12 @@
-"""``smallbench tierb run|status`` (T-208 S2)."""
+"""``smallbench tierb run|status|sets|verify`` (T-208 S2, T-248)."""
 
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
-from ..tierb import job
+from ..tierb import job, sets
 
 
 def register(subparsers) -> None:
@@ -17,6 +18,10 @@ def register(subparsers) -> None:
     p = sub.add_parser("status", help="print the job's one status line")
     p.add_argument("--dir", type=Path, default=job.JOB_DIR, help="job directory")
     p.set_defaults(func=_status)
+    p = sub.add_parser("sets", help="write data/bench/sets/tierb.json from the admission records")
+    p.set_defaults(func=_sets)
+    p = sub.add_parser("verify", help="exit 0 only if the Tier B set verifies")
+    p.set_defaults(func=_verify)
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -26,4 +31,24 @@ def _run(args: argparse.Namespace) -> int:
 
 def _status(args: argparse.Namespace) -> int:
     print(job.status(args.dir))
+    return 0
+
+
+def _sets(args: argparse.Namespace) -> int:
+    try:
+        manifest = sets.write()
+    except ValueError as e:
+        print(f"TIERB SETS refused: {e}", file=sys.stderr)
+        return 1
+    print(f"TIERB SETS tasks={len(manifest['tasks'])}")
+    return 0
+
+
+def _verify(args: argparse.Namespace) -> int:
+    problems = sets.verify()
+    if problems:
+        for p in problems:
+            print(p, file=sys.stderr)
+        return 1
+    print("TIERB SETS OK")
     return 0

@@ -2,7 +2,7 @@
 
 Date: 2026-12-08. Executor: see docs/recon/executor-model.txt (D27).
 
-<!-- sources: src/smallbench/tierb/job.py, src/smallbench/tierb/checks.py, src/smallbench/tierb/mutate.py, src/smallbench/tierb/scan_blocks.py, src/smallbench/images/tierb.py, docs/recon/step2/swe-smith.md -->
+<!-- sources: src/smallbench/tierb/job.py, src/smallbench/tierb/checks.py, src/smallbench/tierb/mutate.py, src/smallbench/tierb/scan_blocks.py, src/smallbench/tierb/sets.py, src/smallbench/commands/tierb.py, src/smallbench/images/tierb.py, tests/bench/test_tierb_sets.py, docs/recon/step2/swe-smith.md -->
 
 D25 builds Tier B tasks SWE-smith-style. S1 found SWE-smith unusable as an isolated
 tool: its generators need a registered profile and a network clone of its own mirror,
@@ -149,6 +149,46 @@ status file that says RUNNING with a heartbeat older than 10 minutes and no job
 process is reported as STOPPED with
 reason `stale`. `smallbench tierb status` prints the line; a missing status file is
 `TIERB NOT-STARTED processed=0 validated=0 rejected=0 reason=none`.
+
+## The Tier B set and its commands (T-248)
+
+T-220 appends one record per candidate to `data/bench/admission/tierb-records.jsonl`
+(append-only; the newest record per task wins). A record's `task` is the Tier B
+task id (the job's candidate label, for example `<source task>-000`), and it also
+carries `source_task`, `repository`, `image_id`, `licence`, `verdict` and `checks`
+(R31's letters a to i). An admission is a record whose verdict is `admitted` with
+every check recorded as passing.
+
+`uv run python -m smallbench tierb sets` writes `data/bench/sets/tierb.json`:
+`tasks` (objects with `id`, `repository`, `image_id`, `licence` and `source_task`,
+for the admitted tasks in the records file's order, which is the seed-20261208
+admission order), `records_file` (`data/bench/admission/tierb-records.jsonl`) and
+`sha256` over the canonical JSON of the list. It prints `TIERB SETS tasks=<n>` and
+refuses, with `TIERB SETS refused: no Tier B task is admitted`, when no task is
+admitted.
+
+`uv run python -m smallbench tierb verify` prints `TIERB SETS OK` and exits 0 only
+if those keys and shapes are present, the sha256 matches the list, `records_file`
+names the records file, every listed task's newest record is an admission with
+R31's a to i recorded as passing, the task's `image_id` matches that record and is
+in `data/bench/images/index.json`, the per-task files below exist, no admitted
+record is missing from the list and no id repeats. Otherwise it prints each
+problem, one per line, and exits non-zero.
+
+Each admitted task's directory `data/bench/tierb/<id>/` holds:
+
+| file | content |
+|---|---|
+| `statement.md` | the problem statement |
+| `bug.patch` | the injected bug as a unified patch |
+| `fix.patch` | the reference fix (the reverse patch) |
+| `fail_to_pass.json` | the FAIL_TO_PASS test node ids |
+| `pass_to_pass.json` | the PASS_TO_PASS test node ids |
+| `source_task.txt` | the source task id |
+| `licence.txt` | the repository's licence |
+| `generation_date.txt` | the generation date |
+
+T-248 tests both commands on fixtures only; T-220 runs them on the real records.
 
 ## What this method does not do
 
