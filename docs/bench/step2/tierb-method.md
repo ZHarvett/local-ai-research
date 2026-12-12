@@ -162,20 +162,22 @@ every check recorded as passing.
 `uv run python -m smallbench tierb sets` writes `data/bench/sets/tierb.json`:
 `tasks` (objects with `id`, `repository`, `image_id`, `licence` and `source_task`,
 for the admitted tasks in the records file's order, which is the seed-20261208
-admission order), `records_file` (`data/bench/admission/tierb-records.jsonl`) and
-`sha256` over the canonical JSON of the list. It prints `TIERB SETS tasks=<n>` and
+admission order), `records` and `records_file` (both
+`data/bench/admission/tierb-records.jsonl`; `records` is the key the Step 2
+campaign loader reads) and `sha256` over the canonical JSON of the list. It prints `TIERB SETS tasks=<n>` and
 refuses, with `TIERB SETS refused: no Tier B task is admitted`, when no task is
 admitted.
 
 `uv run python -m smallbench tierb verify` prints `TIERB SETS OK` and exits 0 only
-if those keys and shapes are present, the sha256 matches the list, `records_file`
-names the records file, every listed task's newest record is an admission with
+if those keys and shapes are present, the sha256 matches the list, `records` and
+`records_file` both name the records file, every listed task's newest record is an admission with
 R31's a to i recorded as passing, the task's `image_id` matches that record and is
 in `data/bench/images/index.json`, the per-task files below exist, no admitted
 record is missing from the list and no id repeats. Otherwise it prints each
 problem, one per line, and exits non-zero.
 
-Each admitted task's directory `data/bench/tierb/<id>/` holds:
+Each admitted task's directory `data/bench/tierb/<id>/` holds these exact file
+names; they are the contract T-220 writes and `tierb verify` checks:
 
 | file | content |
 |---|---|

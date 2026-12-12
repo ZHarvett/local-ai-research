@@ -63,7 +63,12 @@ def build_set(records_path: Path = RECORDS_FILE) -> dict:
         }
         for r in admitted
     ]
-    return {"tasks": tasks, "records_file": RECORDS_KEY, "sha256": list_sha256(tasks)}
+    return {
+        "tasks": tasks,
+        "records": RECORDS_KEY,
+        "records_file": RECORDS_KEY,
+        "sha256": list_sha256(tasks),
+    }
 
 
 def write(records_path: Path = RECORDS_FILE, sets_path: Path = SETS_FILE) -> dict:
@@ -84,8 +89,9 @@ def verify(
         data = json.loads(sets_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
         return [f"{sets_path.name}: unreadable: {e}"]
-    if not isinstance(data, dict) or set(data) != {"tasks", "records_file", "sha256"}:
-        return [f"{sets_path.name}: want exactly the keys tasks, records_file and sha256"]
+    keys = {"tasks", "records", "records_file", "sha256"}
+    if not isinstance(data, dict) or set(data) != keys:
+        return [f"{sets_path.name}: want exactly the keys tasks, records, records_file and sha256"]
     tasks = data["tasks"]
     if not isinstance(tasks, list) or any(
         not isinstance(t, dict) or set(t) != set(TASK_FIELDS) for t in tasks
@@ -97,11 +103,12 @@ def verify(
     problems: list[str] = []
     if data["sha256"] != list_sha256(tasks):
         problems.append(f"{sets_path.name}: sha256 does not match the tasks list")
-    named = Path(data["records_file"])
-    if not named.is_absolute():
-        named = REPO_ROOT / named
-    if named.resolve() != records_path.resolve():
-        problems.append(f"{sets_path.name}: records_file does not name {RECORDS_KEY}")
+    for key in ("records", "records_file"):
+        named = Path(data[key])
+        if not named.is_absolute():
+            named = REPO_ROOT / named
+        if named.resolve() != records_path.resolve():
+            problems.append(f"{sets_path.name}: {key} does not name {RECORDS_KEY}")
 
     ids: set[str] = set()
     for t in tasks:

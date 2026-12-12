@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from smallbench.sets import list_sha256
+from smallbench.step2 import loader
 from smallbench.step2.criteria import check_b9
 from smallbench.tierb import sets as tierb_sets
 
@@ -92,6 +93,7 @@ def test_sets_then_verify_passes(tree: Path):
 
     manifest = tierb_sets.write(p["records"], p["sets"])
 
+    assert manifest["records"] == tierb_sets.RECORDS_KEY
     assert manifest["records_file"] == tierb_sets.RECORDS_KEY
     assert [t["id"] for t in manifest["tasks"]] == ["src-000", "src2-001"]
     assert manifest["tasks"][0] == {
@@ -129,6 +131,32 @@ def test_verify_rejects_a_missing_key(tree: Path):
     p["sets"].write_text(json.dumps(manifest), encoding="utf-8")
 
     assert any("want exactly the keys" in x for x in _verify(p))
+
+
+def test_verify_rejects_a_missing_records_key(tree: Path):
+    p = _setup(tree, [_record("src-000", "src", "sha256:one")])
+    manifest = tierb_sets.write(p["records"], p["sets"])
+    del manifest["records"]
+    p["sets"].write_text(json.dumps(manifest), encoding="utf-8")
+
+    assert any("want exactly the keys" in x for x in _verify(p))
+
+
+def test_a_set_written_by_sets_drives_load_campaign_task(tree: Path):
+    hub = tree / "hub"
+    (hub / "tests").mkdir(parents=True)
+    (hub / "tests/config.json").write_text(json.dumps({"problem_statement": "bug"}))
+    (hub / "task.toml").write_text("[verifier]\ntimeout_sec = 30\n")
+    record = _record("src-000", "src", "sha256:one")
+    record.update(image="tierimg", hub_dir=str(hub))
+    p = _setup(tree, [record])
+
+    tierb_sets.write(p["records"], p["sets"])
+
+    task = loader.load_campaign_task("s2-tierb", "src-000", tree, hub=lambda *a: hub)
+    assert task.id == "src-000"
+    assert task.image == "tierimg"
+    assert task.problem == "bug"
 
 
 def test_verify_rejects_a_listed_task_whose_newest_record_is_a_rejection(tree: Path):
