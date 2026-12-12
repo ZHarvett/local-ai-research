@@ -580,3 +580,37 @@ estimate: 75m
 decision_rights:
   - may: how the proxy's start is recorded for the watchdog; the wording of the stop log line; small refactors inside watchdog.py and series.py needed for testing
   - must_escalate: any GPU use; starting, resetting or stopping a series; editing or deleting any record, log or series state; a change to R17's rules or to the W or O thresholds; a cause in S1 that cannot be reproduced by a test; any change to a Step 1 file
+
+### T-246 — Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU)
+id: T-246
+title: Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU)
+phase: P2
+depends_on: T-243, T-244, T-245
+lane: 1
+resources: light
+files_read: src/smallbench/step2/devcheck.py, src/smallbench/step2/compaction_summary.py, docs/bench/step2/policy-check.md, data/bench/runs/s2-devsmoke/, data/bench/runs/s2-devpolicy2/, effortctl/policies/v2.toml, configs/bench/step2/arms.toml, escalations/E-069.md
+files_write: src/smallbench/step2/devcheck.py, tests/bench/test_step2_devcheck_scope.py, docs/bench/step2/policy-check.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: git merge-base --is-ancestor ee66425 HEAD && git merge-base --is-ancestor ea2ff13 HEAD && uv run python -m smallbench step2 series status s2-devpolicy2 | grep -qE '^STEP2 s2-devpolicy2 COMPLETE blocks=10/10 runs=10 ' && ! pgrep -x llama-server
+    expect: exit_code 0
+steps:
+  - S1: Under E-069, change `step2 devcheck` in two ways only. (a) policy_mismatches counts only main and compaction requests (the scope of D23 and B11): a /health or other non-chat request, and a title request whose level dsh set, are not counted, and the number of requests left out, by kind, is printed on its own line after the DEVCHECK line. (b) A limited class is judged only if it has at least 10 main replies in each arm and at least 10 of arm B's main replies in it exceed the class's budget; any other limited class is reported in the per-class table as descriptive, with its counts. The DEVCHECK line's format, every other condition and threshold, and every other output stay as T-219 S2 defines them. Tests in tests/bench/test_step2_devcheck_scope.py: a /health request and a dsh-set title level are not mismatches; a main or compaction request at the wrong level or budget still is; a class whose budget binds fewer than 10 baseline replies is descriptive; a binding class that is not reduced still fails the check. (redo-safe)
+  - S2: Re-run `uv run python -m smallbench step2 devcheck s2-devsmoke s2-devpolicy2` on the committed records (no GPU). In docs/bench/step2/policy-check.md keep T-219's first result as a record, with its line quoted inline after the words "Verdict under T-219's rule:" so that it no longer starts a line, and keep its tables unchanged. Add a section headed "Re-run under decision E-069" that states the two rule changes and that they were made after the FAIL was seen, then records the new DEVCHECK line verbatim on its own line, the per-class table with judged and descriptive classes marked, E-063 rule 3's per-task table and E-064's compaction-summary table. On FAIL, escalate with the document and stop. (redo-safe)
+  - S3: On PASS, freeze policy v2 as T-219 S3 says: record its SHA-256 and end the document with `Result: policy FROZEN effortctl/policies/v2.toml <sha256>`. Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; commit; append the progress-log entry naming E-069. (redo-safe)
+acceptance:
+  - cmd: test "$(grep -c '^DEVCHECK ' docs/bench/step2/policy-check.md)" -eq 1 && grep -qE '^DEVCHECK config_errors=0 policy_mismatches=0 classes_reduced=([1-9][0-9]*)/\1 classes_insufficient=[0-9]+ limit_replies_B=[0-9]+ limit_replies_E=[0-9]+ solved_B=[0-9]+ solved_E=[0-9]+ time_ratio=[0-9]+\.[0-9]{3} verdict=PASS$' docs/bench/step2/policy-check.md && grep -q 'policy_mismatches=20 classes_reduced=2/4' docs/bench/step2/policy-check.md && grep -q 'Re-run under decision E-069' docs/bench/step2/policy-check.md
+    expect: exit_code 0
+  - cmd: F=$(grep -E '^Result: policy FROZEN ' docs/bench/step2/policy-check.md | awk '{print $4}') && S=$(grep -E '^Result: policy FROZEN ' docs/bench/step2/policy-check.md | awk '{print $5}') && echo "$S  $F" | sha256sum -c --quiet && grep -q "$F" configs/bench/step2/arms.toml
+    expect: exit_code 0
+  - cmd: uv run python tools/check_doc_numbers.py docs/bench/step2/policy-check.md && test -z "$(git status --porcelain -- data/bench/runs data/bench/env effortctl configs)"
+    expect: exit_code 0
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - expect: manual "No GPU was used and no run record changed; the checker changed only in E-069's two ways, each with tests; T-219's FAIL stays on record in the document; the re-run used the committed s2-devsmoke and s2-devpolicy2 records; v2 was frozen only after a PASS; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/policy-check.md
+estimate: 60m
+decision_rights:
+  - may: the layout of the policy-check document; how the left-out requests are counted and printed
+  - must_escalate: a FAIL under the revised rule; any GPU use; any change to the policy, the run records or any other devcheck condition or threshold

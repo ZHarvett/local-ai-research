@@ -1,5 +1,5 @@
 {
-  "checksum": "bdb497d87bc861ac773109d954ecd6b1591de0fb8e75153d2e6b864f2ca88281",
+  "checksum": "5437aed697a62807fc90aa9d4a5b713f4c850cd915db13dbbeaeb2e302a96578",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10832,6 +10832,34 @@
       "seq": 1477,
       "task": "T-219",
       "ts": "2026-12-12T19:36:07Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-069",
+      "event": "task-added",
+      "seq": 1478,
+      "task": "T-246",
+      "ts": "2026-12-12T19:36:10Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1479,
+      "task": "T-246",
+      "ts": "2026-12-12T19:36:10Z"
+    },
+    {
+      "detail": "by T-246",
+      "event": "superseded",
+      "seq": 1480,
+      "task": "T-219",
+      "ts": "2026-12-12T19:36:10Z"
+    },
+    {
+      "detail": "T-219 -> T-246",
+      "event": "dependency-repointed",
+      "seq": 1481,
+      "task": "T-220",
+      "ts": "2026-12-12T19:36:10Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11893,16 +11921,17 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "superseded",
       "steps_done": [
         "S1"
       ],
+      "superseded_by": "T-246",
       "title": "Policy check on dev tasks, and freeze"
     },
     "T-220": {
       "card_sha256": "2889efa6527aa5d359471fcec9e5058205a3846e5538d11b657a2aee21d01f4c",
       "depends_on": [
-        "T-219",
+        "T-246",
         "T-208",
         "T-204",
         "T-222"
@@ -12611,6 +12640,28 @@
         "S3"
       ],
       "title": "Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU)"
+    },
+    "T-246": {
+      "added_reason": "E-069",
+      "card_sha256": "22cc6f4f6120680155661d558bdcba11cb7aa0aed480d0e3c3abbd42c8e252d3",
+      "depends_on": [
+        "T-243",
+        "T-244",
+        "T-245"
+      ],
+      "files_write": [
+        "src/smallbench/step2/devcheck.py",
+        "tests/bench/test_step2_devcheck_scope.py",
+        "docs/bench/step2/policy-check.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
