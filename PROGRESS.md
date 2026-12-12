@@ -73,8 +73,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T23:55:19Z escalated T-218 — E-058 (problem)
-- 2026-12-12T00:00:53Z unblocked T-218 — restored to in-progress
 - 2026-12-12T00:00:53Z note T-218 — decision E-058 recorded
 - 2026-12-12T00:01:04Z task-added T-242 — from PLAN-ADDED.md: E-058
 - 2026-12-12T00:01:04Z ready T-242 — dependencies satisfied
+- 2026-12-12T00:01:54Z resumed T-218 — from S1
+- 2026-12-12T00:02:07Z step-done T-218 — S1: E-058 option A; ESCALATE status accepted
