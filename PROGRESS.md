@@ -54,15 +54,15 @@ files; change them through the scripts only.
 | T-242 | The series link sampler records real samples (no GPU) | accepted (judgement) | 1 | post |
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 | T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | accepted (judgement) | 1 | post |
-| T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | ready | 1 | post |
+| T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | blocked-decision | 1 | post |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-245** Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU)
+_(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-067** (problem, task T-245) — open
 
 ## Review queue
 
@@ -72,12 +72,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 2676735 | - | - |
 
 ## Last events
 
-- 2026-12-12T13:26:09Z escalated T-219 — E-066 (problem)
-- 2026-12-12T13:39:35Z unblocked T-219 — restored to in-progress
-- 2026-12-12T13:39:35Z note T-219 — decision E-066 recorded
 - 2026-12-12T13:39:38Z task-added T-245 — from PLAN-ADDED.md: E-066
 - 2026-12-12T13:39:38Z ready T-245 — dependencies satisfied
+- 2026-12-12T13:39:50Z claimed T-245 — lane 1, pid 2676735
+- 2026-12-12T13:39:51Z started T-245 — lane 1
+- 2026-12-12T13:55:29Z escalated T-245 — E-067 (problem)
