@@ -28,7 +28,7 @@ files; change them through the scripts only.
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
-| T-219 | Policy check on dev tasks, and freeze | blocked-decision | 1 | post |
+| T-219 | Policy check on dev tasks, and freeze | in-progress | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
@@ -62,7 +62,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-068** (problem, task T-219) — open
+_(none)_
 
 ## Review queue
 
@@ -72,12 +72,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 2676735 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-12T15:05:13Z step-done T-245 — S3: A1: pytest 1771 passed, 2 deselected (388.20s), ruff check passed, ruff format --check 623 files already formatted, shellcheck step2-campaign.sh exit 0. A2: both git diff --quiet checks exit 0. A3: no llama-server and the recorded status line is unchanged. Committed a4070a7; progress-log entry names E-066, E-067, S1(a), the S1(b) not-reproducible finding and both causes. No series started, reset or stopped; no record, log or series state edited.
-- 2026-12-12T15:11:50Z done T-245 — accept run at 2026-12-12T15:05:15Z
 - 2026-12-12T15:22:37Z review-opened T-245 — cycle 1
 - 2026-12-12T15:22:39Z review-verdict T-245 — accepted (cycle 1, 3 findings)
 - 2026-12-12T15:26:39Z escalated T-219 — E-068 (problem)
+- 2026-12-12T15:28:22Z unblocked T-219 — restored to in-progress
+- 2026-12-12T15:28:22Z note T-219 — decision E-068 recorded

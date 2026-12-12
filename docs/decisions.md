@@ -2574,3 +2574,17 @@ Rule:
 3. If neither check reproduces the stop, record S1(b) as "not reproducible from the committed code", with E-067's evidence and the checks above. T-245's manual acceptance item is then judged on that recorded finding under E-067, with no change to the card.
 4. Implement option A's fixes and tests as the brief lists them, including a distinct, logged stop for the series.py:1413 fall-through, and one session-log line per stop naming its branch, unit and attempt.
 5. E-066 rule 3 is unchanged: when T-245 is accepted, Zack resumes s2-devpolicy himself.
+
+---
+
+## DECISION E-068 (2026-12-12T15:28:22Z)
+
+DECISION E-068
+Chosen option: A: a fresh series s2-devpolicy2 with s2-devpolicy's definition, all 10 blocks run under the fixed runner at HEAD; T-219 uses it in place of s2-devpolicy
+Reason: R24 correctly refuses to resume a series whose frozen runner code changed after its first session. Editing series state by hand (B) would defeat the rule and mix two runner versions in one series. A fresh series keeps R24 exact, leaves the stopped series' six records untouched, and gives the policy check ten blocks from one runner and one policy (v2). It costs about 3.5 to 4 uncounted GPU hours, inside the policy-check cap (1.87 of 9.0 h used). A resume mechanism (C) is left until it is needed.
+Scope: one new series entry in configs/bench/step2/series.toml, added by T-219's session under this decision (outside T-219's files_write), and T-219 reading s2-devpolicy2 wherever its card says s2-devpolicy, including data/bench/runs/s2-devpolicy2/. Nothing else changes.
+Rule:
+1. In configs/bench/step2/series.toml add series s2-devpolicy2 with exactly s2-devpolicy's set, arm, runs per task, kind, cap and limits; change nothing else. Confirm with the series tooling that it plans 10 blocks of the 10 dev tasks in arm E, and run the non-GPU tests that cover series.toml. Commit it on its own, naming E-068, so the new series starts at a clean HEAD. Then tell Zack it is ready to start.
+2. Zack starts the series himself with `bash scripts/step2-campaign.sh start s2-devpolicy2` and replies go with its finished status line. T-219 stays blocked until then.
+3. T-219 then reads s2-devpolicy2 wherever its card says s2-devpolicy: S1 commits data/bench/runs/s2-devpolicy2/ and the session files and applies T-218 S1's status rule to s2-devpolicy2; S2 runs `step2 devcheck s2-devsmoke s2-devpolicy2`, plus E-063 rule 3's table and E-064 rule 2's compaction check on s2-devpolicy2; S3 freezes as written. docs/bench/step2/policy-check.md states in one sentence that the check uses s2-devpolicy2 under E-068 and that s2-devpolicy's six records, stopped by the watchdog defect T-245 fixed, are kept and not used.
+4. If s2-devpolicy2 stops early, T-219 escalates as before, quoting the new per-stop log line.
