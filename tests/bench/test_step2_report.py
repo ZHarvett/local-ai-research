@@ -51,6 +51,28 @@ budget = "none"
 """
 
 
+def _with_arm_e_policy(arms: str, policy: str) -> str:
+    """Point arm E at the fixture's policy, whatever arms.toml currently says."""
+    lines = arms.splitlines(keepends=True)
+    section = ""
+    rewritten = False
+    for index, line in enumerate(lines):
+        header = re.fullmatch(r"\[[^\]]+\]", line.strip())
+        if header:
+            section = header.group()
+        elif section == "[arms.E]" and re.match(r"\s*policy\s*=", line):
+            lines[index] = f'policy = "{policy}"\n'
+            rewritten = True
+    if not rewritten:
+        raise AssertionError("no policy line rewritten in [arms.E]")
+    return "".join(lines)
+
+
+def test_arm_e_policy_rewrite_fails_loudly():
+    with pytest.raises(AssertionError, match=r"\[arms\.E\]"):
+        _with_arm_e_policy('[arms.B]\npolicy = "x"\n', "y")
+
+
 def _root(tmp_path: Path, *, status: str = "COMPLETE", cap: int = 20) -> Path:
     root = tmp_path / "repo"
     shutil.copytree(REPO / "configs/bench/step2", root / "configs/bench/step2")
@@ -59,10 +81,7 @@ def _root(tmp_path: Path, *, status: str = "COMPLETE", cap: int = 20) -> Path:
     arms = (root / "configs/bench/step2/arms.toml").read_text(encoding="utf-8")
     arms = arms.replace('effort_field = ""', 'effort_field = "reasoning_effort"')
     arms = arms.replace('budget_field = ""', 'budget_field = "reasoning_budget"')
-    arms = arms.replace(
-        'policy = ""                    # T-218 writes the first policy',
-        'policy = "effortctl/policies/test.toml"',
-    )
+    arms = _with_arm_e_policy(arms, "effortctl/policies/test.toml")
     (root / "configs/bench/step2/arms.toml").write_text(arms, encoding="utf-8")
     data = root / "data/bench"
     for path in (
@@ -640,10 +659,7 @@ def _dev_root(tmp_path: Path, policy_text: str = DEV_POLICY) -> Path:
     arms = (root / "configs/bench/step2/arms.toml").read_text(encoding="utf-8")
     arms = arms.replace('effort_field = ""', 'effort_field = "reasoning_effort"')
     arms = arms.replace('budget_field = ""', 'budget_field = "reasoning_budget"')
-    arms = arms.replace(
-        'policy = ""                    # T-218 writes the first policy',
-        'policy = "effortctl/policies/dev.toml"',
-    )
+    arms = _with_arm_e_policy(arms, "effortctl/policies/dev.toml")
     (root / "configs/bench/step2/arms.toml").write_text(arms, encoding="utf-8")
     for series in ("s2-devsmoke", "s2-devpolicy"):
         (root / "data/bench/runs" / series).mkdir(parents=True)
