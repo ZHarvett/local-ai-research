@@ -1,0 +1,65 @@
+[
+  {
+    "task": "T-242",
+    "started_utc": "2026-12-12T00:51:14Z",
+    "git_commit": "d4524ff0c0c7f4d59da745373b9f508b29589234",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "939a1f506e186c548a0759275ecd24b3bdd91735bdf09ef1af494f27d6740ea2",
+        "output_bytes": 2094,
+        "elapsed_s": 385.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -c \"from smallbench.step2 import sessions; r = sessions.link_query(); assert r.strip() and r.count(',') >= 3, repr(r)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py && git diff --quiet step-1-final -- src/smallbench/run/unit.py",
+        "exit_code": 1,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "fail",
+        "reason": "exit code 1, wanted 0"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -q ' NOT-STARTED ' && grep -q 'T-242' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU work and no series started; S1 names the cause with file:line; the series sampler and the per-run sampler run the same query; a failed query can no longer pass as an empty sample; the three live query outputs are recorded and parse as link samples; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "tests/bench/test_step2_link_sampler.py": {
+        "exists": true,
+        "sha256": "4046a87bdd972469824e329bb1df06dc7443bd658ab29410cf9722151bcb6964",
+        "bytes": 3279
+      },
+      "docs/bench/step2/runbook.md": {
+        "exists": true,
+        "sha256": "6ef2446ff68ff5989dc0d1d8f45e63f8a9e41fc57d91445726445a4da6486978",
+        "bytes": 11923
+      }
+    },
+    "finished_utc": "2026-12-12T00:57:40Z",
+    "failures": 1
+  }
+]
