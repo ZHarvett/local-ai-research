@@ -2532,3 +2532,16 @@ Rule:
 2. In T-219 S2, after `step2 devcheck`, run the compaction-summary check that T-244 ran under E-063 rule 2 on s2-devsmoke (arm B) and s2-devpolicy (arm E), reusing T-244's code if it is in the repo and otherwise adding it to src/smallbench/step2/ with a test. Record in docs/bench/step2/policy-check.md, per arm: compaction requests; replies ending with finish length; replies with empty content; replies in the requested format; replies carried into the next main request; usable summaries (all three conditions); and reasoning tokens per compaction reply (median, p90, max). Descriptive only: it does not change the DEVCHECK verdict or the freeze.
 3. T-219 S2 also records E-063 rule 3's per-task table, as that rule says.
 4. T-219's final report quotes both arms' usable-summary counts and the per-task totals. Zack brings that report to the planning chat before T-220 starts; a fall in usable summaries under the cap is reported plainly and does not by itself stop the freeze, since the policy can still be revised by decision before the first s2-measured session.
+
+---
+
+## DECISION E-065 (2026-12-12T13:16:19Z)
+
+DECISION E-065
+Chosen option: A's first part only: P1 is met by policy v2, the file arms.toml names; T-219 does not run S2 on the stopped series, and first finds out why s2-devpolicy stopped with infra-errors and escalates with the cause
+Reason: E-062 rule 4 says T-219 checks v2, and every arm-E run recorded v2's SHA-256, so P1's intent holds with v2. But s2-devpolicy stopped at 5 of 10 blocks with reason infra-errors, and T-219's S1 applies T-218 S1's rule: a STOPPED status with any reason other than stop-request or interrupted is escalated, not worked around. E-064 added descriptive checks to S2; it did not allow S2 to run on an incomplete series. The DEVCHECK compares 10 tasks per arm (solved_E at least solved_B minus 2; judged classes need at least 10 main replies), so half a series cannot test the policy fairly. The cause matters as well: if llama-server fails on requests that carry the budget field, the policy cannot run at all.
+Scope: a read-only investigation inside T-219. No GPU use, no series restart, and no deletion or edit of records, logs or series state.
+Rule:
+1. T-219's P1 is read as: test -f effortctl/policies/v2.toml && grep -q 'effortctl/policies/v2.toml' configs/bench/step2/arms.toml. Record this substitution under E-065 in the progress log, and later in docs/bench/step2/policy-check.md.
+2. Before S2, find out why s2-devpolicy stopped. For each run or attempt with an infrastructure error give: the task, block and attempt; the error as recorded; the matching lines of the session log, the llama-server log and the proxy log; and whether R17's automatic re-run was used. Say whether the failing requests carried a reasoning budget, and whether the same task or error appears in s2-devsmoke. Give the series' stop rule as the code applies it (file:line). If a log lies outside the paths this session can read, name its full path so Zack can provide it.
+3. Then escalate with the cause, the evidence and options (for example: resume the series with start after a fix, re-run particular blocks, or a fix to the tooling or the policy), with a recommendation, and stop. S2 and S3 wait for that decision.
