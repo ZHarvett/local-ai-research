@@ -1717,3 +1717,11 @@ HEALTH STOPPED no-series
 - **S3:** `uv run pytest -q -m "not gpu"` → `1805 passed, 2 deselected in 379.05s`; `uv run ruff check` → `All checks passed!`; `uv run ruff format --check` → `636 files already formatted`; the Step 1 tests diff checks and the `tests/bench/test_admit.py`/`test_endpoint.py` diff at `1723d15` are quiet; `tools/check_doc_numbers.py` exits 0. `tierb sets` was not run on the real data; T-220 does that.
 - **Acceptance:** A1–A4 PASS (record: `.workflow/acceptance/T-248.json`); A5 manual confirmed: no GPU was used and no real Tier B data was written; both commands do what T-220 S3 and its acceptance item 1 describe; verify fails on every case S2 lists, each with a test; Step 1's `sets` and `admit` code was read, not changed; every acceptance item has a test or a recorded check. Open issues: none.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-13 — T-220: Tier B admission, campaign plans, identity baseline and pre-measurement checks (lane 1) — S1 readiness check (T-248 accepted); S3 in progress
+
+<!-- sources: docs/decisions.md, escalations/E-071.md, escalations/E-072.md, PROGRESS.md -->
+
+- **Status:** in progress (lane 1, review: post). S1 and S2 were recorded in the 2026-12-12 session (E-071). No GPU use; no series was started, reset or stopped; no record, log or series state was edited.
+- **S1 readiness check (E-071 rule 3):** `bash scripts/wf.sh status` prints `T-248  accepted           lane 1  The missing Tier B commands: tierb sets and tierb verify (no GPU)`. T-248 is accepted, so T-220 resumes at S3 with no new gate (E-071 rule 3). E-072 rule 1 fixes the admission-record shape and E-072 rule 3 fixes the dry load of the first admitted unit.
+- executor model: deepseek-v4.1-flash-1017
