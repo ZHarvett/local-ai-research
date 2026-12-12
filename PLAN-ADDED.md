@@ -681,3 +681,38 @@ estimate: 60m
 decision_rights:
   - may: the module layout under src/smallbench/tierb/; the exact wording of verify's problem lines
   - must_escalate: any GPU use; running tierb sets on the real data; a change to any Step 1 file; a check that T-220 S3 names but the records cannot support
+
+### T-249 — Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU)
+id: T-249
+title: Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU)
+phase: P2
+depends_on: T-248
+lane: 1
+resources: light
+files_read: src/smallbench/step2/loader.py, src/smallbench/run/eval.py, src/smallbench/tierb/, src/smallbench/commands/tierb.py, src/smallbench/images/, data/bench/cache/hub/, data/bench/cache/tierb-job/, data/bench/tierb/, data/bench/admission/tierb-records.jsonl, docs/bench/step2/tierb-method.md, escalations/E-072.md, escalations/E-073.md
+files_write: src/smallbench/tierb/hub.py, src/smallbench/tierb/sets.py, src/smallbench/commands/tierb.py, tests/bench/test_tierb_hub.py, tests/bench/test_tierb_sets.py, docs/bench/step2/tierb-method.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && test -f data/bench/tierb/psd-tools__psd-tools-593-001/statement.md && test -f data/bench/admission/tierb-records.jsonl
+    expect: exit_code 0
+steps:
+  - S1: Under E-073, add `uv run python -m smallbench tierb hub <id>`, which builds the task's own hub at data/bench/cache/tierb-hubs/<id>/ deterministically from committed data and the source task's local hub. tests/config.json takes problem_statement from data/bench/tierb/<id>/statement.md and FAIL_TO_PASS and PASS_TO_PASS from that directory's JSON files; tests/test.sh runs exactly the test command the generation job validated for the candidate (src/smallbench/tierb/job.py:409-415: its test paths, environment and prefix), with no checkout of any commit and no source test patch; tests/parser.py, task.toml and environment/ are copied unchanged from the source hub, as environment only. It prints the hub's SHA-256 over its files in sorted path order. No change to src/smallbench/step2/loader.py, src/smallbench/run/eval.py or any Step 1 file. (redo-safe)
+  - S2: Add `tierb hub <id> --check`, which runs the unit's evaluation exactly as src/smallbench/run/eval.py does for a run, through the Step 2 loader, in fresh containers from the Tier B image (CPU only, no server): first with no patch, where every FAIL_TO_PASS test must fail and every PASS_TO_PASS test pass; then with data/bench/tierb/<id>/fix.patch applied, where every test in both lists must pass. It prints `TIERB-HUB <id> bug_fail=<a>/<n> bug_pass=<b>/<m> fix_pass=<c>/<k> verdict=<OK|FAIL>` and exits non-zero on FAIL. Extend `tierb verify` so that every listed task's newest record has hub_dir pointing at data/bench/cache/tierb-hubs/<id>/ and a hub_sha256 that matches the files there. (redo-safe)
+  - S3: Tests in tests/bench/test_tierb_hub.py and tests/bench/test_tierb_sets.py on fixtures: the generated config carries the Tier B statement and lists, not the source's; test.sh contains no git checkout and no source test patch; the copied files equal the source hub's; the hash is stable; verify fails on a missing hub, a hash mismatch or a hub_dir that points at a source hub. Then, as a live check that writes nothing under data/bench outside the gitignored cache, run `tierb hub psd-tools__psd-tools-593-001` and `tierb hub psd-tools__psd-tools-593-001 --check`, and record both outputs in the progress log. Document the hub and the check in docs/bench/step2/tierb-method.md. (redo-safe)
+  - S4: Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; commit; append the progress-log entry naming E-073. Write no admission record and no set file. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- src/smallbench/run/eval.py
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench tierb hub psd-tools__psd-tools-593-001 --check | grep -qE '^TIERB-HUB psd-tools__psd-tools-593-001 bug_fail=([0-9]+)/\1 bug_pass=([0-9]+)/\2 fix_pass=([0-9]+)/\3 verdict=OK$'
+    expect: exit_code 0
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && grep -q 'T-249' docs/progress-log.md && test -z "$(git status --porcelain -- data/bench)"
+    expect: exit_code 0
+  - expect: manual "No GPU was used; the generated hub carries the Tier B task's own statement and test lists and a runner that needs no source commit or test patch; only environment files come from the source hub; the check runs the real evaluation path and passes on the first admitted task; loader.py and eval.py are unchanged; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/tierb-method.md, tests/bench/test_tierb_hub.py
+estimate: 90m
+decision_rights:
+  - may: the hub generator's module layout; how the check passes a patch to the evaluation path
+  - must_escalate: any GPU use; a check that fails on the first admitted task; any change to src/smallbench/step2/loader.py, src/smallbench/run/eval.py or a Step 1 file; writing an admission record or a set file

@@ -58,10 +58,11 @@ files; change them through the scripts only.
 | T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | accepted (judgement) | 1 | post |
 | T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | accepted (judgement) | 1 | post |
+| T-249 | Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU) | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-249** Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU)
 
 ## Escalation queue
 
@@ -79,8 +80,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T22:25:37Z review-verdict T-248 — accepted (cycle 2, 2 findings)
-- 2026-12-12T22:26:41Z resumed T-220 — from S3
 - 2026-12-12T22:32:42Z escalated T-220 — E-073 (decision)
 - 2026-12-12T22:35:53Z unblocked T-220 — restored to in-progress
 - 2026-12-12T22:35:53Z note T-220 — decision E-073 recorded
+- 2026-12-12T22:35:55Z task-added T-249 — from PLAN-ADDED.md: E-073
+- 2026-12-12T22:35:55Z ready T-249 — dependencies satisfied

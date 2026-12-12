@@ -1,5 +1,5 @@
 {
-  "checksum": "86c22873fb26c7aa9473b294597f6276485a8ac8862f871ffbee3c43415c26c1",
+  "checksum": "ce12157c106f79b25a58c62117ea5b13abfae2ca304da6f5d0272336dce2f9fd",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11238,6 +11238,20 @@
       "seq": 1531,
       "task": "T-220",
       "ts": "2026-12-12T22:35:53Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-073",
+      "event": "task-added",
+      "seq": 1532,
+      "task": "T-249",
+      "ts": "2026-12-12T22:35:55Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1533,
+      "task": "T-249",
+      "ts": "2026-12-12T22:35:55Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13138,6 +13152,29 @@
         "S3"
       ],
       "title": "The missing Tier B commands: tierb sets and tierb verify (no GPU)"
+    },
+    "T-249": {
+      "added_reason": "E-073",
+      "card_sha256": "e872a34afdb4f18a8747b2faa5a57cbf14a55acc8e6aa4d72410c7a2466049f6",
+      "depends_on": [
+        "T-248"
+      ],
+      "files_write": [
+        "src/smallbench/tierb/hub.py",
+        "src/smallbench/tierb/sets.py",
+        "src/smallbench/commands/tierb.py",
+        "tests/bench/test_tierb_hub.py",
+        "tests/bench/test_tierb_sets.py",
+        "docs/bench/step2/tierb-method.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
