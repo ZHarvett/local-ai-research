@@ -2559,3 +2559,18 @@ Rule:
 2. Start T-245 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
 3. When T-245 is accepted, Zack resumes the series himself with `bash scripts/step2-campaign.sh start s2-devpolicy`. T-219 stays blocked until he replies with the finished status line; it then continues from S2 as E-063 rule 3, E-064 and E-065 rule 1 say, on the complete series. If the resumed series stops early again, T-219 escalates as before.
 4. T-220's S1 also requires T-245.
+
+---
+
+## DECISION E-067 (2026-12-12T14:42:08Z)
+
+DECISION E-067
+Chosen option: A, after two more checks of the unexplained stop: T-245 tests whether the watchdog's SIGINT can reach the runner itself, and searches the whole repo for every writer of a STOPPED status or reason infra-errors; it records the cause if either check finds it, otherwise records S1(b) as not reproducible from the committed code; then it implements both fixes and the per-stop log line as option A describes
+Reason: The watchdog defect is proven and must be fixed before any counted run. The recorded state (attempt 1, no exclusion, no a2) fits a session that ended while the first attempt was being stopped, and one candidate was not examined: stop-server.sh's SIGINT reaching the runner (a shared process group, a group-wide kill, or the abort running inside the runner's process), with the runner's interrupt handling then writing reason infra-errors. The search so far covered series.py's raise sites only. Both checks are cheap and need no GPU. If neither explains the stop, option A's explicit R17 rules and the per-stop log line make any recurrence diagnosable, which is enough to resume.
+Scope: T-245 as written, plus the two checks below. No GPU use; no series started, reset or stopped; no record, log or series state edited.
+Rule:
+1. Search src/, scripts/ and effortctl/ for every place that can write a STOPPED status or the reason infra-errors, or end a session, and list each with file:line.
+2. With real processes in a scratch directory, test whether the stop the watchdog performs (stop-server.sh on the server's pid, exactly as the runner launches the server) can deliver a signal to the runner process or its process group, and what the runner records if it receives SIGINT or SIGTERM during an attempt. If this reproduces the recorded state, record it as S1(b)'s cause with file:line and fix it: the runner must never receive a signal meant for the server.
+3. If neither check reproduces the stop, record S1(b) as "not reproducible from the committed code", with E-067's evidence and the checks above. T-245's manual acceptance item is then judged on that recorded finding under E-067, with no change to the card.
+4. Implement option A's fixes and tests as the brief lists them, including a distinct, logged stop for the series.py:1413 fall-through, and one session-log line per stop naming its branch, unit and attempt.
+5. E-066 rule 3 is unchanged: when T-245 is accepted, Zack resumes s2-devpolicy himself.
