@@ -2644,3 +2644,18 @@ Rule:
 2. T-248 closes its review cycle under this decision with its code and tierb-method.md unchanged by it.
 3. After writing the first admitted task's record and its data/bench/tierb/<id>/ files, and before admitting the next, T-220 loads that unit through the Step 2 loader exactly as an s2-tierb run would, without starting a server or container, and records for each field the unit uses where its value came from. The problem statement, FAIL_TO_PASS, PASS_TO_PASS, image and patches must be the Tier B task's own; anything taken from the source hub must be listed and be environment-only; no download may be attempted. If any of these fails, escalate with the listing before admitting more.
 4. tierb sets and tierb verify then run on the real data as T-220 S3 and its acceptance item 1 say.
+
+---
+
+## DECISION E-073 (2026-12-12T22:35:53Z)
+
+DECISION E-073
+Chosen option: A, strengthened: a small reviewed card, T-249, generates each Tier B task's own hub and checks it end to end through the real evaluation path; T-220 then points every admission record at its task's hub and admits a task only after its check passes
+Reason: E-072's dry load did its job: a Tier B unit would have been run with the source task's problem statement, test lists and test runner, and that runner cannot even work in a Tier B image, because it checks out the source base commit that R31 (h) removed. Every Tier B result would have been invalid. A per-task hub fixes this without touching the loader or the Step 1 evaluation code that Tier A uses. The hub alone is not enough proof, so its check runs the real evaluation path in the Tier B image: with the bug, exactly FAIL_TO_PASS fails and PASS_TO_PASS passes; with the reference fix, all pass. It lands before the code freeze.
+Scope: card T-249 (no GPU, no gate, post review) from E-073-cards.md; T-220's S3 continues under the amended E-072 rules below. Containers run on the CPU only.
+Rule:
+1. Append the card in ~/Downloads/E-073-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-249 --reason "E-073"`. If the kit refuses, report the exact error and stop.
+2. Start T-249 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+3. E-072 rule 1 is amended: hub_dir is the absolute path of data/bench/cache/tierb-hubs/<id>/ as `tierb hub <id>` builds it, and each record also carries hub_sha256 as that command prints it.
+4. When T-249 is accepted, T-220 resumes S3. For psd-tools__psd-tools-593-001 it runs `tierb hub` and `tierb hub --check` (verdict OK required), appends a new record with the new hub_dir and hub_sha256 (the newest record wins), and repeats E-072 rule 3's dry load: the statement, both test lists and the runner must now be the Tier B task's own, and only parser.py, task.toml and environment/ may come from the source hub. Then it continues the admission. For every further candidate, `tierb hub --check` must give verdict OK before the record says admitted; a candidate whose check fails is recorded as rejected with reason hub-check. `tierb sets` and `tierb verify` then run as T-220 S3 says.
+5. T-220's S1 readiness also requires T-249, which T-220 confirms and records in the progress log before resuming.
