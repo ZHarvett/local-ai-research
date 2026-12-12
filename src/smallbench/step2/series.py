@@ -934,7 +934,7 @@ def _start_link_sampler(deps: Deps, series: str):
         sampler = deps.link_sampler
     else:
         path = sessions.state_dir(deps.data_root, series) / "link.csv"
-        sampler = sessions.LinkSampler(path, query=lambda: sessions._run(sessions.LINK_QUERY))
+        sampler = sessions.LinkSampler(path, query=sessions.link_query)
     sampler.start()
     path = getattr(sampler, "path", None)
     for _ in range(60):

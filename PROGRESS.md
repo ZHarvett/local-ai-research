@@ -51,13 +51,12 @@ files; change them through the scripts only.
 | T-239 | Tests must not write run records into the repo's data/ (no GPU) | done (judgement) | 1 | none |
 | T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
-| T-242 | The series link sampler records real samples (no GPU) | ready | 1 | post |
+| T-242 | The series link sampler records real samples (no GPU) | in-progress | 1 | post |
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-219** Policy check on dev tasks, and freeze
-- lane 1: **T-242** The series link sampler records real samples (no GPU)
 
 ## Escalation queue
 
@@ -71,12 +70,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 2316765 | - | - |
 
 ## Last events
 
-- 2026-12-12T00:24:49Z step-done T-243 — S2
-- 2026-12-12T00:24:50Z done T-243 — accept run at 2026-12-12T00:24:34Z
-- 2026-12-12T00:28:57Z review-opened T-243 — cycle 1
-- 2026-12-12T00:28:57Z review-verdict T-243 — accepted (cycle 1, 0 findings)
 - 2026-12-12T00:28:57Z ready T-219 — dependencies satisfied
+- 2026-12-12T00:29:38Z claimed T-242 — lane 1, pid 2316765
+- 2026-12-12T00:29:38Z started T-242 — lane 1
+- 2026-12-12T00:34:34Z step-done T-242 — S1
+- 2026-12-12T00:35:28Z step-done T-242 — S2

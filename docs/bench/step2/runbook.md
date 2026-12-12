@@ -183,7 +183,10 @@ adds timing noise; the run records it, and no run is excluded for it.
 - A stop request is read before a block (`stop`) and after each run (`stop-soon`). A
   `stop-soon` leaves `block_interrupted` in `status.json`; the next start resumes the block's
   remaining units in their planned order.
-- R12's link sampler runs every 30 seconds for the whole session. A session with at least 15
+- R12's link sampler runs every 30 seconds for the whole session, with the same `nvidia-smi`
+  argv as the per-run sampler in `src/smallbench/run/unit.py`. A failed or empty query writes
+  `ERROR link query failed: <reason>` in place of the sample and logs that line to the session
+  log, so the health check shows it; an error line is never counted. A session with at least 15
   minutes of GPU load and fewer than 20 counted samples, or a counted sample that is not
   "4, 8", ends with ESCALATE (`escalate-link`); a shorter session is recorded as
   `short_session: true` and link-unverified in `status.json` without escalating.

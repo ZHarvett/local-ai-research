@@ -12,6 +12,7 @@ import contextlib
 import fcntl
 import json
 import os
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -218,12 +219,25 @@ LINK_QUERY = [
     "--query-gpu=pcie.link.gen.current,pcie.link.width.current,power.draw,pstate",
     "--format=csv,noheader",
 ]
+LINK_ERROR = "ERROR link query failed:"
+
+
+def link_query() -> str:
+    """R12's link sample; the same argv as the per-run sampler (src/smallbench/run/unit.py)."""
+    import subprocess
+
+    p = subprocess.run(LINK_QUERY, capture_output=True, text=True, timeout=30)
+    if p.returncode != 0:
+        raise RuntimeError(p.stderr.strip() or f"nvidia-smi exited with {p.returncode}")
+    return p.stdout.strip()
 
 
 class LinkSampler:
     """R12: one nvidia-smi link sample every 30 seconds, '<iso>\\t<csv>' per line."""
 
-    def __init__(self, path: Path, *, query, interval_s: float = 30.0, clock=None, sleep=None):
+    def __init__(
+        self, path: Path, *, query, interval_s: float = 30.0, clock=None, sleep=None, log=None
+    ):
         import threading
         import time
 
@@ -232,6 +246,7 @@ class LinkSampler:
         self.interval_s = interval_s
         self.clock = clock or (lambda: datetime.now(UTC))
         self._sleep = sleep or time.sleep
+        self._log = log or (lambda message: print(message, file=sys.stderr, flush=True))
         self._stop = threading.Event()
         self._thread = None
 
@@ -250,7 +265,16 @@ class LinkSampler:
 
     def sample(self) -> None:
         when = self.clock().astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-        raw = _run(self.query())
+        try:
+            raw = (self.query() or "").strip()
+        except Exception as e:  # a failed query must reach the health check, not pass as empty
+            raw = ""
+            reason = f"{type(e).__name__}: {e}"
+        else:
+            reason = None if raw else "empty payload"
+        if reason is not None:
+            raw = f"{LINK_ERROR} {' '.join(reason.split())}"
+            self._log(raw)
         with self.path.open("a", encoding="utf-8") as handle:
             handle.write(f"{when}\t{raw}\n")
 
@@ -258,16 +282,6 @@ class LinkSampler:
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=5)
-
-
-def _run(argv: list[str]) -> str:
-    import subprocess
-
-    try:
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=30)
-        return p.stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        return ""
 
 
 def read_link_samples(path: Path) -> list[dict]:
@@ -287,6 +301,8 @@ def read_link_samples(path: Path) -> list[dict]:
 
 
 def parse_link_sample(line: str, when: str) -> dict | None:
+    if line.strip().startswith(LINK_ERROR):
+        return None
     parts = [p.strip() for p in line.split(",")]
     if len(parts) != 4:
         return None
