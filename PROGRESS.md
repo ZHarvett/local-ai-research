@@ -56,12 +56,11 @@ files; change them through the scripts only.
 | T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | accepted (judgement) | 1 | post |
 | T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | accepted (judgement) | 1 | post |
-| T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | ready | 1 | post |
+| T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
 - lane 1: **T-220** Tier B admission, campaign plans, identity baseline and pre-measurement checks
-- lane 1: **T-247** R24 segments: continue a series after a decision-approved code change (no GPU)
 
 ## Escalation queue
 
@@ -79,8 +78,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T20:22:13Z review-verdict T-246 — accepted (cycle 1, 2 findings)
-- 2026-12-12T20:22:13Z ready T-220 — dependencies satisfied
-- 2026-12-12T20:39:59Z note — decision E-070 recorded
-- 2026-12-12T20:40:04Z task-added T-247 — from PLAN-ADDED.md: E-070
-- 2026-12-12T20:40:04Z ready T-247 — dependencies satisfied
+- 2026-12-12T20:40:37Z started T-247 — lane 1
+- 2026-12-12T20:51:53Z step-done T-247 — S1
+- 2026-12-12T20:52:17Z step-done T-247 — S2
+- 2026-12-12T20:52:23Z step-done T-247 — S3
+- 2026-12-12T21:06:07Z done T-247 — accept run at 2026-12-12T20:59:42Z
