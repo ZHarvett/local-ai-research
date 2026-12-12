@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from ..tierb import job, sets
+from ..tierb import hub, job, sets
 
 
 def register(subparsers) -> None:
@@ -22,6 +22,10 @@ def register(subparsers) -> None:
     p.set_defaults(func=_sets)
     p = sub.add_parser("verify", help="exit 0 only if the Tier B set verifies")
     p.set_defaults(func=_verify)
+    p = sub.add_parser("hub", help="build the task's own hub (T-249)")
+    p.add_argument("id")
+    p.add_argument("--check", action="store_true", help="run the unit's evaluation")
+    p.set_defaults(func=_hub)
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -51,4 +55,18 @@ def _verify(args: argparse.Namespace) -> int:
             print(p, file=sys.stderr)
         return 1
     print("TIERB SETS OK")
+    return 0
+
+
+def _hub(args: argparse.Namespace) -> int:
+    try:
+        if args.check:
+            ok, line = hub.check(args.id)
+            print(line)
+            return 0 if ok else 1
+        _, sha = hub.build(args.id)
+    except (hub.HubError, OSError, ValueError) as e:
+        print(f"TIERB HUB {args.id} error={e}", file=sys.stderr)
+        return 1
+    print(f"TIERB HUB {args.id} sha256={sha}")
     return 0

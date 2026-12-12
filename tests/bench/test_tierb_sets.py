@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ import pytest
 from smallbench.sets import list_sha256
 from smallbench.step2 import loader
 from smallbench.step2.criteria import check_b9
+from smallbench.tierb import hub as tierb_hub
 from smallbench.tierb import sets as tierb_sets
 
 CHECKS = "abcdefghi"
@@ -52,6 +54,7 @@ def _paths(root: Path) -> dict[str, Path]:
         "sets": root / "data/bench/sets/tierb.json",
         "images": root / "data/bench/images/index.json",
         "tasks": root / "data/bench/tierb",
+        "hubs": root / "data/bench/cache/tierb-hubs",
     }
 
 
@@ -72,16 +75,28 @@ def _write_index(path: Path, records: list[dict]) -> None:
     path.write_text(json.dumps(index), encoding="utf-8")
 
 
+def _write_hub(root: Path, record: dict) -> None:
+    hubs = root / "data/bench/cache/tierb-hubs"
+    hub = Path(record["hub_dir"]) if record.get("hub_dir") else hubs / record["task"]
+    if not (hub / "tests/config.json").exists():
+        (hub / "tests").mkdir(parents=True, exist_ok=True)
+        (hub / "tests/config.json").write_text("{}", encoding="utf-8")
+    record["hub_dir"] = str(hub)
+    record["hub_sha256"] = tierb_hub.hub_sha256(hub)
+
+
 def _setup(root: Path, records: list[dict]) -> dict[str, Path]:
     p = _paths(root)
-    _write_records(p["records"], records)
     _write_tasks(root, records)
     _write_index(p["images"], records)
+    for record in records:
+        _write_hub(root, record)
+    _write_records(p["records"], records)
     return p
 
 
 def _verify(p: dict[str, Path]) -> list[str]:
-    return tierb_sets.verify(p["sets"], p["records"], p["images"], p["tasks"])
+    return tierb_sets.verify(p["sets"], p["records"], p["images"], p["tasks"], p["hubs"])
 
 
 def test_sets_then_verify_passes(tree: Path):
@@ -209,6 +224,32 @@ def test_verify_rejects_an_admitted_task_missing_from_the_list(tree: Path):
     _write_records(p["records"], [first, second])
 
     assert "src2-001: admitted record is missing from the list" in _verify(p)
+
+
+def test_verify_rejects_a_missing_hub(tree: Path):
+    p = _setup(tree, [_record("src-000", "src", "sha256:one")])
+    tierb_sets.write(p["records"], p["sets"])
+    shutil.rmtree(p["hubs"] / "src-000")
+
+    assert any("hub is missing at" in x for x in _verify(p))
+
+
+def test_verify_rejects_a_hub_sha256_mismatch(tree: Path):
+    p = _setup(tree, [_record("src-000", "src", "sha256:one")])
+    tierb_sets.write(p["records"], p["sets"])
+    (p["hubs"] / "src-000" / "tests/config.json").write_text('{"changed": true}', encoding="utf-8")
+
+    assert any("hub_sha256 does not match" in x for x in _verify(p))
+
+
+def test_verify_rejects_a_hub_dir_pointing_at_a_source_hub(tree: Path):
+    records = [_record("src-000", "src", "sha256:one")]
+    p = _setup(tree, records)
+    tierb_sets.write(p["records"], p["sets"])
+    records[0]["hub_dir"] = str(tree / "data/bench/cache/hub" / "src")
+    _write_records(p["records"], records)
+
+    assert any("hub_dir does not point at" in x for x in _verify(p))
 
 
 def test_criteria_reads_a_set_written_by_sets(tree: Path):

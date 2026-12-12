@@ -1,5 +1,5 @@
 {
-  "checksum": "ce12157c106f79b25a58c62117ea5b13abfae2ca304da6f5d0272336dce2f9fd",
+  "checksum": "bdf687dc485265c803ba521c7b9f1a7b5a5256ca29502a2e88de78d277528fbf",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11252,6 +11252,41 @@
       "seq": 1533,
       "task": "T-249",
       "ts": "2026-12-12T22:35:55Z"
+    },
+    {
+      "detail": "lane 1, pid 3339560",
+      "event": "claimed",
+      "seq": 1534,
+      "task": "T-249",
+      "ts": "2026-12-12T22:36:09Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1535,
+      "task": "T-249",
+      "ts": "2026-12-12T22:36:09Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1536,
+      "task": "T-249",
+      "ts": "2026-12-12T22:42:41Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1537,
+      "task": "T-249",
+      "ts": "2026-12-12T22:42:41Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1538,
+      "task": "T-249",
+      "ts": "2026-12-12T22:49:11Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13156,6 +13191,7 @@
     "T-249": {
       "added_reason": "E-073",
       "card_sha256": "e872a34afdb4f18a8747b2faa5a57cbf14a55acc8e6aa4d72410c7a2466049f6",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-248"
       ],
@@ -13173,7 +13209,12 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3"
+      ],
       "title": "Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU)"
     }
   },

@@ -2,7 +2,7 @@
 
 Date: 2026-12-08. Executor: see docs/recon/executor-model.txt (D27).
 
-<!-- sources: src/smallbench/tierb/job.py, src/smallbench/tierb/checks.py, src/smallbench/tierb/mutate.py, src/smallbench/tierb/scan_blocks.py, src/smallbench/tierb/sets.py, src/smallbench/commands/tierb.py, src/smallbench/images/tierb.py, tests/bench/test_tierb_sets.py, docs/recon/step2/swe-smith.md -->
+<!-- sources: src/smallbench/tierb/job.py, src/smallbench/tierb/checks.py, src/smallbench/tierb/mutate.py, src/smallbench/tierb/scan_blocks.py, src/smallbench/tierb/sets.py, src/smallbench/tierb/hub.py, src/smallbench/commands/tierb.py, src/smallbench/images/tierb.py, tests/bench/test_tierb_hub.py, tests/bench/test_tierb_sets.py, docs/recon/step2/swe-smith.md -->
 
 D25 builds Tier B tasks SWE-smith-style. S1 found SWE-smith unusable as an isolated
 tool: its generators need a registered profile and a network clone of its own mirror,
@@ -172,8 +172,10 @@ admitted.
 if those keys and shapes are present, the sha256 matches the list, `records` and
 `records_file` both name the records file, every listed task's newest record is an admission with
 R31's a to i recorded as passing, the task's `image_id` matches that record and is
-in `data/bench/images/index.json`, the per-task files below exist, no admitted
-record is missing from the list and no id repeats. Otherwise it prints each
+in `data/bench/images/index.json`, the record's `hub_dir` is the task's own hub
+`data/bench/cache/tierb-hubs/<id>/` and its `hub_sha256` matches that hub's files,
+the per-task files below exist, no admitted record is missing from the list and no
+id repeats. Otherwise it prints each
 problem, one per line, and exits non-zero.
 
 Each admitted task's directory `data/bench/tierb/<id>/` holds these exact file
@@ -191,6 +193,50 @@ names; they are the contract T-220 writes and `tierb verify` checks:
 | `generation_date.txt` | the generation date |
 
 T-248 tests both commands on fixtures only; T-220 runs them on the real records.
+
+## The per-task hub (T-249, E-073)
+
+The Step 2 loader reads a unit's problem statement, test lists and test runner
+from `hub_dir` (`src/smallbench/step2/loader.py`). Pointing `hub_dir` at the source
+task's Harbor hub would run the unit with the source task's statement, test lists
+and test patch; the source `tests/test.sh` also checks out the source base commit,
+which R31 (h) removed from every Tier B image. E-073 therefore gives every Tier B
+task a hub of its own.
+
+`uv run python -m smallbench tierb hub <id>` writes
+`data/bench/cache/tierb-hubs/<id>/` (gitignored operational state, rule 3) from the
+committed `data/bench/tierb/<id>/` files and the source task's local hub under
+`data/bench/cache/hub/`. It never downloads: a missing source hub is an error.
+
+| path | content |
+|---|---|
+| `tests/config.json` | the source config with `problem_statement` from `statement.md` and `FAIL_TO_PASS` / `PASS_TO_PASS` from the task's JSON files |
+| `tests/test.sh` | the pytest command the generation job validated (`src/smallbench/tierb/job.py`): the source command's test files, conda environment and `uv run` / `python -m` prefix, under `timeout 600 nice -n 10`, with **no** source checkout and **no** source test patch; its output goes to `LOG_FILE` and then through `parser.py` |
+| `tests/parser.py` | copied unchanged from the source hub (environment only) |
+| `task.toml` | copied unchanged from the source hub (environment only) |
+| `environment/` | copied unchanged from the source hub (environment only) |
+
+The command prints `TIERB HUB <id> sha256=<hex>`. The SHA-256 is over the hub's
+files in sorted relative-path order, each file contributing its relative path, a
+NUL byte, its bytes and another NUL byte; the build is deterministic, so the same
+committed data and source hub give the same hash.
+
+`uv run python -m smallbench tierb hub <id> --check` rebuilds the hub and runs the
+unit's evaluation through the Step 2 loader and the same `run/eval.py` path a
+measurement uses, in fresh `--network none` containers from the Tier B image, CPU
+only and with no server:
+
+- first with no patch: every FAIL_TO_PASS test must fail and every PASS_TO_PASS
+  test must pass (the bug's state);
+- then with `data/bench/tierb/<id>/fix.patch` applied: every test in both lists
+  must pass.
+
+It prints `TIERB-HUB <id> bug_fail=<a>/<n> bug_pass=<b>/<m> fix_pass=<c>/<k>
+verdict=<OK|FAIL>` and exits non-zero unless all three counts are complete. The
+image is loaded from the shared archive when it is not local; nothing is pulled.
+The check writes nothing under `data/bench` outside the gitignored cache, and it
+writes no admission record and no set file: T-220 appends the record with the
+hub's `hub_dir` and `hub_sha256` after the check gives `verdict=OK` (E-073 rule 4).
 
 ## What this method does not do
 

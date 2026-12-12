@@ -15,6 +15,7 @@ from pathlib import Path
 from ..admit.job import latest_records, read_records
 from ..sets import list_sha256
 from ..tasks.loader import REPO_ROOT
+from .hub import HUB_ROOT, hub_sha256
 
 RECORDS_FILE = REPO_ROOT / "data" / "bench" / "admission" / "tierb-records.jsonl"
 SETS_FILE = REPO_ROOT / "data" / "bench" / "sets" / "tierb.json"
@@ -83,8 +84,10 @@ def verify(
     records_path: Path = RECORDS_FILE,
     images_path: Path = IMAGES_INDEX,
     task_dir: Path = TASK_DIR,
+    hub_root: Path | None = None,
 ) -> list[str]:
     """Every problem found; empty list = the manifest verifies."""
+    hub_root = hub_root or REPO_ROOT / HUB_ROOT
     try:
         data = json.loads(sets_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
@@ -138,6 +141,13 @@ def verify(
             problems.append(f"{t['id']}: image_id differs from the admission record")
         if t["image_id"] not in index:
             problems.append(f"{t['id']}: image_id {t['image_id']} is not in the image index")
+        expected = (hub_root / t["id"]).resolve()
+        if not record.get("hub_dir") or Path(record["hub_dir"]).resolve() != expected:
+            problems.append(f"{t['id']}: hub_dir does not point at {expected}")
+        elif not expected.is_dir():
+            problems.append(f"{t['id']}: hub is missing at {expected}")
+        elif record.get("hub_sha256") != hub_sha256(expected):
+            problems.append(f"{t['id']}: hub_sha256 does not match the hub at {expected}")
 
     for task_id, record in latest.items():
         if _admission(record) and task_id not in ids:
