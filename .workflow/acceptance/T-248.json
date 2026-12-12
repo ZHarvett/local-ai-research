@@ -104,5 +104,58 @@
     },
     "finished_utc": "2026-12-12T21:59:21Z",
     "failures": 0
+  },
+  {
+    "task": "T-248",
+    "started_utc": "2026-12-12T22:05:23Z",
+    "git_commit": "09342aaf73405b104327b4d1aeae25691fa9bd97",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench tierb sets --help >/dev/null && uv run python -m smallbench tierb verify --help >/dev/null && ! test -e data/bench/sets/tierb.json",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "5a47b4d1f7364eec0699960886c9915df73e0ec1bddbc7aef72d81ebfcdae4cc",
+        "output_bytes": 2174,
+        "elapsed_s": 381.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "! pgrep -x llama-server && grep -q 'T-248' docs/progress-log.md && test -z \"$(git status --porcelain -- data/bench)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "No GPU was used and no real Tier B data was written; both commands do what T-220 S3 and its acceptance item 1 describe; verify fails on every case S2 lists, each with a test; Step 1's sets and admit code was read, not changed; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/tierb-method.md": {
+        "exists": true,
+        "sha256": "15d957e2c59fb017f405d418ff77ef3cf765ffeb5a2ed244b7c3335260578e34",
+        "bytes": 11368
+      },
+      "tests/bench/test_tierb_sets.py": {
+        "exists": true,
+        "sha256": "aad28a250bb59dd52449de359496ca52198b3e908e418945e04af18d70eb7562",
+        "bytes": 8037
+      }
+    },
+    "finished_utc": "2026-12-12T22:11:44Z",
+    "failures": 0
   }
 ]
