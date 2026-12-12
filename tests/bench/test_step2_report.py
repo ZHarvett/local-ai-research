@@ -793,6 +793,117 @@ def test_devcheck_reclassifies_an_old_record_from_its_proxy_log(tmp_path):
     assert result["verdict"] == "FAIL"
 
 
+def test_devcheck_per_task_table_is_descriptive_and_in_the_json(tmp_path):
+    root = _dev_root(tmp_path)
+    b = [
+        {
+            **_dev_request("b-main", "success", "high", None, 100),
+            "request_class": "main",
+            "prompt_n": 1000,
+            "cache_n": 200,
+            "predicted_n": 50,
+        },
+        {
+            **_dev_request("b-compaction", "compaction", "high", None, 8192),
+            "kind": "compaction",
+            "request_class": "compaction",
+            "prompt_n": 30000,
+            "cache_n": 15000,
+            "predicted_n": 8192,
+        },
+        {
+            **_dev_request("b-title", "first", "high", None, 10),
+            "kind": "other",
+            "request_class": "title",
+            "prompt_n": 500,
+            "cache_n": 0,
+            "predicted_n": 6,
+        },
+    ]
+    e = [
+        {
+            **_dev_request("e-main", "success", "high", 2048, 50),
+            "request_class": "main",
+            "prompt_n": 500,
+            "cache_n": 100,
+            "predicted_n": 25,
+        },
+        {
+            **_dev_request("e-compaction", "compaction", "low", 2048, 4096),
+            "kind": "compaction",
+            "request_class": "compaction",
+            "prompt_n": 15000,
+            "cache_n": 7500,
+            "predicted_n": 4096,
+        },
+        {
+            **_dev_request("e-title", "first", "high", None, 5),
+            "kind": "other",
+            "request_class": "title",
+            "prompt_n": 250,
+            "cache_n": 0,
+            "predicted_n": 3,
+        },
+    ]
+    b_rec = _dev_record("s2-devsmoke", "B", b)
+    b_rec["task"] = "dev-task"
+    e_rec = _dev_record("s2-devpolicy", "E", e)
+    e_rec["task"] = "dev-task"
+    _write_records(root, "s2-devsmoke", [b_rec])
+    _write_records(root, "s2-devpolicy", [e_rec])
+
+    result = devcheck.compute("s2-devsmoke", "s2-devpolicy", root=root, data_root=root)
+    table = result["per_task"]
+    assert table["total_B"] == {
+        "main": 1,
+        "compaction": 1,
+        "title": 1,
+        "reasoning_tokens": 8302,
+        "output_tokens": 8248,
+        "prompt_n": 31500,
+        "cache_n": 15200,
+        "total_tokens": 39748,
+    }
+    assert table["ratio_E_over_B"] == {
+        "main": 1.0,
+        "compaction": 1.0,
+        "title": 1.0,
+        "reasoning_tokens": 0.5,
+        "output_tokens": 0.5,
+        "prompt_n": 0.5,
+        "cache_n": 0.5,
+        "total_tokens": 0.5,
+    }
+    assert table["ratios_by_task"][0]["task"] == "dev-task"
+    lines = devcheck.print_table(result)
+    assert lines[0] == (
+        "PER-TASK B task=dev-task main=1 compaction=1 title=1 reasoning_tokens=8302 "
+        "output_tokens=8248 prompt_n=31500 cache_n=15200 total_tokens=39748"
+    )
+    assert lines[1].startswith("PER-TASK E task=dev-task ")
+    assert any(
+        line.startswith("PER-TASK TOTAL B main=1 compaction=1 title=1 reasoning_tokens=8302 ")
+        for line in lines
+    )
+    assert any(line.startswith("PER-TASK RATIO E/B total ") for line in lines)
+    assert any(line.startswith("PER-TASK RATIO E/B task=dev-task ") for line in lines)
+
+
+def test_devcheck_per_task_falls_back_to_kind_without_a_log(tmp_path):
+    root = _dev_root(tmp_path)
+    _dev_pair(
+        root,
+        b_requests=[_dev_request("m", "success", "high", None, 100)],
+        e_requests=[_dev_request("m", "success", "high", 2048, 50)],
+    )
+    result = devcheck.compute("s2-devsmoke", "s2-devpolicy", root=root, data_root=root)
+    total_b = result["per_task"]["total_B"]
+    assert total_b["main"] == 1
+    assert total_b["compaction"] == 0
+    assert total_b["title"] == 0
+    assert total_b["reasoning_tokens"] == 100
+
+
 def test_tier_b_one_run_per_arm_borrows_tier_a_variances(tmp_path):
     root = _good_root(tmp_path)
     scope_path = root / "data/bench/runs/s2-measured/scope.json"

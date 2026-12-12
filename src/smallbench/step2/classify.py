@@ -12,8 +12,9 @@ import subprocess
 from pathlib import Path
 
 from effortctl.policy import PolicyError, load_policy
+from effortctl.turns import request_class
 
-from .record import classify_entry
+from .record import classify_entry, request_body
 
 
 def transcript_path(data_root: Path, rec: dict) -> Path | None:
@@ -58,9 +59,14 @@ def reclassify(records: list[dict], data_root: Path) -> int:
                     policy = None
             policies[policy_rel] = policy
         entries = {e.get("request_id"): e for e in load_entries(path)}
+        policy = policies[policy_rel]
+        purpose = policy.compaction_purpose if policy is not None else "compaction"
         for req in rec.get("requests") or []:
             entry = entries.get(req.get("request_id"))
             if entry is not None:
-                req["kind"], req["turn_class"] = classify_entry(entry, policies[policy_rel])
+                req["kind"], req["turn_class"] = classify_entry(entry, policy)
+                body = request_body(entry)
+                # title is a request class, not a D31 turn class; the devcheck table needs it
+                req["request_class"] = request_class(body, purpose) if body is not None else None
         done += 1
     return done

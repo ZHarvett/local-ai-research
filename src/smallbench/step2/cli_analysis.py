@@ -84,6 +84,8 @@ def _devcheck(args) -> int:
         print(f"devcheck: {e}", file=sys.stderr)
         return 1
     print(devcheck.print_line(result))
+    for line in devcheck.print_table(result):
+        print(line)
     return 0
 
 

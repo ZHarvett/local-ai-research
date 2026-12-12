@@ -105,6 +105,32 @@ Budget `none` caps nothing and is not a D31 budget, so its row is marked "—".
 
 The total is 752.8 s, 6.14% of pooled agent time, computed before rounding. <!-- derived: 10 s2-devsmoke records + proxy logs -->
 
+## Compaction replies at 8,192 reasoning tokens
+
+E-063 rule 2. Every compaction reply in the 10 `s2-devsmoke` records whose reasoning reached
+exactly 8,192 tokens: the request's `max_completion_tokens`, the server's finish reason, the
+content tokens (`predicted_n` minus the reasoning tokens), whether the content is a non-empty
+summary in the format dsh's compaction prompt asks for (all eight section headings), and
+whether the run's next main request carries that summary in its messages.
+
+| run | request id | max_tokens | finish reason | content tokens | non-empty summary in the requested format | carried into the next main request |
+|---|---|---|---|---|---|---|
+| line\_\_line-bot-sdk-python-981_interface\_\_B\_\_0\_\_a1 | ac98c21f88bb4bdaac91df1fa68f7292 | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | b8a47c63f3124d5bab8cc107a020b3ae | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | 1a292e2604c3414ba95ff212225f63b4 | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | eff34578fd9f4544bf5a28d35b04ae6a | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | 237ec9760cf340eab97c84cad25678ba | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | 02ab3274ea54488b8337e06b95473e35 | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | ed93ea3547904584a3ae9fe784f7231e | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | 98a0d74f8f9e4ad68721b249a4da1969 | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+| oemof\_\_tespy-921\_\_B\_\_0\_\_a1 | 64dfebfbd27b49d1948983ac76bd9a14 | 8,192 | length | 0 | no | no | <!-- derived: 10 s2-devsmoke records + proxy logs -->
+
+**Verdict, 9 replies at 8,192 reasoning tokens:** 0 produced a usable summary (0 non-empty,
+0 in the requested format, 0 carried into the next main request).
+
+**Verdict, all 46 compaction replies:** 34 produced a usable summary (37 non-empty, 34 in the
+requested format, 37 carried into the next main request).
+
 ## What the options say
 
 - Policy v1 caps only success (2,048) and error (2,048) tokens: 47 replies hold 64,686 excess

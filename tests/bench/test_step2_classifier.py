@@ -126,3 +126,4 @@ def test_reclassify_rewrites_old_record_classes_from_the_log(tmp_path):
         ("other", "first"),
         ("main", "success"),
     ]
+    assert [r["request_class"] for r in rec["requests"]] == ["compaction", "title", "main"]

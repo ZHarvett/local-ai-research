@@ -1,10 +1,15 @@
-"""T-219's dev policy check (T-211 S3): the DEVCHECK line.
+"""T-219's dev policy check (T-211 S3): the DEVCHECK line and its per-task table.
 
 A turn class is limited when the policy gives it a level below ``arms.toml``'s
 ``effort_level`` or any budget other than ``none``. A limited class is judged when each arm
 has at least 10 main replies in it, and reduced when arm E's mean reasoning tokens per main
 reply is below arm B's; limited classes with fewer replies are counted as insufficient and
 left out of m. The check PASSes on T-219 S2's five conditions.
+
+E-063 rule 3 adds a descriptive per-task table, outside the PASS rule: per task and arm, the
+main, compaction and title request counts and the reasoning, output, new-prompt, cached and
+total tokens, with per-arm totals and E-over-B ratios. ``compute`` returns it under
+``per_task`` (the tool's JSON output); ``print_table`` renders it after the DEVCHECK line.
 """
 
 from __future__ import annotations
@@ -112,6 +117,75 @@ def _normalize(value):
     return None if value in (None, "", "none") else value
 
 
+TABLE_METRICS = (
+    "main",
+    "compaction",
+    "title",
+    "reasoning_tokens",
+    "output_tokens",
+    "prompt_n",
+    "cache_n",
+    "total_tokens",
+)
+
+
+def _request_class(request: Mapping) -> str:
+    value = request.get("request_class")
+    if value:
+        return str(value)
+    kind = request.get("kind")
+    return kind if kind in ("main", "compaction") else "other"
+
+
+def _task_row(rec: Mapping) -> dict:
+    row = {"task": rec.get("task"), **dict.fromkeys(TABLE_METRICS, 0)}
+    for request in rec.get("requests") or []:
+        if request.get("kind") not in ("main", "compaction", "other"):
+            continue
+        request_class = _request_class(request)
+        if request_class in row:
+            row[request_class] += 1
+        prompt_n = int(request.get("prompt_n") or 0)
+        predicted_n = int(request.get("predicted_n") or 0)
+        row["reasoning_tokens"] += int(request.get("reasoning_tokens") or 0)
+        row["output_tokens"] += predicted_n
+        row["prompt_n"] += prompt_n
+        row["cache_n"] += int(request.get("cache_n") or 0)
+        row["total_tokens"] += prompt_n + predicted_n
+    return row
+
+
+def _totals(rows: list[dict]) -> dict:
+    return {name: sum(row[name] for row in rows) for name in TABLE_METRICS}
+
+
+def _ratios(numerator: Mapping, denominator: Mapping) -> dict:
+    return {
+        name: (numerator[name] / denominator[name] if denominator[name] else None)
+        for name in TABLE_METRICS
+    }
+
+
+def _per_task(records_b: list[dict], records_e: list[dict]) -> dict:
+    rows_b = [_task_row(r) for r in records_b]
+    rows_e = [_task_row(r) for r in records_e]
+    total_b = _totals(rows_b)
+    total_e = _totals(rows_e)
+    by_task_b = {row["task"]: row for row in rows_b}
+    return {
+        "rows_B": rows_b,
+        "rows_E": rows_e,
+        "total_B": total_b,
+        "total_E": total_e,
+        "ratio_E_over_B": _ratios(total_e, total_b),
+        "ratios_by_task": [
+            {"task": row["task"], **_ratios(row, by_task_b[row["task"]])}
+            for row in rows_e
+            if row["task"] in by_task_b
+        ],
+    }
+
+
 def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None = None) -> dict:
     data_root = Path(data_root or root)
     arms = tomllib.loads((Path(root) / "configs/bench/step2/arms.toml").read_text())
@@ -205,7 +279,35 @@ def compute(series_b: str, series_e: str, *, root: Path, data_root: Path | None 
         "solved_E": solved_e,
         "time_ratio": time_ratio,
         "verdict": "PASS" if passed else "FAIL",
+        "per_task": _per_task(effective_b, effective_e),
     }
+
+
+def _format_count(row: Mapping) -> str:
+    return " ".join(f"{name}={row[name]}" for name in TABLE_METRICS)
+
+
+def _format_ratio(row: Mapping) -> str:
+    parts = []
+    for name in TABLE_METRICS:
+        value = row[name]
+        parts.append(f"{name}=" + ("-" if value is None else f"{value:.3f}"))
+    return " ".join(parts)
+
+
+def print_table(result: Mapping) -> list[str]:
+    """E-063 rule 3: the descriptive per-task rows, after the DEVCHECK line."""
+    table = result["per_task"]
+    lines = []
+    for arm in ("B", "E"):
+        for row in table[f"rows_{arm}"]:
+            lines.append(f"PER-TASK {arm} task={row['task']} {_format_count(row)}")
+    for arm in ("B", "E"):
+        lines.append(f"PER-TASK TOTAL {arm} {_format_count(table[f'total_{arm}'])}")
+    lines.append(f"PER-TASK RATIO E/B total {_format_ratio(table['ratio_E_over_B'])}")
+    for row in table["ratios_by_task"]:
+        lines.append(f"PER-TASK RATIO E/B task={row['task']} {_format_ratio(row)}")
+    return lines
 
 
 def print_line(result: Mapping) -> str:
