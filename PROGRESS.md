@@ -74,8 +74,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T01:34:31Z review-verdict T-242 — accepted (cycle 1, 2 findings)
 - 2026-12-12T01:35:27Z claimed T-219 — lane 1, pid 2473885
 - 2026-12-12T01:35:27Z started T-219 — lane 1
 - 2026-12-12T01:35:51Z step-done T-219 — S1
 - 2026-12-12T01:35:54Z gate-wait T-219 — Start the policy-check campaign: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devpolicy . Check it with: bash scripts/step2-campaign.sh status s2-devpolicy . When the status line no longer says RUNNING, reply go and paste that line.
+- 2026-12-12T01:52:54Z note — decision E-062 recorded

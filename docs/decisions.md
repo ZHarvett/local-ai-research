@@ -2490,3 +2490,17 @@ Rule:
 1. In PLAN-ADDED.md, in T-242's card only, replace `git diff --quiet step-1-final -- src/smallbench/run/unit.py` with `git diff --quiet 80fb933 -- src/smallbench/run/unit.py`. Change nothing else in the file, and commit it on its own with a message naming E-061. If the kit or the guard then reports the card as changed or refuses it, report the exact message and stop.
 2. Re-run `bash scripts/wf.sh accept T-242`; every item except the judgement item must pass. Then mark T-242 done. The progress-log entry names E-060 and E-061.
 3. E-059 rule 4 is unchanged: T-219's gate is presented only after T-242 is done and T-243 is accepted.
+
+---
+
+## DECISION E-062 (2026-12-12T01:52:54Z)
+
+DECISION E-062
+Chosen option: revise the policy before the policy check: implement the compaction classifier that D31 names, compute the budget options from the dev data, and set policy v2's budgets with Zack (card T-244, no GPU)
+Reason: D31 defines the compaction class by "the compaction classifier T-215 records", which is the compaction prompt's content marker, but effortctl, the shares tool and the checks use dsh's purpose field, which dsh 0.2.1-rc.5 never sends. The class is therefore dead: the 46 compaction requests (2,846.2 s of predicted time, about 23% of pooled agent time) are classed other, under an 8192 budget that caps none of them. Policy v1's p95 rule also caps only the top 5% of each class; the planning chat's rough estimate from policy.md's own figures puts its saving near 7% of agent time, below the roughly 13% change the campaign is projected to detect (time ratio about 1.15). The budgets are therefore chosen from a table of what each option would cut on the dev data, before the policy check spends up to 8.5 GPU hours. Everything uses dev data only (R28); levels stay high (R29).
+Scope: card T-244 (no GPU, no gate, post review) from E-062-cards.md. effortctl/policies/v1.toml and docs/bench/step2/decision-point.md stay unchanged as T-218's record.
+Rule:
+1. File a task-less escalation titled "Policy revision before the policy check (planning-chat request)"; it must be given E-062. Record this file against it. If the kit assigns any other id, stop and report.
+2. Append the card in ~/Downloads/E-062-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-244 --reason "E-062"`. If the kit refuses, report the exact error and stop.
+3. Start T-244 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. Its S3 escalates with the options table; the planning chat answers with the budgets; S4 writes policy v2.
+4. T-219's gate is not presented to Zack, and s2-devpolicy is not started, until T-244 is done and accepted. T-219 then checks policy v2. T-220's S1 also requires T-244.
