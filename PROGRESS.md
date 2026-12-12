@@ -52,7 +52,7 @@ files; change them through the scripts only.
 | T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
 | T-242 | The series link sampler records real samples (no GPU) | ready | 1 | post |
-| T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | in-progress | 1 | post |
+| T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -70,12 +70,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 2312820 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-12T00:22:58Z superseded T-218 — by T-243
-- 2026-12-12T00:22:58Z dependency-repointed T-219 — T-218 -> T-243
 - 2026-12-12T00:23:26Z claimed T-243 — lane 1, pid 2312820
 - 2026-12-12T00:23:26Z started T-243 — lane 1
 - 2026-12-12T00:24:10Z step-done T-243 — S1
+- 2026-12-12T00:24:49Z step-done T-243 — S2
+- 2026-12-12T00:24:50Z done T-243 — accept run at 2026-12-12T00:24:34Z
