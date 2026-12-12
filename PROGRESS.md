@@ -57,7 +57,7 @@ files; change them through the scripts only.
 | T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | accepted (judgement) | 1 | post |
 | T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | accepted (judgement) | 1 | post |
-| T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | done (judgement) | 1 | post |
+| T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | changes-requested (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -69,7 +69,7 @@ _(none)_
 
 ## Review queue
 
-_(none)_
+- **T-248** The missing Tier B commands: tierb sets and tierb verify (no GPU) — changes-requested (cycle 1, max 2)
 
 ## Lanes
 
@@ -79,8 +79,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T21:33:11Z started T-248 — lane 1
-- 2026-12-12T21:43:18Z step-done T-248 — S1
 - 2026-12-12T21:43:18Z step-done T-248 — S2
 - 2026-12-12T21:43:45Z step-done T-248 — S3
 - 2026-12-12T21:50:12Z done T-248 — accept run at 2026-12-12T21:43:46Z
+- 2026-12-12T22:02:03Z review-opened T-248 — cycle 1
+- 2026-12-12T22:02:05Z review-verdict T-248 — changes-requested (cycle 1, 3 findings)

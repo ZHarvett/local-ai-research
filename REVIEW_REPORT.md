@@ -1,52 +1,49 @@
-# Review T-247 (cycle 1)
+# Review T-248 (cycle 1)
 
 ## Model
 
-deepseek-v4.1-flash-1017 (executor and reviewer share one configured model).
+deepseek-v4.1-flash-1017. The same model executed the task; I re-derived the
+result from the card, the committed code, the tests and my own acceptance run,
+not from the executor's chat reasoning.
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-247` myself (run 2, failures 0): A1–A4 exit 0, A5 is the
-manual item and was re-derived from the tests, the code and the untouched real series state.
-HEAD `dd56d70`. Both evidence files hash to the values recorded at accept time
-(`docs/bench/step2/runbook.md` `506ea491…`, `tests/bench/test_step2_r24_segments.py`
-`5eafab87…`).
+Re-ran `bash scripts/wf.sh accept T-248` myself (record: `.workflow/acceptance/T-248.json`,
+run 2, `failures: 0`, commit `873f087`):
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | Re-ran the exact command: exit 0. Separately, `uv run pytest -q tests/bench/test_step2_r24_segments.py` → `13 passed in 0.26s`. The executor's claimed full-suite output was not captured by `accept` (only PASS is printed); the suite itself did run in the accept command. |
-| A2 | PASS | Re-ran the exact command: exit 0. `authorize-change --help` resolves and `git status --porcelain -- data/bench/runs data/bench/env` is empty. The only working-tree change is the accept record re-write (`.workflow/acceptance/T-247.json`), which the kit itself produced. |
-| A3 | PASS | Re-ran the exact command: exit 0. No Step 1 test file changed; `git diff --stat 2817314..dd56d70` touches only the five Step 2 modules, the new test, the runbook, the progress log and kit state. |
-| A4 | PASS | Re-ran the exact command: exit 0. `pgrep -x llama-server` empty; `step2 series status s2-measured` says `NOT-STARTED`; `docs/progress-log.md` names T-247. Independently: `grep -rl '"segments"' data/bench/cache/step2-series/*/status.json` finds nothing, so no real series was authorized. |
-| A5 | PASS | Manually re-derived: every S1 refusal has a test (`test_step2_r24_segments.py`: no first session, unrecorded decision, dirty tree, and each of the five protected paths parametrized); the runner-only success asserts the exact `R24-SEGMENT` line; a later frozen change is refused again; records are stamped and both record shapes pass `check_record`; status shows `segments=2`; the report asserts per-arm run/block counts. Code inspection confirms `PROTECTED` covers the policy, arms, model, server and series paths and that `r24_reason` is called with `r24_baseline(status)` at both enforcement points (`cli_series.py:100-101`, `series.py:1424-1428`). |
+| A1 | PASS | `tierb sets --help` and `tierb verify --help` exit 0; `data/bench/sets/tierb.json` does not exist. |
+| A2 | PASS | Re-ran: exit 0 in 380.9 s (full `pytest -q -m "not gpu"`, `ruff check`, `ruff format --check`, both Step 1 test-diff checks). |
+| A3 | PASS | Re-ran: no `llama-server`; `docs/progress-log.md` carries the T-248 entry; `data/bench` clean. |
+| A4 | PASS | The commands do what T-220 S3's text and its acceptance item 1 say; the ten fixture tests cover every failure S2 lists; the diff touches no Step 1 file; no real Tier B data and no GPU. Caveat in F-1: the manifest is not consumable by the campaign's own task loader, which the card's named readers do not cover. |
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MINOR | FIX-DOC | `docs/bench/step2/runbook.md:82` vs `:197-198`; `src/smallbench/step2/series.py:461-534` | The start-precondition list still says R24 refuses "change under the frozen paths since the first session". After this task the comparison is against the newest segment's to-commit (first session only before any segment), as the new section and the code say. Reword item 5 in the same one-line style. |
-| F-2 | NOTE | FIX-CODE | `src/smallbench/step2/report.py:166-183` | `_segments_summary(data_root, campaign, records)` never uses `campaign` and hardcodes series `"s2-measured"`. Harmless today (R34 only reports that series) but silently wrong if a report is ever produced for another series. Either resolve the series from `campaign` (as `record._campaign_series` does) or drop the parameter. |
-| F-3 | NOTE | FIX-CODE | `src/smallbench/step2/record.py:141-156` | `current_segment` turns any read failure (missing/corrupt status or config) into segment 0, so a record written after a segment could be silently mis-stamped rather than failing. Acceptable as the documented default for *absent* segments; consider failing loudly on an unreadable status file during a measured run. |
+| F-1 | MAJOR | FIX-CODE | `src/smallbench/step2/loader.py:66-72`; `src/smallbench/tierb/sets.py:66,87`; `tests/bench/test_step2_run.py:442`; `src/smallbench/step2/run.py:111-113` | The manifest `tierb sets` writes cannot drive an `s2-tierb` unit. `load_campaign_task` reads `manifest.get("records", DEFAULT_RECORDS)`, and `DEFAULT_RECORDS` is the Tier A `data/bench/admission/records.jsonl`; the writer emits only `records_file`, and `verify` rejects any other key set (`set(data) != {"tasks", "records_file", "sha256"}`). Loading a Tier B task therefore finds no record and raises `TaskError: task ... has no record ...`. The existing Tier B manifest fixture uses `"records"` (`test_step2_run.py:442`), so the established reader contract is the one the writer misses. Emit `records` with the same path alongside `records_file` (keep the card's key too), accept/require it in `verify`, and add a test that calls `loader.load_campaign_task("s2-tierb", <id>, root)` on a set the writer wrote. If the planning chat prefers changing `loader.py` instead, that file is outside T-248's `files_write` and needs a decision/card. |
+| F-2 | MINOR | DECIDE | `src/smallbench/tierb/sets.py:62`; `src/smallbench/tierb/job.py:520-521`; `data/bench/cache/tierb-job/records.jsonl`; `PLAN.md:965`; `docs/bench/step2/tierb-method.md:154-159` | The admission-record schema T-248 assumes (`task` = Tier B id, separate `source_task`) is defined only in T-248's new doc. The existing job records use `candidate` for the Tier B label and `task` for the source task, and T-220's card names only "every R31 check, the verdict, the image id, the licence". If T-220 adapts the job records as-is and adds `verdict: admitted`, `tierb sets` keys the set by the source id and writes `source_task: null`; `verify` then rejects the file it just wrote ("every task field must be a string"). Options: (a) T-220 is required to write `task` = Tier B label plus `source_task` = source id, as `tierb-method.md` now documents; or (b) `tierb sets` accepts the job shape (`candidate`/`task`) and refuses clearly when neither shape matches. The record also needs `image` and `hub_dir` (or the set entries do), otherwise `load_campaign_task` falls back to `load_tasks()`/`ensure_hub(task_id)`, which would try a network `harbor download` for a Tier B id (`loader.py:73-82`, `admit/checks.py:94-109`). This is a planning-chat call before T-220 S3. |
+| F-3 | NOTE | FIX-DOC | `docs/bench/step2/tierb-method.md:181-188` | The per-task file names (`statement.md`, `bug.patch`, `fix.patch`, `fail_to_pass.json`, `pass_to_pass.json`, `source_task.txt`, `licence.txt`, `generation_date.txt`) are a new contract: T-220's card lists contents, not names. No code change needed; T-220 already reads this document, so its executor must use these exact names. |
 
 ## Task verdict
 
-accepted
+changes-requested
 
 ## What I did not verify
 
-- The executor's chat reasoning and its final session report; a reviewer does not have them.
-  I read the card, E-070, the progress-log entry, the commits, the tests and the code only.
-- The full pytest count printed by the executor (`1795 passed`): I re-ran the suite through
-  `wf.sh accept` (exit 0) but did not capture its stdout, so I only confirmed the new file's
-  13 tests directly.
-- Any real-series use of `authorize-change`: no series was started, reset or authorized, and
-  the card forbids it. The behaviour was exercised only against the temporary git repositories
-  in the new test file.
-- Whether `authorize-change` could be invoked while a session is RUNNING: the card's S1 refusal
-  list does not include it and the implementation does not check it; the runbook instructs
-  running it "before the next start", which I treated as the operational guard rather than a
-  code requirement.
-- Markdown rendering of the new report table: every row appends the shared HTML-comment cell
-  beyond the header's column count, matching the file's existing tables; I did not render the
-  output to confirm GFM drops the extra cell (it is invisible even if it does not).
-- GPU-side or measured-campaign provenance: none exists for this task (no GPU, no records).
+- Did not run `tierb sets` on real Tier B records (forbidden by the card; the
+  file deliberately does not exist and T-220 owns that run).
+- Did not execute an `s2-tierb` unit or T-220 S3/S4 end to end. F-1 is derived
+  from `loader.py` and the manifest code, not observed against real records; no
+  Tier B admission records or per-task directories exist yet.
+- Did not inspect the full `pytest` output; I relied on the acceptance command's
+  exit 0 (the progress log reports 1805 passed, which I did not re-read).
+- Did not read `PLAN.md` whole; read T-248's card, T-220's S3 and `files_read`,
+  and the E-071 escalation/decision only.
+- No heavy items were deferred: no GPU or exclusive-machine task was running
+  (no GPU lock; `wf.sh status` shows T-220 in progress but not on the GPU), and
+  every acceptance command is light.
+- Did not verify the contents of the per-task files (none exist), nor the exact
+  per-check shapes T-220 will write (`_all_pass` was tested only with
+  `{"pass": true}` and boolean values).
