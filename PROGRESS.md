@@ -29,7 +29,7 @@ files; change them through the scripts only.
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
-| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
+| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | ready | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
@@ -55,11 +55,11 @@ files; change them through the scripts only.
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 | T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | accepted (judgement) | 1 | post |
-| T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | done (judgement) | 1 | post |
+| T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-220** Tier B admission, campaign plans, identity baseline and pre-measurement checks
 
 ## Escalation queue
 
@@ -77,8 +77,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T19:36:27Z claimed T-246 — lane 1, pid 2880471
-- 2026-12-12T19:36:27Z started T-246 — lane 1
-- 2026-12-12T19:40:44Z step-done T-246 — S1
 - 2026-12-12T19:42:10Z step-done T-246 — S2
 - 2026-12-12T19:59:05Z done T-246 — accept run at 2026-12-12T19:52:27Z
+- 2026-12-12T20:22:11Z review-opened T-246 — cycle 1
+- 2026-12-12T20:22:13Z review-verdict T-246 — accepted (cycle 1, 2 findings)
+- 2026-12-12T20:22:13Z ready T-220 — dependencies satisfied
