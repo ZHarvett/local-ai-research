@@ -1,5 +1,5 @@
 {
-  "checksum": "f72088461b2024f5fdc09897fd9c4f93b20bc8673ae95d89a9b099759358b595",
+  "checksum": "e7e145b2168da3fd82b4272bd6a1c860e5ff4ddf1badc806174d3533b3a867d9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10657,6 +10657,20 @@
       "seq": 1455,
       "task": "T-219",
       "ts": "2026-12-12T13:39:35Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-066",
+      "event": "task-added",
+      "seq": 1456,
+      "task": "T-245",
+      "ts": "2026-12-12T13:39:38Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1457,
+      "task": "T-245",
+      "ts": "2026-12-12T13:39:38Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12405,6 +12419,28 @@
         "S3"
       ],
       "title": "Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU)"
+    },
+    "T-245": {
+      "added_reason": "E-066",
+      "card_sha256": "f717055f99b0cb24e1c1dd68f06fc502e78c03c7ab1c23915b6debc688b6438a",
+      "depends_on": [
+        "T-244"
+      ],
+      "files_write": [
+        "src/smallbench/step2/watchdog.py",
+        "src/smallbench/step2/series.py",
+        "tests/bench/test_step2_watchdog.py",
+        "tests/bench/test_step2_series.py",
+        "docs/bench/step2/runbook.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

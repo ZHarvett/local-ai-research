@@ -54,10 +54,11 @@ files; change them through the scripts only.
 | T-242 | The series link sampler records real samples (no GPU) | accepted (judgement) | 1 | post |
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 | T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | accepted (judgement) | 1 | post |
+| T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-245** Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU)
 
 ## Escalation queue
 
@@ -75,8 +76,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T13:16:20Z note T-219 — decision E-065 recorded
-- 2026-12-12T13:16:33Z resumed T-219 — from S2
 - 2026-12-12T13:26:09Z escalated T-219 — E-066 (problem)
 - 2026-12-12T13:39:35Z unblocked T-219 — restored to in-progress
 - 2026-12-12T13:39:35Z note T-219 — decision E-066 recorded
+- 2026-12-12T13:39:38Z task-added T-245 — from PLAN-ADDED.md: E-066
+- 2026-12-12T13:39:38Z ready T-245 — dependencies satisfied

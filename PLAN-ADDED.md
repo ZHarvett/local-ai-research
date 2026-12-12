@@ -548,3 +548,35 @@ estimate: 90m
 decision_rights:
   - may: the classifier's code structure; the layout of the options document; how each tool is switched to the shared classifier
   - must_escalate: the budget choice (always, at S3); any GPU use; reading a milestone or Tier B task or a Step 1 milestone transcript; any change to effortctl/policies/v1.toml or docs/bench/step2/decision-point.md; a level other than high; a budget outside D31's set; a test file that existed at step-1-final
+
+### T-245 — Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU)
+id: T-245
+title: Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU)
+phase: P2
+depends_on: T-244
+lane: 1
+resources: light
+files_read: src/smallbench/step2/watchdog.py, src/smallbench/step2/series.py, src/smallbench/step2/run.py, src/smallbench/step2/sessions.py, scripts/launch-server-step2.sh, data/bench/runs/s2-devpolicy/, data/bench/cache/step2-series/s2-devpolicy/, data/logs/step2-s2-devpolicy__python-wheel-build__fromager-1106__E__0__a1/, docs/bench/step2/runbook.md, escalations/E-066.md
+files_write: src/smallbench/step2/watchdog.py, src/smallbench/step2/series.py, tests/bench/test_step2_watchdog.py, tests/bench/test_step2_series.py, docs/bench/step2/runbook.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -qE '^STEP2 s2-devpolicy STOPPED blocks=5/10 runs=6 .* reason=infra-errors$'
+    expect: exit_code 0
+steps:
+  - S1: Under E-066, reproduce both defects in tests before changing any code, with no GPU use. (a) The watchdog, polled with phase "starting", a live server pid, fresh progress and no proxy started yet, classifies the run as proxy-died and stops the server (watchdog.py:65-69, 167-176, 217-231). (b) Drive the series loop with fakes through the recorded sequence (five complete blocks, then one attempt that returns InfraError("server-health") from a watchdog stop) and find which branch raised the session's stop and why attempt a2 never started, with file:line, including any path by which the watchdog's abort ends the session. Record both findings. (redo-safe)
+  - S2: Fix both. The watchdog classifies proxy-died only when the proxy had been started for the attempt (its pid or proxy.jsonl recorded) and its process is gone; while the server is starting or loading, the attempt is bounded only by launch-server's health timeout and the existing no-progress threshold W. The series gives an attempt that ends in an infrastructure error the single R17 re-run as the plan states, and stops a session with infra-errors only by R17's rules (a unit excluded after its two attempts, or three consecutive infrastructure attempts). Every session stop writes one line to the session log naming its branch and reason. Tests: both reproductions from S1 now pass; a real proxy death during the agent phase still triggers; a slow model load (health after 30 s) is not killed; two infrastructure attempts on one unit exclude it; three consecutive infrastructure attempts still stop the session. Update docs/bench/step2/runbook.md. (redo-safe)
+  - S3: Run `uv run pytest -q -m "not gpu"`, `uv run ruff check`, `uv run ruff format --check` and `shellcheck scripts/step2-campaign.sh`; commit; append the progress-log entry naming E-066 and both causes. Start, reset or stop no series, and leave all records, logs and series state as they are. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check && shellcheck scripts/step2-campaign.sh
+    expect: exit_code 0
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -qE '^STEP2 s2-devpolicy STOPPED blocks=5/10 runs=6 .* reason=infra-errors$' && grep -q 'T-245' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used and no series was started, reset or stopped; S1 names, with file:line, the branch that stopped the session without R17's re-run; both defects were reproduced by tests before the fix; the watchdog still catches a real proxy death; R17's rules are applied as the plan states; every session stop is logged with its branch; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/runbook.md, tests/bench/test_step2_watchdog.py
+estimate: 75m
+decision_rights:
+  - may: how the proxy's start is recorded for the watchdog; the wording of the stop log line; small refactors inside watchdog.py and series.py needed for testing
+  - must_escalate: any GPU use; starting, resetting or stopping a series; editing or deleting any record, log or series state; a change to R17's rules or to the W or O thresholds; a cause in S1 that cannot be reproduced by a test; any change to a Step 1 file
