@@ -1,0 +1,86 @@
+--- a/src/psd_tools/composite/composite.py
++++ b/src/psd_tools/composite/composite.py
+@@ -18,7 +18,16 @@
+ logger = logging.getLogger(__name__)
+ 
+ 
+-def composite_pil(layer: Layer | PSDImage, color: float | tuple[float, ...] | np.ndarray, alpha: float | np.ndarray, viewport: tuple[int, int, int, int] | None, layer_filter: Callable | None, force: bool, as_layer: bool=False, apply_icc: bool=True) -> Image.Image | None:
++def composite_pil(
++    layer: Layer | PSDImage,
++    color: float | tuple[float, ...] | np.ndarray,
++    alpha: float | np.ndarray,
++    viewport: tuple[int, int, int, int] | None,
++    layer_filter: Callable | None,
++    force: bool,
++    as_layer: bool = False,
++    apply_icc: bool = True,
++) -> Image.Image | None:
+     """
+     Composite layers and return a PIL Image.
+ 
+@@ -43,31 +52,54 @@
+         - LAB and Duotone color modes have limited blending support
+         - Alpha channel handling varies by color mode
+     """
+-    UNSUPPORTED_MODES = {ColorMode.DUOTONE, ColorMode.LAB}
+-    psd_image = getattr('_psd', layer, layer)
++    UNSUPPORTED_MODES = {
++        ColorMode.DUOTONE,
++        ColorMode.LAB,
++    }
++    psd_image = getattr(layer, "_psd", layer)
+     assert isinstance(psd_image, PSDImage)
+     color_mode = psd_image.color_mode
+     if color_mode in UNSUPPORTED_MODES:
+-        logger.warning('Unsupported blending color space: %s' % color_mode)
+-    color, _, alpha = composite(layer, color=color, alpha=alpha, viewport=viewport, layer_filter=layer_filter, force=force, as_layer=as_layer)
++        logger.warning("Unsupported blending color space: %s" % (color_mode))
++
++    color, _, alpha = composite(
++        layer,
++        color=color,
++        alpha=alpha,
++        viewport=viewport,
++        layer_filter=layer_filter,
++        force=force,
++        as_layer=as_layer,
++    )
++
+     mode = pil_io.get_pil_mode(color_mode)
+-    if mode == 'P':
+-        mode = 'RGB'
++    if mode == "P":
++        mode = "RGB"
++    # Skip only when there is a preview image and it has no alpha.
+     delay_alpha_application = color_mode not in (ColorMode.GRAYSCALE, ColorMode.RGB)
+-    skip_alpha = not force and (delay_alpha_application or (isinstance(layer, PSDImage) and layer.has_preview() and (not numpy_io.has_transparency(layer))))
+-    logger.debug('Skipping alpha: %g' % skip_alpha)
++    skip_alpha = not force and (
++        delay_alpha_application
++        or (
++            isinstance(layer, PSDImage)
++            and layer.has_preview()
++            and not numpy_io.has_transparency(layer)
++        )
++    )
++    logger.debug("Skipping alpha: %g" % skip_alpha)
+     if not skip_alpha:
+         color = np.concatenate((color, alpha), 2)
+-        mode += 'A'
++        mode += "A"
+     assert isinstance(color, np.ndarray)
+-    if mode in ('1', 'L'):
++    if mode in ("1", "L"):
+         color = color[:, :, 0]
+     if color.shape[0] == 0 or color.shape[1] == 0:
+         return None
+     image = Image.fromarray((255 * color).astype(np.uint8), mode)
+     alpha_as_image = None
+     if not force and delay_alpha_application:
+-        alpha_as_image = Image.fromarray((255 * np.squeeze(alpha, axis=2)).astype(np.uint8), 'L')
++        alpha_as_image = Image.fromarray(
++            (255 * np.squeeze(alpha, axis=2)).astype(np.uint8), "L"
++        )
+     icc = None
+     psd_image = layer if isinstance(layer, PSDImage) else layer._psd
+     assert psd_image is not None

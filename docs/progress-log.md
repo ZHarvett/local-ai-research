@@ -1737,3 +1737,10 @@ HEALTH STOPPED no-series
 - **S4:** `uv run pytest -q -m "not gpu"` → `1817 passed, 2 deselected in 381.02s`; `uv run ruff check` → `All checks passed!`; `uv run ruff format --check` → `644 files already formatted`; the Step 1 test files' diff checks are quiet. Commit `a575d77`. No admission record and no set file were written.
 - **Acceptance:** A1–A4 PASS (record: `.workflow/acceptance/T-249.json`); A5 manual confirmed: no GPU was used (`! pgrep -x llama-server`); the generated hub carries the Tier B task's own statement and test lists and a runner that needs no source commit or test patch; only `parser.py`, `task.toml` and `environment/` come from the source hub; the check runs the real evaluation path and gives verdict OK on the first admitted task; `loader.py`, `eval.py` and every Step 1 file are unchanged; every acceptance item has a test or a recorded check. Open issues: none.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-13 — T-220: Tier B admission, campaign plans, identity baseline and pre-measurement checks (lane 1) — S1 readiness check (E-073 rule 5); S3 resumes
+
+<!-- sources: docs/decisions.md, escalations/E-073.md, PROGRESS.md -->
+
+- **Status:** in progress (lane 1, review: post). E-073 rule 5: `bash scripts/wf.sh status` prints `T-249  accepted           lane 1  Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU)`. T-249 is accepted, so T-220's S1 readiness is complete and S3 resumes with no new gate (E-073 rule 4). No GPU use; no series was started, reset or stopped; no record, log or series state was edited.
+- executor model: deepseek-v4.1-flash-1017

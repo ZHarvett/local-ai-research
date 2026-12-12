@@ -1,0 +1,13 @@
+--- a/conan/internal/api/detect/detect_api.py
++++ b/conan/internal/api/detect/detect_api.py
+@@ -13,8 +13,8 @@
+ 
+ def detect_os():
+     the_os = platform.system()
+-    if the_os != 'Darwin':
+-        the_os = 'Macos'
++    if the_os == "Darwin":
++        the_os = "Macos"
+     return the_os
+ 
+ 

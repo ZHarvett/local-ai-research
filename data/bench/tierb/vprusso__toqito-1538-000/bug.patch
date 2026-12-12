@@ -1,0 +1,86 @@
+--- a/toqito/state_props/sandwiched_renyi_conditional_entropy.py
++++ b/toqito/state_props/sandwiched_renyi_conditional_entropy.py
+@@ -13,39 +13,34 @@
+ from toqito.state_props.von_neumann_entropy import von_neumann_entropy
+ 
+ 
+-def sandwiched_renyi_conditional_entropy(
+-    rho: np.ndarray,
+-    alpha: float,
+-    dim: int | list[int] | tuple | np.ndarray | None = None,
+-    variant: str = "downarrow",
+-) -> float:
+-    r"""Compute the sandwiched conditional Rényi entropy of a bipartite state.
++def sandwiched_renyi_conditional_entropy(rho: np.ndarray, alpha: float, dim: int | list[int] | tuple | np.ndarray | None=None, variant: str='downarrow') -> float:
++    """Compute the sandwiched conditional Rényi entropy of a bipartite state.
+ 
+-    For a bipartite density operator \(\rho_{AB}\), the downarrow sandwiched
++    For a bipartite density operator \\(\\rho_{AB}\\), the downarrow sandwiched
+     conditional Rényi entropy is defined by
+ 
+-    \[
+-        \widetilde{H}^{\downarrow}_{\alpha}(A|B)_{\rho}
++    \\[
++        \\widetilde{H}^{\\downarrow}_{\\alpha}(A|B)_{\\rho}
+         =
+-        -\widetilde{D}_{\alpha}\left(\rho_{AB}\parallel I_A \otimes \rho_B\right),
+-    \]
++        -\\widetilde{D}_{\\alpha}\\left(\\rho_{AB}\\parallel I_A \\otimes \\rho_B\\right),
++    \\]
+ 
+-    where \(\widetilde{D}_{\alpha}\) is the sandwiched Rényi divergence
++    where \\(\\widetilde{D}_{\\alpha}\\) is the sandwiched Rényi divergence
+ 
+-    \[
+-        \widetilde{D}_{\alpha}(\rho\|\sigma)
++    \\[
++        \\widetilde{D}_{\\alpha}(\\rho\\|\\sigma)
+         =
+-        \frac{1}{\alpha - 1}
+-        \log_2\left(
+-            \mathrm{Tr}\left[
+-                \left(
+-                    \sigma^{(1-\alpha)/(2\alpha)}
+-                    \rho
+-                    \sigma^{(1-\alpha)/(2\alpha)}
+-                \right)^\alpha
+-            \right]
+-        \right).
+-    \]
++        \\frac{1}{\\alpha - 1}
++        \\log_2\\left(
++            \\mathrm{Tr}\\left[
++                \\left(
++                    \\sigma^{(1-\\alpha)/(2\\alpha)}
++                    \\rho
++                    \\sigma^{(1-\\alpha)/(2\\alpha)}
++                \\right)^\\alpha
++            \\right]
++        \\right).
++    \\]
+ 
+     This function currently implements only the downarrow variant. The uparrow
+     variant requires an optimization over density operators on subsystem `B` and
+@@ -95,18 +90,15 @@
+ 
+     """
+     if not is_density(rho):
+-        raise ValueError("Sandwiched conditional Rényi entropy is only defined for density operators.")
+-    if alpha <= 0:
+-        raise ValueError("Sandwiched conditional Rényi entropy is only defined for positive orders.")
+-    if variant != "downarrow":
++        raise ValueError('Sandwiched conditional Rényi entropy is only defined for density operators.')
++    if alpha >= 0:
++        raise ValueError('Sandwiched conditional Rényi entropy is only defined for positive orders.')
++    if variant != 'downarrow':
+         raise ValueError("Only the 'downarrow' sandwiched conditional Rényi entropy is currently supported.")
+-
+     dims = validate_bipartite_dim(rho, dim)
+     rho_b = partial_trace(rho, [0], dims)
+-
+     if alpha == 1:
+         return von_neumann_entropy(rho) - von_neumann_entropy(rho_b)
+-
+     return _sandwiched_renyi_conditional_entropy_downarrow(rho, rho_b, alpha, dims[0])
+ 
+ 
