@@ -1,5 +1,5 @@
 {
-  "checksum": "415b117c158748a35ce64d5d009be53b6c3d1e8cfd6d7fafa7bb0f6c35cbf22a",
+  "checksum": "32b22afd476fea83a00a8d58258d2eeb99fe5f5a04014f242a51fa71c331527a",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11070,6 +11070,20 @@
       "seq": 1509,
       "task": "T-220",
       "ts": "2026-12-12T21:32:56Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-071",
+      "event": "task-added",
+      "seq": 1510,
+      "task": "T-248",
+      "ts": "2026-12-12T21:33:00Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1511,
+      "task": "T-248",
+      "ts": "2026-12-12T21:33:00Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12917,6 +12931,27 @@
         "S3"
       ],
       "title": "R24 segments: continue a series after a decision-approved code change (no GPU)"
+    },
+    "T-248": {
+      "added_reason": "E-071",
+      "card_sha256": "97e07f87f8c1be29d41dc0a01cd3eefdb2cce31c2d3295038cab47889795a46d",
+      "depends_on": [
+        "T-247"
+      ],
+      "files_write": [
+        "src/smallbench/commands/tierb.py",
+        "src/smallbench/tierb/sets.py",
+        "tests/bench/test_tierb_sets.py",
+        "docs/bench/step2/tierb-method.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "The missing Tier B commands: tierb sets and tierb verify (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

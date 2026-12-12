@@ -649,3 +649,35 @@ estimate: 90m
 decision_rights:
   - may: where the segment list is stored in the series state; the exact report layout for segments
   - must_escalate: any GPU use; starting, resetting or authorizing a series; any change to R24's frozen paths or to what R24 checks other than the segment baseline; any change to a Step 1 file
+
+### T-248 — The missing Tier B commands: `tierb sets` and `tierb verify` (no GPU)
+id: T-248
+title: The missing Tier B commands: tierb sets and tierb verify (no GPU)
+phase: P2
+depends_on: T-247
+lane: 1
+resources: light
+files_read: src/smallbench/commands/tierb.py, src/smallbench/tierb/, src/smallbench/commands/, src/smallbench/admit/, src/smallbench/step2/criteria.py, data/bench/sets/milestone.json, data/bench/admission/records.jsonl, data/bench/cache/tierb-job/, docs/bench/step2/tierb-method.md, PLAN.md, escalations/E-071.md
+files_write: src/smallbench/commands/tierb.py, src/smallbench/tierb/sets.py, tests/bench/test_tierb_sets.py, docs/bench/step2/tierb-method.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! test -e data/bench/sets/tierb.json && ! pgrep -x llama-server
+    expect: exit_code 0
+steps:
+  - S1: Under E-071, implement `uv run python -m smallbench tierb sets` and `uv run python -m smallbench tierb verify` as T-220 S3 and its acceptance item 1 describe them, following Step 1's `sets verify` and `admit verify` (read, never changed) for the hash method, the newest-record-wins rule and the output style. `tierb sets` reads data/bench/admission/tierb-records.jsonl (the newest record per task wins) and writes data/bench/sets/tierb.json: a `tasks` list of objects with id, repository, image_id, licence and source_task for the admitted tasks in the seed-20261208 admission order, a `records_file` key naming data/bench/admission/tierb-records.jsonl, and a `sha256` over the list; it refuses to write when no task is admitted. `tierb verify` exits 0 only if the file has those keys and shapes; its sha256 matches the list; records_file names that file; every listed task's newest record is an admission with every R31 check recorded as passing; its image_id matches the record and has an entry in data/bench/images/index.json; data/bench/tierb/<id>/ holds every file T-220 S3 lists (statement, bug patch, reference fix, FAIL_TO_PASS, PASS_TO_PASS, source task, licence, generation date); no task whose newest record is an admission is missing from the list; and no id repeats. Otherwise it prints each problem and exits non-zero. The reader of data/bench/sets/tierb.json in src/smallbench/step2/criteria.py must accept what `tierb sets` writes. (redo-safe)
+  - S2: Tests in tests/bench/test_tierb_sets.py on fixtures only, never the real Tier B data: sets followed by verify passes; each of these fails verify: a wrong sha256, a missing key, a listed task whose newest record is a rejection, a missing per-task file, an image missing from the index, a repeated id, and an admitted task missing from the list; criteria.py reads a file that sets wrote. Document both commands in docs/bench/step2/tierb-method.md. (redo-safe)
+  - S3: Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; commit; append the progress-log entry naming E-071. Do not run `tierb sets` on the real data; T-220 does that. (redo-safe)
+acceptance:
+  - cmd: uv run python -m smallbench tierb sets --help >/dev/null && uv run python -m smallbench tierb verify --help >/dev/null && ! test -e data/bench/sets/tierb.json
+    expect: exit_code 0
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && grep -q 'T-248' docs/progress-log.md && test -z "$(git status --porcelain -- data/bench)"
+    expect: exit_code 0
+  - expect: manual "No GPU was used and no real Tier B data was written; both commands do what T-220 S3 and its acceptance item 1 describe; verify fails on every case S2 lists, each with a test; Step 1's sets and admit code was read, not changed; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/tierb-method.md, tests/bench/test_tierb_sets.py
+estimate: 60m
+decision_rights:
+  - may: the module layout under src/smallbench/tierb/; the exact wording of verify's problem lines
+  - must_escalate: any GPU use; running tierb sets on the real data; a change to any Step 1 file; a check that T-220 S3 names but the records cannot support

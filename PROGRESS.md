@@ -57,10 +57,11 @@ files; change them through the scripts only.
 | T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | accepted (judgement) | 1 | post |
 | T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | accepted (judgement) | 1 | post |
+| T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-248** The missing Tier B commands: tierb sets and tierb verify (no GPU)
 
 ## Escalation queue
 
@@ -78,8 +79,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T21:27:18Z gate-wait T-220 — Tier B admission and the code freeze. Wait until the Tier B generation job is no longer running: `cat /mnt/data/local-ai-research/data/bench/cache/tierb-job/status.txt` prints a line that does not start with `TIERB RUNNING`. Then reply go and paste that line.
-- 2026-12-12T21:27:23Z gate-release T-220 — Zack said go
 - 2026-12-12T21:29:58Z escalated T-220 — E-071 (problem)
 - 2026-12-12T21:32:56Z unblocked T-220 — restored to in-progress
 - 2026-12-12T21:32:56Z note T-220 — decision E-071 recorded
+- 2026-12-12T21:33:00Z task-added T-248 — from PLAN-ADDED.md: E-071
+- 2026-12-12T21:33:00Z ready T-248 — dependencies satisfied
