@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import tomllib
 from pathlib import Path
 
 from effortctl.policy import Policy
@@ -124,8 +125,41 @@ def next_attempt(runs_dir: Path, task: str, arm: str, index: int) -> int:
     raise FileExistsError(f"unit {task}/{arm}/{index} already has attempts 1 and 2")
 
 
+def _campaign_series(data_root: Path, campaign: str) -> str | None:
+    try:
+        cfg = tomllib.loads(
+            (Path(data_root) / "configs/bench/step2/series.toml").read_text(encoding="utf-8")
+        )
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    for name, entry in cfg.items():
+        if isinstance(entry, dict) and campaign in (entry.get("campaigns") or [name]):
+            return name
+    return None
+
+
+def current_segment(runs_dir: Path, campaign: str) -> int:
+    """The series' newest authorized segment; old records without one are segment 0 (T-247)."""
+    runs_dir = Path(runs_dir)
+    if len(runs_dir.parents) < 4:
+        return 0
+    data_root = runs_dir.parents[3]
+    series = _campaign_series(data_root, campaign)
+    if series is None:
+        return 0
+    path = data_root / "data/bench/cache/step2-series" / series / "status.json"
+    try:
+        status = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return 0
+    segments = status.get("segments") or []
+    return int(segments[-1]["index"]) if segments else 0
+
+
 def write_record(runs_dir: Path, rec: dict) -> Path:
     name = attempt_name(rec["task"], rec["arm"], rec["index"], rec["attempt"])
+    if "segment" not in rec:
+        rec["segment"] = current_segment(runs_dir, rec.get("campaign") or "")
     path = runs_dir / f"{name}.json"
     runs_dir.mkdir(parents=True, exist_ok=True)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
@@ -272,6 +306,11 @@ def check_record(rec: dict) -> list[str]:
         errors.append(f"turn_end_reason: {e}")
     if rec["schema"] != SCHEMA:
         errors.append(f"schema {rec['schema']} != {SCHEMA}")
+    segment = rec.get("segment")
+    if segment is not None and (
+        not isinstance(segment, int) or isinstance(segment, bool) or segment < 0
+    ):
+        errors.append(f"field segment {segment!r} is not a non-negative int")
     if rec["arm"] not in ARMS:
         errors.append(f"arm {rec['arm']!r} not B or E")
     if rec["attempt"] not in (1, 2):

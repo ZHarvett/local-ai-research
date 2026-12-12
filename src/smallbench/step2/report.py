@@ -163,6 +163,40 @@ def _rate(pair) -> float | None:
     return pair[1] / pair[0] if pair[0] else None
 
 
+def _segments_summary(data_root: Path, campaign: str, records: list[dict]) -> list[dict]:
+    """T-247: every R24 segment with its decision, commits and runs/blocks per arm."""
+    status = series_mod.read_json(series_mod.sessions.status_path(Path(data_root), "s2-measured"))
+    first = status.get("first_commit")
+    segments = [
+        {
+            "index": 0,
+            "from_commit": first,
+            "to_commit": first,
+            "decision": None,
+            "paths": [],
+            "at_utc": None,
+        },
+        *series_mod.segments_of(status),
+    ]
+    out = []
+    for segment in segments:
+        mine = [r for r in records if int(r.get("segment") or 0) == int(segment["index"])]
+        out.append(
+            {
+                **{
+                    key: segment.get(key)
+                    for key in ("index", "from_commit", "to_commit", "decision", "paths", "at_utc")
+                },
+                "runs": {arm: sum(1 for r in mine if r.get("arm") == arm) for arm in ("B", "E")},
+                "blocks": {
+                    arm: len({r.get("task") for r in mine if r.get("arm") == arm})
+                    for arm in ("B", "E")
+                },
+            }
+        )
+    return out
+
+
 def _per_arm_extras(valid: list[dict]) -> dict:
     out = {}
     for arm in stats.ARMS:
@@ -308,6 +342,7 @@ def analyze_campaign(
         "at_cap": at_cap,
         "excluded_units": excluded,
         "infra_attempts": _infra_attempts(records),
+        "segments": _segments_summary(data_root, campaign, records),
         "exploratory": {
             "per_arm": _per_arm_extras(valid),
             "shares": {
@@ -647,6 +682,27 @@ def render_report(a: dict) -> str:
             f"{e['pswpin_growth']} | {e['time_cap_hits']} | {e['request_cap_hits']} | {d}"
         )
     lines += ["", f"{label}. {d}", ""]
+
+    lines += [
+        "## Segments (R24)",
+        "",
+        "| segment | decision | from | to | changed frozen paths | B runs | E runs "
+        "| B blocks | E blocks |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for segment in a["segments"]:
+        paths = ", ".join(segment["paths"]) or "—"
+        lines.append(
+            f"| {segment['index']} | {segment['decision'] or '—'} "
+            f"| {(segment['from_commit'] or '—')[:8]} | {(segment['to_commit'] or '—')[:8]} "
+            f"| {paths} | {segment['runs']['B']} | {segment['runs']['E']} "
+            f"| {segment['blocks']['B']} | {segment['blocks']['E']} | {d}"
+        )
+    lines += [
+        "",
+        f"Segment 0 is the series' first session; an authorized change starts the next one. {d}",
+        "",
+    ]
 
     levels = a["levels"]
     lines += [

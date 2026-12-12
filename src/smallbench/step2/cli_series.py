@@ -41,6 +41,11 @@ def register_step2(subparsers) -> None:
     q.add_argument("series")
     q.set_defaults(func=_verify)
 
+    q = sub.add_parser("authorize-change", help="append an R24 segment under a decision")
+    q.add_argument("series")
+    q.add_argument("--decision", required=True)
+    q.set_defaults(func=_authorize_change)
+
     q = sub.add_parser("reset-stale", help="R27 crash recovery")
     q.add_argument("series")
     q.set_defaults(func=_reset_stale)
@@ -92,7 +97,8 @@ def _check(args, code_root: Path, data_root: Path) -> int:
         first_commit = status.get("first_commit")
         if not first_commit:
             first_commit = series._git(data_root, ["rev-parse", "HEAD"])
-        reason = series.r24_reason(data_root, first_commit)
+        baseline = series.r24_baseline(status) or first_commit
+        reason = series.r24_reason(data_root, baseline)
         if reason:
             print(reason)
             return 1
@@ -201,6 +207,27 @@ def _verify(args) -> int:
         print(problem, file=sys.stderr)
     print(f"VERIFY {args.series} problems={len(problems)}")
     return code
+
+
+def _authorize_change(args) -> int:
+    code_root, data_root = _roots()
+    try:
+        segment = series.authorize_change(
+            args.series,
+            args.decision,
+            code_root=code_root,
+            data_root=data_root,
+        )
+    except (KeyError, OSError, RuntimeError, ValueError) as e:
+        print(f"authorize-change: {e}", file=sys.stderr)
+        return 2
+    paths = ",".join(segment["paths"]) or "-"
+    print(
+        f"R24-SEGMENT {args.series} {segment['index']} "
+        f"{segment['from_commit']}..{segment['to_commit']} "
+        f"{segment['decision']} {paths}"
+    )
+    return 0
 
 
 def _reset_stale(args) -> int:

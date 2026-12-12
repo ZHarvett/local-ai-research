@@ -93,6 +93,27 @@ wrote (a pre-existing flag is left to expire) and exits non-zero. If the time li
 first it prints `START UNCONFIRMED <SERIES> log=<path>` and exits non-zero without stopping
 the runner. The session log is under `/tmp`; the health check reads it.
 
+## Continuing after an approved code change (R24 segments)
+
+R24 freezes the code from the first session of a series. When an approved decision allows a
+change, append a segment before the next start:
+
+```
+cd /mnt/data/local-ai-research
+uv run python -m smallbench step2 series authorize-change s2-measured --decision E-070
+```
+
+The command is used only under an approved decision, by the session the decision names, and
+never to change what is measured. It refuses unless the series has had a first session, the
+decision id is recorded in `docs/decisions.md`, the tree is clean, and no frozen change since
+the series' current baseline touches `effortctl/policies/`, `configs/bench/step2/arms.toml`,
+`configs/bench/step2/server/`, `configs/bench/step2/model.toml` or
+`configs/bench/step2/series.toml` (such a change needs a new campaign, not a segment). On
+success it prints `R24-SEGMENT <series> <index> <from>..<to> <decision> <paths>` and records
+the segment in `status.json`. Every later R24 check compares with the newest segment's
+to-commit; run records carry their segment index (records without one are segment 0),
+`status` shows the number of segments when there is more than one, and the report lists them.
+
 ## The status line
 
 ```
@@ -173,7 +194,8 @@ adds timing noise; the run records it, and no run is excluded for it.
 ## What the runner does between runs
 
 - R24 and the light R23 check (model file size, mtime and inode) run before every block, not
-  only at the start.
+  only at the start. R24 compares with the newest authorized segment's to-commit, or with the
+  first session's commit before any segment.
 - R25 checks the hard cap before a block and before a re-run; a unit whose re-run does not fit
   is excluded. After the pilot, the projection against the pause threshold can stop the series
   with BUDGET.

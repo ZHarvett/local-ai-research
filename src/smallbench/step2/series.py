@@ -42,6 +42,14 @@ FROZEN = (
     "uv.lock",
     "docs/recon/bench-commands.env",
 )
+# T-247: a change here redefines what is measured, so it needs a new campaign, not a segment.
+PROTECTED = (
+    "effortctl/policies/",
+    "configs/bench/step2/arms.toml",
+    "configs/bench/step2/server/",
+    "configs/bench/step2/model.toml",
+    "configs/bench/step2/series.toml",
+)
 SERVER_CONFIG = "configs/bench/step2/server/qwen4-64k.toml"
 MODEL_CONFIG = "configs/bench/step2/model.toml"
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -420,10 +428,12 @@ def status_line(
     if state in ("NOT-STARTED", "RUNNING"):
         reason = "none"
     counted, uncounted = ledger_hours(data_root, load_budget(code_root)["counted"])
+    segments = segments_of(status)
+    suffix = f" segments={len(segments) + 1}" if segments else ""
     return (
         f"STEP2 {series} {state} blocks={done}/{scope_count(series, cfg, plan, data_root)} "
         f"runs={len(records)} excluded={excluded} counted_hours={counted:.2f} "
-        f"uncounted_hours={uncounted:.2f} reason={reason}"
+        f"uncounted_hours={uncounted:.2f} reason={reason}{suffix}"
     )
 
 
@@ -439,8 +449,78 @@ def _frozen(path: str) -> bool:
     return any(path == f or path.startswith(f) for f in FROZEN)
 
 
-def r24_reason(root: Path, first_commit: str | None, *, git=None) -> str | None:
-    """R24: no uncommitted and no committed change under the frozen paths."""
+def _protected(path: str) -> bool:
+    return any(path == p or path.startswith(p) for p in PROTECTED)
+
+
+def segments_of(status: dict) -> list[dict]:
+    """The authorized segments; segment 0 is the first session's own baseline."""
+    return list(status.get("segments") or [])
+
+
+def r24_baseline(status: dict) -> str | None:
+    """R24 compares with the newest segment's to-commit, else the first session's commit."""
+    segments = segments_of(status)
+    return segments[-1].get("to_commit") if segments else status.get("first_commit")
+
+
+def authorize_change(
+    series: str,
+    decision: str,
+    *,
+    code_root: Path | None = None,
+    data_root: Path | None = None,
+    git=None,
+) -> dict:
+    """T-247: append an R24 segment under a recorded decision (E-070)."""
+    code_root = Path(code_root or checkout_root())
+    data_root = Path(data_root or main_checkout(code_root))
+    git = git or (lambda args: _git(data_root, args))
+    if series not in load_series(code_root):
+        raise KeyError(f"unknown series {series!r}")
+    if not DECISION_RE.match(decision or ""):
+        raise ValueError(f"decision id {decision!r} must have the form E-NNN")
+    status = sessions.read_status(data_root, series)
+    baseline = r24_baseline(status)
+    if not baseline:
+        raise ValueError(f"{series} has had no first session")
+    decisions_path = Path(code_root) / "docs/decisions.md"
+    try:
+        decisions = decisions_path.read_text(encoding="utf-8")
+    except OSError:
+        decisions = ""
+    if not re.search(rf"(?m)^## DECISION {re.escape(decision)}\b", decisions):
+        raise ValueError(f"{decision} is not a recorded decision in docs/decisions.md")
+    if git(["status", "--porcelain"]).strip():
+        raise ValueError("the tree is not clean")
+    changed = [line.strip() for line in git(["diff", "--name-only", baseline, "HEAD"]).splitlines()]
+    frozen_changed = [path for path in changed if path and _frozen(path)]
+    protected = [path for path in frozen_changed if _protected(path)]
+    if protected:
+        raise ValueError(
+            "protected frozen paths changed since the baseline: "
+            + ", ".join(protected)
+            + "; such a change needs a new campaign, not a segment"
+        )
+    head = git(["rev-parse", "HEAD"]).strip()
+    if not head:
+        raise ValueError("cannot read HEAD")
+    segments = segments_of(status)
+    index = int(segments[-1]["index"]) + 1 if segments else 1
+    segment = {
+        "index": index,
+        "from_commit": baseline,
+        "to_commit": head,
+        "decision": decision,
+        "paths": frozen_changed,
+        "at_utc": _now().isoformat(timespec="seconds"),
+    }
+    sessions.write_status(data_root, series, segments=[*segments, segment])
+    return segment
+
+
+def r24_reason(root: Path, baseline: str | None, *, git=None) -> str | None:
+    """R24: no uncommitted and no committed change under the frozen paths since the baseline."""
     git = git or (lambda args: _git(root, args))
     for line in git(["status", "--porcelain"]).splitlines():
         path = line[3:].strip()
@@ -448,10 +528,10 @@ def r24_reason(root: Path, first_commit: str | None, *, git=None) -> str | None:
             path = path.split(" -> ", 1)[1]
         if _frozen(path):
             return f"R24 uncommitted change under frozen path: {path}"
-    if first_commit:
-        for path in git(["diff", "--name-only", first_commit, "HEAD"]).splitlines():
+    if baseline:
+        for path in git(["diff", "--name-only", baseline, "HEAD"]).splitlines():
             if _frozen(path):
-                return f"R24 committed change since the first session: {path}"
+                return f"R24 committed change since the baseline commit: {path}"
     return None
 
 
@@ -1341,7 +1421,11 @@ def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
         ok, _detail, _current = deps.identity(False)
         if not ok:
             raise _Stop("ESCALATE", "escalate-identity")
-        reason = r24_reason(deps.data_root, first_commit, git=deps.git)
+        reason = r24_reason(
+            deps.data_root,
+            r24_baseline(sessions.read_status(deps.data_root, series)) or first_commit,
+            git=deps.git,
+        )
         if reason:
             raise _Stop("ESCALATE", "escalate-frozen")
         _check_link(deps, sampler, series)
