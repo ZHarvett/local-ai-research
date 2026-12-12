@@ -1,0 +1,42 @@
+# Policy v2 (T-244 S4, E-063; D31, R28). The budget choice is Zack's E-063 decision of
+# 12 December 2026, taken on effortctl/docs/policy-options.md. Designed only from the 10
+# s2-devsmoke run records and their proxy logs: dev tasks, arm B, one attempt each. No
+# milestone or Tier B task and no Step 1 milestone transcript was read. R29 found effort
+# switching cache-unsafe, so every class keeps D23's level ("high") and apply_policy sets
+# only the budget field (reasoning_budget_tokens, which T-215 found changes neither the
+# rendered prompt nor the cache).
+#
+# E-063 rule 1: first 1024, success 2048, error 2048, other 2048, compaction 2048,
+# repeat none. Against v1 this caps compaction and other at 2048 and leaves first,
+# success, error and repeat as they were.
+
+effort_field = "reasoning_effort"
+budget_field = "reasoning_budget_tokens"
+switching = "cache-unsafe"
+compaction_purpose = "compaction"
+levels = ["low", "high", "xhigh"]
+error_patterns = ["(?im)^error", "(?i)traceback", "(?i)command not found"]
+
+[classes.first]
+level = "high"
+budget = 1024
+
+[classes.compaction]
+level = "high"
+budget = 2048
+
+[classes.error]
+level = "high"
+budget = 2048
+
+[classes.repeat]
+level = "high"
+budget = "none"
+
+[classes.success]
+level = "high"
+budget = 2048
+
+[classes.other]
+level = "high"
+budget = 2048

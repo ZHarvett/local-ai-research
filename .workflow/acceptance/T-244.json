@@ -1,0 +1,69 @@
+[
+  {
+    "task": "T-244",
+    "started_utc": "2026-12-12T10:12:55Z",
+    "git_commit": "d0f3eeba2a1123ca98b277564bfaa307c40c284d",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "0b7dabeb62e37fa15cbbaf29a36bf0f4fdbe75d464fa3683c579377b3ee8792f",
+        "output_bytes": 2207,
+        "elapsed_s": 393.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "test -f effortctl/policies/v2.toml && grep -q 'effortctl/policies/v2.toml' configs/bench/step2/arms.toml && git diff --quiet fb6a912 -- effortctl/policies/v1.toml && git diff --quiet 75ec5bd -- docs/bench/step2/decision-point.md && uv run python tools/check_doc_numbers.py effortctl/docs/policy.md && uv run python tools/check_doc_numbers.py effortctl/docs/policy-options.md",
+        "exit_code": 0,
+        "output_sha256": "edccadf14451b6f7a73b25399545726b24b0297d0644d8ef9efa6c76efdeb036",
+        "output_bytes": 160,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -q ' NOT-STARTED ' && grep -q 'T-244' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used; the classifier follows D31 and T-215's recorded prompts and reads only the request body; every tool that calls a request main or compaction uses it; the options table and v2 come from the 10 dev smoke records only (R28); v2's budgets are exactly the decision's, inside D31's set, with level high everywhere; v1.toml and decision-point.md are unchanged; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "effortctl/docs/policy-options.md": {
+        "exists": true,
+        "sha256": "aa7f1e4c208358bb14cf76dedf00da3fb7e1b2fb85b233e89b63004c5e362831",
+        "bytes": 12388
+      },
+      "effortctl/docs/policy.md": {
+        "exists": true,
+        "sha256": "142a8c98ea071d534fc3e0bf7bfd4b84e90a1f1d823fb0cd148511bd4995c4a6",
+        "bytes": 8399
+      },
+      "effortctl/policies/v2.toml": {
+        "exists": true,
+        "sha256": "8eb2cc81cdd3827cbe96ead1ba7c8bfbf7d44ce1cc6b5b4d16b9ba8c4bd45b73",
+        "bytes": 1305
+      }
+    },
+    "finished_utc": "2026-12-12T10:19:29Z",
+    "failures": 0
+  }
+]
