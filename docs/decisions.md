@@ -2477,3 +2477,16 @@ Rule:
 2. Commit it on its own, with a message naming E-060 and saying test-only.
 3. Re-run T-242's acceptance; A1 must pass with 0 failures. Check that the Step 1 test files are unchanged as E-056's rule 2 defines. Then mark T-242 done. The progress-log entry names E-060 and notes that T-218's and T-243's acceptance did not run the full non-GPU suite, which is why the break was missed.
 4. E-059 rule 4 is unchanged: T-219's gate is presented only after T-242 is done and T-243 is accepted.
+
+---
+
+## DECISION E-061 (2026-12-12T01:04:30Z)
+
+DECISION E-061
+Chosen option: A: amend T-242's A3 in PLAN-ADDED.md so that its unit.py clause compares with 80fb933, the last commit before T-242's work, instead of step-1-final
+Reason: The clause was meant to show that T-242 does not change src/smallbench/run/unit.py, which holds. Its baseline was the planning chat's error: T-239 changed unit.py under its own card (1723d15, recorded by E-052 and E-056) a day before T-242 started. PLAN-ADDED.md is hand-writable kit input (only PLAN.md, PROGRESS.md and .workflow/ are never hand-edited), and the kit reads an added card's acceptance from it directly.
+Scope: one clause of T-242's A3 in PLAN-ADDED.md. No code, data or other card changes.
+Rule:
+1. In PLAN-ADDED.md, in T-242's card only, replace `git diff --quiet step-1-final -- src/smallbench/run/unit.py` with `git diff --quiet 80fb933 -- src/smallbench/run/unit.py`. Change nothing else in the file, and commit it on its own with a message naming E-061. If the kit or the guard then reports the card as changed or refuses it, report the exact message and stop.
+2. Re-run `bash scripts/wf.sh accept T-242`; every item except the judgement item must pass. Then mark T-242 done. The progress-log entry names E-060 and E-061.
+3. E-059 rule 4 is unchanged: T-219's gate is presented only after T-242 is done and T-243 is accepted.
