@@ -27,7 +27,7 @@ files; change them through the scripts only.
 | T-215 | Official recon on the pinned build | accepted (judgement) | 1 | post |
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
-| T-218 | Dev smoke runs, the decision point and policy v1 | in-progress | 1 | post |
+| T-218 | Dev smoke runs, the decision point and policy v1 | blocked-decision (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | todo | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
@@ -59,7 +59,7 @@ files; change them through the scripts only.
 
 ## Escalation queue
 
-_(none)_
+- **E-059** (assumption-mismatch, task T-218) — open
 
 ## Review queue
 
@@ -73,8 +73,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T00:01:04Z task-added T-242 — from PLAN-ADDED.md: E-058
-- 2026-12-12T00:01:04Z ready T-242 — dependencies satisfied
 - 2026-12-12T00:01:54Z resumed T-218 — from S1
 - 2026-12-12T00:02:07Z step-done T-218 — S1: E-058 option A; ESCALATE status accepted
 - 2026-12-12T00:07:03Z step-done T-218 — S2
+- 2026-12-12T00:08:18Z step-done T-218 — S3
+- 2026-12-12T00:09:18Z escalated T-218 — E-059 (assumption-mismatch)

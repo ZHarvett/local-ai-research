@@ -1,0 +1,79 @@
+[
+  {
+    "task": "T-218",
+    "started_utc": "2026-12-12T00:08:20Z",
+    "git_commit": "fb6a9128da931a7a21c88123767e3d01669642dc",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench step2 series status s2-devsmoke | grep -qE '^STEP2 s2-devsmoke COMPLETE '",
+        "exit_code": 1,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "fail",
+        "reason": "exit code 1, wanted 0"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qE '^SHARES reasoning=[0-9.]+ output=[0-9.]+ cache_miss_prefill=[0-9.]+ other_prefill=[0-9.]+ compaction=[0-9.]+ non_server=[0-9.]+ verdict=(KEEP|ESCALATE)$' docs/bench/step2/decision-point.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "{ grep -q 'verdict=KEEP$' docs/bench/step2/decision-point.md || grep -qE '^Resolved by decision E-[0-9]+' docs/bench/step2/decision-point.md; } && uv run python tools/check_doc_numbers.py docs/bench/step2/decision-point.md",
+        "exit_code": 0,
+        "output_sha256": "0c59c2d5c608a02a554b97afbb75d1684facde4796c7e6c0b7e3b419185c5b1e",
+        "output_bytes": 83,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -f effortctl/policies/v1.toml && grep -q 'effortctl/policies/v1.toml' configs/bench/step2/arms.toml && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check effortctl && uv run ruff format --check effortctl && uv run python tools/check_doc_numbers.py effortctl/docs/policy.md",
+        "exit_code": 0,
+        "output_sha256": "2bd1b2f2abe993710d7e7c7d2cdee8e73e13bcc23164addfcf147219e660224a",
+        "output_bytes": 235,
+        "elapsed_s": 0.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "test -z \"$(git status --porcelain -- data/bench/runs data/bench/env docs/bench effortctl configs)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "The shares follow D32's definitions; policy v1 was designed from dev smoke data only (R28), stays inside D31's family and R29's outcome, and its tests check every class mapping; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/decision-point.md": {
+        "exists": true,
+        "sha256": "e0e55b7ebc308c829862cd5e0394a75814a99eaf5f0bd33e1fde514775d52bb1",
+        "bytes": 4846
+      },
+      "data/bench/analysis/s2-devsmoke-shares.json": {
+        "exists": true,
+        "sha256": "5d710e78c9c0c48ee9e3cc6b92e789d6876b44a37a7e17b348c605af253887c8",
+        "bytes": 532
+      },
+      "effortctl/docs/policy.md": {
+        "exists": true,
+        "sha256": "4c2fa6913abc86d2a54994c4c569e0b2676697fa4668b857fd016718b1116a42",
+        "bytes": 5339
+      }
+    },
+    "finished_utc": "2026-12-12T00:08:21Z",
+    "failures": 1
+  }
+]

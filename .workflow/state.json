@@ -1,5 +1,5 @@
 {
-  "checksum": "c1d66ea07c6f9bc19233f9c538515f19b75fa88b5b3823b8963f17eb92d2c4c2",
+  "checksum": "b5340daddf8caab5aef68023b73224e17f9381b0d1493c2e9c1a459f54f71228",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -407,6 +407,12 @@
       "status": "decided",
       "task": "T-218",
       "type": "problem"
+    },
+    "E-059": {
+      "created_utc": "2026-12-12T00:09:18Z",
+      "status": "open",
+      "task": "T-218",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -10188,6 +10194,20 @@
       "seq": 1396,
       "task": "T-218",
       "ts": "2026-12-12T00:07:03Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1397,
+      "task": "T-218",
+      "ts": "2026-12-12T00:08:18Z"
+    },
+    {
+      "detail": "E-059 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 1398,
+      "task": "T-218",
+      "ts": "2026-12-12T00:09:18Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11189,8 +11209,8 @@
       "title": "Speed gate"
     },
     "T-218": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-059",
       "card_sha256": "1462119de4643a50b0ee5c68c360f4f13d775a13fe14a7374d90377482836e39",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -11216,10 +11236,11 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
-        "S2"
+        "S2",
+        "S3"
       ],
       "title": "Dev smoke runs, the decision point and policy v1"
     },
