@@ -1,5 +1,5 @@
 {
-  "checksum": "69289e733686320c9bf7b31139e6507b81bd739fba779fa2004e38e1ddfe2c7a",
+  "checksum": "1534ad83258b40e6df741afe81950cdf58de357a345435d48a8d2af572bd41e8",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -414,6 +414,12 @@
       "status": "decided",
       "task": "T-218",
       "type": "assumption-mismatch"
+    },
+    "E-060": {
+      "created_utc": "2026-12-12T00:45:04Z",
+      "status": "open",
+      "task": "T-242",
+      "type": "problem"
     }
   },
   "events": [
@@ -10335,6 +10341,20 @@
       "seq": 1416,
       "task": "T-242",
       "ts": "2026-12-12T00:35:28Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1417,
+      "task": "T-242",
+      "ts": "2026-12-12T00:45:02Z"
+    },
+    {
+      "detail": "E-060 (problem)",
+      "event": "escalated",
+      "seq": 1418,
+      "task": "T-242",
+      "ts": "2026-12-12T00:45:04Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11985,6 +12005,8 @@
     },
     "T-242": {
       "added_reason": "E-058",
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-060",
       "card_sha256": "78994e79b8d809451aaa2dccbf28245262c777265f7337b6b2e052908e592d9b",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -12002,10 +12024,11 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
-        "S2"
+        "S2",
+        "S3"
       ],
       "title": "The series link sampler records real samples (no GPU)"
     },
