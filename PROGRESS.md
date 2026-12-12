@@ -51,10 +51,11 @@ files; change them through the scripts only.
 | T-239 | Tests must not write run records into the repo's data/ (no GPU) | done (judgement) | 1 | none |
 | T-240 | MTP diagnosis on the pinned build, and MTP at depth 1 if the differences are numerical noise | accepted (judgement) | 1 | post |
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
+| T-242 | The series link sampler records real samples (no GPU) | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-242** The series link sampler records real samples (no GPU)
 
 ## Escalation queue
 
@@ -72,8 +73,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-11T23:48:12Z gate-release T-218 — Zack said go
-- 2026-12-11T23:48:27Z resumed T-218 — from S1
 - 2026-12-11T23:55:19Z escalated T-218 — E-058 (problem)
 - 2026-12-12T00:00:53Z unblocked T-218 — restored to in-progress
 - 2026-12-12T00:00:53Z note T-218 — decision E-058 recorded
+- 2026-12-12T00:01:04Z task-added T-242 — from PLAN-ADDED.md: E-058
+- 2026-12-12T00:01:04Z ready T-242 — dependencies satisfied

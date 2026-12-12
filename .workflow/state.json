@@ -1,5 +1,5 @@
 {
-  "checksum": "4145b43f00c3d334c57254913af68f67a00574032c03e9b10b34f6e7df1ef737",
+  "checksum": "ead3a146fdee757a079dc3dac9dbb8308daee2815ca5c2be9ca9060569393eb4",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10153,6 +10153,20 @@
       "seq": 1391,
       "task": "T-218",
       "ts": "2026-12-12T00:00:53Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-058",
+      "event": "task-added",
+      "seq": 1392,
+      "task": "T-242",
+      "ts": "2026-12-12T00:01:04Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1393,
+      "task": "T-242",
+      "ts": "2026-12-12T00:01:04Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11794,6 +11808,27 @@
         "S4"
       ],
       "title": "Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU)"
+    },
+    "T-242": {
+      "added_reason": "E-058",
+      "card_sha256": "78994e79b8d809451aaa2dccbf28245262c777265f7337b6b2e052908e592d9b",
+      "depends_on": [
+        "T-241"
+      ],
+      "files_write": [
+        "src/smallbench/step2/sessions.py",
+        "src/smallbench/step2/series.py",
+        "tests/bench/test_step2_link_sampler.py",
+        "docs/bench/step2/runbook.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "The series link sampler records real samples (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

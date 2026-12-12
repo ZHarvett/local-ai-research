@@ -444,3 +444,37 @@ estimate: 60m
 decision_rights:
   - may: how the ancestor chain is read; the polling interval of the start handshake; small refactors inside the three files needed for testing
   - must_escalate: any GPU use; starting, resetting or stopping a series; any change to a refusal other than the self-detection; any change to a test file that existed at step-1-final; any change to measurement data, criteria or the runner's run logic
+
+### T-242 — The series link sampler records real samples (no GPU)
+id: T-242
+title: The series link sampler records real samples (no GPU)
+phase: P2
+depends_on: T-241
+lane: 1
+resources: light
+files_read: src/smallbench/step2/sessions.py, src/smallbench/step2/series.py, src/smallbench/run/unit.py, data/bench/cache/step2-series/s2-devsmoke/, docs/bench/step2/runbook.md, escalations/E-058.md
+files_write: src/smallbench/step2/sessions.py, src/smallbench/step2/series.py, tests/bench/test_step2_link_sampler.py, docs/bench/step2/runbook.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -q ' NOT-STARTED '
+    expect: exit_code 0
+steps:
+  - S1: Under E-058, reproduce without GPU work (an nvidia-smi query is not GPU work): call the series sampler's query path exactly as the runner does (`sessions._run(sessions.LINK_QUERY)` as used at series.py:937) and, in the same process, src/smallbench/run/unit.py's `_nvidia_link_query()`; record what each returns and why the first gave an empty payload in s2-devsmoke's link.csv (argv form, PATH, timeout, a swallowed exception or anything else), with file:line. Do not change src/smallbench/run/unit.py. (redo-safe)
+  - S2: Fix it: give src/smallbench/step2/sessions.py one function `link_query()` that runs the same argv as `_nvidia_link_query()` (by importing it, or with an identical argv) and returns its output, and make the series sampler use it. A failed or empty query writes its line with an explicit error marker instead of a bare empty payload and logs one `ERROR link query failed: <reason>` line to the session log, so the health check shows it; `read_link_samples()` never counts an error line; R27's finalizer rule is unchanged. Tests in the new file tests/bench/test_step2_link_sampler.py: with a fake nvidia-smi on PATH the series sampler writes samples that `read_link_samples()` parses and counts; a failing or empty fake writes error lines and the log line and counts nothing; the reproduction from S1 fails before the fix and passes after it. Update docs/bench/step2/runbook.md. (redo-safe)
+  - S3: Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`. Run `sessions.link_query()` three times against the real nvidia-smi and record the three outputs in the progress log. Commit and append the progress-log entry, naming E-058. Start no series and touch no series state. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: uv run python -c "from smallbench.step2 import sessions; r = sessions.link_query(); assert r.strip() and r.count(',') >= 3, repr(r)"
+    expect: exit_code 0
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py && git diff --quiet step-1-final -- src/smallbench/run/unit.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -q ' NOT-STARTED ' && grep -q 'T-242' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU work and no series started; S1 names the cause with file:line; the series sampler and the per-run sampler run the same query; a failed query can no longer pass as an empty sample; the three live query outputs are recorded and parse as link samples; every acceptance item has a test or a recorded check."
+evidence: tests/bench/test_step2_link_sampler.py, docs/bench/step2/runbook.md
+estimate: 45m
+decision_rights:
+  - may: how link_query() shares the argv with the per-run sampler; the error marker's form; small refactors inside sessions.py and series.py needed for testing
+  - must_escalate: any GPU work; starting or resetting a series; a change to R27's link rule or its thresholds; a change to src/smallbench/run/unit.py or any other Step 1 file; a cause that S1 cannot reproduce
