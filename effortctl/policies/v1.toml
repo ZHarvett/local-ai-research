@@ -1,0 +1,44 @@
+# Policy v1 (T-218 S3; D31, R28). Designed from the 10 s2-devsmoke run records only:
+# dev tasks, arm B, one attempt each. No milestone or Tier B task and no Step 1
+# milestone transcript was read. R29 found effort switching cache-unsafe (see
+# passthrough.toml), so every class keeps D23's level ("high") and apply_policy sets
+# only the budget field (reasoning_budget_tokens, which T-215 found changes neither
+# the rendered prompt nor the cache).
+#
+# Budget rule: the largest D31 budget at or below the class's 95th-percentile
+# reasoning tokens (nearest rank), with a floor of 1024; "none" where the class had
+# no observed request. Observed p95: first 86, success 2196, error 2164, other 8192;
+# repeat and compaction had no requests as classed (dsh sends no purpose field, so
+# the 46 content-marker compaction requests are classed other and covered by its
+# 8192 budget).
+
+effort_field = "reasoning_effort"
+budget_field = "reasoning_budget_tokens"
+switching = "cache-unsafe"
+compaction_purpose = "compaction"
+levels = ["low", "high", "xhigh"]
+error_patterns = ["(?im)^error", "(?i)traceback", "(?i)command not found"]
+
+[classes.first]
+level = "high"
+budget = 1024
+
+[classes.compaction]
+level = "high"
+budget = "none"
+
+[classes.error]
+level = "high"
+budget = 2048
+
+[classes.repeat]
+level = "high"
+budget = "none"
+
+[classes.success]
+level = "high"
+budget = 2048
+
+[classes.other]
+level = "high"
+budget = 8192
