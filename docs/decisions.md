@@ -2449,3 +2449,17 @@ Rule:
 1. Append the card in ~/Downloads/E-058-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-242 --reason "E-058"`. If the kit refuses, report the exact error and stop.
 2. T-218 continues from S2. docs/bench/step2/decision-point.md states in one sentence that the session's link verification comes from the 10 records' per-run samples under E-058 (350 counted, all Gen4 x8). Nothing else in S2 or S3 changes.
 3. When T-218 is done, start T-242 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. T-219's gate is not presented to Zack, and no series is started, until T-242 is done. T-220's S1 also requires T-242.
+
+---
+
+## DECISION E-059 (2026-12-12T00:22:53Z)
+
+DECISION E-059
+Chosen option: A, carried out as plan rule 10 provides: T-218 is superseded by a replacement card, T-243, whose acceptance is T-218's with A1 amended to the ESCALATE status E-058 kept; T-218's S1 to S3 work is checked, not redone
+Reason: E-058 kept the s2-devsmoke series at ESCALATE but did not amend T-218's A1, which requires COMPLETE; that was the planning chat's oversight. T-218 lives in the frozen PLAN.md, and the kit reads its acceptance from there, so the amended criterion goes into a replacement card added under this decision. T-203's fix 8 re-points T-219's dependency to the replacement when T-218 is superseded. A re-run (B) would spend about 3.4 GPU hours to change a status word on uncounted dev data.
+Scope: card T-243 (no GPU, no gate, post review) from E-059-cards.md. T-218's commits dc763f3, 75ec5bd and fb6a912 stand. No data, status or acceptance record is edited by hand.
+Rule:
+1. Append the card in ~/Downloads/E-059-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-243 --reason "E-059"`. If the kit refuses, report the exact error and stop.
+2. Run `bash scripts/wf.sh supersede T-218 --by T-243` and confirm from the kit's events or state that T-219 now depends on T-243. If the kit does not re-point the dependency, stop and report.
+3. Start T-243 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. Its post review covers T-218's decision point and policy v1 (commits 75ec5bd and fb6a912) as well as T-243's own check.
+4. E-058 rule 3 now reads T-243 in place of T-218: when T-243 is done, start T-242 directly in an executor session; T-219's gate is not presented to Zack, and no series is started, until T-242 is done and T-243 is accepted. T-220's S1 requires T-243 in place of T-218.
