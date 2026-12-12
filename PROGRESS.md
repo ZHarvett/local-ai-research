@@ -75,8 +75,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T10:00:51Z resumed T-244 — from S3
 - 2026-12-12T10:03:37Z step-done T-244 — S3
 - 2026-12-12T10:19:40Z done T-244 — accept run at 2026-12-12T10:12:55Z
 - 2026-12-12T10:28:19Z review-opened T-244 — cycle 1
 - 2026-12-12T10:28:21Z review-verdict T-244 — accepted (cycle 1, 2 findings)
+- 2026-12-12T13:09:06Z note — decision E-064 recorded
