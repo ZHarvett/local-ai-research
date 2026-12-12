@@ -28,7 +28,7 @@ files; change them through the scripts only.
 | T-216 | Tuning probe: stock, vendor-recommended features only | accepted (judgement) | 1 | post |
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
-| T-219 | Policy check on dev tasks, and freeze | blocked-decision | 1 | post |
+| T-219 | Policy check on dev tasks, and freeze | in-progress | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | todo | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
@@ -61,7 +61,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-066** (problem, task T-219) — open
+_(none)_
 
 ## Review queue
 
@@ -75,8 +75,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T13:12:22Z escalated T-219 — E-065 (assumption-mismatch)
-- 2026-12-12T13:16:19Z unblocked T-219 — restored to in-progress
 - 2026-12-12T13:16:20Z note T-219 — decision E-065 recorded
 - 2026-12-12T13:16:33Z resumed T-219 — from S2
 - 2026-12-12T13:26:09Z escalated T-219 — E-066 (problem)
+- 2026-12-12T13:39:35Z unblocked T-219 — restored to in-progress
+- 2026-12-12T13:39:35Z note T-219 — decision E-066 recorded

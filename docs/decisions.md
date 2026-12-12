@@ -2545,3 +2545,17 @@ Rule:
 1. T-219's P1 is read as: test -f effortctl/policies/v2.toml && grep -q 'effortctl/policies/v2.toml' configs/bench/step2/arms.toml. Record this substitution under E-065 in the progress log, and later in docs/bench/step2/policy-check.md.
 2. Before S2, find out why s2-devpolicy stopped. For each run or attempt with an infrastructure error give: the task, block and attempt; the error as recorded; the matching lines of the session log, the llama-server log and the proxy log; and whether R17's automatic re-run was used. Say whether the failing requests carried a reasoning budget, and whether the same task or error appears in s2-devsmoke. Give the series' stop rule as the code applies it (file:line). If a log lies outside the paths this session can read, name its full path so Zack can provide it.
 3. Then escalate with the cause, the evidence and options (for example: resume the series with start after a fix, re-run particular blocks, or a fix to the tooling or the policy), with a recommendation, and stop. S2 and S3 wait for that decision.
+
+---
+
+## DECISION E-066 (2026-12-12T13:39:35Z)
+
+DECISION E-066
+Chosen option: A, with the unexplained stop found by a test before the fix rather than only logged: card T-245 (no GPU) fixes the watchdog's starting-phase rule and the series stop that skipped R17's re-run; then Zack resumes s2-devpolicy with start, and T-219 continues on the complete series
+Reason: The watchdog treats a proxy that has not been started yet as a dead proxy, and it stopped a server that was still loading the model 10.5 s after start. The five other arm-E runs became healthy in 7 to 9 s, just inside the first 10 s poll, so dev smoke was lucky. The same watchdog runs in the pilot and the campaign, so it must be fixed before any counted run. The session then stopped instead of giving the unit R17's single re-run, which the plan requires and which the code as read does not explain; a log line would only explain the next occurrence, so the branch is found now by reproducing the sequence in a test, and fixed. Resuming with start keeps every record: fromager's a1 stays as the attempt R17 retries, and a2 and blocks 6 to 9 run under the fixed tools.
+Scope: card T-245 (no GPU, no gate, post review) from E-066-cards.md. Afterwards Zack resumes s2-devpolicy himself (uncounted, inside the policy-check cap: 1.87 of 9.0 h used). No record, log or series state is deleted or edited by hand; PLAN.md and T-219's card are unchanged.
+Rule:
+1. Append the card in ~/Downloads/E-066-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-245 --reason "E-066"`. If the kit refuses, report the exact error and stop.
+2. Start T-245 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+3. When T-245 is accepted, Zack resumes the series himself with `bash scripts/step2-campaign.sh start s2-devpolicy`. T-219 stays blocked until he replies with the finished status line; it then continues from S2 as E-063 rule 3, E-064 and E-065 rule 1 say, on the complete series. If the resumed series stops early again, T-219 escalates as before.
+4. T-220's S1 also requires T-245.
