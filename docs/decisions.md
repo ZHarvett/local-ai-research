@@ -2616,3 +2616,17 @@ Rule:
 2. Append the card in ~/Downloads/E-070-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-247 --reason "E-070"`. If the kit refuses, report the exact error and stop.
 3. Start T-247 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
 4. T-220's S1 also requires T-247. T-220 may start once T-247 is accepted and T-220's own gate is met: Zack replies go with the Tier B job's status line, as the gate says. E-064 rule 4 and E-069 rule 4 are satisfied by this report.
+
+---
+
+## DECISION E-071 (2026-12-12T21:32:56Z)
+
+DECISION E-071
+Chosen option: A: a new card, T-248, implements `tierb sets` and `tierb verify` with tests before T-220 continues; T-220 then resumes at S3
+Reason: T-220 S3 and its acceptance item 1 rely on two commands that no card ever built; T-208 made only `run` and `status`. They are code with their own checks (hash, records file, newest-record-wins, R31 checks, per-task files, images), so they belong in a small reviewed card that names its files, not inside the pre-measurement card. They must land before the code freeze at the first s2-measured session, and they do.
+Scope: card T-248 (no GPU, no gate, post review) from E-071-cards.md. T-220's S1 and S2 stand as recorded. No Tier B data is written before T-220 resumes.
+Rule:
+1. Append the card in ~/Downloads/E-071-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-248 --reason "E-071"`. If the kit refuses, report the exact error and stop.
+2. Start T-248 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+3. When T-248 is accepted, T-220 resumes at S3 with no new gate; before S3 it confirms that T-248 is accepted and records that in the progress log, as part of S1's readiness check.
+4. T-220 runs `tierb sets` and `tierb verify` on the real data exactly as its S3 and acceptance item 1 say.
