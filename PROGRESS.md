@@ -58,7 +58,7 @@ files; change them through the scripts only.
 | T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | accepted (judgement) | 1 | post |
 | T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | accepted (judgement) | 1 | post |
-| T-249 | Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU) | done (judgement) | 1 | post |
+| T-249 | Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -80,8 +80,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T22:42:41Z step-done T-249 — S1
-- 2026-12-12T22:42:41Z step-done T-249 — S2
 - 2026-12-12T22:49:11Z step-done T-249 — S3
 - 2026-12-12T22:49:34Z step-done T-249 — S4
 - 2026-12-12T22:56:12Z done T-249 — accept run at 2026-12-12T22:49:36Z
+- 2026-12-12T23:05:40Z review-opened T-249 — cycle 1
+- 2026-12-12T23:06:02Z review-verdict T-249 — accepted (cycle 1, 3 findings)

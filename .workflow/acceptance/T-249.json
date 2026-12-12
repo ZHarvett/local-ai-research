@@ -60,5 +60,67 @@
     },
     "finished_utc": "2026-12-12T22:56:02Z",
     "failures": 0
+  },
+  {
+    "task": "T-249",
+    "started_utc": "2026-12-12T22:57:57Z",
+    "git_commit": "20bb15fbe6e61d5103f42c62308fe3d87151e3d2",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- src/smallbench/run/eval.py",
+        "exit_code": 0,
+        "output_sha256": "d6d4af3c67cbecb5cbcfe451cf1e17614342b36a2fb6e70f1db652b91b1fc550",
+        "output_bytes": 2174,
+        "elapsed_s": 379.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench tierb hub psd-tools__psd-tools-593-001 --check | grep -qE '^TIERB-HUB psd-tools__psd-tools-593-001 bug_fail=([0-9]+)/\\1 bug_pass=([0-9]+)/\\2 fix_pass=([0-9]+)/\\3 verdict=OK$'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 6.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && grep -q 'T-249' docs/progress-log.md && test -z \"$(git status --porcelain -- data/bench)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used; the generated hub carries the Tier B task's own statement and test lists and a runner that needs no source commit or test patch; only environment files come from the source hub; the check runs the real evaluation path and passes on the first admitted task; loader.py and eval.py are unchanged; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/tierb-method.md": {
+        "exists": true,
+        "sha256": "5fd96e495feb1d400e2df9aa376f19c47331b2e53639390ec2b7e2832329efb4",
+        "bytes": 14327
+      },
+      "tests/bench/test_tierb_hub.py": {
+        "exists": true,
+        "sha256": "efb01fd592c58e101a7209077b26c82c4bbe45290924fbac115ca87ae49b0a4e",
+        "bytes": 6580
+      }
+    },
+    "finished_utc": "2026-12-12T23:04:23Z",
+    "failures": 0
   }
 ]
