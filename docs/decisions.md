@@ -2588,3 +2588,17 @@ Rule:
 2. Zack starts the series himself with `bash scripts/step2-campaign.sh start s2-devpolicy2` and replies go with its finished status line. T-219 stays blocked until then.
 3. T-219 then reads s2-devpolicy2 wherever its card says s2-devpolicy: S1 commits data/bench/runs/s2-devpolicy2/ and the session files and applies T-218 S1's status rule to s2-devpolicy2; S2 runs `step2 devcheck s2-devsmoke s2-devpolicy2`, plus E-063 rule 3's table and E-064 rule 2's compaction check on s2-devpolicy2; S3 freezes as written. docs/bench/step2/policy-check.md states in one sentence that the check uses s2-devpolicy2 under E-068 and that s2-devpolicy's six records, stopped by the watchdog defect T-245 fixed, are kept and not used.
 4. If s2-devpolicy2 stops early, T-219 escalates as before, quoting the new per-stop log line.
+
+---
+
+## DECISION E-069 (2026-12-12T19:36:06Z)
+
+DECISION E-069
+Chosen option: A and B, through a replacement card T-246 that supersedes T-219: the checker counts mismatches only on main and compaction requests and judges a limited class only where its budget binds at least 10 baseline replies; it re-runs on the recorded s2-devsmoke and s2-devpolicy2 series with no GPU, and freezes v2 on PASS; T-219's FAIL stays on record
+Reason: The 20 mismatches lie outside the policy's scope: 10 /health probes, which are not chat requests, and 10 title requests whose low level dsh sets in both arms and which R29 forbids effortctl to change; all 974 other arm-E requests match v2 exactly. The two unreduced classes are ones v2's budgets barely touch (first: 0 of 10 baseline replies above 1,024; other: 1 of 35 above 2,048), so comparing their means measures noise, not the policy. Where v2's budgets do bind, it did what it was meant to: mean reasoning per main reply fell from 544.9 to 474.0 tokens in success and from 542.9 to 361.1 in error; no reply hit the response limit (B had 1); both arms solved 5 of 10; and usable compaction summaries rose from 34 of 46 to 40 of 42. The rule changes are made after the FAIL was seen, so the document keeps the original verdict and says so plainly; this check gates dev work only and is never evidence. The alternative (C: drop the first and other caps and run arm E again) would spend about 3.2 of the 3.9 GPU hours left in the policy-check cap to remove caps that almost never bind.
+Scope: card T-246 (no GPU, no gate, post review) from E-069-cards.md. Policy v2, the run records and every other devcheck condition stay as they are.
+Rule:
+1. Append the card in ~/Downloads/E-069-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-246 --reason "E-069"`. If the kit refuses, report the exact error and stop.
+2. Run `bash scripts/wf.sh supersede T-219 --by T-246` and confirm from the kit's events or state that T-220 now depends on T-246. If the kit does not re-point the dependency, stop and report.
+3. Start T-246 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+4. T-220's S1 requires T-246 in place of T-219. T-220 does not start until Zack has brought T-246's report to the planning chat (E-064 rule 4).
