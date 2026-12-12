@@ -57,7 +57,7 @@ files; change them through the scripts only.
 | T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | accepted (judgement) | 1 | post |
 | T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | accepted (judgement) | 1 | post |
-| T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | blocked-decision (judgement) | 1 | post |
+| T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | changes-requested (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -65,11 +65,11 @@ _(none)_
 
 ## Escalation queue
 
-- **E-072** (decision, task T-248) — open
+_(none)_
 
 ## Review queue
 
-_(none)_
+- **T-248** The missing Tier B commands: tierb sets and tierb verify (no GPU) — changes-requested (cycle 1, max 2)
 
 ## Lanes
 
@@ -79,8 +79,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T22:02:05Z review-verdict T-248 — changes-requested (cycle 1, 3 findings)
-- 2026-12-12T22:03:35Z note T-248 — disposition F-1: accept
 - 2026-12-12T22:03:36Z note T-248 — disposition F-2: escalate
 - 2026-12-12T22:03:36Z note T-248 — disposition F-3: accept
 - 2026-12-12T22:12:42Z escalated T-248 — E-072 (decision)
+- 2026-12-12T22:15:55Z unblocked T-248 — restored to changes-requested
+- 2026-12-12T22:15:55Z note T-248 — decision E-072 recorded

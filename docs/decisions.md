@@ -2630,3 +2630,17 @@ Rule:
 2. Start T-248 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
 3. When T-248 is accepted, T-220 resumes at S3 with no new gate; before S3 it confirms that T-248 is accepted and records that in the progress log, as part of S1's readiness check.
 4. T-220 runs `tierb sets` and `tierb verify` on the real data exactly as its S3 and acceptance item 1 say.
+
+---
+
+## DECISION E-072 (2026-12-12T22:15:55Z)
+
+DECISION E-072
+Chosen option: A: T-220 writes each Tier B admission record in T-248's documented shape (task = the Tier B id, source_task = the source task id, plus image and hub_dir); tierb sets, tierb verify and tierb-method.md stay as they are; T-220 also dry-loads the first admitted unit to prove that the runner uses the Tier B task's own statement and tests, not the source task's
+Reason: data/bench/admission/tierb-records.jsonl does not exist yet, so its shape can be fixed now to match what tierb sets, tierb verify and the Step 2 loader already read; the job's own records in data/bench/cache/tierb-job/ stay as they are and T-220 maps their fields. This needs no code change before the freeze and no change to the loader that Tier A units also use. Because the loader takes hub_dir from the source task, a dry load is the cheap way to make sure no Tier B unit is set up with the source task's statement, tests or patch, which would silently invalidate every Tier B result.
+Scope: the record shape T-220 S3 writes, and one dry load with no GPU, server or container. T-248 finishes its review under this decision; no other code changes.
+Rule:
+1. Each line T-220 appends to data/bench/admission/tierb-records.jsonl holds: task (the job record's candidate label, the Tier B id); source_task (the job record's task); repository; image (the job's validated image name); image_id; licence; verdict ("admitted" or "rejected"); checks (R31 a, b, c, e, f, g and h from the job record, d and i from T-220); hub_dir (the absolute path of the source task's local hub, which must already exist: no download); for a rejection, the reason; and time. The newest record per task wins.
+2. T-248 closes its review cycle under this decision with its code and tierb-method.md unchanged by it.
+3. After writing the first admitted task's record and its data/bench/tierb/<id>/ files, and before admitting the next, T-220 loads that unit through the Step 2 loader exactly as an s2-tierb run would, without starting a server or container, and records for each field the unit uses where its value came from. The problem statement, FAIL_TO_PASS, PASS_TO_PASS, image and patches must be the Tier B task's own; anything taken from the source hub must be listed and be environment-only; no download may be attempted. If any of these fails, escalate with the listing before admitting more.
+4. tierb sets and tierb verify then run on the real data as T-220 S3 and its acceptance item 1 say.
