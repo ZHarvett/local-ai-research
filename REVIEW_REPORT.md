@@ -1,4 +1,4 @@
-# Review T-243 (cycle 1)
+# Review T-242 (cycle 1)
 
 ## Model
 
@@ -6,27 +6,25 @@ deepseek-v4.1-flash-1017 (executor and reviewer share one configured model).
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-243` myself (run 2, failures 0): A1–A5 exit 0, A6 is
-the manual item. I also re-ran `step2 check-record`, `step2 shares` and `step2 series
-status` directly, and re-derived the decision-point and policy numbers from the committed
-run records and proxy logs (see A2/A6). Git HEAD `7ea966c`.
+Re-ran `bash scripts/wf.sh accept T-242` myself (run 3, commit `bb19ce3`, failures 0): A1–A4
+exit 0, A5 is the judgement item. Evidence hashes matched (`tests/bench/test_step2_link_sampler.py`
+`4046a87bdd97`, `docs/bench/step2/runbook.md` `6ef2446ff68f`). I also re-derived the S1 cause,
+the argv parity, the live query and the parse/count behaviour directly (see A2/A5).
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `STEP2 s2-devsmoke ESCALATE blocks=10/10 runs=10 excluded=0 counted_hours=0.00 uncounted_hours=19.83 reason=escalate-link` matches the regex; `docs/bench/step2/decision-point.md` contains `E-058`. The status line is identical to the newest session summary (`s2-devsmoke-20261211T192645Z-summary.txt`). |
-| A2 | PASS | The SHARES line matches the regex and the tool. I recomputed all six components independently from the 10 `data/bench/runs/s2-devsmoke/*.json` records (D32 formulas, ms→s): reasoning 6607.8 s (53.9%), output 2802.8 (22.8%), cache-miss prefill 558.0 (4.5%), other prefill 368.6 (3.0%), compaction 0.0 (0.0%), non-server 1929.9 (15.7%); pooled agent time 12,267.0 s. Every figure equals `data/bench/analysis/s2-devsmoke-shares.json` and the doc. |
-| A3 | PASS | `verdict=KEEP` present (SHARES line) and `tools/check_doc_numbers.py docs/bench/step2/decision-point.md` exits 0. The KEEP verdict itself is correct under D32: reasoning 53.9% is the largest share and exceeds 15.0%. |
-| A4 | PASS | `effortctl/policies/v1.toml` exists and `configs/bench/step2/arms.toml` `[arms.E]` points at it; `pytest -q effortctl/tests`, `ruff check`, `ruff format --check` and `check_doc_numbers.py effortctl/docs/policy.md` all exit 0. |
-| A5 | PASS | `git status --porcelain -- data/bench/runs data/bench/env docs/bench effortctl configs` is empty. The only working-tree change is `.workflow/acceptance/T-243.json`, written by my own `wf.sh accept` re-run; nothing under the five guarded paths moved. |
-| A6 | PASS | Verified, not just asserted: (a) the doc's six shares and the sensitivity paragraph reproduce from the records/proxy logs — with the 46 compaction and 10 title content markers reclassified, reasoning is 40.0% and compaction 24.2%, exactly as written; (b) the policy's per-class table reproduces from the 10 records — first 20 req/540 tok/median 17/p95 86/max 96, success 701/375462/158/2196 (12 null), error 57/30948/200/2164, other 81/160915/825/8192, repeat and compaction 0, and the 43/689 and 4/57 over-budget shares match the doc (40.0% and 33.3% of reasoning time); (c) the budgets follow the stated rule and stay inside D31's set `{none,1024,2048,4096,8192,12288}` with D23's `high` level; (d) `switching="cache-unsafe"` matches R29's outcome, and `test_policy_v1.py` proves `apply_policy` sets only `reasoning_budget_tokens` and asserts all six class mappings; (e) T-218's commits contain what the progress log says — `dc763f3` (10 records, start snapshot/summary, 20 ledger lines), `75ec5bd` (decision point + shares json), `fb6a912` (v1.toml, tests, policy.md, arm E); nothing was redone. |
+| A1 | PASS | My run 3: `uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check` exit 0 in 384.4 s, 0 failures (run 2 was the same, 386.2 s). The suite is green only after E-060's test-only fixture fix (`d4524ff`), which the decision authorizes. |
+| A2 | PASS | Live: `sessions.link_query()` → `'1, 8, 7.39 W, P8'`, and separately `unit._nvidia_link_query()` → the same string; both have 4 comma-separated fields. `LINK_QUERY` equals `unit._nvidia_link_query`'s inline argv element-for-element. |
+| A3 | PASS | The E-061 amendment is sound, not a goalpost moved past the intent: `git rev-parse 9ca70c2^` = `80fb933` (last commit before T-242's work), `git log 80fb933..HEAD -- src/smallbench/run/unit.py` is empty, and `git log step-1-final..HEAD -- src/smallbench/run/unit.py` lists only T-239's `1723d15` (4+/1−, authorized by its own card). The first two clauses still cover the 12 `step-1-final` test files and passed. |
+| A4 | PASS | No `llama-server`; `STEP2 s2-devpolicy NOT-STARTED`; `docs/progress-log.md` contains the T-242 entry. The series state files (`s2-devsmoke/heartbeat`, `link.csv`, `status.json`) have mtimes ~1h48m before T-242's first commit, so no series state was written by this task. `git status` shows only `.workflow/acceptance/T-242.json` (my own accept re-run). |
+| A5 | PASS | Re-derived, not taken on trust: (a) S1's cause reproduces in one process — `subprocess.run('1, 8, 7.39 W, P8')` raises `FileNotFoundError`, which the old `_run` swallowed to `""`, so every old line was empty; the old `series.py:937` double-applied the query and old `sessions.py:253` was `raw = _run(self.query())`; (b) `sessions.py:225` `link_query()` runs the shared argv once and raises on a non-zero exit; `sessions.py:266` `sample()` writes `ERROR link query failed: <reason>` and logs it, `parse_link_sample` (`sessions.py:303`) rejects it, so a failure cannot pass as an empty sample; (c) the three recorded live outputs (`1, 8, 7.38 W, P8` ×3) all parse to sample dicts (`counted: False` at idle, as expected); (d) the runbook text matches the code, and stderr is redirected to the `/tmp` session log, which `scripts/step2-campaign.sh` and the health check read; (e) the 6 new tests cover fake/empty/failing/missing `nvidia-smi`, the recorded-not-executed reproduction and argv parity. |
 
 ## Findings
 
-No findings. Every acceptance item passed re-derivation; the evidence files' numbers
-support the claims, and no hash/file mismatch was found.
-
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
+| F-1 | NOTE | FIX-DOC | `tests/bench/test_step2_report.py:662`; `docs/decisions.md` (DECISION E-060, rule 1) | The E-060 fix also changes `_dev_root()` (4 of the 6 failures), while rule 1's text names only `_root()`. It is within the decision's file scope, necessary for A1=0, and explicitly disclosed in the progress log. No code change; optionally note `_dev_root()` in the E-060 wording. |
+| F-2 | NOTE | FIX-DOC | `.workflow/state.json` T-242 `files_write`; `PLAN-ADDED.md` T-242 card; DECISION E-060 "Scope" | E-060 says `tests/bench/test_step2_report.py` is "added to T-242's files_write", but neither the card nor kit state lists it. The decision is the authority and `wf.sh` does not enforce `files_write`, so nothing functional is wrong; if the list is meant to be the record, add it to the card in `PLAN-ADDED.md` (never hand-edit `.workflow/`). |
 
 ## Task verdict
 
@@ -34,19 +32,17 @@ accepted
 
 ## What I did not verify
 
-- The GPU-side link facts behind E-058 (the 350 counted per-run samples all Gen4 x8 and the
-  420 empty series-sampler lines). I read E-058 and the committed `link_samples`, but did not
-  parse all samples or re-run `nvidia-smi`.
-- T-215's cache-unsafe finding and the budget-field cache result (R29). I took the committed
-  `effortctl/policies/passthrough.toml` / T-215 record as the input; re-running that probe is
-  GPU work and out of this card's scope.
-- The full repository test suite; only A4's `effortctl` tests and lints were run. I did not
-  re-run the `-m "not gpu"` suite.
-- The shares tool's implementation in `src/smallbench/step2/` (T-211's accepted scope). I
-  verified its output against an independent recomputation from the records, not its code.
-- The session log at `/tmp/local-ai-research-step2-jWHst2/session.log` (outside the readable
-  sandbox, as E-058 records).
-- The proxy logs beyond the request bodies used for content markers and the timing fields
-  used for the sensitivity recomputation; I did not audit them line by line.
-- No heavy (GPU or exclusive-machine) items were deferred: T-243's acceptance is light and no
-  GPU task was in progress.
+- The executor's specific 65-second pre-fix `LinkSampler` run and the paths it wrote (the
+  progress log names timestamps but not the target); I reproduced the cause logic instead.
+- The full content of the original `s2-devsmoke/link.csv` (E-058's 420 empty lines); I checked
+  its size and mtime, not every line.
+- The executor's three live `link_query()` outputs themselves; I ran my own (same shape, 7.39 W).
+- That `test_query_output_is_recorded_not_executed` actually fails at `80fb933` when run against
+  the old code; I reasoned it from the old `sample()` implementation rather than checking out
+  and running the old commit.
+- The internals of the other 1744+ tests behind A1's exit 0; I did not inspect the suite output
+  test by test.
+- The E-060 fixture helper against a future `arms.toml` shape (e.g. a section header with a
+  trailing comment); the current fixture copy works.
+- No heavy (GPU or exclusive-machine) items were deferred: no GPU task was in progress, T-242's
+  acceptance is light, and A2's `nvidia-smi` query is not GPU work.
