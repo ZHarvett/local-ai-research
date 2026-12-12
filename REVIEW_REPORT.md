@@ -1,30 +1,29 @@
-# Review T-244 (cycle 1)
+# Review T-245 (cycle 1)
 
 ## Model
 
-deepseek-v4.1-flash-1017 (executor and reviewer share one configured model).
+deepseek-v4.1-flash-1017 (the config records a single model for executor and reviewer).
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-244` myself (run 2, failures 0): A1–A4 exit 0, A5 is the
-manual item and was re-derived independently from the committed records and proxy logs. Git
-HEAD `a80d866`. The three evidence files still hash to the values recorded at accept time
-(`policy-options.md aa7f1e4c…`, `policy.md 142a8c98…`, `v2.toml 8eb2cc81…`).
+Re-ran `bash scripts/wf.sh accept T-245` myself (run 2, 2026-12-12T15:14:23Z–15:20:52Z, failures 0).
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | Re-run exit 0, 392.1 s: `pytest -q -m "not gpu"`, `--package effortctl pytest`, `ruff check`, `ruff format --check`. Matches the progress log's claim (1765 passed / 2 deselected; 45 passed / 1 deselected). |
-| A2 | PASS | Re-ran the exact command: `v2.toml` exists, `[arms.E]` points at it, `v1.toml` equals `fb6a912` and `decision-point.md` equals `75ec5bd` (`git diff --quiet` both clean), and both policy docs pass `tools/check_doc_numbers.py`. |
-| A3 | PASS | Re-ran both guards: every `tests/bench` file present at `step-1-final` (except `test_admit.py`/`test_endpoint.py`) is byte-identical, and those two equal `1723d15`. Only new/modified `test_step2_*` files changed, which the card allows. |
-| A4 | PASS | `pgrep -x llama-server` empty; `STEP2 s2-devpolicy NOT-STARTED blocks=0/10 runs=0 …`; `docs/progress-log.md` contains the T-244 entry. |
-| A5 | PASS | Independently re-derived from `data/bench/runs/s2-devsmoke/*.json` and the proxy logs (see Findings for two documentation notes, neither affecting this item): (a) classifier counts are exactly 46 compaction, 10 title, 803 main among 859 chat requests, and no other body matches; (b) `step2 shares s2-devsmoke --reclassify` reproduces `s2-devsmoke-shares-v2.json` byte-for-byte (`SHARES reasoning=40.0 … compaction=24.2 … KEEP`); (c) every per-class row and every budget row in `policy-options.md` reproduces (sums, nearest-rank p75/p90/p95, max, reasoning/predicted seconds, excess tokens and seconds); (d) the E-063 rule-2 audit reproduces exactly: 9 replies at 8,192 reasoning tokens (1 line, 8 oemof), all `finish_reason=length`, 0 content tokens, 0 usable; all 46 → 34 usable / 37 non-empty / 34 in format / 37 carried; (e) `v2.toml` loads to exactly `first 1024, success 2048, error 2048, other 2048, compaction 2048, repeat none`, level `high`, same header fields as v1; the E-063 total 1,684.4 s / 13.73% recomputes; (f) `v1.toml` and `decision-point.md` are unchanged, and the decision point's sensitivity paragraph already carries 40.0/24.2. |
+| A1 | PASS | Full suite re-ran: `1771 passed, 2 deselected` (388.9 s); `ruff check`, `ruff format --check` and `shellcheck scripts/step2-campaign.sh` all exit 0. The new tests also pass directly: 13 selected watchdog/infra/sequence tests pass. |
+| A2 | PASS | Both `git diff --quiet` checks exit 0; no Step 1 test file changed (A2 output hash `e3b0c4...` = empty). |
+| A3 | PASS | `pgrep -x llama-server` empty; `STEP2 s2-devpolicy STOPPED blocks=5/10 runs=6 ... reason=infra-errors` unchanged; `T-245` present in `docs/progress-log.md`. Status/records mtimes are all before the card started (15:05:15Z); last GPU-ledger line is 12:58:51Z, so the no-GPU/no-series-touched claim holds. |
+| A4 | PASS (under E-067 rule 3) | S1(a) is re-derivable as a real pre-fix defect: a4070a7's diff shows old `evaluate()` returning `proxy-died` for `phase="starting"` with no proxy, and old `snapshot()` had no `proxy_started`. S1(b) is recorded as “not reproducible from the committed code”; I re-derived the branch analysis from `series.py` and the six records/status file and agree the three candidate branches cannot produce `STOPPED/reason=infra-errors` with `current.attempt=1` and `excluded_units=[]`. E-067 rule 3 explicitly directs judging A4 on that finding. The E-067 rule-2 scratch artifacts survive (`/tmp/t245-scratch-TeoNqg`): runner sid/pgid 2681871 vs server sid 2681906/pgid 2681913, runner alive after `abort_proxy`; SIGINT root recorded `STOPPED reason=none` with a summary, SIGTERM root stayed `RUNNING` with no summary. |
 
 ## Findings
 
 | id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| F-1 | MINOR | FIX-DOC | `effortctl/docs/policy-options.md` (corrected-class table and "Percentiles are nearest-rank" note) vs `effortctl/docs/policy.md` (v1 table) | The "median" column is the conventional median (first 18.0, compaction 2069.5; mean of the two middle values) while the v1 table reports the nearest-rank p50 (first 17, compaction 2065) and the note says percentiles are nearest-rank. No budget or criterion uses the median, so this is wording only: state the median method (`median = conventional; p75/p90/p95 = nearest-rank`) so the two documents read consistently, or use one method throughout. |
-| F-2 | NOTE | FIX-DOC | `src/smallbench/step2/cli_analysis.py:84-88`, `src/smallbench/step2/devcheck.py` (`compute` returns `per_task`) | E-063 rule 3 says the per-task table is "written into its JSON output", but `step2 devcheck` has no JSON output: it prints the table and returns `per_task` in the `compute()` dict. The progress log calls that dict "the tool's JSON output". The printed table (which T-219 S2 records) is correct and tested; either reword the claim or add a JSON output path before T-219 depends on it. |
+| F-1 | MINOR | FIX-DOC | `docs/progress-log.md` T-245 entry, “E-067 rule 1” bullet vs `src/smallbench/step2/series.py:1068` | The entry says “current lines” but cites `_infra_reason` at `series.py:1057` (actual 1068 — the function moved by the +11-line edits at 853–875), and the writer list omits `src/smallbench/campaign/run.py:174/193/195/200/262` (`_NightStop("STOPPED", …)`) and `src/smallbench/tierb/job.py:179/184` (`status_line("STOPPED", …)`). Neither affects the series-stop analysis (different status files), but E-067 rule 1 asked for every writer. Record the correction in the next append-only progress-log entry; no code change. |
+| F-2 | NOTE | FIX-CODE | `src/smallbench/step2/series.py:1476-1481`, `tests/bench/test_step2_series.py:test_incomplete_blocks_stop_is_distinct_and_logged` | `_incomplete_blocks_stop` logs `attempt=len(attempts)`, i.e. the number of stored attempts, while every other branch logs the attempt number that failed. A unit that never started therefore prints `attempt=0`, which is not a D14 attempt number (1 or 2). Diagnostic only; one-line change to `len(attempts) + 1` (or `-`) plus the test expectation. |
+| F-3 | NOTE | FIX-DOC | `docs/bench/step2/runbook.md:179-192`; `/tmp/t245-scratch-TeoNqg/sigterm-root-rRJali/.../status.json` | “Every session stop writes one line” holds for every path that reaches `_session`'s `finally`. A SIGTERM to the runner leaves `RUNNING` and writes no line (recorded by E-067 rule 2); recovery is `reset-stale`, which the runbook already documents at lines 56–65. Worth one clause in the runbook so the guarantee's boundary is explicit. |
+
+No BLOCKER or MAJOR findings. The two fixes in a4070a7 match the card: the watchdog now requires `proxy_started` before `proxy-died` (starting-phase model load is bounded by launch-server's health timeout and W), the old fall-through is the distinct `incomplete-blocks` stop, and every `_Stop` site carries a branch that reaches the one `SESSION-STOP` line. The R17 re-run itself pre-existed and is now covered by `test_recorded_sequence_reruns_the_infra_attempt`.
 
 ## Task verdict
 
@@ -32,20 +31,11 @@ accepted
 
 ## What I did not verify
 
-- The executor's chat reasoning and final session report; a reviewer does not have them. I read
-  only the card, the E-062/E-063 decisions, the progress-log entry, the commits, the evidence
-  files and the raw dev records/logs.
-- The GPU-side provenance of the 10 `s2-devsmoke` runs (T-218/T-243's accepted scope). I took
-  the record and proxy-log files as given and re-derived every T-244 number from them.
-- T-215's probe, R29's cache-unsafe outcome and the pinned build (GPU work, outside this card).
-- `step2 devcheck` on real `s2-devpolicy` data: that series is NOT-STARTED and T-219 is gated,
-  so the per-task table was exercised only by the fixture tests, not against a real E series.
-- The semantics of `tools/check_doc_numbers.py`: it only proves a decimal token appears in a
-  named source, so I re-derived the key figures myself instead of trusting its exit 0.
-- The full content of every proxy-log line; I parsed the request bodies, `timings`/`usage`,
-  finish reasons and response deltas needed for classification and the rule-2 audit.
-- The exact pass counts in the re-run (the accept tool reports PASS/exit 0, not the pytest
-  summary); the progress log's 1765/390.90 s is consistent with the 392.1 s re-run but I did
-  not capture the summary line.
-- No heavy (GPU or exclusive-machine) acceptance item existed and no heavy task was in
-  progress, so nothing was deferred.
+- I did not observe the executor's pre-fix test run; I re-derived the S1(a) failure from the a4070a7 diff instead.
+- I did not re-run the E-067 rule-2 real-process experiments; I inspected the surviving `/tmp/t245-scratch-TeoNqg` artifacts (runner.log, fake scripts, SIGINT/SIGTERM status files) and read the launch/stop scripts (`setsid -f _supervise.sh`, single-pid SIGINT in `stop-server.sh`), but did not reproduce the signal delivery myself.
+- I did not determine the true cause of the historical s2-devpolicy stop; I only confirmed that the recorded finding (“not reproducible from the committed code”) is consistent with the code and the six records/status file.
+- I did not read all of `series.py`; I read the stop paths, attempt numbering, `unit_settled`/`units_of`/`block_complete`, and the `_session` finally.
+- I did not re-run the full suite beyond the A1 command's pass/fail summary, and I did not inspect the executor's chat reasoning.
+- No GPU or heavy item was deferred: this card is `light`/no-GPU, and no GPU or exclusive-machine task was in progress when I ran acceptance.
+
+Operational note for the resume (not a finding): if fromager's `a2` is also an infrastructure error, the session stops with `infra-excluded` and blocks 6–9 do not run; `fromager` is then in `excluded_units`, so the next `start` skips block 6 and runs blocks 7–10.
