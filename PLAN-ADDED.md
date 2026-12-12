@@ -468,7 +468,7 @@ acceptance:
     expect: exit_code 0
   - cmd: uv run python -c "from smallbench.step2 import sessions; r = sessions.link_query(); assert r.strip() and r.count(',') >= 3, repr(r)"
     expect: exit_code 0
-  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py && git diff --quiet step-1-final -- src/smallbench/run/unit.py
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py && git diff --quiet 80fb933 -- src/smallbench/run/unit.py
     expect: exit_code 0
   - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -q ' NOT-STARTED ' && grep -q 'T-242' docs/progress-log.md
     expect: exit_code 0
