@@ -53,10 +53,11 @@ files; change them through the scripts only.
 | T-241 | Series tools: the runner must not see its own wrappers, start confirms the runner, health units and free space (no GPU) | accepted (judgement) | 1 | post |
 | T-242 | The series link sampler records real samples (no GPU) | accepted (judgement) | 1 | post |
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
+| T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-244** Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU)
 
 ## Escalation queue
 
@@ -74,8 +75,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T01:35:27Z claimed T-219 — lane 1, pid 2473885
-- 2026-12-12T01:35:27Z started T-219 — lane 1
 - 2026-12-12T01:35:51Z step-done T-219 — S1
 - 2026-12-12T01:35:54Z gate-wait T-219 — Start the policy-check campaign: cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-devpolicy . Check it with: bash scripts/step2-campaign.sh status s2-devpolicy . When the status line no longer says RUNNING, reply go and paste that line.
 - 2026-12-12T01:52:54Z note — decision E-062 recorded
+- 2026-12-12T01:53:01Z task-added T-244 — from PLAN-ADDED.md: E-062
+- 2026-12-12T01:53:01Z ready T-244 — dependencies satisfied

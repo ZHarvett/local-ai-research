@@ -1,5 +1,5 @@
 {
-  "checksum": "05ce89ecdce0cf670bd99f105fd76463fdf83738c8a20fccdeca61ba9d81ae1f",
+  "checksum": "ab980acb12f98d128f9613002cfdc9b5f35b1e1707fadbd5a993716940eea48d",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10461,6 +10461,20 @@
       "seq": 1431,
       "task": null,
       "ts": "2026-12-12T01:52:54Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-062",
+      "event": "task-added",
+      "seq": 1432,
+      "task": "T-244",
+      "ts": "2026-12-12T01:53:01Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1433,
+      "task": "T-244",
+      "ts": "2026-12-12T01:53:01Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12174,6 +12188,30 @@
         "S2"
       ],
       "title": "Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted"
+    },
+    "T-244": {
+      "added_reason": "E-062",
+      "card_sha256": "30598f76a38b4b8fd6f33876586f5202dab92c7f47788a35acd278dbe2b08e21",
+      "depends_on": [
+        "T-243"
+      ],
+      "files_write": [
+        "effortctl/",
+        "src/smallbench/step2/",
+        "tests/bench/test_step2_classifier.py",
+        "tests/bench/test_step2_report.py",
+        "tests/bench/test_step2_run.py",
+        "data/bench/analysis/s2-devsmoke-shares-v2.json",
+        "configs/bench/step2/arms.toml",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

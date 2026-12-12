@@ -513,3 +513,38 @@ estimate: 30m
 decision_rights:
   - may: correcting a mismatch between decision-point.md and the re-run shares; fixes asked for by the post review inside files_write
   - must_escalate: any GPU use; any change to the dev smoke records or session files; an ESCALATE verdict at the decision point; any policy rule outside D31's family; any wish to read a milestone or Tier B task
+
+### T-244 — Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU)
+id: T-244
+title: Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU)
+phase: P2
+depends_on: T-243
+lane: 1
+resources: light
+files_read: effortctl/, src/smallbench/step2/, docs/recon/step2/recon.md, docs/bench/step2/decision-point.md, data/bench/runs/s2-devsmoke/, data/bench/transcripts/s2-devsmoke/, data/bench/analysis/s2-devsmoke-shares.json, configs/bench/step2/arms.toml, escalations/E-062.md
+files_write: effortctl/, src/smallbench/step2/, tests/bench/test_step2_classifier.py, tests/bench/test_step2_report.py, tests/bench/test_step2_run.py, data/bench/analysis/s2-devsmoke-shares-v2.json, configs/bench/step2/arms.toml, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -q ' NOT-STARTED ' && test -f effortctl/policies/v1.toml
+    expect: exit_code 0
+steps:
+  - S1: Under E-062, write one shared request classifier that implements D31's compaction class as T-215 recorded it: a request is compaction if its purpose field says so or if its last message begins with the compaction prompt T-215 recorded in docs/recon/step2/recon.md ("You are now acting as a compaction engine for this AI coding assistant"), and it is a title request if its first developer message begins with the title prompt T-215 recorded ("Create a concise title for an AI coding-assistant session"). It reads only the request body (D31's inputs). Use it in effortctl's turn classification (compaction checked before the other classes), in the D32 shares tool (compaction and title requests in the compaction share), in step2 devcheck, and in the record and B11 checks wherever a request is called main or compaction. Tests with request bodies copied from the s2-devsmoke proxy logs: the 46 compaction requests and the 10 title requests are classified as such, and no other request is. effortctl/policies/v1.toml stays unchanged. (redo-safe)
+  - S2: From the 10 s2-devsmoke run records and proxy logs only (R28), with the corrected classes, write effortctl/docs/policy-options.md with a sources line. Per class: requests, reasoning tokens (sum, median, p75, p90, p95, max), and reasoning and predicted seconds. For each class and each D31 budget (1024, 2048, 4096, 8192, 12288): how many of the class's replies exceed it, and the reasoning tokens and seconds above it (each reply's excess tokens divided by that reply's own decode rate), as an upper bound of the direct saving, also as a share of pooled agent time (12,267.0 s). Also policy v1's budgets applied to the corrected classes, the same way. Re-run the D32 shares with the corrected classifier into data/bench/analysis/s2-devsmoke-shares-v2.json and quote its SHARES line. Leave docs/bench/step2/decision-point.md unchanged. Commit. (redo-safe)
+  - S3: Escalate (judgement: "policy budget choice") with effortctl/docs/policy-options.md attached, and stop until the decision. (redo-safe)
+  - S4: After the decision, write effortctl/policies/v2.toml with exactly the budgets the decision sets, level high for every class (R29) and the same header fields as v1; tests that it loads and maps each class as documented; rewrite effortctl/docs/policy.md for v2, keeping v1's design as a section; and point arm E at v2 in configs/bench/step2/arms.toml. Run the full non-GPU suite, the effortctl tests, ruff and ruff format --check; commit; append the progress-log entry naming E-062 and the budget decision. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: test -f effortctl/policies/v2.toml && grep -q 'effortctl/policies/v2.toml' configs/bench/step2/arms.toml && git diff --quiet fb6a912 -- effortctl/policies/v1.toml && git diff --quiet 75ec5bd -- docs/bench/step2/decision-point.md && uv run python tools/check_doc_numbers.py effortctl/docs/policy.md && uv run python tools/check_doc_numbers.py effortctl/docs/policy-options.md
+    expect: exit_code 0
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-devpolicy | grep -q ' NOT-STARTED ' && grep -q 'T-244' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used; the classifier follows D31 and T-215's recorded prompts and reads only the request body; every tool that calls a request main or compaction uses it; the options table and v2 come from the 10 dev smoke records only (R28); v2's budgets are exactly the decision's, inside D31's set, with level high everywhere; v1.toml and decision-point.md are unchanged; every acceptance item has a test or a recorded check."
+evidence: effortctl/docs/policy-options.md, effortctl/docs/policy.md, effortctl/policies/v2.toml
+estimate: 90m
+decision_rights:
+  - may: the classifier's code structure; the layout of the options document; how each tool is switched to the shared classifier
+  - must_escalate: the budget choice (always, at S3); any GPU use; reading a milestone or Tier B task or a Step 1 milestone transcript; any change to effortctl/policies/v1.toml or docs/bench/step2/decision-point.md; a level other than high; a budget outside D31's set; a test file that existed at step-1-final
