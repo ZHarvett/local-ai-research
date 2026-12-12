@@ -55,11 +55,11 @@ files; change them through the scripts only.
 | T-243 | Close T-218 under E-058 and E-059: check its decision point and policy v1, with the dev smoke series' ESCALATE status accepted | accepted (judgement) | 1 | post |
 | T-244 | Policy revision before the policy check: D31's compaction classifier, budget options from dev data, policy v2 (no GPU) | accepted (judgement) | 1 | post |
 | T-245 | Series runner: no watchdog kill during model load, and R17's re-run after an infrastructure error (no GPU) | accepted (judgement) | 1 | post |
-| T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | ready | 1 | post |
+| T-246 | Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU) | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-246** Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU)
+_(none)_
 
 ## Escalation queue
 
@@ -77,8 +77,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T19:36:07Z note T-219 — decision E-069 recorded
-- 2026-12-12T19:36:10Z task-added T-246 — from PLAN-ADDED.md: E-069
-- 2026-12-12T19:36:10Z ready T-246 — dependencies satisfied
-- 2026-12-12T19:36:10Z superseded T-219 — by T-246
-- 2026-12-12T19:36:10Z dependency-repointed T-220 — T-219 -> T-246
+- 2026-12-12T19:36:27Z claimed T-246 — lane 1, pid 2880471
+- 2026-12-12T19:36:27Z started T-246 — lane 1
+- 2026-12-12T19:40:44Z step-done T-246 — S1
+- 2026-12-12T19:42:10Z step-done T-246 — S2
+- 2026-12-12T19:59:05Z done T-246 — accept run at 2026-12-12T19:52:27Z

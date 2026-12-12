@@ -1,5 +1,5 @@
 {
-  "checksum": "5437aed697a62807fc90aa9d4a5b713f4c850cd915db13dbbeaeb2e302a96578",
+  "checksum": "11468b00313729b60328be4993c18a16ecc61484d80d2719112576b4320abc51",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10860,6 +10860,41 @@
       "seq": 1481,
       "task": "T-220",
       "ts": "2026-12-12T19:36:10Z"
+    },
+    {
+      "detail": "lane 1, pid 2880471",
+      "event": "claimed",
+      "seq": 1482,
+      "task": "T-246",
+      "ts": "2026-12-12T19:36:27Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1483,
+      "task": "T-246",
+      "ts": "2026-12-12T19:36:27Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1484,
+      "task": "T-246",
+      "ts": "2026-12-12T19:40:44Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1485,
+      "task": "T-246",
+      "ts": "2026-12-12T19:42:10Z"
+    },
+    {
+      "detail": "accept run at 2026-12-12T19:52:27Z",
+      "event": "done",
+      "seq": 1486,
+      "task": "T-246",
+      "ts": "2026-12-12T19:59:05Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12644,6 +12679,7 @@
     "T-246": {
       "added_reason": "E-069",
       "card_sha256": "22cc6f4f6120680155661d558bdcba11cb7aa0aed480d0e3c3abbd42c8e252d3",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-243",
         "T-244",
@@ -12660,7 +12696,11 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU)"
     }
   },

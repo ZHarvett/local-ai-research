@@ -1,0 +1,59 @@
+[
+  {
+    "task": "T-246",
+    "started_utc": "2026-12-12T19:52:27Z",
+    "git_commit": "6e37b622e5088cd075b1a775882f99382a38cd7c",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "test \"$(grep -c '^DEVCHECK ' docs/bench/step2/policy-check.md)\" -eq 1 && grep -qE '^DEVCHECK config_errors=0 policy_mismatches=0 classes_reduced=([1-9][0-9]*)/\\1 classes_insufficient=[0-9]+ limit_replies_B=[0-9]+ limit_replies_E=[0-9]+ solved_B=[0-9]+ solved_E=[0-9]+ time_ratio=[0-9]+\\.[0-9]{3} verdict=PASS$' docs/bench/step2/policy-check.md && grep -q 'policy_mismatches=20 classes_reduced=2/4' docs/bench/step2/policy-check.md && grep -q 'Re-run under decision E-069' docs/bench/step2/policy-check.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "F=$(grep -E '^Result: policy FROZEN ' docs/bench/step2/policy-check.md | awk '{print $4}') && S=$(grep -E '^Result: policy FROZEN ' docs/bench/step2/policy-check.md | awk '{print $5}') && echo \"$S  $F\" | sha256sum -c --quiet && grep -q \"$F\" configs/bench/step2/arms.toml",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/bench/step2/policy-check.md && test -z \"$(git status --porcelain -- data/bench/runs data/bench/env effortctl configs)\"",
+        "exit_code": 0,
+        "output_sha256": "86c116ab9725211b53c69857f3801fce9b3fa338e8496f19a39606bd6a16b3a8",
+        "output_bytes": 81,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "3da00540db2a738969861a6409ccb9c841149392c2bc1af846c1f7ad0ade6ff2",
+        "output_bytes": 2094,
+        "elapsed_s": 381.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used and no run record changed; the checker changed only in E-069's two ways, each with tests; T-219's FAIL stays on record in the document; the re-run used the committed s2-devsmoke and s2-devpolicy2 records; v2 was frozen only after a PASS; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/policy-check.md": {
+        "exists": true,
+        "sha256": "6211b4dd0efd5aa84f259c8c8949a9cc576294e181c1d0e2efdff606995dc2ee",
+        "bytes": 22524
+      }
+    },
+    "finished_utc": "2026-12-12T19:58:48Z",
+    "failures": 0
+  }
+]
