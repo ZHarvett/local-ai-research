@@ -2436,3 +2436,16 @@ Rule:
 1. Append the card in ~/Downloads/E-057-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-241 --reason "E-057"`. If the kit refuses, report the exact error and stop.
 2. T-241 uses no GPU and has no gate. Start it directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. It must not start, reset or stop any series, and must not delete or edit data/bench/cache/gpu-busy, which expires by itself.
 3. When T-241 is done, Zack starts s2-devsmoke again himself; T-218's gate is unchanged. T-220's S1 also requires T-241.
+
+---
+
+## DECISION E-058 (2026-12-12T00:00:53Z)
+
+DECISION E-058
+Chosen option: A: the 10 dev smoke records count as link-verified from their per-run samples; T-218 continues with S2 and S3; the series-level sampler is fixed in card T-242 before any further series starts, s2-devpolicy included
+Reason: The link was fine. All 350 counted per-run samples in the 10 records read Gen4 x8, taken with the same query in the same process, and Zack's idle check now reads a maximum of 4, 8. The series sampler wrote 420 empty lines, so R27's count of 0 measures a tooling fault, not the machine. Dev smoke is uncounted and never evidence, so a re-run would spend about 3.4 GPU hours for nothing. The fix must land before T-219, not only before counted series, because s2-devpolicy runs through the same runner and would end ESCALATE the same way.
+Scope: T-218 S2 and S3 proceed (no GPU). New card T-242 (no GPU, no gate). The s2-devsmoke records and its ESCALATE status stay as they are (R12).
+Rule:
+1. Append the card in ~/Downloads/E-058-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-242 --reason "E-058"`. If the kit refuses, report the exact error and stop.
+2. T-218 continues from S2. docs/bench/step2/decision-point.md states in one sentence that the session's link verification comes from the 10 records' per-run samples under E-058 (350 counted, all Gen4 x8). Nothing else in S2 or S3 changes.
+3. When T-218 is done, start T-242 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. T-219's gate is not presented to Zack, and no series is started, until T-242 is done. T-220's S1 also requires T-242.
