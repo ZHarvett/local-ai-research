@@ -1,5 +1,5 @@
 {
-  "checksum": "c928b4f3422789e55426fa580035155508e5e650086ff13c496b125a627acf11",
+  "checksum": "3f975358f0a5e8330b35fcb293d790c830dc5ec3af15c438e71fd42f9ab968ef",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -10930,6 +10930,20 @@
       "seq": 1490,
       "task": null,
       "ts": "2026-12-12T20:39:59Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-070",
+      "event": "task-added",
+      "seq": 1491,
+      "task": "T-247",
+      "ts": "2026-12-12T20:40:04Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1492,
+      "task": "T-247",
+      "ts": "2026-12-12T20:40:04Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12738,6 +12752,30 @@
         "S2"
       ],
       "title": "Policy check revised under E-069: checker scope and the binding rule, re-run on the recorded series, then freeze v2 (no GPU)"
+    },
+    "T-247": {
+      "added_reason": "E-070",
+      "card_sha256": "65810d4c901592827f39b64053074c8b9e878e0e9dcb1513d67b3c442bbd3b2e",
+      "depends_on": [
+        "T-246"
+      ],
+      "files_write": [
+        "src/smallbench/step2/series.py",
+        "src/smallbench/step2/cli_series.py",
+        "src/smallbench/step2/sessions.py",
+        "src/smallbench/step2/record.py",
+        "src/smallbench/step2/report.py",
+        "tests/bench/test_step2_r24_segments.py",
+        "docs/bench/step2/runbook.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "R24 segments: continue a series after a decision-approved code change (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

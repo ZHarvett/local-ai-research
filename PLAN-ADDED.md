@@ -614,3 +614,38 @@ estimate: 60m
 decision_rights:
   - may: the layout of the policy-check document; how the left-out requests are counted and printed
   - must_escalate: a FAIL under the revised rule; any GPU use; any change to the policy, the run records or any other devcheck condition or threshold
+
+### T-247 — R24 segments: continue a series after a decision-approved code change (no GPU)
+id: T-247
+title: R24 segments: continue a series after a decision-approved code change (no GPU)
+phase: P2
+depends_on: T-246
+lane: 1
+resources: light
+files_read: src/smallbench/step2/series.py, src/smallbench/step2/cli_series.py, src/smallbench/step2/sessions.py, src/smallbench/step2/record.py, src/smallbench/step2/report.py, scripts/step2-campaign.sh, docs/bench/step2/runbook.md, docs/decisions.md, PLAN.md, escalations/E-068.md
+files_write: src/smallbench/step2/series.py, src/smallbench/step2/cli_series.py, src/smallbench/step2/sessions.py, src/smallbench/step2/record.py, src/smallbench/step2/report.py, tests/bench/test_step2_r24_segments.py, docs/bench/step2/runbook.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' NOT-STARTED '
+    expect: exit_code 0
+steps:
+  - S1: Under E-070, add `step2 series authorize-change SERIES --decision E-NNN`. It refuses unless all of these hold: the series has had a first session; the decision id appears as a recorded decision in docs/decisions.md; the tree is clean; and none of the frozen-path changes since the series' current baseline commit touches effortctl/policies/, configs/bench/step2/arms.toml, configs/bench/step2/server/, configs/bench/step2/model.toml or configs/bench/step2/series.toml (what defines the arms, model, server and blocks; such a change needs a new campaign, not a segment). On success it appends a segment to the series state (index, from-commit, to-commit at HEAD, the decision id, the changed frozen paths, UTC) and prints one line `R24-SEGMENT <series> <index> <from>..<to> <decision> <paths>`. R24's checks at start and before every block then compare with the newest segment's to-commit. Every run record written afterwards carries its segment index; records without one belong to segment 0, and step2 check-record accepts both. (redo-safe)
+  - S2: `step2 series status` prints the number of segments when there is more than one, and the Step 2 report lists every segment with its decision, commits, changed paths, and runs and blocks per arm. No other report figure changes. (redo-safe)
+  - S3: Tests in tests/bench/test_step2_r24_segments.py, on a temporary git repository with fakes: authorize-change refuses each case S1 names (no first session, unrecorded decision, dirty tree, and a change under each protected path); it succeeds on a runner-only change; R24 then accepts the start; a later unauthorized change is refused again; run records carry their segment and pass check-record; status and the report list the segments. Add a runbook section: the command is used only under an approved decision, by the session the decision names, never to change what is measured. (redo-safe)
+  - S4: Run `uv run pytest -q -m "not gpu"`, `uv run ruff check`, `uv run ruff format --check` and `shellcheck scripts/step2-campaign.sh`; commit; append the progress-log entry naming E-070. Start, reset or authorize no series. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check && shellcheck scripts/step2-campaign.sh
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench step2 series authorize-change --help >/dev/null && test -z "$(git status --porcelain -- data/bench/runs data/bench/env)"
+    expect: exit_code 0
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' NOT-STARTED ' && grep -q 'T-247' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used and no series was started, reset or authorized; authorize-change refuses every case S1 names, each with a test; a protected path (policy, arms, model, server, series) can never be authorized; R24 still refuses any unauthorized change; segments appear in records, status and the report; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/runbook.md, tests/bench/test_step2_r24_segments.py
+estimate: 90m
+decision_rights:
+  - may: where the segment list is stored in the series state; the exact report layout for segments
+  - must_escalate: any GPU use; starting, resetting or authorizing a series; any change to R24's frozen paths or to what R24 checks other than the segment baseline; any change to a Step 1 file
