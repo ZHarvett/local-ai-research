@@ -1,5 +1,5 @@
 {
-  "checksum": "42f7954d79891d3c5a0bb4c5c789c69edfea793f49c3e7220a59958c23717790",
+  "checksum": "26af9d1df41b999e11ec8a8654e503e444b46ac7affdbf8061d8cf4cf6e91b91",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11140,6 +11140,27 @@
       "seq": 1519,
       "task": "T-248",
       "ts": "2026-12-12T22:02:05Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1520,
+      "task": "T-248",
+      "ts": "2026-12-12T22:03:35Z"
+    },
+    {
+      "detail": "disposition F-2: escalate",
+      "event": "note",
+      "seq": 1521,
+      "task": "T-248",
+      "ts": "2026-12-12T22:03:36Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 1522,
+      "task": "T-248",
+      "ts": "2026-12-12T22:03:36Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -11677,6 +11698,29 @@
         "cycle": 1,
         "finding": "F-2",
         "reason": "Pre-existing formatting defect in the GPU line, not introduced by T-241 (which only moved the line before the no-series return); the reviewer itself marks it out of card scope. Rejecting the fix here keeps this card's diff to its scope; it should be filed on a later card.",
+        "severity": "NOTE"
+      }
+    ],
+    "T-248": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "The writer omits the 'records' key the campaign's loader reads, so the manifest cannot drive an s2-tierb unit. Emit 'records' alongside 'records_file', require both in verify, and add a loader test; this is a plain writer bug within files_write.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "escalate",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "DECIDE finding: the Tier B admission-record shape (task/source_task vs the job's candidate/task, plus image and hub_dir) is a planning-chat call before T-220 S3, not an inline fix.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "FIX-DOC: state explicitly in tierb-method.md that the eight per-task file names are the contract T-220 must write and verify checks.",
         "severity": "NOTE"
       }
     ]
