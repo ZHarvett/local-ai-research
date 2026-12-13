@@ -117,9 +117,13 @@ to-commit; run records carry their segment index (records without one are segmen
 
 ## Continuing after an approved code change (R23 identity, E-079)
 
-R23 hashes `effortctl/src`, `docs/recon/bench-commands.env` and `configs/bench/step2`, so a
-segment that changes one of those paths leaves the start check refusing `R23 differs`. After
-`authorize-change`, record the new code hashes under the same or a later decision:
+R23's `effortctl_sha256` hashes `effortctl/src` together with `effortctl/policies`; R23 also
+hashes `docs/recon/bench-commands.env` and `configs/bench/step2`. A segment that changes
+`effortctl/src`, `docs/recon/bench-commands.env` or `configs/bench/step2` leaves the start
+check refusing `R23 differs`. A change to `effortctl/policies` moves `effortctl_sha256` too,
+but it is T-247 protected and never rebaselineable: it needs a new campaign, not an identity
+entry. After `authorize-change`, record the new code hashes under the same or a later
+decision (the command accepts any recorded decision; it does not enforce the ordering):
 
 ```
 cd /mnt/data/local-ai-research
@@ -130,11 +134,14 @@ uv run python -m smallbench step2 series rebaseline-identity s2-measured --decis
 It prints `IDENTITY-REBASELINE <series> <decision> fields=<list>` and appends an entry to
 `status.json`; `--dry-run` prints the same line and writes nothing. It refuses unless the
 decision is recorded in `docs/decisions.md`, the tree is clean, the series has a segment, and
-every other R23 value still matches `data/bench/env/step2-baseline.json`. Only the fields whose
-hashed path a recorded segment changed may move — system, driver, build and model values can
-never be rebaselined, and the baseline file is never written. Each later R23 check takes a
-field's expected value from the newest identity entry that holds it, else from the baseline;
-`status` and the report list the entries with their decision, fields and values. Then start.
+every other R23 value still matches `data/bench/env/step2-baseline.json`. It also refuses when
+any path hashed by a rebaselineable field changed after the newest segment, including
+`effortctl/policies` (which moves `effortctl_sha256` but is never rebaselineable). Only the
+fields whose hashed path a recorded segment changed may move — system, driver, build and model
+values can never be rebaselined, and the baseline file is never written. Each later R23 check
+takes a field's expected value from the newest identity entry that holds it, else from the
+baseline; `status` and the report list the entries with their decision, fields and values.
+Then start.
 
 ## The status line
 
@@ -151,6 +158,9 @@ STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 u
 - `counted_hours` and `uncounted_hours`: the whole Step 2 GPU ledger. Counted kinds are pilot,
   milestone and tierb (hard cap 80 hours); uncounted kinds have their own D26 caps.
 - `reason=none` while NOT-STARTED or RUNNING; otherwise the last stop's cause.
+- `identity=<index>:<decision>:<field>=<value>[,<field>=<value>…][;…]`: one clause per R23
+  identity entry (E-079), oldest first, fields comma-separated and entries semicolon-separated.
+  It is omitted when no entry is recorded; see "Continuing after an approved code change".
 
 Status words:
 

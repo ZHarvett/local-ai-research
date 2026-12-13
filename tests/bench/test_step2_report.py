@@ -326,8 +326,26 @@ def _good_root(tmp_path: Path) -> Path:
 
 def test_report_renders_headline_guard_labels_and_exploratory_tables(tmp_path):
     root = _good_root(tmp_path)
+    (root / "data/bench/cache/step2-series/s2-measured/status.json").write_text(
+        json.dumps(
+            {
+                "status": "COMPLETE",
+                "identity_entries": [
+                    {
+                        "index": 1,
+                        "decision": "E-079",
+                        "fields": ["effortctl_sha256"],
+                        "values": {"effortctl_sha256": "abc123"},
+                        "at_utc": "2026-12-13T22:19:09+00:00",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
     _both_campaigns(root)
     text = (root / "reports/step2/s2-milestone.md").read_text(encoding="utf-8")
+    assert "| 1 | E-079 | effortctl_sha256 | abc123 |" in text
     assert "effortctl changed agent time by" in text
     assert "Guard:" in text
     assert "Verdict:" in text

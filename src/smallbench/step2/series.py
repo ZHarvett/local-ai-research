@@ -50,6 +50,9 @@ PROTECTED = (
     "configs/bench/step2/model.toml",
     "configs/bench/step2/series.toml",
 )
+# E-079: hashed into a rebaselineable field but T-247 protected, so never rebaselineable:
+# a change after the newest segment needs authorize-change (or a new campaign), not an entry.
+HASHED_NOT_REBASELINEABLE = ("effortctl/policies/",)
 # E-079: only these R23 fields may follow a recorded segment, and only the paths each hashes.
 REBASELINEABLE = {
     "effortctl_sha256": ("effortctl/src/",),
@@ -677,7 +680,11 @@ def rebaselineable_fields(segments: list[dict]) -> list[str]:
 
 def _rebaseline_path(path: str, prefixes=()) -> bool:
     """Whether a path is hashed by one of the rebaselineable R23 fields."""
-    prefixes = prefixes or [p for group in REBASELINEABLE.values() for p in group]
+    prefixes = prefixes or [
+        prefix
+        for group in (*REBASELINEABLE.values(), HASHED_NOT_REBASELINEABLE)
+        for prefix in group
+    ]
     return any(path == prefix or path.startswith(prefix) for prefix in prefixes)
 
 
@@ -726,7 +733,7 @@ def rebaseline_identity(
         unrecorded = [path for path in changed_since if path and _rebaseline_path(path)]
         if unrecorded:
             raise ValueError(
-                "a rebaselineable path changed after the newest segment: "
+                "a path hashed by a rebaselineable field changed after the newest segment: "
                 + ", ".join(unrecorded)
                 + "; run authorize-change first"
             )

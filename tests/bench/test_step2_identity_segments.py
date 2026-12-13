@@ -170,6 +170,18 @@ def test_a_non_rebaselineable_frozen_change_does_not_block(tmp_path: Path):
     assert line == "IDENTITY-REBASELINE s2-measured E-079 fields=effortctl_sha256"
 
 
+def test_a_policies_change_after_the_newest_segment_is_refused(tmp_path: Path):
+    # effortctl/policies hashes into effortctl_sha256 but is T-247 protected: a change
+    # after the newest segment needs authorize-change, never an identity entry.
+    root, _ = _base(tmp_path)
+    policies = lambda args: (  # noqa: E731
+        "effortctl/policies/v2.toml\n" if args[0] == "diff" else ""
+    )
+    with pytest.raises(ValueError, match="after the newest segment"):
+        _rebaseline(root, _identity(effortctl_sha256="new"), git=policies)
+    assert "identity_entries" not in sessions.read_status(root, "s2-measured")
+
+
 def test_a_system_field_change_is_refused_before_and_after_an_entry(tmp_path: Path, monkeypatch):
     root, _ = _base(tmp_path)
     changed = _identity(kernel="9.9.9-other")
