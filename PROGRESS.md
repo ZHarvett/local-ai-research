@@ -69,7 +69,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-079** (problem, task T-221) — open
 
 ## Review queue
 
@@ -83,8 +83,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T22:02:27Z step-done T-252 — S3
 - 2026-12-13T22:02:27Z step-done T-252 — S4
 - 2026-12-13T22:02:29Z done T-252 — accept run at 2026-12-13T21:55:54Z
 - 2026-12-13T22:11:13Z review-opened T-252 — cycle 1
 - 2026-12-13T22:11:15Z review-verdict T-252 — accepted (cycle 1, 0 findings)
+- 2026-12-13T22:32:04Z escalated T-221 — E-079 (problem)
