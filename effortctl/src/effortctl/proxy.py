@@ -331,6 +331,7 @@ async def _handle(request: web.Request) -> web.StreamResponse:
     first_reasoning: float | None = None
     first_non_reasoning: float | None = None
     last_delta: float | None = None
+    client_disconnected = False
 
     t_send = _elapsed(start)
     url = cfg.upstream.rstrip("/") + request.raw_path
@@ -346,20 +347,34 @@ async def _handle(request: web.Request) -> web.StreamResponse:
             out_headers = _forward_response_headers(upstream.headers)
             if "text/event-stream" in upstream.headers.get("Content-Type", ""):
                 result = web.StreamResponse(status=upstream.status, headers=out_headers)
-                await result.prepare(request)
                 observer = _StreamObserver()
-                async for chunk in upstream.content.iter_any():
-                    now = _elapsed(start)
-                    if first_upstream is None:
-                        first_upstream = now
-                    await result.write(chunk)
-                    if first_downstream is None:
-                        first_downstream = _elapsed(start)
-                    for payload in observer.feed(chunk):
-                        observer.observe(payload, _elapsed(start))
-                await result.write_eof()
-                if first_downstream is None:
-                    first_downstream = _elapsed(start)
+                # Only a failed downstream write is a client disconnect; an upstream read
+                # failure stays in the outer handler and is still a 502.
+                try:
+                    await result.prepare(request)
+                except (ClientError, OSError):
+                    client_disconnected = True
+                if not client_disconnected:
+                    async for chunk in upstream.content.iter_any():
+                        now = _elapsed(start)
+                        if first_upstream is None:
+                            first_upstream = now
+                        try:
+                            await result.write(chunk)
+                        except (ClientError, OSError):
+                            client_disconnected = True
+                            break
+                        if first_downstream is None:
+                            first_downstream = _elapsed(start)
+                        for payload in observer.feed(chunk):
+                            observer.observe(payload, _elapsed(start))
+                    if not client_disconnected:
+                        try:
+                            await result.write_eof()
+                            if first_downstream is None:
+                                first_downstream = _elapsed(start)
+                        except (ClientError, OSError):
+                            client_disconnected = True
                 response_body = observer.data_lines
                 usage = observer.usage
                 timings = observer.timings
@@ -404,6 +419,7 @@ async def _handle(request: web.Request) -> web.StreamResponse:
         "t_last_delta": last_delta,
         "t_end": _elapsed(start),
         "upstream_status": upstream_status,
+        "client_disconnected": client_disconnected,
         "usage": usage,
         "timings": timings,
         "effort_field": effort_name,
