@@ -1842,3 +1842,14 @@ HEALTH STOPPED no-series
 - **S2 — tests:** `tests/bench/test_step2_identity_segments.py` (13 tests) covers each refusal (no segment, unrecorded decision, dirty tree, changed kernel, changed model SHA-256), the positive case (a segment that changed `effortctl/src` records `effortctl_sha256` and the start check then matches while the raw baseline still differs), a later effortctl change without a new entry (refused by the start check and by `rebaseline-identity`'s since-the-segment check), a non-rebaselineable frozen change after the segment (allowed, as T-253's own commit is before segment 2), a system-field change refused before and after an entry, the dry-run write-nothing rule, and the status and report listings.
 - **S3:** `uv run pytest -q -m "not gpu"` → `1840 passed, 2 deselected in 384.30s (0:06:24)`; `uv run ruff check` → `All checks passed!`; `uv run ruff format --check` → `677 files already formatted`. Protected paths and the step-1-final test files are unchanged (`git diff --quiet` checks passed).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-14 — E-079: R24 segment 2 and the R23 identity entry for s2-measured (T-221 / T-253)
+
+- T-253 is accepted (review accepted, cycle 2); the tree was clean at commit `bc8d1fc`.
+- `uv run python -m smallbench step2 series authorize-change s2-measured --decision E-079` printed:
+  `R24-SEGMENT s2-measured 2 39f9d24f69fbbe29759923b27be4be71a0903630..bc8d1fc58610d7ad8259547af952a6f9871aaae8 E-079 src/smallbench/step2/cli_series.py,src/smallbench/step2/report.py,src/smallbench/step2/series.py`
+- `uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-079` printed:
+  `IDENTITY-REBASELINE s2-measured E-079 fields=effortctl_sha256`
+- `uv run python -m smallbench step2 series run s2-measured --check identity` printed `CHECK identity OK`, exit 0.
+- T-221 stays blocked-decision until Zack resumes the pilot and replies go with the finished status line (E-078 rule 4, E-079 rule 4).
+- executor model: deepseek-v4.1-flash-1017
