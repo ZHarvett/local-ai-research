@@ -248,5 +248,67 @@
     },
     "finished_utc": "2026-12-13T23:17:25Z",
     "failures": 0
+  },
+  {
+    "task": "T-253",
+    "started_utc": "2026-12-13T23:20:27Z",
+    "git_commit": "23e88bdc956fa6f0c06189b0662bd50a5551acc5",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "dd7c66a0a4b98a42d53d8787edc82bd076c66fb46883c6b52b62b205d6c9349c",
+        "output_bytes": 2174,
+        "elapsed_s": 384.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-079 --dry-run | grep -qE '^IDENTITY-REBASELINE s2-measured E-079 fields=effortctl_sha256$' && git diff --quiet 550f12c -- data/bench/env/step2-baseline.json",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 17.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet f74cd4b -- effortctl/policies configs/bench/step2/arms.toml configs/bench/step2/server configs/bench/step2/model.toml configs/bench/step2/series.toml && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && test -z \"$(git status --porcelain -- data/bench/runs data/bench/env)\" && grep -q 'T-253' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used, no series was started and nothing was rebaselined for real; only code-hash fields tied to a recorded segment can ever be rebaselined, each by a recorded decision; system, build and model fields can never be; the baseline file is untouched; entries appear in status and the report; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/runbook.md": {
+        "exists": true,
+        "sha256": "0644c12a772fbf0a5bbc7dd8151c0fc2bbcb9f5ce79998578df879282db84780",
+        "bytes": 17773
+      },
+      "tests/bench/test_step2_identity_segments.py": {
+        "exists": true,
+        "sha256": "477b475a1e3665757d483ea67c742d9261c8a3d7b49ec35ad85749006b75fc4d",
+        "bytes": 8820
+      }
+    },
+    "finished_utc": "2026-12-13T23:27:08Z",
+    "failures": 0
   }
 ]
