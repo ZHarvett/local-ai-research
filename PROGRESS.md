@@ -61,11 +61,11 @@ files; change them through the scripts only.
 | T-249 | Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU) | accepted (judgement) | 1 | post |
 | T-250 | Identity collector reads the driver's CUDA version (no GPU) | accepted (judgement) | 1 | post |
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
-| T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | ready | 1 | post |
+| T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-252** A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU)
+_(none)_
 
 ## Escalation queue
 
@@ -83,8 +83,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T21:30:01Z unblocked T-221 — restored to in-progress
-- 2026-12-13T21:30:02Z note T-221 — decision E-078 recorded
-- 2026-12-13T21:30:05Z task-added T-252 — from PLAN-ADDED.md: E-078
-- 2026-12-13T21:30:05Z ready T-252 — dependencies satisfied
-- 2026-12-13T21:33:02Z blocked T-221 — E-078 rule 4: T-221 waits for Zack's resumed-pilot status line
+- 2026-12-13T22:02:26Z step-done T-252 — S1
+- 2026-12-13T22:02:26Z step-done T-252 — S2
+- 2026-12-13T22:02:27Z step-done T-252 — S3
+- 2026-12-13T22:02:27Z step-done T-252 — S4
+- 2026-12-13T22:02:29Z done T-252 — accept run at 2026-12-13T21:55:54Z

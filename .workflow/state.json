@@ -1,5 +1,5 @@
 {
-  "checksum": "e34b887c419dd30b1fa1de306c1004753759b42e7e4b4d86cf2b0f1ec3234334",
+  "checksum": "e7a94a25493e1114b4cd65df033d2f323d6b65e09d521f88b933054d569f4ec1",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11721,6 +11721,55 @@
       "seq": 1595,
       "task": "T-221",
       "ts": "2026-12-13T21:33:02Z"
+    },
+    {
+      "detail": "lane 1, pid 43340",
+      "event": "claimed",
+      "seq": 1596,
+      "task": "T-252",
+      "ts": "2026-12-13T21:33:24Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1597,
+      "task": "T-252",
+      "ts": "2026-12-13T21:33:25Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1598,
+      "task": "T-252",
+      "ts": "2026-12-13T22:02:26Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1599,
+      "task": "T-252",
+      "ts": "2026-12-13T22:02:26Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1600,
+      "task": "T-252",
+      "ts": "2026-12-13T22:02:27Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1601,
+      "task": "T-252",
+      "ts": "2026-12-13T22:02:27Z"
+    },
+    {
+      "detail": "accept run at 2026-12-13T21:55:54Z",
+      "event": "done",
+      "seq": 1602,
+      "task": "T-252",
+      "ts": "2026-12-13T22:02:29Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13718,6 +13767,7 @@
     "T-252": {
       "added_reason": "E-078",
       "card_sha256": "7f625157e0277ca35f2571ab0c84e3789f057a4c0c340196321a21692c3ad801",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-251"
       ],
@@ -13737,7 +13787,13 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "done",
+      "steps_done": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "title": "A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU)"
     }
   },
