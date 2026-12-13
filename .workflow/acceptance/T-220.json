@@ -1,0 +1,79 @@
+[
+  {
+    "task": "T-220",
+    "started_utc": "2026-12-13T01:36:54Z",
+    "git_commit": "0d9885bfd76272eff7fc6ffa62eb4905b6783611",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench tierb verify && uv run python -m smallbench step2 series status s2-measured | grep -qE '^STEP2 s2-measured NOT-STARTED blocks=0/8 '",
+        "exit_code": 0,
+        "output_sha256": "71349dc839360082d11725b42ab35c2d0e94f1d351f510ae198b5dbd997d05c7",
+        "output_bytes": 14,
+        "elapsed_s": 0.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "python3 -c \"import json; d=json.load(open('data/bench/env/step2-baseline.json')); s=json.dumps(d); assert all(k in s for k in ('kernel','driver','llama','effortctl','model'))\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 bash -c 'source docs/recon/bench-commands.env && eval \"$BENCH_CI_CMD\"'",
+        "exit_code": 0,
+        "output_sha256": "9d84728f76bb3f8e16ac4b18076b566438f4ec4df6644c9e27c9270ffc6d3ef3",
+        "output_bytes": 9552,
+        "elapsed_s": 359.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/bench/step2/pre-measurement.md && uv run python tools/check_doc_numbers.py docs/bench/step2/tierb.md",
+        "exit_code": 0,
+        "output_sha256": "5611e62716d05a9ba150aa8e5a918e2b7e373612edc376b0480de2024ef20ff0",
+        "output_bytes": 161,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Every earlier card was accepted before the freeze and the system matched T-202's record; each statement was written by a fresh subagent that saw only test names and edited output; each review was by a second fresh subagent that saw only the checklist and the task; R31 (d) was checked on every statement; records are append-only and the newest record wins; the plans and the baseline follow R23 and R27."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/tierb.md": {
+        "exists": true,
+        "sha256": "b92dcd3f4954dc75a25e23ab6174b25fc36c1ada2d1e82c8ffd56078fc2d34ca",
+        "bytes": 6104
+      },
+      "docs/bench/step2/tierb-review.md": {
+        "exists": true,
+        "sha256": "b3f6511073ff303cb25a0e4afe3fc34c8e094949d54fe61294fdbd46b12b1efd",
+        "bytes": 36445
+      },
+      "data/bench/sets/tierb.json": {
+        "exists": true,
+        "sha256": "5a032064544806af963a5a5ea0a34f0ac140687a3825136c59d2d8b163ed5c0f",
+        "bytes": 3934
+      },
+      "docs/bench/step2/pre-measurement.md": {
+        "exists": true,
+        "sha256": "e508a21178ad5cfd6a406a2ba87048538ccf827b788828243c2aabac4d6b2d4b",
+        "bytes": 5342
+      },
+      "data/bench/env/step2-baseline.json": {
+        "exists": true,
+        "sha256": "fdd0e59525b82614dad7d3e8e24af2f4f7fddb94aa0ec595c6cb40f015696f49",
+        "bytes": 1752
+      }
+    },
+    "finished_utc": "2026-12-13T01:42:54Z",
+    "failures": 0
+  }
+]
