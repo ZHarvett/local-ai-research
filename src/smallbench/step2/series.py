@@ -671,8 +671,14 @@ def rebaselineable_fields(segments: list[dict]) -> list[str]:
     return [
         field
         for field, prefixes in REBASELINEABLE.items()
-        if any(path == p or path.startswith(p) for path in changed for p in prefixes)
+        if any(_rebaseline_path(path, prefixes) for path in changed)
     ]
+
+
+def _rebaseline_path(path: str, prefixes=()) -> bool:
+    """Whether a path is hashed by one of the rebaselineable R23 fields."""
+    prefixes = prefixes or [p for group in REBASELINEABLE.values() for p in group]
+    return any(path == prefix or path.startswith(prefix) for prefix in prefixes)
 
 
 def expected_identity(baseline: dict, status: dict) -> dict:
@@ -714,9 +720,16 @@ def rebaseline_identity(
         raise ValueError(f"{decision} is not a recorded decision in docs/decisions.md")
     if git(["status", "--porcelain"]).strip():
         raise ValueError("the tree is not clean")
-    reason = r24_reason(data_root, r24_baseline(status), git=git)
-    if reason:
-        raise ValueError(reason)
+    since = r24_baseline(status)
+    if since:
+        changed_since = git(["diff", "--name-only", since, "HEAD"]).splitlines()
+        unrecorded = [path for path in changed_since if path and _rebaseline_path(path)]
+        if unrecorded:
+            raise ValueError(
+                "a rebaselineable path changed after the newest segment: "
+                + ", ".join(unrecorded)
+                + "; run authorize-change first"
+            )
     fields = rebaselineable_fields(segments)
     if not fields:
         raise ValueError("no recorded segment changed a rebaselineable path")

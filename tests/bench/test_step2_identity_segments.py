@@ -150,13 +150,24 @@ def test_a_later_effortctl_change_without_a_new_entry_is_refused(tmp_path: Path,
     assert not ok
     assert "effortctl_sha256" in detail
 
-    # The unrecorded change is also refused by the rebaseline itself (R24's baseline is
-    # the newest segment's to-commit, so a committed change after it is not covered).
+    # The unrecorded change is also refused by the rebaseline itself: a rebaselineable
+    # path changed after the newest segment, so authorize-change must run first.
     dirty_git = lambda args: (  # noqa: E731
         "effortctl/src/effortctl/proxy.py\n" if args[0] == "diff" else ""
     )
-    with pytest.raises(ValueError, match="R24 committed change"):
+    with pytest.raises(ValueError, match="after the newest segment"):
         _rebaseline(root, newer, git=dirty_git)
+
+
+def test_a_non_rebaselineable_frozen_change_does_not_block(tmp_path: Path):
+    # T-253's own src/ change is committed before segment 2 exists; it hashes into no
+    # rebaselineable field, so the dry-run must still pass (the card's acceptance item).
+    root, _ = _base(tmp_path)
+    other_frozen = lambda args: (  # noqa: E731
+        "src/smallbench/step2/series.py\n" if args[0] == "diff" else ""
+    )
+    line = _rebaseline(root, _identity(effortctl_sha256="new"), git=other_frozen)
+    assert line == "IDENTITY-REBASELINE s2-measured E-079 fields=effortctl_sha256"
 
 
 def test_a_system_field_change_is_refused_before_and_after_an_entry(tmp_path: Path, monkeypatch):
