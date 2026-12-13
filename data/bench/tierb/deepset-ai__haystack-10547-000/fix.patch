@@ -1,0 +1,10 @@
+--- a/haystack/core/component/component.py
++++ b/haystack/core/component/component.py
+@@ -125,6 +125,7 @@
+     :param callback:
+         Callback function to invoke.
+     """
++    token = _COMPONENT_PRE_INIT_HOOK.set(PreInitHookPayload(callback))
+     try:
+         yield
+     finally:

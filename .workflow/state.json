@@ -1,5 +1,5 @@
 {
-  "checksum": "ddd5c3251c24aaec5c5617ef7ac53c8505728c45ba6bab12c9190a4f4bc9fafd",
+  "checksum": "d6b4338375aebf8bac9d6383c6e88e0eb44d0a7927bb8f19e2ff3f954fe3fc5f",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -519,6 +519,12 @@
       "status": "decided",
       "task": "T-220",
       "type": "decision"
+    },
+    "E-075": {
+      "created_utc": "2026-12-13T00:05:19Z",
+      "status": "open",
+      "task": "T-220",
+      "type": "problem"
     }
   },
   "events": [
@@ -11350,6 +11356,20 @@
       "seq": 1546,
       "task": "T-220",
       "ts": "2026-12-12T23:41:59Z"
+    },
+    {
+      "detail": "from S3",
+      "event": "resumed",
+      "seq": 1547,
+      "task": "T-220",
+      "ts": "2026-12-12T23:42:12Z"
+    },
+    {
+      "detail": "E-075 (problem)",
+      "event": "escalated",
+      "seq": 1548,
+      "task": "T-220",
+      "ts": "2026-12-13T00:05:19Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12446,8 +12466,8 @@
       "title": "Policy check on dev tasks, and freeze"
     },
     "T-220": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-075",
       "card_sha256": "2889efa6527aa5d359471fcec9e5058205a3846e5538d11b657a2aee21d01f4c",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -12475,7 +12495,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2"

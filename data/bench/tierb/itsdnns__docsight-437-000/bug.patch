@@ -1,0 +1,73 @@
+--- a/app/modules/comparison/routes.py
++++ b/app/modules/comparison/routes.py
+@@ -13,14 +13,7 @@
+ def _aggregate_period(snapshots):
+     """Aggregate a list of snapshots into period summary."""
+     if not snapshots:
+-        return {
+-            "snapshots": 0,
+-            "avg": {"ds_power": None, "ds_snr": None, "us_power": None},
+-            "total": {"corr_errors": 0, "uncorr_errors": 0},
+-            "health_distribution": {},
+-            "timeseries": [],
+-        }
+-
++        return {'snapshots': 0, 'avg': {'ds_power': None, 'ds_snr': None, 'us_power': None}, 'total': {'corr_errors': 0, 'uncorr_errors': 0}, 'health_distribution': {}, 'timeseries': []}
+     ds_power = []
+     ds_snr = []
+     us_power = []
+@@ -28,42 +21,23 @@
+     uncorr_total = 0
+     health_counts = {}
+     timeseries = []
+-
+     for snap in snapshots:
+-        s = snap.get("summary", {})
+-        if s.get("ds_power_avg") is not None:
+-            ds_power.append(s["ds_power_avg"])
+-        if s.get("ds_snr_avg") is not None:
+-            ds_snr.append(s["ds_snr_avg"])
+-        if s.get("us_power_avg") is not None:
+-            us_power.append(s["us_power_avg"])
+-        corr_total += s.get("ds_correctable_errors", 0) or 0
+-        uncorr_total += s.get("ds_uncorrectable_errors", 0) or 0
+-        h = s.get("health", "unknown")
++        s = snap.get('summary', {})
++        if s.get('ds_power_avg') is None:
++            ds_power.append(s['ds_power_avg'])
++        if s.get('ds_snr_avg') is not None:
++            ds_snr.append(s['ds_snr_avg'])
++        if s.get('us_power_avg') is not None:
++            us_power.append(s['us_power_avg'])
++        corr_total += s.get('ds_correctable_errors', 0) or 0
++        uncorr_total += s.get('ds_uncorrectable_errors', 0) or 0
++        h = s.get('health', 'unknown')
+         health_counts[h] = health_counts.get(h, 0) + 1
+-        timeseries.append({
+-            "timestamp": snap.get("timestamp", ""),
+-            "ds_power_avg": s.get("ds_power_avg"),
+-            "ds_snr_avg": s.get("ds_snr_avg"),
+-            "us_power_avg": s.get("us_power_avg"),
+-            "uncorr_errors": s.get("ds_uncorrectable_errors", 0),
+-            "health": h,
+-        })
++        timeseries.append({'timestamp': snap.get('timestamp', ''), 'ds_power_avg': s.get('ds_power_avg'), 'ds_snr_avg': s.get('ds_snr_avg'), 'us_power_avg': s.get('us_power_avg'), 'uncorr_errors': s.get('ds_uncorrectable_errors', 0), 'health': h})
+ 
+     def avg(lst):
+         return round(sum(lst) / len(lst), 2) if lst else None
+-
+-    return {
+-        "snapshots": len(snapshots),
+-        "avg": {
+-            "ds_power": avg(ds_power),
+-            "ds_snr": avg(ds_snr),
+-            "us_power": avg(us_power),
+-        },
+-        "total": {"corr_errors": corr_total, "uncorr_errors": uncorr_total},
+-        "health_distribution": health_counts,
+-        "timeseries": timeseries,
+-    }
++    return {'snapshots': len(snapshots), 'avg': {'ds_power': avg(ds_power), 'ds_snr': avg(ds_snr), 'us_power': avg(us_power)}, 'total': {'corr_errors': corr_total, 'uncorr_errors': uncorr_total}, 'health_distribution': health_counts, 'timeseries': timeseries}
+ 
+ 
+ def _compute_delta(period_a, period_b):

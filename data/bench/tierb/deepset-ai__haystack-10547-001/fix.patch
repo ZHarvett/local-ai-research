@@ -1,0 +1,27 @@
+--- a/haystack/core/component/component.py
++++ b/haystack/core/component/component.py
+@@ -187,14 +187,18 @@
+     @staticmethod
+     def _positional_to_kwargs(cls_type: type, args: tuple[Any, ...]) -> dict[str, Any]:
+         """
+-            Convert positional arguments to keyword arguments based on the signature of the `__init__` method.
+-            """
+-        init_signature = inspect.signature(cls_type.__init__)
+-        init_params = {name: info for name, info in init_signature.parameters.items() if name != 'self'}
++        Convert positional arguments to keyword arguments based on the signature of the `__init__` method.
++        """
++        init_signature = inspect.signature(cls_type.__init__)  # type:ignore[misc]
++        init_params = {name: info for name, info in init_signature.parameters.items() if name != "self"}
++
+         out = {}
+         for arg, (name, info) in zip(args, init_params.items()):
+-            if info.kind != inspect.Parameter.VAR_POSITIONAL:
+-                raise ComponentError('Pre-init hooks do not support components with variadic positional args in their init method')
++            if info.kind == inspect.Parameter.VAR_POSITIONAL:
++                raise ComponentError(
++                    "Pre-init hooks do not support components with variadic positional args in their init method"
++                )
++
+             assert info.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.POSITIONAL_ONLY)
+             out[name] = arg
+         return out

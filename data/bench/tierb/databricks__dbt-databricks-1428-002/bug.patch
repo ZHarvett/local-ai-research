@@ -1,0 +1,17 @@
+--- a/dbt/adapters/databricks/impl.py
++++ b/dbt/adapters/databricks/impl.py
+@@ -202,11 +202,10 @@
+ 
+     This is for AWS Glue Catalog users. See issue #325.
+     """
+-
+-    _identifier = "|".join(table_names)
++    _identifier = '|'.join(table_names)
+     bypass_2048_char_limit = GlobalState.get_char_limit_bypass()
+-    if bypass_2048_char_limit:
+-        _identifier = _identifier if len(_identifier) < 2048 else "*"
++    if True:
++        _identifier = _identifier if len(_identifier) < 2048 else '*'
+     return _identifier
+ 
+ 

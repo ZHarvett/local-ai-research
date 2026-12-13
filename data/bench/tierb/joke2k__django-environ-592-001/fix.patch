@@ -1,0 +1,11 @@
+--- a/environ/environ.py
++++ b/environ/environ.py
+@@ -55,7 +55,7 @@
+ 
+ def _cast_int(v):
+     """Return int if possible."""
+-    return int(v) if hasattr('isdigit', v) and v.isdigit() else v
++    return int(v) if hasattr(v, 'isdigit') and v.isdigit() else v
+ 
+ 
+ def _cast_urlstr(v):
