@@ -62,7 +62,7 @@ files; change them through the scripts only.
 | T-250 | Identity collector reads the driver's CUDA version (no GPU) | accepted (judgement) | 1 | post |
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
-| T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | done (judgement) | 1 | post |
+| T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | changes-requested (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -74,7 +74,7 @@ _(none)_
 
 ## Review queue
 
-_(none)_
+- **T-253** R23 identity follows an authorized segment, for code hashes only (no GPU) — changes-requested (cycle 1, max 2)
 
 ## Lanes
 
@@ -84,8 +84,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T22:36:27Z started T-253 — lane 1
-- 2026-12-13T22:40:18Z step-done T-253 — S1
 - 2026-12-13T22:40:18Z step-done T-253 — S2
 - 2026-12-13T22:47:27Z step-done T-253 — S3
 - 2026-12-13T23:09:02Z done T-253 — accept run at 2026-12-13T23:02:14Z
+- 2026-12-13T23:18:04Z review-opened T-253 — cycle 1
+- 2026-12-13T23:18:06Z review-verdict T-253 — changes-requested (cycle 1, 4 findings)

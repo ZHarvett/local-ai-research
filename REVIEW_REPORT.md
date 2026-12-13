@@ -1,78 +1,75 @@
-# Review T-252 (cycle 1)
+# Review T-253 (cycle 1)
 
 ## Model
 
-Running as: deepseek-v4.1-flash-1017. The same model executed the task; this review
-re-derived every claim it could from the code, the aiohttp runtime, the committed records
-and the evidence, and did not read the executor's chat reasoning.
+Running as: deepseek-v4.1-flash-1017. The same model executed the task, so every claim below
+was re-derived from the card, the committed code, the acceptance record and my own re-run —
+not from the executor's chat reasoning.
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-252` myself (run 2, `2026-12-13T22:04:14Z` →
-`22:10:40Z`, commit `4f9d3e2`, **0 failures**). All mechanical items passed.
+Re-ran `bash scripts/wf.sh accept T-253` myself: run 4 in
+`.workflow/acceptance/T-253.json`, `2026-12-13T23:10:45Z` → `23:17:25Z`, commit `1838a59`,
+**failures: 0**. The two earlier failing runs (1 and 2) failed only A2 before the `b49f597`
+guard fix; run 3 and this run pass it.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | Exit 0 in 384.9 s; output 2287 bytes, `sha256 fc0e40a1…` (run 1: 2287 bytes, `6709709e…`). The hash differs only because timings differ; the byte length is identical, so the claimed counts (`1828 passed, 2 deselected`; effortctl `47 passed, 1 deselected`; ruff clean) are consistent. `wf.sh accept` stores only the hash, not the text (see "What I did not verify"). |
-| A2 | PASS | Exit 0. I ran it directly: `DERIVED settled=3 excluded=0 not_counted=2 next=nesquena__hermes-webui-1818/B/1`. `series status s2-measured` and `scripts/step2-campaign.sh status s2-measured` both print `excluded=0`. |
-| A3 | PASS | Exit 0. I ran the three `git diff --quiet` clauses directly: policies/configs unchanged since `f74cd4b`; every `step-1-final` test file except `test_admit.py`/`test_endpoint.py` unchanged; those two unchanged since `1723d15`. No `data/` file changed in `9951354..HEAD`. |
-| A4 | PASS | `pgrep -x llama-server` empty; `git status --porcelain -- data/bench/runs data/bench/env` empty; `docs/progress-log.md` names T-252. The series status file is untouched since 20:27:50Z, before the task started (21:55:54Z). |
-| A5 | JUDGEMENT → PASS | Re-derived from the diff and records. The proxy keeps the received upstream status and sets `client_disconnected` on a downstream write failure while leaving the upstream-connection 502 path intact. `record.build_requests` maps the marker, and the exact old 502 text, to `client-closed`; `is_infra_attempt` only counts `infrastructure`. `effective_attempt` is now the first non-infra attempt; `derive_settlement`/`_derive_session_excluded`/`step2 series derive` implement the settlement rule, and `report.build_tasks` lists non-effective attempts. No record was edited (`git diff --quiet 9951354..HEAD -- data/` is silent). |
+| A1 | PASS | Exit 0 in 383.0 s, output 2174 bytes, `sha256 9333d53bab6f…`. The hash differs from run 3 (`3aa53fcdc685…`) only because timings differ; the byte count is identical across runs 1–4 (2174). I also ran `uv run pytest -q tests/bench/test_step2_identity_segments.py` → `13 passed in 0.16s`, and `uv run ruff check` on the four changed Python files → `All checks passed!`. |
+| A2 | PASS | Exit 0 in 16.9 s (output swallowed by the `grep`, 0 bytes). I ran it directly: `IDENTITY-REBASELINE s2-measured E-079 fields=effortctl_sha256`, and `git diff --quiet 550f12c -- data/bench/env/step2-baseline.json` → exit 0. |
+| A3 | PASS | I ran all three clauses directly: protected configs/policies unchanged since `f74cd4b` (exit 0); every `step-1-final` test file except `test_admit.py`/`test_endpoint.py` unchanged (exit 0); those two unchanged since `1723d15` (exit 0). |
+| A4 | PASS | Ran directly: `pgrep -x llama-server` empty; `git status --porcelain -- data/bench/runs data/bench/env` empty; `docs/progress-log.md` names T-253. The real `s2-measured` `status.json` was last updated `2026-12-13T22:19:09Z`, before the task started (`22:47:27Z`), and holds no `identity_entries`. |
+| A5 | PASS (with F-1/F-4) | Re-derived. The command refuses an unrecorded decision, a dirty tree, a missing segment, a changed system field and a changed model hash; a segment that changed `effortctl/src` yields `fields=effortctl_sha256` and the start check then matches while the raw baseline still differs; a later change without an entry is refused again; the baseline file is untouched; status and report list the entry. Caveat: F-1 shows the "only for a frozen path a recorded segment changed" rule can be violated by a protected `effortctl/policies` change; F-4 shows the non-empty report table branch has no test. |
 
 Cross-checks beyond the mechanical items:
 
-- The four old-log fixtures that matter are verbatim: the final line of each of
-  `B/0/a1`, `B/0/a2`, `E/1/a1`, `E/1/a2` is a 502 with
-  `upstream error: Cannot write to closing transport`, and its `request_id` matches the
-  record's infrastructure request id exactly (`de4a1680…`, `8684e0c7…`, `2ea68e44…`,
-  `17ea86e1…`). `E/0/a1`'s transcript has zero occurrences of that text.
-- `_derive_session_excluded` on the real state prints exactly the two expected lines:
-  `SESSION-SETTLE … unit=…/B/0 from=excluded to=settled decision=E-078` and the same for
-  `…/E/1`, and returns `[]` (so the next session start rewrites `status.json`'s stored list
-  to empty).
-- aiohttp 3.14.5: `ClientConnectionResetError` is an `OSError`/`ClientError`; the client
-  request-body path rewords a write failure to `ClientOSError("Can not write request body…")`,
-  and `write_eof` for a bytes body does not touch the transport. This corroborates the
-  executor's S2 provenance argument for the four recorded POST requests.
-- The effortctl test starts the proxy with `AppRunner(handler_cancellation=False)`, which is
-  what `web.run_app` (used by `scripts/effortctl serve`) does, so the mid-stream abort is a
-  write error rather than a handler cancellation.
-- No `data/` file, protected config or policy changed; the only non-source files in the
-  range are kit state and the required docs.
+- `REBASELINEABLE` (`series.py:53-58`) matches the card's three fields; `expected_identity`
+  (`series.py:684-690`) applies entries oldest-first, so the newest value wins per field, and
+  both identity call sites are covered: `cli_series._check` passes `args.series`, and
+  `Deps.identity` is wired through `deps.series` set in `run_session` (`series.py:1119-1123,
+  1470`). The start check and the pre-block check therefore both use the entries.
+- The status-line addition is safe for the only parser I found: `scripts/step2-campaign.sh:128-131`
+  reads fields 1–3 (`STEP2 <series> <state>`), so inserting `identity=` after `reason=` does not
+  disturb it. The `identity=` token is not documented — F-2.
+- The dry-run on the real repo reports exactly one field because T-252's authorized
+  `effortctl/src` change and T-253's own `src/smallbench` change (not hashed by any
+  rebaselineable field) are the only frozen changes since segment 1; the acceptance output
+  matches that. No real entry was written (`status.json` is unchanged, no `identity_entries`).
+- `data/bench/env/step2-baseline.json` is unchanged since `550f12c`, and `effortctl/policies`
+  is unchanged since `f74cd4b` — both confirmed directly with `git diff --quiet`.
 
 ## Findings
 
-| # | severity | finding | evidence | action |
+| id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| 1 | MINOR | The `E0_A1` fixture is not the final proxy-log line it is labelled as. Its `request_id` `c599c1a792e448038b809fdba58376b1` appears 0 times in the E/0 transcript (final line: `4c5aa15607e9419eb2269ae97826b601`, `main`, 200) and twice in `data/bench/gpu-ledger-step2.jsonl`; it is the ledger id from E-078 §4. The assertion it feeds (`E/0 a1` is not an infra attempt) still holds, so no outcome changes. | `tests/bench/test_step2_client_disconnect.py:23,28`; `data/bench/transcripts/s2-milestone/nesquena__hermes-webui-1818__E__0__a1.proxy.jsonl.zst`; `data/bench/gpu-ledger-step2.jsonl` | FIX-CODE: use `4c5aa156…` (or the real last line) as the fixture id, or fix the comment to say only four fixtures are verbatim log lines. |
-| 2 | MINOR | The comment and progress-log S2 claim that aiohttp writes the exact text "from the server-side stream writer only" is overbroad. For a **bodyless** request the old proxy calls `ClientRequest.send()` → `writer.set_eof()` → `StreamWriter._write`, which raises the same `ClientConnectionResetError("Cannot write to closing transport")` with no body-path reword. Each pilot attempt has exactly one bodyless `GET /health` (`kind: None`), so an upstream-transport-closing failure there would log the same ambiguous 502 text. It cannot change settlement: `is_infra_attempt` only counts `main`/`compaction` requests, and every such request carries a body and goes through the reworded path. | `src/smallbench/step2/series.py:270-272`; `docs/progress-log.md` T-252 S2 bullet; aiohttp 3.14.5 `client_reqrep.py send()`/`http_writer.py _write`; `data/bench/transcripts/…/B__0__a1.proxy.jsonl.zst` (`{'GET': 1, 'POST': 151}`, one bodyless) | FIX-DOC: narrow the claim to "for requests with a body — which every main/compaction request is". No code change needed for settlement. |
-| 3 | NOTE | "Not-counted attempts" lists every attempt except the effective one (`attempt is not eff`; `derive_settlement` counts `len(attempts) - 1`). If a unit's first attempt were a genuine infrastructure error and a later attempt effective, the earlier infra attempt would be listed both here and under "Infrastructure-error attempts". No unit in the pilot has that shape, so no current output is affected. | `src/smallbench/step2/report.py:63-72,652`; `src/smallbench/step2/series.py:388` | None now. If such a unit appears, exclude pre-effective infra attempts from this table (FIX-CODE) or amend the section's wording. |
-| 4 | NOTE | The new "Not-counted attempts" report section has no unit test; it is exercised only by inspection (and the series is `STOPPED`, so `analyze_campaign` refuses to render a real report). Low risk: the render uses `.get` defaults and the derive count is covered by A2. | `src/smallbench/step2/report.py:652-671` | None required. Add a small render test if this output becomes load-bearing (FIX-CODE). |
+| F-1 | MAJOR | FIX-CODE | `src/smallbench/step2/series.py:880-881` (effortctl_sha256 = tree hash of `effortctl/src` **plus** `effortctl/policies`); `:53-58` (`REBASELINEABLE["effortctl_sha256"] = ("effortctl/src/",)`); `:722-727` (the post-`b49f597` guard only checks paths matching a rebaselineable prefix); `:740-747` (`others` excludes the whole field) | The `b49f597` narrowing (needed so T-253's own `src/smallbench` commit does not block the dry-run) also stops checking `effortctl/policies/`, even though R23 hashes that path into the same `effortctl_sha256`. Consequence, reproduced in a temp repo with the test helpers: with segment 1 present (it changed `effortctl/src/effortctl/proxy.py`), a committed `effortctl/policies/v2.toml` change after the newest segment makes `rebaseline_identity` print `IDENTITY-REBASELINE s2-measured E-079 fields=effortctl_sha256` and record `{"effortctl_sha256": "src-plus-changed-policies"}`. That moves a field partly for a frozen path **no recorded segment changed**, contrary to E-079 ("only for a frozen path a recorded segment changed") and to T-247, which classifies a policies change as needing a new campaign, not a segment. Mitigation: `r24_reason` (`:764-777`, `effortctl/` is `FROZEN`) independently refuses the start, so no measurement can run with that entry; the defect taints the append-only identity record and leaves the operator without a clean recovery. Minimal fix: extend the `unrecorded` check at `:722-727` to every path hashed by a rebaselineable field — add `effortctl/policies/` as a blocking path while keeping it out of `REBASELINEABLE` — and add a test next to `test_a_non_rebaselineable_frozen_change_does_not_block` (`tests/bench/test_step2_identity_segments.py:162-170`). Correct `docs/bench/step2/runbook.md:120`, which says R23 hashes only `effortctl/src`, to name `effortctl/policies` as hashed but never rebaselineable. |
+| F-2 | MINOR | FIX-DOC | `docs/bench/step2/runbook.md:139-153` vs `src/smallbench/step2/series.py:566-577` | "The status line" section documents `blocks`, `runs`, `excluded`, `counted_hours`/`uncounted_hours` and `reason`, but not the new `identity=<index>:<decision>:<field>=<value>[;…]` token that S2 added and that `status` now prints. A reader of a line with an entry has no key for that token. Add one bullet (and optionally an example) beside `reason=`. |
+| F-3 | NOTE | FIX-DOC | `docs/bench/step2/runbook.md:122`; `src/smallbench/step2/series.py:718-721` | The runbook says to record under "the same or a later decision", but the command only checks that *some* `## DECISION E-NNN` heading exists; an earlier, unrelated recorded decision is accepted. This matches card S1 ("refuses when the decision is not recorded") but the prose implies an ordering the code does not enforce. Either say the command accepts any recorded decision, or compare against the newest segment's decision. |
+| F-4 | NOTE | FIX-CODE | `src/smallbench/step2/report.py:741-760`; `tests/bench/test_step2_identity_segments.py:190-201`; `tests/bench/test_step2_report.py:327` | The new identity-entries table's non-empty branch is not exercised: `test_status_and_report_list_the_entries` asserts `report._identity_entries(...)` returns the entry, not that `render_report` emits its row, and the existing render test has no entry (so only the "No identity entries" branch runs). Low risk — the render is a straight loop — but A5's "entries appear in … the report" is checked at the data layer only. Add one assertion on `render_report` output for an entry, or state the limitation. |
 
-No BLOCKER or MAJOR findings. The substantive acceptance claims hold: a downstream
-disconnect is no longer an infrastructure error, real upstream failures keep R17's path,
-and the recorded pilot settles B/0, E/0 and E/1 by their first non-infrastructure attempts
-with `B/1` next.
+No BLOCKER. F-1 is a containment gap in the new guard (R24 still blocks the start), not a path to a
+measurement with a wrong identity.
 
 ## Task verdict
 
-accepted
+changes-requested
 
 ## What I did not verify
 
-- The executor's chat reasoning (not available, by design).
-- The literal per-test summary lines of my A1 re-run. `wf.sh accept` records only the
-  output hash and byte count; run 2 exited 0 with 2287 bytes, the same size as run 1, but I
-  did not capture the `1828 passed` / `47 passed` text. I separately verified A2–A4 by
-  running their commands.
-- That no GPU was used during the original executor session. I confirmed no `llama-server`
-  is running, the series status is untouched since before the task, and no `data/` file
-  changed; I did not audit the GPU ledger for the 21:55–22:02Z window.
-- The proxy against a real (not test-stub) aiohttp client disconnect under production load;
-  I relied on `effortctl/tests/test_proxy_disconnect.py`, which the A1 suite ran.
-- The rendered "Not-counted attempts" report section on the pilot data: the series is
-  `STOPPED` and `analyze_campaign` requires `COMPLETE`, so I checked the code path only.
-- That the four recorded 502s are the only client-disconnect events in the pilot; I checked
-  all five attempt transcripts and the five record files.
-- My acceptance re-run appended run 2 to `.workflow/acceptance/T-252.json`, and `review-open`
-  will touch kit state; these are left as the kit writes them, not committed by me.
+- The literal pytest summary text (`1840 passed` as claimed in the progress log). `wf.sh accept`
+  stores only the output hash and byte count; A1 exited 0 with the same 2174-byte output as the
+  earlier passing run, and I ran the 13 new tests and ruff separately, but I did not capture the
+  full-suite counts.
+- That no GPU was used during the executor session. I confirmed no `llama-server` is running, the
+  series `status.json` predates the task and has no entries, and `data/bench/runs`/`env` are
+  clean; I did not audit the GPU ledger for the session window.
+- The real E-079 rule-3 sequence (authorize-change, real rebaseline, start check). Card S3
+  forbids it in this task; only the `--dry-run` path was exercised.
+- The rendered non-empty identity table on real data: the series is `STOPPED`, so
+  `analyze_campaign` does not render a real report; F-4 records that the branch is untested.
+- The refusal paths in the real repository (dirty tree, unrecorded decision, no segment) — only
+  the unit tests exercise them; I did not make the real tree dirty.
+- `rebaseline-identity` against any series other than `s2-measured`.
+- The `.workflow` kit internals. My acceptance re-run appended run 4 to
+  `.workflow/acceptance/T-253.json`, and `review-open`/`review-verdict` will touch kit state;
+  these are left as the kit writes them.
