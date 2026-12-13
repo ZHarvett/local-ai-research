@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)  
-**Phase:** P3
+**Phase:** P4
 
 ## Tasks
 
@@ -29,8 +29,8 @@ files; change them through the scripts only.
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
-| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | done (judgement) | 1 | post |
-| T-221 | Pilot, quality gate and scope | todo | 1 | post |
+| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | accepted (judgement) | 1 | post |
+| T-221 | Pilot, quality gate and scope | ready | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
@@ -64,7 +64,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-221** Pilot, quality gate and scope
 
 ## Escalation queue
 
@@ -82,8 +82,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T01:27:12Z review-opened T-251 — cycle 1
-- 2026-12-13T01:27:40Z review-verdict T-251 — accepted (cycle 1, 0 findings)
-- 2026-12-13T01:28:49Z resumed T-220 — from S6
 - 2026-12-13T01:43:18Z step-done T-220 — S6
 - 2026-12-13T01:43:18Z done T-220 — accept run at 2026-12-13T01:36:54Z
+- 2026-12-13T01:57:00Z review-opened T-220 — cycle 1
+- 2026-12-13T02:00:31Z review-verdict T-220 — accepted (cycle 1, 0 findings)
+- 2026-12-13T02:00:31Z ready T-221 — dependencies satisfied

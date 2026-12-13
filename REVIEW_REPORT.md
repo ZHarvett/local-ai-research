@@ -1,47 +1,32 @@
-# Review T-251 (cycle 1)
+# Review T-220 (cycle 1)
 
 ## Model
 
-Running as: deepseek-v4.1-flash-1017. The same model executed the task; this review
-re-derived every claim it could from the code, the machine and the evidence, and did not
-read the executor's chat reasoning.
+deepseek-v4.1-flash-1017
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-251` myself (run 2, `finished_utc 2026-12-13T01:25:44Z`,
-0 failures). All mechanical items passed.
+Re-ran `bash scripts/wf.sh accept T-220` myself twice (runs 2 and 3, 01:44:38Z–02:00:21Z, both at
+`git_commit f28927c`): each time 4/4 mechanical items PASS, failures 0. I also re-derived the
+judgement item's factual claims from the data rather than reading the executor's narrative.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | Exit 0. The exact no-identity `BENCH_CI_CMD` (`uv sync --frozen`, ruff, ruff format, root pytest, effortctl pytest, shellcheck) passed in 359.5 s; output 9552 bytes. The evidence hash differs from run 1 (`8dbf1c80…` vs `28ab9ee2…`) only because timings differ; both runs exited 0. I separately confirmed `uv sync --frozen` into a fresh scratch environment leaves `effortctl.policy` and `effortctl.turns` importable from `/mnt/data/local-ai-research/effortctl/src/effortctl/`. |
-| A2 | PASS | Exit 0. `git diff --quiet 550f12c -- docs/recon/bench-commands.env .github/workflows/ci.yml` is silent and `sha256sum docs/recon/bench-commands.env` is `5aca36c1d164a943601c55302fc6114d92d070a0f28c2c19a94fb3afa1b336bb`, as the card requires. |
-| A3 | PASS | Exit 0. `pgrep -x llama-server` empty; `step2 series status s2-measured` prints `NOT-STARTED`; `docs/progress-log.md` names T-251 (entries at lines 1781 and 1791). No series was started and no baseline was written. |
-| A4 | JUDGEMENT → PASS | Re-derived from the diff, not taken on trust. `pyproject.toml` changed only by `"effortctl"` in `[project].dependencies` (line 15) and `[tool.uv.sources] effortctl = { workspace = true }` (lines 34-35). `uv.lock` changed by exactly two lines, both inside the `smallpc` entry (`{ name = "effortctl" }` in `dependencies`, `{ name = "effortctl", editable = "effortctl" }` in `requires-dist`); no other package or version moved. `git diff --stat 6e6080d..HEAD` touches only the card files, the E-077 test file approved by decision, and kit state. The E-077 test fix (`tests/test_wf_unblock.py:24-30`) changes no assertion and no product code, and is committed on its own (`4467816`). |
-
-Cross-checks beyond the mechanical items:
-
-- `docs/progress-log.md` entry names E-076 and E-077, records the two-line lock diff, the
-  clean-sync import output, the exact no-identity command's `EXIT=0` (`1817 passed,
-  5 deselected`), and the executor-model line. The counts are internally consistent with
-  the recorded failed run (`collected 1822`: `4 failed + 1813 passed + 5 deselected`).
-- The failed-run job `data/logs/jobs/t251-ci-20261213T005305Z` exists and its log ends
-  `4 failed, 1813 passed, 5 deselected in 360.67s`, matching E-077's brief.
-- `.github/workflows/ci.yml` contains no `user.name`/`user.email` setup, so the no-identity
-  environment does mirror a clean runner.
-- `uv run --package effortctl pytest -q effortctl/tests` reproduces the logged
-  `45 passed, 1 deselected in 0.82s`.
-- No test anywhere asserts the absence of a git identity, so the module-level dummy
-  identity does not suppress an existing check (`grep` over `tests/`).
+| A1 | PASS | `tierb verify` printed `TIERB SETS OK`; `step2 series status s2-measured` printed `STEP2 s2-measured NOT-STARTED blocks=0/8 ...`. Independently recomputed the set: 15 tasks, `records_file` names `data/bench/admission/tierb-records.jsonl`, and the `sha256` over the canonical task list is `f5c24790…266939`, matching the field. Licences: 11 MIT, 2 Apache-2.0, 2 BSD-3-Clause, as the doc states. |
+| A2 | PASS | Baseline JSON loads and contains `kernel`, `driver`, `llama`, `effortctl`, `model`. I re-ran `collect_identity(REPO_ROOT, full=True)` (includes full SHA-256 of both model files, ~19 s): `identity_diffs(baseline, current, full=True)` returned `[]`; all 13 `SCALAR_IDENTITY` values and both model-file entries (SHA-256, size, mtime, inode, path) are byte-equal. The JSON block printed in `pre-measurement.md` is exactly the committed file. |
+| A3 | PASS | Ran the exact acceptance command with no git identity: exit 0, `1817 passed, 5 deselected in 357.05s` and `45 passed, 1 deselected in 0.74s`. This matches the S6 job `data/logs/jobs/t220-ci-s6-20261213T013023Z` (`status.json`: exit 0, 01:30:23Z–01:36:23Z). |
+| A4 | PASS | `tools/check_doc_numbers.py` passed on both `pre-measurement.md` and `tierb.md`. The archive-byte figures live on a `derived:` line, so I checked them by hand (below). |
+| A5 | PASS (judgement) | Verified the parts that are checkable: (a) every card below T-220 and T-222/T-228 is `accepted` or `done` with `review: none` in `.workflow/state.json`; (b) the live system matches `docs/recon/T-202.md` (kernel 7.3.8-1-cachyos, driver 620.85.02 / CUDA 13.5, nvcc 13.5, Docker 29.10.1); (c) R31 (d) re-derived independently on all 15 admitted statements: 0 reference-fix lines (≥20 chars) and 0 changed-file paths appear in any statement; (d) the admission records are append-only across `8ee8a95→91faca4→4ecf11e→HEAD` (each version is a line-prefix of the next) and `latest_records` is last-wins; (e) plans re-derived: 54/15 blocks in set order, first 8 milestone blocks pilot at a 45-min cap, top-level `runs_per_arm=2`, and every block's `arm_order` equals `random.Random(20261208+p).randrange(2)`-derived R27 order (0 mismatches); (f) every plan image (54/54, 15/15) has an index entry and an archive file whose size equals `archive.bytes`. |
 
 ## Findings
 
-| # | severity | finding | evidence | action |
+| id | severity | action | evidence | required action |
 |---|---|---|---|---|
-| 1 | NOTE | After acceptance run 1, commit `4de759b` added an "Acceptance:" bullet to the T-251 progress-log entry, and commit `d4b7dc6` deleted it so the file would again hash to the value run 1 recorded (`afc9474e…`). The end state is honest (the entry still says "all acceptance PASS" and the canonical record is `.workflow/acceptance/T-251.json`), but editing an append-only log to chase an evidence hash is the wrong lever: the next `accept` run re-records the hash, so byte-identity is not a requirement. | `git show d4b7dc6`; `.workflow/acceptance/T-251.json` run 2 evidence hash `afc9474e…` | None required (NOTE). If the entry is edited again, re-add the acceptance line and let the next accept re-record the hash (FIX-DOC). |
-| 2 | NOTE | E-077 rule 1 offered a repo-local identity in `make_repo` or dummy variables in `run_wf`'s environment. The fix instead sets four `GIT_AUTHOR_*`/`GIT_COMMITTER_*` variables process-wide at test-module import (`os.environ.setdefault`). That is equivalent for today's suite (pytest imports all selected modules at collection) and does not weaken any assertion, but a future test that deliberately exercises a missing identity in the same process would inherit the dummy values. | `tests/test_wf_unblock.py:24-30`; `4467816` | None now (NOTE). If such a test is added, scope the variables to `run_wf`'s `env` (FIX-CODE). |
+| F-1 | NOTE | FIX-DOC (optional) | `docs/bench/step2/tierb-review.md:135` and `:149` | The two `deepset-ai__haystack-10547` sections are headed `— admitted`, which is the R31 (i) reviewer verdict; both tasks were later rejected at the hub check and are absent from `data/bench/sets/tierb.json`. `tierb.md:63-70` already explains the rejection, so the record is not misleading. Optional clarity edit only; no effect on acceptance. |
 
-No BLOCKER or MAJOR findings. The claim that a clean sync keeps `effortctl` is true: I
-re-ran it into a fresh `/dev/shm` environment and imported both modules successfully.
+No BLOCKER, MAJOR or MINOR findings. Every number I checked against the evidence (block counts, arm
+orders, licences, per-task FAIL_TO_PASS/PASS_TO_PASS counts vs the `TIERB-HUB` lines, archive byte
+totals 21,703,816,986 / 25,291,365,916 / 39,594,494,693, and the plan/set ordering) matches.
 
 ## Task verdict
 
@@ -49,19 +34,21 @@ accepted
 
 ## What I did not verify
 
-- The executor's chat reasoning (not available, by design).
-- The full passing-run test output text. I re-ran A1 (exit 0) and the effortctl suite
-  count, but did not re-read all 1817 test names or the run-1 elapsed time in the log
-  (`355.85 s`); run 2 measured `359.5 s`.
-- That no GPU was used during the original session. Every recorded command is CPU-only,
-  no `llama-server` is running, and the task is classified `no GPU`; I did not audit the
-  GPU ledger for the session window.
-- T-220's follow-up S5/S6 under E-076/E-077, which is out of T-251's scope.
-- The real GitHub runner's behaviour (E-077's brief already flags this as unverified).
-- My scratch environment cleanup: `rm -rf /dev/shm/local-ai-research-review-env` was
-  denied by the permission layer, so that 445 MB tmpfs directory remains. Zack can remove
-  it with `rm -rf /dev/shm/local-ai-research-review-env`; it is outside the repo and
-  contains only installed packages.
-- My required re-run appended a second acceptance record to `.workflow/acceptance/T-251.json`
-  (and `review-open` touched kit state); these are left uncommitted, as the reviewer makes
-  no state changes outside the kit.
+- **Subagent freshness and input isolation.** The card requires each statement written by a fresh
+  subagent that saw only test names and edited assertion output, and each review by a second fresh
+  subagent. No transcript exists in the repo, so I cannot prove freshness or the input boundary. I
+  verified the observable consequences instead: R31 (d) holds on all 15 statements, the 17 review
+  verdicts are recorded verbatim, and I spot-read 3 of 17 reviews.
+- **The gate release.** `.workflow/state.json` records `gate-wait` then `gate-release`, detail
+  "Zack said go" five seconds later; I cannot verify who actually released it. The generation job
+  is now `TIERB COMPLETE processed=81 validated=20 rejected=61 reason=target`.
+- **The S5 free-space snapshot** (25,438,064,640 bytes on `/`, 67,379,707,904 on `/mnt/data`).
+  Current values are 25,384,550,400 and 67,375,845,376, still above the 10 GB / 20 GB E-022
+  minimums; the exact historical reading cannot be re-derived.
+- **SHA-256 verification on image load.** The image manager's on-load check was not exercised here;
+  I verified archive file existence and recorded sizes only, plus the archive-byte totals.
+- **The hub evaluations themselves** were not re-executed (CPU containers). I cross-checked the
+  recorded `TIERB-HUB` counts against the per-task `fail_to_pass.json`/`pass_to_pass.json` lengths
+  (all 15 agree, `fix_pass = bug_fail + bug_pass`).
+- **The inner content of all 17 R31 (i) reviews** was not fully audited; I read 3 in full and
+  confirmed structure (17 sections, each with `VERDICT` and `REASON`) for the rest.
