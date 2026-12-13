@@ -1,5 +1,5 @@
 {
-  "checksum": "6d3c84549d18aa15ea57b737f0edab2ebe021753a29319ace29cacaffdedfb0b",
+  "checksum": "233837b64bcc47d7e9a288cef13177ca4d7015fac48801653439b452213b63f3",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11812,6 +11812,27 @@
       "seq": 1607,
       "task": "T-221",
       "ts": "2026-12-13T22:36:10Z"
+    },
+    {
+      "detail": "E-079 rule 4: T-221 waits for Zack's resumed-pilot status line",
+      "event": "blocked",
+      "seq": 1608,
+      "task": "T-221",
+      "ts": "2026-12-13T22:36:13Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-079",
+      "event": "task-added",
+      "seq": 1609,
+      "task": "T-253",
+      "ts": "2026-12-13T22:36:14Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1610,
+      "task": "T-253",
+      "ts": "2026-12-13T22:36:14Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12953,8 +12974,8 @@
       "title": "Tier B admission, campaign plans, identity baseline and pre-measurement checks"
     },
     "T-221": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "E-079 rule 4: T-221 waits for Zack's resumed-pilot status line",
       "card_sha256": "44b80afec77de9953aecd35896497e39c59f98e972e29f8dd8c733b5c8a82e18",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -12976,7 +12997,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1"
       ],
@@ -13838,6 +13859,28 @@
         "S4"
       ],
       "title": "A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU)"
+    },
+    "T-253": {
+      "added_reason": "E-079",
+      "card_sha256": "8edc0f8f5a8a455ed7db90786822b9248beab719e971aada95a47230d125987c",
+      "depends_on": [
+        "T-252"
+      ],
+      "files_write": [
+        "src/smallbench/step2/series.py",
+        "src/smallbench/step2/cli_series.py",
+        "src/smallbench/step2/report.py",
+        "tests/bench/test_step2_identity_segments.py",
+        "docs/bench/step2/runbook.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P4",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "R23 identity follows an authorized segment, for code hashes only (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

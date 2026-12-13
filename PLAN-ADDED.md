@@ -817,3 +817,37 @@ estimate: 120m
 decision_rights:
   - may: the exact marker and status class names; how settlement is derived from records; the report layout for not-counted attempts
   - must_escalate: any GPU use; starting, resetting or authorizing a series; editing any record, log or series state by hand; a change under effortctl/policies or to arms.toml, the server config, model.toml or series.toml; an old-log text that the proxy could also write for an upstream failure
+
+### T-253 — R23 identity follows an authorized segment, for code hashes only (no GPU)
+id: T-253
+title: R23 identity follows an authorized segment, for code hashes only (no GPU)
+phase: P4
+depends_on: T-252
+lane: 1
+resources: light
+files_read: src/smallbench/step2/series.py, src/smallbench/step2/cli_series.py, data/bench/env/step2-baseline.json, data/bench/cache/step2-series/s2-measured/, docs/bench/step2/runbook.md, docs/decisions.md, escalations/E-079.md
+files_write: src/smallbench/step2/series.py, src/smallbench/step2/cli_series.py, src/smallbench/step2/report.py, tests/bench/test_step2_identity_segments.py, docs/bench/step2/runbook.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' STOPPED '
+    expect: exit_code 0
+steps:
+  - S1: Under E-079, add `step2 series rebaseline-identity SERIES --decision E-NNN [--dry-run]`. It records, as a new append-only entry in the series state, the current values of only those R23 fields that hash a frozen path changed by a recorded segment of the series: effortctl_sha256 (effortctl/src), bench_commands_sha256 (docs/recon/bench-commands.env) and configs_step2_sha256 (configs/bench/step2, outside T-247's protected files). It refuses when the decision is not recorded in docs/decisions.md, when the tree is dirty, when the series has no segment, or when any other R23 field differs from data/bench/env/step2-baseline.json (kernel, driver and CUDA versions, nvcc, Docker, the llama.cpp build, the model files and every other value can never be rebaselined). It prints `IDENTITY-REBASELINE <series> <decision> fields=<list>`; --dry-run prints the same line and writes nothing. (redo-safe)
+  - S2: R23's comparison at start and before every block takes each field's expected value from the newest identity entry that holds it, and otherwise from data/bench/env/step2-baseline.json, which is never written. `step2 series status` and the Step 2 report list the identity entries with their decision, fields and values. Tests in tests/bench/test_step2_identity_segments.py: the command refuses each case S1 names (including a changed system field and a changed model hash); after a segment that changed effortctl/src it records effortctl_sha256 and the start check passes; a later effortctl change without a new entry is refused again; a system-field change is refused before and after an entry. Update the runbook: after `authorize-change`, run `rebaseline-identity` under the same or a later decision, then start. (redo-safe)
+  - S3: Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; commit; append the progress-log entry naming E-079. Do not run authorize-change, rebaseline-identity without --dry-run, or start any series. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-079 --dry-run | grep -qE '^IDENTITY-REBASELINE s2-measured E-079 fields=effortctl_sha256$' && git diff --quiet 550f12c -- data/bench/env/step2-baseline.json
+    expect: exit_code 0
+  - cmd: git diff --quiet f74cd4b -- effortctl/policies configs/bench/step2/arms.toml configs/bench/step2/server configs/bench/step2/model.toml configs/bench/step2/series.toml && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && test -z "$(git status --porcelain -- data/bench/runs data/bench/env)" && grep -q 'T-253' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used, no series was started and nothing was rebaselined for real; only code-hash fields tied to a recorded segment can ever be rebaselined, each by a recorded decision; system, build and model fields can never be; the baseline file is untouched; entries appear in status and the report; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/runbook.md, tests/bench/test_step2_identity_segments.py
+estimate: 75m
+decision_rights:
+  - may: where identity entries are stored in the series state; the report layout for them
+  - must_escalate: any GPU use; running authorize-change or a real rebaseline; starting a series; letting any field other than the three code hashes be rebaselined; any write to data/bench/env/step2-baseline.json

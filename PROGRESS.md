@@ -30,7 +30,7 @@ files; change them through the scripts only.
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | accepted (judgement) | 1 | post |
-| T-221 | Pilot, quality gate and scope | in-progress | 1 | post |
+| T-221 | Pilot, quality gate and scope | blocked-decision | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
@@ -62,10 +62,11 @@ files; change them through the scripts only.
 | T-250 | Identity collector reads the driver's CUDA version (no GPU) | accepted (judgement) | 1 | post |
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
+| T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-253** R23 identity follows an authorized segment, for code hashes only (no GPU)
 
 ## Escalation queue
 
@@ -83,8 +84,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T22:11:13Z review-opened T-252 — cycle 1
-- 2026-12-13T22:11:15Z review-verdict T-252 — accepted (cycle 1, 0 findings)
-- 2026-12-13T22:32:04Z escalated T-221 — E-079 (problem)
 - 2026-12-13T22:36:10Z unblocked T-221 — restored to in-progress
 - 2026-12-13T22:36:10Z note T-221 — decision E-079 recorded
+- 2026-12-13T22:36:13Z blocked T-221 — E-079 rule 4: T-221 waits for Zack's resumed-pilot status line
+- 2026-12-13T22:36:14Z task-added T-253 — from PLAN-ADDED.md: E-079
+- 2026-12-13T22:36:14Z ready T-253 — dependencies satisfied
