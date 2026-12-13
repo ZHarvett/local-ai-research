@@ -750,3 +750,35 @@ estimate: 40m
 decision_rights:
   - may: banner parsing or the XML route; the test layout
   - must_escalate: any GPU use; a change to which values R23 records or compares; writing data/bench/env/step2-baseline.json; a change to src/smallpc/ or any other Step 0 or Step 1 file
+
+### T-251 — Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU)
+id: T-251
+title: Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU)
+phase: P2
+depends_on: T-250
+lane: 1
+resources: light
+files_read: pyproject.toml, uv.lock, effortctl/pyproject.toml, docs/recon/bench-commands.env, .github/workflows/ci.yml, src/smallbench/step2/, escalations/E-076.md
+files_write: pyproject.toml, uv.lock, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' NOT-STARTED '
+    expect: exit_code 0
+steps:
+  - S1: Under E-076, add effortctl to the root project's dependencies in pyproject.toml, sourced from the workspace (`[tool.uv.sources] effortctl = { workspace = true }`), and run `uv lock`. Change nothing else in pyproject.toml; record the uv.lock diff in the progress log and check that it touches only what that dependency requires. Leave docs/recon/bench-commands.env and .github/workflows/ci.yml unchanged. (redo-safe)
+  - S2: Prove it on a clean environment: with UV_PROJECT_ENVIRONMENT set to a scratch directory under /dev/shm/local-ai-research-ci-env, run `uv sync --frozen` and then import effortctl.policy and effortctl.turns from that environment; record the output and remove the scratch directory. Then, in the repository's own environment, run the exact command of T-220's acceptance item 3 (BENCH_CI_CMD with no git identity) and record its result; it must pass. (redo-safe)
+  - S3: Commit; append the progress-log entry naming E-076. Start no series and write no baseline. (redo-safe)
+acceptance:
+  - cmd: env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 bash -c 'source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"'
+    expect: exit_code 0
+  - cmd: git diff --quiet 550f12c -- docs/recon/bench-commands.env .github/workflows/ci.yml && test "$(sha256sum docs/recon/bench-commands.env | cut -d' ' -f1)" = 5aca36c1d164a943601c55302fc6114d92d070a0f28c2c19a94fb3afa1b336bb
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' NOT-STARTED ' && grep -q 'T-251' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used; effortctl is a declared workspace dependency of the root project and nothing else in pyproject.toml changed; the lock diff touches only that dependency; a clean uv sync --frozen leaves effortctl importable; BENCH_CI_CMD and the CI workflow are unchanged and the command passes; every acceptance item has a recorded check."
+evidence: docs/progress-log.md
+estimate: 30m
+decision_rights:
+  - may: the exact form of the dependency entry uv accepts
+  - must_escalate: any GPU use; any change to docs/recon/bench-commands.env, the CI workflow or a package version other than what the new dependency requires; a red CI run after the change

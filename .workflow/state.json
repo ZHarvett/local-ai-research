@@ -1,5 +1,5 @@
 {
-  "checksum": "66393a37e00de61da8039ba901d8a5bef29ac34de28f76e97ffc561872977a17",
+  "checksum": "c20ada705212f51bc91ade8340c360b252135ad64ff4848fabd091e59f4b2b16",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11490,6 +11490,20 @@
       "seq": 1564,
       "task": "T-220",
       "ts": "2026-12-13T00:52:07Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-076",
+      "event": "task-added",
+      "seq": 1565,
+      "task": "T-251",
+      "ts": "2026-12-13T00:52:09Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1566,
+      "task": "T-251",
+      "ts": "2026-12-13T00:52:09Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13446,6 +13460,25 @@
       "status": "accepted",
       "steps_done": [],
       "title": "Identity collector reads the driver's CUDA version (no GPU)"
+    },
+    "T-251": {
+      "added_reason": "E-076",
+      "card_sha256": "8bc39bb99544afe3ef9f9fc4c1d39bac5e0c43b45073decf7742d04354f5cb62",
+      "depends_on": [
+        "T-250"
+      ],
+      "files_write": [
+        "pyproject.toml",
+        "uv.lock",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
