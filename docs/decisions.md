@@ -2700,3 +2700,17 @@ Rule:
 2. Start T-251 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
 3. When T-251 is accepted, T-220 confirms that and records it in the progress log (its S1 readiness now also requires T-251). It runs collect_identity with full=True and compares every value with the committed baseline (550f12c). If all are equal, the baseline stays as committed. If any differs (for example a recorded lock or package hash), T-220 regenerates data/bench/env/step2-baseline.json once under this decision and states in docs/bench/step2/pre-measurement.md which values changed and why; the earlier version stays in git history, and no measured session has used it.
 4. T-220 then re-runs S6's CI exactly as its acceptance item 3 says and finishes S6.
+
+---
+
+## DECISION E-077 (2026-12-13T01:02:43Z)
+
+DECISION E-077
+Chosen option: B: T-251 also gives the shared workflow-test helper a dummy repo-local git identity (test-only), then re-runs the exact no-identity CI command and finishes
+Reason: The four failures are a test defect E-076's collection errors had hidden: make_repo and run_wf in tests/test_wf_unblock.py create repositories with no git identity, so the kit's commits fail whenever the host has none, as in the acceptance environment and on a clean GitHub runner. T-126 fixed the same class for the loop tests only. The fix is two lines in one shared helper with dummy values, changes no product code and no measurement, and keeps the no-identity check meaningful; weakening the check (C) would hide a real defect.
+Scope: tests/test_wf_unblock.py's helper, added to T-251's files_write by this decision. No other file changes beyond T-251's own.
+Rule:
+1. In tests/test_wf_unblock.py, give every repository make_repo creates a repo-local dummy identity (user.name "fixture", user.email "fixture@example.com"), or set the equivalent GIT_AUTHOR_* and GIT_COMMITTER_* variables in run_wf's environment as tests/test_wf_loop.py does. Change no assertion and no product code. Commit it on its own, with a message naming E-077 and saying test-only.
+2. If tests/test_wf_unblock.py existed at step-1-final, this edit is an approved exception to rule 2, limited to those identity lines; record that in the progress log, as E-056 did for two other test files.
+3. Re-run the exact command of T-251's acceptance item 1 (BENCH_CI_CMD with no git identity); it must pass with 0 failures. Then finish S3, the acceptance and done.
+4. E-076 rules 3 and 4 then apply to T-220 unchanged.
