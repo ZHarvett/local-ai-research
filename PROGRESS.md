@@ -30,7 +30,7 @@ files; change them through the scripts only.
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | accepted (judgement) | 1 | post |
-| T-221 | Pilot, quality gate and scope | in-progress | 1 | post |
+| T-221 | Pilot, quality gate and scope | blocked-decision | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
@@ -83,8 +83,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T21:13:30Z escalated T-221 — E-078 (problem)
 - 2026-12-13T21:30:01Z unblocked T-221 — restored to in-progress
 - 2026-12-13T21:30:02Z note T-221 — decision E-078 recorded
 - 2026-12-13T21:30:05Z task-added T-252 — from PLAN-ADDED.md: E-078
 - 2026-12-13T21:30:05Z ready T-252 — dependencies satisfied
+- 2026-12-13T21:33:02Z blocked T-221 — E-078 rule 4: T-221 waits for Zack's resumed-pilot status line
