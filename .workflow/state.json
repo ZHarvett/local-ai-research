@@ -1,5 +1,5 @@
 {
-  "checksum": "d94bdd9356eadcee467a2030529a14fbf821a10dad96580759027a0e9f6a2761",
+  "checksum": "f51a62d5c940c0da9b81d30993ed7f940b7aca170a3eee73d7c5c84fc1259626",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11700,6 +11700,20 @@
       "seq": 1592,
       "task": "T-221",
       "ts": "2026-12-13T21:30:02Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-078",
+      "event": "task-added",
+      "seq": 1593,
+      "task": "T-252",
+      "ts": "2026-12-13T21:30:05Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1594,
+      "task": "T-252",
+      "ts": "2026-12-13T21:30:05Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13693,6 +13707,31 @@
         "S3"
       ],
       "title": "Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU)"
+    },
+    "T-252": {
+      "added_reason": "E-078",
+      "card_sha256": "7f625157e0277ca35f2571ab0c84e3789f057a4c0c340196321a21692c3ad801",
+      "depends_on": [
+        "T-251"
+      ],
+      "files_write": [
+        "effortctl/src/effortctl/proxy.py",
+        "effortctl/tests/test_proxy_disconnect.py",
+        "src/smallbench/step2/record.py",
+        "src/smallbench/step2/series.py",
+        "src/smallbench/step2/report.py",
+        "src/smallbench/step2/cli_series.py",
+        "tests/bench/test_step2_client_disconnect.py",
+        "docs/bench/step2/runbook.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P4",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

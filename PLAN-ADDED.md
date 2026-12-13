@@ -782,3 +782,38 @@ estimate: 30m
 decision_rights:
   - may: the exact form of the dependency entry uv accepts
   - must_escalate: any GPU use; any change to docs/recon/bench-commands.env, the CI workflow or a package version other than what the new dependency requires; a red CI run after the change
+
+### T-252 — A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU)
+id: T-252
+title: A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU)
+phase: P4
+depends_on: T-251
+lane: 1
+resources: light
+files_read: effortctl/src/effortctl/proxy.py, effortctl/tests/, src/smallbench/step2/record.py, src/smallbench/step2/series.py, src/smallbench/step2/report.py, src/smallbench/step2/cli_series.py, data/bench/runs/s2-milestone/, data/bench/cache/runs/s2-milestone/, data/bench/cache/step2-series/s2-measured/, docs/bench/step2/runbook.md, escalations/E-078.md
+files_write: effortctl/src/effortctl/proxy.py, effortctl/tests/test_proxy_disconnect.py, src/smallbench/step2/record.py, src/smallbench/step2/series.py, src/smallbench/step2/report.py, src/smallbench/step2/cli_series.py, tests/bench/test_step2_client_disconnect.py, docs/bench/step2/runbook.md, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -qE '^STEP2 s2-measured STOPPED blocks=0/8 runs=5 excluded=2 .* reason=infra-errors$'
+    expect: exit_code 0
+steps:
+  - S1: Under E-078, change effortctl's proxy so that a failed write to the client (the client closed, as when the cap kills dsh) is never recorded as an upstream failure: stop streaming, keep the upstream status already received, and log the request with `client_disconnected: true`. A failure of the connection to llama-server or an upstream 5xx keeps the 502 it has now. Tests in effortctl/tests/test_proxy_disconnect.py: a client that closes mid-stream gives upstream status 200 and the marker; an upstream failure still gives 502. (redo-safe)
+  - S2: Classification: src/smallbench/step2/record.py classes a request with `client_disconnected` as `client-closed`, never `infrastructure`; for proxy logs written before this fix, a request whose upstream_status is 502 and whose response_body begins "upstream error: Cannot write to closing transport" is classed the same way. Confirm from proxy.py at commit f74cd4b that this text is written only when the downstream write fails, and quote the lines. `is_infra_attempt` ignores client-closed requests. Tests in tests/bench/test_step2_client_disconnect.py with the five recorded pilot attempts' final proxy-log lines as fixtures: B/0 a1 and a2 and E/1 a1 and a2 are not infrastructure attempts (unresolved at the time cap); E/0 a1 is unchanged; a genuine upstream 502 is still an infrastructure attempt. (redo-safe)
+  - S3: Unit settlement: at every session start the runner derives settled and excluded units from the records under the current classification instead of trusting a stored exclusion list, and writes one session-log line for each unit whose status changes, naming E-078. For each unit the run that counts is its first attempt that is not an infrastructure error; later attempts of a settled unit stay in the records, are not counted, and the report lists them as not counted. A real infrastructure error still gets R17's single re-run and exclusion after two. Add a read-only `step2 series derive SERIES` that prints `DERIVED settled=<n> excluded=<n> not_counted=<n> next=<task>/<arm>/<index>`. Tests on fixtures of the recorded pilot state: B/0, E/0 and E/1 are settled by their first attempts, the two second attempts are not counted, nothing is excluded, and the next unit is B/1. Update docs/bench/step2/runbook.md. (redo-safe)
+  - S4: Run `uv run pytest -q -m "not gpu"`, `uv run --package effortctl pytest -q effortctl/tests`, `uv run ruff check` and `uv run ruff format --check`; run `step2 series derive s2-measured` on the real records and record its line; commit; append the progress-log entry naming E-078. Start no series and do not run authorize-change. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench step2 series derive s2-measured | grep -qE '^DERIVED settled=3 excluded=0 not_counted=2 next=nesquena__hermes-webui-1818/B/1$'
+    expect: exit_code 0
+  - cmd: git diff --quiet f74cd4b -- effortctl/policies configs/bench/step2/arms.toml configs/bench/step2/server configs/bench/step2/model.toml configs/bench/step2/series.toml && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && test -z "$(git status --porcelain -- data/bench/runs data/bench/env)" && grep -q 'T-252' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used, no series was started and authorize-change was not run; a client disconnect is never recorded as an upstream failure; the old-log rule matches only the text the proxy writes on a failed downstream write; real upstream failures are still infrastructure errors with R17's re-run; units are settled by their first non-infrastructure attempt and later attempts are listed as not counted; no protected path changed; no record was edited; every acceptance item has a test or a recorded check."
+evidence: docs/bench/step2/runbook.md, tests/bench/test_step2_client_disconnect.py
+estimate: 120m
+decision_rights:
+  - may: the exact marker and status class names; how settlement is derived from records; the report layout for not-counted attempts
+  - must_escalate: any GPU use; starting, resetting or authorizing a series; editing any record, log or series state by hand; a change under effortctl/policies or to arms.toml, the server config, model.toml or series.toml; an old-log text that the proxy could also write for an upstream failure
