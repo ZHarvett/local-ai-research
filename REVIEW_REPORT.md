@@ -1,4 +1,4 @@
-# Review T-250 (cycle 1)
+# Review T-251 (cycle 1)
 
 ## Model
 
@@ -8,28 +8,40 @@ read the executor's chat reasoning.
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-250` myself (run 2, 0 failures). All mechanical items
-passed; the judgement item was re-derived from this machine's real output.
+Re-ran `bash scripts/wf.sh accept T-251` myself (run 2, `finished_utc 2026-12-13T01:25:44Z`,
+0 failures). All mechanical items passed.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | Re-run exit 0: `pytest -m "not gpu"` selected 1820 tests (`1820/1822 collected, 2 deselected`), matching the progress log's `1820 passed, 2 deselected`; `ruff check` → `All checks passed!`; `ruff format --check` → `665 files already formatted`; `git diff --quiet step-1-final -- src/smallpc` silent. A1 took 379.7 s, under the 8-minute detach rule. |
-| A2 | PASS | Re-run exit 0. Independently called `collect_identity(REPO_ROOT, full=True)`: all 13 `SCALAR_IDENTITY` keys non-null and `driver_cuda_version == "13.5"`. Every value in the progress log's S2 list reproduced exactly, including `nvidia_driver=620.85.02`, `kernel=7.3.8-1-cachyos`, `nvcc_version=13.5`, `docker_version=29.10.1`, `libcudart_sha256=778df777…ec749`, `llama_server_sha256=7cae8656…bb2bd6`. |
-| A3 | PASS | Both commands silent: Step 1 test files unchanged from `step-1-final` (except the two the card excludes), and `test_admit.py`/`test_endpoint.py` unchanged from `1723d15`. |
-| A4 | PASS | `pgrep -x llama-server` empty; `docs/progress-log.md:1759` holds the T-250 entry. |
-| A5 | JUDGEMENT → PASS | This machine's real `nvidia-smi` prints `CUDA UMD Version: 13.5` and `nvidia-smi -q -x` prints `<cuda_version>13.5</cuda_version>`, matching E-075 and `docs/recon/T-202.md:145`. The new `_banner_cuda_version` (`series.py:593-596`, wired at `series.py:623`) accepts both `CUDA UMD Version:` and the older `CUDA Version:` form; the three tests in `tests/bench/test_step2_identity.py` pass. The diff changes only the parse — R23's key set and `compare_identity` are untouched. `data/bench/env/step2-baseline.json` has mtime `2026-12-13 02:02:43 +0200` (00:02:43Z), before the session start `00:21:19Z`, so T-250 neither wrote nor edited it. Every acceptance item is a command or this recorded judgement. |
+| A1 | PASS | Exit 0. The exact no-identity `BENCH_CI_CMD` (`uv sync --frozen`, ruff, ruff format, root pytest, effortctl pytest, shellcheck) passed in 359.5 s; output 9552 bytes. The evidence hash differs from run 1 (`8dbf1c80…` vs `28ab9ee2…`) only because timings differ; both runs exited 0. I separately confirmed `uv sync --frozen` into a fresh scratch environment leaves `effortctl.policy` and `effortctl.turns` importable from `/mnt/data/local-ai-research/effortctl/src/effortctl/`. |
+| A2 | PASS | Exit 0. `git diff --quiet 550f12c -- docs/recon/bench-commands.env .github/workflows/ci.yml` is silent and `sha256sum docs/recon/bench-commands.env` is `5aca36c1d164a943601c55302fc6114d92d070a0f28c2c19a94fb3afa1b336bb`, as the card requires. |
+| A3 | PASS | Exit 0. `pgrep -x llama-server` empty; `step2 series status s2-measured` prints `NOT-STARTED`; `docs/progress-log.md` names T-251 (entries at lines 1781 and 1791). No series was started and no baseline was written. |
+| A4 | JUDGEMENT → PASS | Re-derived from the diff, not taken on trust. `pyproject.toml` changed only by `"effortctl"` in `[project].dependencies` (line 15) and `[tool.uv.sources] effortctl = { workspace = true }` (lines 34-35). `uv.lock` changed by exactly two lines, both inside the `smallpc` entry (`{ name = "effortctl" }` in `dependencies`, `{ name = "effortctl", editable = "effortctl" }` in `requires-dist`); no other package or version moved. `git diff --stat 6e6080d..HEAD` touches only the card files, the E-077 test file approved by decision, and kit state. The E-077 test fix (`tests/test_wf_unblock.py:24-30`) changes no assertion and no product code, and is committed on its own (`4467816`). |
 
 Cross-checks beyond the mechanical items:
 
-- `git diff --stat 478b920..HEAD` touches only the card's three files (`src/smallbench/step2/series.py`, `tests/bench/test_step2_identity.py`, `docs/progress-log.md`) plus kit state (`PROGRESS.md`, `.workflow/`).
-- The progress log names E-075, lists every `SCALAR_IDENTITY` value, and carries the executor-model line; the recorded values all re-derived exactly (see A2).
-- `docs/decisions.md` E-075 chooses option A and its rule 3 assigns regenerating the uncommitted baseline to T-220, matching the card's scope.
-- The old banner form still parses (`CUDA Version: 12.2` → `12.2`) and a banner with no CUDA field returns `None`, as the tests assert.
-- No other Python code parses this banner; the only other `CUDA Version` reference is `scripts/inventory.sh:313`, a frozen Step 0 inventory regex unrelated to R23.
+- `docs/progress-log.md` entry names E-076 and E-077, records the two-line lock diff, the
+  clean-sync import output, the exact no-identity command's `EXIT=0` (`1817 passed,
+  5 deselected`), and the executor-model line. The counts are internally consistent with
+  the recorded failed run (`collected 1822`: `4 failed + 1813 passed + 5 deselected`).
+- The failed-run job `data/logs/jobs/t251-ci-20261213T005305Z` exists and its log ends
+  `4 failed, 1813 passed, 5 deselected in 360.67s`, matching E-077's brief.
+- `.github/workflows/ci.yml` contains no `user.name`/`user.email` setup, so the no-identity
+  environment does mirror a clean runner.
+- `uv run --package effortctl pytest -q effortctl/tests` reproduces the logged
+  `45 passed, 1 deselected in 0.82s`.
+- No test anywhere asserts the absence of a git identity, so the module-level dummy
+  identity does not suppress an existing check (`grep` over `tests/`).
 
 ## Findings
 
-No findings.
+| # | severity | finding | evidence | action |
+|---|---|---|---|---|
+| 1 | NOTE | After acceptance run 1, commit `4de759b` added an "Acceptance:" bullet to the T-251 progress-log entry, and commit `d4b7dc6` deleted it so the file would again hash to the value run 1 recorded (`afc9474e…`). The end state is honest (the entry still says "all acceptance PASS" and the canonical record is `.workflow/acceptance/T-251.json`), but editing an append-only log to chase an evidence hash is the wrong lever: the next `accept` run re-records the hash, so byte-identity is not a requirement. | `git show d4b7dc6`; `.workflow/acceptance/T-251.json` run 2 evidence hash `afc9474e…` | None required (NOTE). If the entry is edited again, re-add the acceptance line and let the next accept re-record the hash (FIX-DOC). |
+| 2 | NOTE | E-077 rule 1 offered a repo-local identity in `make_repo` or dummy variables in `run_wf`'s environment. The fix instead sets four `GIT_AUTHOR_*`/`GIT_COMMITTER_*` variables process-wide at test-module import (`os.environ.setdefault`). That is equivalent for today's suite (pytest imports all selected modules at collection) and does not weaken any assertion, but a future test that deliberately exercises a missing identity in the same process would inherit the dummy values. | `tests/test_wf_unblock.py:24-30`; `4467816` | None now (NOTE). If such a test is added, scope the variables to `run_wf`'s `env` (FIX-CODE). |
+
+No BLOCKER or MAJOR findings. The claim that a clean sync keeps `effortctl` is true: I
+re-ran it into a fresh `/dev/shm` environment and imported both modules successfully.
 
 ## Task verdict
 
@@ -38,9 +50,18 @@ accepted
 ## What I did not verify
 
 - The executor's chat reasoning (not available, by design).
-- That T-220 will actually regenerate `data/bench/env/step2-baseline.json` with the fixed collector: the on-disk file is still the uncommitted T-220 baseline with `driver_cuda_version: null`. E-075 rule 3 assigns that to T-220, so it is not a T-250 defect, but it must happen before the freeze.
-- `scripts/inventory.sh:313`'s own banner regex, which does not accept the UMD form; it is frozen Step 0 code and not part of R23.
-- The full test suite's pass output text (I confirmed the selected count by collection and that the whole suite exited 0; I did not re-read all 1820 test names).
-- No GPU item was deferred: the task is CPU-only and no series, llama-server or GPU lock was active.
-- Series/Tier B state under `data/bench/cache/` and any lane worktree.
-- My required re-run appended a second acceptance record to `.workflow/acceptance/T-250.json`; it is left uncommitted, as the reviewer makes no state changes outside the kit.
+- The full passing-run test output text. I re-ran A1 (exit 0) and the effortctl suite
+  count, but did not re-read all 1817 test names or the run-1 elapsed time in the log
+  (`355.85 s`); run 2 measured `359.5 s`.
+- That no GPU was used during the original session. Every recorded command is CPU-only,
+  no `llama-server` is running, and the task is classified `no GPU`; I did not audit the
+  GPU ledger for the session window.
+- T-220's follow-up S5/S6 under E-076/E-077, which is out of T-251's scope.
+- The real GitHub runner's behaviour (E-077's brief already flags this as unverified).
+- My scratch environment cleanup: `rm -rf /dev/shm/local-ai-research-review-env` was
+  denied by the permission layer, so that 445 MB tmpfs directory remains. Zack can remove
+  it with `rm -rf /dev/shm/local-ai-research-review-env`; it is outside the repo and
+  contains only installed packages.
+- My required re-run appended a second acceptance record to `.workflow/acceptance/T-251.json`
+  (and `review-open` touched kit state); these are left uncommitted, as the reviewer makes
+  no state changes outside the kit.

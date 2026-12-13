@@ -46,5 +46,53 @@
     },
     "finished_utc": "2026-12-13T01:18:10Z",
     "failures": 0
+  },
+  {
+    "task": "T-251",
+    "started_utc": "2026-12-13T01:19:45Z",
+    "git_commit": "d4b7dc62726b6f206d87f0bb519ff2ae0fdd0da7",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 bash -c 'source docs/recon/bench-commands.env && eval \"$BENCH_CI_CMD\"'",
+        "exit_code": 0,
+        "output_sha256": "8dbf1c80d9e090bbdb21c721ce3137b5c9d7f78cac15ea21e766cb5391503527",
+        "output_bytes": 9552,
+        "elapsed_s": 359.5,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "git diff --quiet 550f12c -- docs/recon/bench-commands.env .github/workflows/ci.yml && test \"$(sha256sum docs/recon/bench-commands.env | cut -d' ' -f1)\" = 5aca36c1d164a943601c55302fc6114d92d070a0f28c2c19a94fb3afa1b336bb",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' NOT-STARTED ' && grep -q 'T-251' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "No GPU was used; effortctl is a declared workspace dependency of the root project and nothing else in pyproject.toml changed; the lock diff touches only that dependency; a clean uv sync --frozen leaves effortctl importable; BENCH_CI_CMD and the CI workflow are unchanged and the command passes; every acceptance item has a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/progress-log.md": {
+        "exists": true,
+        "sha256": "afc9474e35828eb5dd957bfe2b9ef5bab2672e20443b6229b72a9c4446ed7796",
+        "bytes": 442174
+      }
+    },
+    "finished_utc": "2026-12-13T01:25:44Z",
+    "failures": 0
   }
 ]
