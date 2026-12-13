@@ -1823,3 +1823,11 @@ HEALTH STOPPED no-series
 - **S4:** `uv run pytest -q -m "not gpu"` → `1828 passed, 2 deselected in 380.79s`; `uv run --package effortctl pytest -q effortctl/tests` → `47 passed, 1 deselected`; `uv run ruff check` → `All checks passed!`; `uv run ruff format --check` → `674 files already formatted`. No llama-server was running.
 - **Acceptance:** A1–A4 PASS; A5 manual confirmed: no GPU was used, no series was started and `authorize-change` was not run; a client disconnect is never recorded as an upstream failure; the old-log rule matches only the text the proxy writes on a failed downstream write; real upstream failures are still infrastructure errors with R17's re-run; units are settled by their first non-infrastructure attempt and later attempts are listed as not counted; no protected path changed; no record was edited; every acceptance item has a test or a recorded check. Open issues: none.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-14 — E-078: R24 segment 1 for s2-measured (T-221 / T-252)
+
+- T-252 is accepted (review accepted, cycle 1); the tree was clean at commit `39f9d24`.
+- `uv run python -m smallbench step2 series authorize-change s2-measured --decision E-078` printed:
+  `R24-SEGMENT s2-measured 1 f74cd4b670512ab4cee19d5131e763d9fb94fc34..39f9d24f69fbbe29759923b27be4be71a0903630 E-078 effortctl/src/effortctl/proxy.py,effortctl/tests/test_proxy_disconnect.py,src/smallbench/step2/cli_series.py,src/smallbench/step2/record.py,src/smallbench/step2/report.py,src/smallbench/step2/series.py`
+- T-221 stays blocked-decision until Zack resumes the pilot and replies go with the finished status line (E-078 rule 4).
+- executor model: deepseek-v4.1-flash-1017
