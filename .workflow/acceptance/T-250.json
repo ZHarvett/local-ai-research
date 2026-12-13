@@ -1,0 +1,59 @@
+[
+  {
+    "task": "T-250",
+    "started_utc": "2026-12-13T00:21:19Z",
+    "git_commit": "10b8af7df1dfe2ba4b11a28878f49799ce3e568a",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- src/smallpc",
+        "exit_code": 0,
+        "output_sha256": "075088345e0a2c62dd8e42e61374491dd1fd32a92d12305f52b23486b4414319",
+        "output_bytes": 2174,
+        "elapsed_s": 381.6,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "R=$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\") && uv run python -c \"import sys; from pathlib import Path; from smallbench.step2 import series; d = series.collect_identity(Path(sys.argv[1]), full=True); nulls = [k for k in series.SCALAR_IDENTITY if d.get(k) is None]; assert not nulls, nulls; assert str(d.get('driver_cuda_version')) == '13.5', d.get('driver_cuda_version')\" \"$R\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 18.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && grep -q 'T-250' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used; the collector reads the driver's CUDA version from this machine's real nvidia-smi output, with tests for both banner forms; every R23 scalar comes out non-null here; nothing else R23 records or compares changed; the baseline file was not written; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "tests/bench/test_step2_identity.py": {
+        "exists": true,
+        "sha256": "b0900d63b02f4a56bf8c2b6b0521d4122d09b6918f5be79f8e4b61a2ddd6e024",
+        "bytes": 1042
+      }
+    },
+    "finished_utc": "2026-12-13T00:27:59Z",
+    "failures": 0
+  }
+]

@@ -59,7 +59,7 @@ files; change them through the scripts only.
 | T-247 | R24 segments: continue a series after a decision-approved code change (no GPU) | accepted (judgement) | 1 | post |
 | T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | accepted (judgement) | 1 | post |
 | T-249 | Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU) | accepted (judgement) | 1 | post |
-| T-250 | Identity collector reads the driver's CUDA version (no GPU) | in-progress | 1 | post |
+| T-250 | Identity collector reads the driver's CUDA version (no GPU) | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -81,8 +81,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T00:12:55Z note T-220 — decision E-075 recorded
 - 2026-12-13T00:13:00Z task-added T-250 — from PLAN-ADDED.md: E-075
 - 2026-12-13T00:13:00Z ready T-250 — dependencies satisfied
 - 2026-12-13T00:13:11Z claimed T-250 — lane 1, pid 3476012
 - 2026-12-13T00:13:12Z started T-250 — lane 1
+- 2026-12-13T00:28:03Z done T-250 — accept run at 2026-12-13T00:21:19Z
