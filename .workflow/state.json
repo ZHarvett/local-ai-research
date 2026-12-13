@@ -1,5 +1,5 @@
 {
-  "checksum": "c718a66cb400a6a9652b51764c20e65dc6b6c0e76cc0af3477879d4bba7cf9f5",
+  "checksum": "63210c1b69476eb52ef975dd7eb07b87cd4ec4ca721e943301835fa5275d73d6",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11889,6 +11889,34 @@
       "seq": 1618,
       "task": "T-253",
       "ts": "2026-12-13T23:18:06Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1619,
+      "task": "T-253",
+      "ts": "2026-12-13T23:20:19Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 1620,
+      "task": "T-253",
+      "ts": "2026-12-13T23:20:19Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 1621,
+      "task": "T-253",
+      "ts": "2026-12-13T23:20:20Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 1622,
+      "task": "T-253",
+      "ts": "2026-12-13T23:20:20Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12455,6 +12483,36 @@
         "cycle": 1,
         "finding": "F-3",
         "reason": "FIX-DOC: state explicitly in tierb-method.md that the eight per-task file names are the contract T-220 must write and verify checks.",
+        "severity": "NOTE"
+      }
+    ],
+    "T-253": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "Fixed in series.py: HASHED_NOT_REBASELINEABLE (effortctl/policies/) now blocks a rebaseline when changed after the newest segment, while staying out of REBASELINEABLE; test_a_policies_change_after_the_newest_segment_is_refused added; runbook says policies is hashed but never rebaselineable.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "Added the identity= token bullet (and omitted-when-empty note) to the runbook's status-line section.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "Runbook now states the command accepts any recorded decision and does not enforce the same-or-later ordering, matching the code.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "test_report_renders_headline_guard_labels_and_exploratory_tables now writes an identity entry into the series status before analysis and asserts the rendered report row.",
         "severity": "NOTE"
       }
     ]

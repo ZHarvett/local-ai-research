@@ -84,8 +84,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T22:40:18Z step-done T-253 — S2
-- 2026-12-13T22:47:27Z step-done T-253 — S3
-- 2026-12-13T23:09:02Z done T-253 — accept run at 2026-12-13T23:02:14Z
-- 2026-12-13T23:18:04Z review-opened T-253 — cycle 1
 - 2026-12-13T23:18:06Z review-verdict T-253 — changes-requested (cycle 1, 4 findings)
+- 2026-12-13T23:20:19Z note T-253 — disposition F-1: accept
+- 2026-12-13T23:20:19Z note T-253 — disposition F-2: accept
+- 2026-12-13T23:20:20Z note T-253 — disposition F-3: accept
+- 2026-12-13T23:20:20Z note T-253 — disposition F-4: accept
