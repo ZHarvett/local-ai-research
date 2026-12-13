@@ -60,7 +60,7 @@ files; change them through the scripts only.
 | T-248 | The missing Tier B commands: tierb sets and tierb verify (no GPU) | accepted (judgement) | 1 | post |
 | T-249 | Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU) | accepted (judgement) | 1 | post |
 | T-250 | Identity collector reads the driver's CUDA version (no GPU) | accepted (judgement) | 1 | post |
-| T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | in-progress | 1 | post |
+| T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | done (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -82,8 +82,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T01:02:43Z unblocked T-251 — restored to in-progress
 - 2026-12-13T01:02:43Z note T-251 — decision E-077 recorded
 - 2026-12-13T01:02:59Z resumed T-251 — from S2
 - 2026-12-13T01:11:35Z step-done T-251 — S2
 - 2026-12-13T01:12:04Z step-done T-251 — S3
+- 2026-12-13T01:18:14Z done T-251 — accept run at 2026-12-13T01:12:11Z
