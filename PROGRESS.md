@@ -29,7 +29,7 @@ files; change them through the scripts only.
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
-| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | in-progress | 1 | post |
+| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | done (judgement) | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
@@ -78,12 +78,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 3592815 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-13T01:11:35Z step-done T-251 — S2
-- 2026-12-13T01:12:04Z step-done T-251 — S3
-- 2026-12-13T01:18:14Z done T-251 — accept run at 2026-12-13T01:12:11Z
 - 2026-12-13T01:27:12Z review-opened T-251 — cycle 1
 - 2026-12-13T01:27:40Z review-verdict T-251 — accepted (cycle 1, 0 findings)
+- 2026-12-13T01:28:49Z resumed T-220 — from S6
+- 2026-12-13T01:43:18Z step-done T-220 — S6
+- 2026-12-13T01:43:18Z done T-220 — accept run at 2026-12-13T01:36:54Z
