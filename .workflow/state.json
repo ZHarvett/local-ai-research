@@ -1,5 +1,5 @@
 {
-  "checksum": "2f4dc2a59ef085ee0a638fe6df7c404339abe4b7e7f4a03f403469ae79f7be20",
+  "checksum": "2421691cb005de85dfe12bf72849ea08d926fd3d909fe34ba1c3de7df06060b4",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -11385,6 +11385,20 @@
       "seq": 1550,
       "task": "T-220",
       "ts": "2026-12-13T00:12:55Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-075",
+      "event": "task-added",
+      "seq": 1551,
+      "task": "T-250",
+      "ts": "2026-12-13T00:13:00Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1552,
+      "task": "T-250",
+      "ts": "2026-12-13T00:13:00Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13316,6 +13330,25 @@
         "S4"
       ],
       "title": "Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU)"
+    },
+    "T-250": {
+      "added_reason": "E-075",
+      "card_sha256": "60953a0c4aa4d63b101d1cdb67990c8f20324285449a9b951afc8597ab1e0e1d",
+      "depends_on": [
+        "T-249"
+      ],
+      "files_write": [
+        "src/smallbench/step2/series.py",
+        "tests/bench/test_step2_identity.py",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P2",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Identity collector reads the driver's CUDA version (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

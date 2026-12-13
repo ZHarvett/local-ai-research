@@ -716,3 +716,37 @@ estimate: 90m
 decision_rights:
   - may: the hub generator's module layout; how the check passes a patch to the evaluation path
   - must_escalate: any GPU use; a check that fails on the first admitted task; any change to src/smallbench/step2/loader.py, src/smallbench/run/eval.py or a Step 1 file; writing an admission record or a set file
+
+### T-250 — Identity collector reads the driver's CUDA version (no GPU)
+id: T-250
+title: Identity collector reads the driver's CUDA version (no GPU)
+phase: P2
+depends_on: T-249
+lane: 1
+resources: light
+files_read: src/smallbench/step2/series.py, src/smallpc/envsnap.py, docs/recon/T-202.md, escalations/E-075.md
+files_write: src/smallbench/step2/series.py, tests/bench/test_step2_identity.py, docs/progress-log.md
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -q ' NOT-STARTED '
+    expect: exit_code 0
+steps:
+  - S1: Under E-075, make `collect_identity` in src/smallbench/step2/series.py read the driver's CUDA version on this machine: accept the banner form "CUDA UMD Version: 13.5" as well as "CUDA Version: 13.5", or read `<cuda_version>` from `nvidia-smi -q -x` as src/smallpc/envsnap.py does (that file may be imported, never changed). Check every other value collect_identity takes from nvidia-smi against this machine's output in the same way and fix any that would come out empty. No other change to what R23 records or compares. Tests in tests/bench/test_step2_identity.py with this machine's banner as quoted in E-075, the older "CUDA Version:" banner, and, if used, an XML sample. (redo-safe)
+  - S2: On this machine, run `collect_identity(<repo root>, full=True)` once and record in the progress log every SCALAR_IDENTITY value it returns; none may be null, and driver_cuda_version must be "13.5" as docs/recon/T-202.md records. Do not write or edit data/bench/env/step2-baseline.json. (redo-safe)
+  - S3: Run `uv run pytest -q -m "not gpu"`, `uv run ruff check` and `uv run ruff format --check`; commit; append the progress-log entry naming E-075. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run ruff check && uv run ruff format --check && git diff --quiet step-1-final -- src/smallpc
+    expect: exit_code 0
+  - cmd: R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && uv run python -c "import sys; from pathlib import Path; from smallbench.step2 import series; d = series.collect_identity(Path(sys.argv[1]), full=True); nulls = [k for k in series.SCALAR_IDENTITY if d.get(k) is None]; assert not nulls, nulls; assert str(d.get('driver_cuda_version')) == '13.5', d.get('driver_cuda_version')" "$R"
+    expect: exit_code 0
+  - cmd: git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: ! pgrep -x llama-server && grep -q 'T-250' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used; the collector reads the driver's CUDA version from this machine's real nvidia-smi output, with tests for both banner forms; every R23 scalar comes out non-null here; nothing else R23 records or compares changed; the baseline file was not written; every acceptance item has a test or a recorded check."
+evidence: tests/bench/test_step2_identity.py
+estimate: 40m
+decision_rights:
+  - may: banner parsing or the XML route; the test layout
+  - must_escalate: any GPU use; a change to which values R23 records or compares; writing data/bench/env/step2-baseline.json; a change to src/smallpc/ or any other Step 0 or Step 1 file
