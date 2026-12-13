@@ -62,11 +62,11 @@ files; change them through the scripts only.
 | T-250 | Identity collector reads the driver's CUDA version (no GPU) | accepted (judgement) | 1 | post |
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
-| T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | ready | 1 | post |
+| T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | in-progress | 1 | post |
 
 ## READY (grouped by lane)
 
-- lane 1: **T-253** R23 identity follows an authorized segment, for code hashes only (no GPU)
+_(none)_
 
 ## Escalation queue
 
@@ -80,12 +80,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 197452 | - | - |
 
 ## Last events
 
-- 2026-12-13T22:36:10Z unblocked T-221 — restored to in-progress
-- 2026-12-13T22:36:10Z note T-221 — decision E-079 recorded
-- 2026-12-13T22:36:13Z blocked T-221 — E-079 rule 4: T-221 waits for Zack's resumed-pilot status line
-- 2026-12-13T22:36:14Z task-added T-253 — from PLAN-ADDED.md: E-079
 - 2026-12-13T22:36:14Z ready T-253 — dependencies satisfied
+- 2026-12-13T22:36:27Z claimed T-253 — lane 1, pid 197452
+- 2026-12-13T22:36:27Z started T-253 — lane 1
+- 2026-12-13T22:40:18Z step-done T-253 — S1
+- 2026-12-13T22:40:18Z step-done T-253 — S2

@@ -210,6 +210,12 @@ def _segments_summary(data_root: Path, campaign: str, records: list[dict]) -> li
     return out
 
 
+def _identity_entries(data_root: Path) -> list[dict]:
+    """E-079: the R23 identity entries recorded in the series state."""
+    status = series_mod.read_json(series_mod.sessions.status_path(Path(data_root), "s2-measured"))
+    return series_mod.identity_entries(status)
+
+
 def _per_arm_extras(valid: list[dict]) -> dict:
     out = {}
     for arm in stats.ARMS:
@@ -357,6 +363,7 @@ def analyze_campaign(
         "not_counted_attempts": not_counted,
         "infra_attempts": _infra_attempts(records),
         "segments": _segments_summary(data_root, campaign, records),
+        "identity_entries": _identity_entries(data_root),
         "exploratory": {
             "per_arm": _per_arm_extras(valid),
             "shares": {
@@ -733,6 +740,25 @@ def render_report(a: dict) -> str:
     lines += [
         "",
         f"Segment 0 is the series' first session; an authorized change starts the next one. {d}",
+        "",
+        "## Identity entries (R23, E-079)",
+        "",
+    ]
+    if a["identity_entries"]:
+        lines += ["| entry | decision | field | value |", "|---|---|---|---|"]
+        for entry in a["identity_entries"]:
+            values = entry.get("values") or {}
+            for field in entry.get("fields") or list(values):
+                lines.append(
+                    f"| {entry['index']} | {entry['decision']} | {field} "
+                    f"| {values.get(field)} | {d}"
+                )
+    else:
+        lines.append(f"No identity entries have been recorded. {d}")
+    lines += [
+        "",
+        f"An entry moves only the code hashes of the paths its decision's segment changed; "
+        f"system, build and model values stay at the baseline. {d}",
         "",
     ]
 

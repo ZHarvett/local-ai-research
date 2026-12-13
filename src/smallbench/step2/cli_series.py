@@ -50,6 +50,14 @@ def register_step2(subparsers) -> None:
     q.add_argument("--decision", required=True)
     q.set_defaults(func=_authorize_change)
 
+    q = sub.add_parser(
+        "rebaseline-identity", help="record an R23 identity entry under a decision (E-079)"
+    )
+    q.add_argument("series")
+    q.add_argument("--decision", required=True)
+    q.add_argument("--dry-run", action="store_true")
+    q.set_defaults(func=_rebaseline_identity)
+
     q = sub.add_parser("reset-stale", help="R27 crash recovery")
     q.add_argument("series")
     q.set_defaults(func=_reset_stale)
@@ -106,7 +114,7 @@ def _check(args, code_root: Path, data_root: Path) -> int:
         if reason:
             print(reason)
             return 1
-        ok, detail, _ = series.compare_identity(data_root, full=True)
+        ok, detail, _ = series.compare_identity(data_root, full=True, series=args.series)
         if detail == "absent" and "campaigns" in cfg[args.series]:
             print("R23: data/bench/env/step2-baseline.json is missing")
             return 1
@@ -241,6 +249,23 @@ def _authorize_change(args) -> int:
         f"{segment['from_commit']}..{segment['to_commit']} "
         f"{segment['decision']} {paths}"
     )
+    return 0
+
+
+def _rebaseline_identity(args) -> int:
+    code_root, data_root = _roots()
+    try:
+        line = series.rebaseline_identity(
+            args.series,
+            args.decision,
+            code_root=code_root,
+            data_root=data_root,
+            dry_run=args.dry_run,
+        )
+    except (KeyError, OSError, RuntimeError, ValueError) as e:
+        print(f"rebaseline-identity: {e}", file=sys.stderr)
+        return 2
+    print(line)
     return 0
 
 

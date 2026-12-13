@@ -50,6 +50,12 @@ PROTECTED = (
     "configs/bench/step2/model.toml",
     "configs/bench/step2/series.toml",
 )
+# E-079: only these R23 fields may follow a recorded segment, and only the paths each hashes.
+REBASELINEABLE = {
+    "effortctl_sha256": ("effortctl/src/",),
+    "bench_commands_sha256": ("docs/recon/bench-commands.env",),
+    "configs_step2_sha256": ("configs/bench/step2/",),
+}
 SERVER_CONFIG = "configs/bench/step2/server/qwen4-64k.toml"
 MODEL_CONFIG = "configs/bench/step2/model.toml"
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -557,10 +563,18 @@ def status_line(
     counted, uncounted = ledger_hours(data_root, load_budget(code_root)["counted"])
     segments = segments_of(status)
     suffix = f" segments={len(segments) + 1}" if segments else ""
+    entries = identity_entries(status)
+    identity = ""
+    if entries:
+        identity = " identity=" + ";".join(
+            f"{entry['index']}:{entry['decision']}:"
+            + ",".join(f"{field}={value}" for field, value in (entry.get("values") or {}).items())
+            for entry in entries
+        )
     return (
         f"STEP2 {series} {state} blocks={done}/{scope_count(series, cfg, plan, data_root)} "
         f"runs={len(records)} excluded={excluded} counted_hours={counted:.2f} "
-        f"uncounted_hours={uncounted:.2f} reason={reason}{suffix}"
+        f"uncounted_hours={uncounted:.2f} reason={reason}{identity}{suffix}"
     )
 
 
@@ -644,6 +658,94 @@ def authorize_change(
     }
     sessions.write_status(data_root, series, segments=[*segments, segment])
     return segment
+
+
+def identity_entries(status: dict) -> list[dict]:
+    """E-079: the decision-gated R23 entries in the series state, oldest first."""
+    return list(status.get("identity_entries") or [])
+
+
+def rebaselineable_fields(segments: list[dict]) -> list[str]:
+    """The R23 fields whose hashed path a recorded segment changed."""
+    changed = [path for segment in segments for path in segment.get("paths") or []]
+    return [
+        field
+        for field, prefixes in REBASELINEABLE.items()
+        if any(path == p or path.startswith(p) for path in changed for p in prefixes)
+    ]
+
+
+def expected_identity(baseline: dict, status: dict) -> dict:
+    """Each field's newest identity entry, else the baseline value (E-079, R23)."""
+    expected = dict(baseline)
+    for entry in identity_entries(status):
+        expected.update(entry.get("values") or {})
+    return expected
+
+
+def rebaseline_identity(
+    series: str,
+    decision: str,
+    *,
+    code_root: Path | None = None,
+    data_root: Path | None = None,
+    dry_run: bool = False,
+    git=None,
+    current: dict | None = None,
+) -> str:
+    """E-079: record the current code hashes for the paths a recorded segment changed."""
+    code_root = Path(code_root or checkout_root())
+    data_root = Path(data_root or main_checkout(code_root))
+    git = git or (lambda args: _git(data_root, args))
+    if series not in load_series(code_root):
+        raise KeyError(f"unknown series {series!r}")
+    if not DECISION_RE.match(decision or ""):
+        raise ValueError(f"decision id {decision!r} must have the form E-NNN")
+    status = sessions.read_status(data_root, series)
+    segments = segments_of(status)
+    if not segments:
+        raise ValueError(f"{series} has no authorized segment")
+    decisions_path = Path(code_root) / "docs/decisions.md"
+    try:
+        decisions = decisions_path.read_text(encoding="utf-8")
+    except OSError:
+        decisions = ""
+    if not re.search(rf"(?m)^## DECISION {re.escape(decision)}\b", decisions):
+        raise ValueError(f"{decision} is not a recorded decision in docs/decisions.md")
+    if git(["status", "--porcelain"]).strip():
+        raise ValueError("the tree is not clean")
+    reason = r24_reason(data_root, r24_baseline(status), git=git)
+    if reason:
+        raise ValueError(reason)
+    fields = rebaselineable_fields(segments)
+    if not fields:
+        raise ValueError("no recorded segment changed a rebaselineable path")
+    baseline_path = data_root / "data/bench/env/step2-baseline.json"
+    if not baseline_path.exists():
+        raise ValueError("data/bench/env/step2-baseline.json is missing")
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    current = current or collect_identity(data_root, full=True)
+    others = [
+        diff
+        for diff in identity_diffs(expected_identity(baseline, status), current, full=True)
+        if diff not in fields
+    ]
+    if others:
+        raise ValueError("R23 differs outside the recorded segments: " + ", ".join(others))
+    line = f"IDENTITY-REBASELINE {series} {decision} fields={','.join(fields)}"
+    if dry_run:
+        return line
+    entries = identity_entries(status)
+    index = int(entries[-1]["index"]) + 1 if entries else 1
+    entry = {
+        "index": index,
+        "decision": decision,
+        "fields": fields,
+        "values": {field: current.get(field) for field in fields},
+        "at_utc": _now().isoformat(timespec="seconds"),
+    }
+    sessions.write_status(data_root, series, identity_entries=[*entries, entry])
+    return line
 
 
 def r24_reason(root: Path, baseline: str | None, *, git=None) -> str | None:
@@ -992,6 +1094,7 @@ class Deps:
     quiet_mean: float | None = None
     uv: str | None = None
     log_path: str | None = None
+    series: str | None = None
     limits: dict = field(default_factory=dict)
     budget: dict = field(default_factory=dict)
 
@@ -1001,7 +1104,9 @@ class Deps:
         if not self.budget:
             self.budget = load_budget(self.code_root)
         if self.identity is None:
-            self.identity = lambda full: compare_identity(self.data_root, full=full)
+            self.identity = lambda full: compare_identity(
+                self.data_root, full=full, series=self.series
+            )
         if self.git is None:
             self.git = lambda args: _git(self.data_root, args)
         if self.sunshine is None:
@@ -1053,13 +1158,17 @@ def _real_preflight() -> None:
         pass
 
 
-def compare_identity(root: Path, *, full: bool) -> tuple[bool, str, dict]:
-    """R23 once: collect the current values, then compare them with the baseline."""
+def compare_identity(
+    root: Path, *, full: bool, series: str | None = None
+) -> tuple[bool, str, dict]:
+    """R23 once: collect the current values, then compare with the expected identity."""
     current = collect_identity(root, full=full)
     baseline_path = Path(root) / "data/bench/env/step2-baseline.json"
     if not baseline_path.exists():
         return True, "absent", current
     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    if series:
+        baseline = expected_identity(baseline, sessions.read_status(Path(root), series))
     diffs = identity_diffs(baseline, current, full=full)
     return (not diffs), ("match" if not diffs else "differs: " + ", ".join(diffs)), current
 
@@ -1345,6 +1454,7 @@ def _block_kind(block: dict, cfg: dict) -> str:
 def run_session(series: str, deps: Deps | None = None, *, uv: str | None = None) -> int:
     """The R27 session loop; returns 0 except ESCALATE (3)."""
     deps = deps or Deps()
+    deps.series = series
     if uv:
         deps.uv = uv
     cfg = load_series(deps.code_root)[series]
@@ -1451,7 +1561,8 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
                 "quiet": {"mean": deps.quiet_mean, "window_s": 60},
                 "sunshine": sunshine,
                 "memory": sessions.memory_facts(),
-                "identity_source": "step2-baseline.json",
+                "identity_source": "step2-baseline.json"
+                + ("+identity entries" if identity_entries(stored) else ""),
                 "identity_check": detail,
                 "identity": current,
             },

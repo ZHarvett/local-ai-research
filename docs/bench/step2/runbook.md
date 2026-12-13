@@ -80,7 +80,8 @@ the first 8 milestone blocks are the pilot).
 3. `/mnt/hdd` is mounted;
 4. the Docker daemon answers;
 5. R24: no uncommitted and no committed change under the frozen paths since the first session;
-6. R23: the system identity matches `data/bench/env/step2-baseline.json`;
+6. R23: the system identity matches `data/bench/env/step2-baseline.json` (and any identity
+   entries, E-079);
 7. the Step 2 quiet check: CPU use outside the run at most 50% averaged over 60 seconds;
 8. every arm the series uses is fully configured in `configs/bench/step2/arms.toml`;
 9. the status allows running.
@@ -113,6 +114,27 @@ success it prints `R24-SEGMENT <series> <index> <from>..<to> <decision> <paths>`
 the segment in `status.json`. Every later R24 check compares with the newest segment's
 to-commit; run records carry their segment index (records without one are segment 0),
 `status` shows the number of segments when there is more than one, and the report lists them.
+
+## Continuing after an approved code change (R23 identity, E-079)
+
+R23 hashes `effortctl/src`, `docs/recon/bench-commands.env` and `configs/bench/step2`, so a
+segment that changes one of those paths leaves the start check refusing `R23 differs`. After
+`authorize-change`, record the new code hashes under the same or a later decision:
+
+```
+cd /mnt/data/local-ai-research
+uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-079 --dry-run
+uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-079
+```
+
+It prints `IDENTITY-REBASELINE <series> <decision> fields=<list>` and appends an entry to
+`status.json`; `--dry-run` prints the same line and writes nothing. It refuses unless the
+decision is recorded in `docs/decisions.md`, the tree is clean, the series has a segment, and
+every other R23 value still matches `data/bench/env/step2-baseline.json`. Only the fields whose
+hashed path a recorded segment changed may move — system, driver, build and model values can
+never be rebaselined, and the baseline file is never written. Each later R23 check takes a
+field's expected value from the newest identity entry that holds it, else from the baseline;
+`status` and the report list the entries with their decision, fields and values. Then start.
 
 ## The status line
 
