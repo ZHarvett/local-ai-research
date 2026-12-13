@@ -590,6 +590,12 @@ def _model_entries(root: Path, model_cfg: dict, *, full: bool) -> list[dict]:
     return out
 
 
+def _banner_cuda_version(text: str) -> str | None:
+    # Newer drivers print "CUDA UMD Version:", older ones "CUDA Version:" (E-075).
+    match = re.search(r"CUDA (?:UMD )?Version:\s*([0-9.]+)", text)
+    return match[1] if match else None
+
+
 def collect_identity(root: Path, *, full: bool = True, run=None) -> dict:
     """Every R23 value, from the files as they are now (T-220 writes the baseline)."""
     root = Path(root)
@@ -599,7 +605,6 @@ def collect_identity(root: Path, *, full: bool = True, run=None) -> dict:
     harness = tomllib.loads((root / "configs/harness.toml").read_text(encoding="utf-8"))
     binary = Path(server.get("binary") or "")
     nvidia = run(["nvidia-smi"]) or ""
-    cuda = re.search(r"CUDA Version:\s*([0-9.]+)", nvidia)
     nvcc = run(["nvcc", "--version"]) or ""
     nvcc_release = re.search(r"release\s+([0-9.]+)", nvcc)
     docker = run(["docker", "version", "--format", "{{.Server.Version}}"]) or ""
@@ -615,7 +620,7 @@ def collect_identity(root: Path, *, full: bool = True, run=None) -> dict:
         "nvidia_driver": (
             run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"]) or None
         ),
-        "driver_cuda_version": cuda[1] if cuda else None,
+        "driver_cuda_version": _banner_cuda_version(nvidia),
         "nvcc_version": nvcc_release[1] if nvcc_release else None,
         "docker_version": docker or None,
         "libcudart_sha256": _sha256_file(cudart) if cudart and cudart.exists() else None,
