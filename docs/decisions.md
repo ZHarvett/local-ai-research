@@ -2686,3 +2686,17 @@ Rule:
 1. Append the card in ~/Downloads/E-075-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-250 --reason "E-075"`. If the kit refuses, report the exact error and stop.
 2. Start T-250 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. Commit T-220's completed S3 and S4 work first if it is not committed yet; leave the uncommitted baseline file as it is.
 3. When T-250 is accepted, T-220 confirms that and records it in the progress log (its S1 readiness now also requires T-250), then regenerates data/bench/env/step2-baseline.json with the fixed collector, replacing the uncommitted file, checks that every R23 scalar is non-null and driver_cuda_version is "13.5", commits it, and continues with S6.
+
+---
+
+## DECISION E-076 (2026-12-13T00:52:06Z)
+
+DECISION E-076
+Chosen option: B: declare effortctl as a workspace dependency of the root project (card T-251), leaving BENCH_CI_CMD, its recorded hash and the CI workflow unchanged
+Reason: smallbench imports effortctl at runtime (record.py, the shared classifier and others), so the root project must declare it. Without the declaration, any clean `uv sync --frozen` (the CI's first step, or one run by hand during the campaign) removes effortctl and breaks the runner's own imports. Option A would fix only the CI command and leave that trap in place, and it would change an R23-hashed file. B fixes the cause, keeps docs/recon/bench-commands.env and its recorded SHA-256 unchanged, and needs no workflow edit. pyproject.toml and uv.lock may still change, since no measured session has started.
+Scope: card T-251 (no GPU, no gate, post review) from E-076-cards.md; then T-220's S5 comparison and S6.
+Rule:
+1. Append the card in ~/Downloads/E-076-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-251 --reason "E-076"`. If the kit refuses, report the exact error and stop.
+2. Start T-251 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+3. When T-251 is accepted, T-220 confirms that and records it in the progress log (its S1 readiness now also requires T-251). It runs collect_identity with full=True and compares every value with the committed baseline (550f12c). If all are equal, the baseline stays as committed. If any differs (for example a recorded lock or package hash), T-220 regenerates data/bench/env/step2-baseline.json once under this decision and states in docs/bench/step2/pre-measurement.md which values changed and why; the earlier version stays in git history, and no measured session has used it.
+4. T-220 then re-runs S6's CI exactly as its acceptance item 3 says and finishes S6.
