@@ -82,8 +82,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T00:52:21Z started T-251 — lane 1
-- 2026-12-13T00:52:42Z step-done T-251 — S1
-- 2026-12-13T01:00:38Z escalated T-251 — E-077 (problem)
 - 2026-12-13T01:02:43Z unblocked T-251 — restored to in-progress
 - 2026-12-13T01:02:43Z note T-251 — decision E-077 recorded
+- 2026-12-13T01:02:59Z resumed T-251 — from S2
+- 2026-12-13T01:11:35Z step-done T-251 — S2
+- 2026-12-13T01:12:04Z step-done T-251 — S3
