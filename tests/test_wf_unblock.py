@@ -21,6 +21,13 @@ from conftest import REPO
 
 WF = REPO / "scripts" / "_wf.py"
 
+# The kit's commits run a bare `git commit`; a dummy identity keeps the tests
+# independent of the host having one (E-077).
+os.environ.setdefault("GIT_AUTHOR_NAME", "fixture")
+os.environ.setdefault("GIT_AUTHOR_EMAIL", "fixture@example.com")
+os.environ.setdefault("GIT_COMMITTER_NAME", "fixture")
+os.environ.setdefault("GIT_COMMITTER_EMAIL", "fixture@example.com")
+
 BRIEF = """# Escalation E-NNN
 
 ## What happened
