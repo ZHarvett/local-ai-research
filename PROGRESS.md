@@ -84,8 +84,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T22:36:14Z ready T-253 — dependencies satisfied
 - 2026-12-13T22:36:27Z claimed T-253 — lane 1, pid 197452
 - 2026-12-13T22:36:27Z started T-253 — lane 1
 - 2026-12-13T22:40:18Z step-done T-253 — S1
 - 2026-12-13T22:40:18Z step-done T-253 — S2
+- 2026-12-13T22:47:27Z step-done T-253 — S3
