@@ -30,7 +30,7 @@ files; change them through the scripts only.
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | accepted (judgement) | 1 | post |
-| T-221 | Pilot, quality gate and scope | ready | 1 | post |
+| T-221 | Pilot, quality gate and scope | blocked-decision | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
@@ -64,11 +64,11 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-221** Pilot, quality gate and scope
+_(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-078** (problem, task T-221) — open
 
 ## Review queue
 
@@ -78,12 +78,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 36608 | - | - |
 
 ## Last events
 
-- 2026-12-13T01:43:18Z step-done T-220 — S6
-- 2026-12-13T01:43:18Z done T-220 — accept run at 2026-12-13T01:36:54Z
-- 2026-12-13T01:57:00Z review-opened T-220 — cycle 1
-- 2026-12-13T02:00:31Z review-verdict T-220 — accepted (cycle 1, 0 findings)
-- 2026-12-13T02:00:31Z ready T-221 — dependencies satisfied
+- 2026-12-13T21:05:38Z started T-221 — lane 1
+- 2026-12-13T21:05:38Z gate-wait T-221 — Pilot: the first 8 Tier A tasks with both arms, up to 20 counted GPU hours; it stops by itself when the pilot ends. Light use of the PC and Sunshine are fine; don't update the system. Start it with cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-measured. Check it with bash scripts/step2-campaign.sh status s2-measured. To pause it after the current block, run bash scripts/step2-campaign.sh stop s2-measured; to resume, run bash scripts/step2-campaign.sh start s2-measured again. When the status line no longer says RUNNING and you haven't paused it, reply go and paste that line.
+- 2026-12-13T21:05:38Z gate-release T-221 — Zack said go
+- 2026-12-13T21:13:16Z step-done T-221 — S1
+- 2026-12-13T21:13:30Z escalated T-221 — E-078 (problem)

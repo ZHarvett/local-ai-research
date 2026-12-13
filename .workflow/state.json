@@ -1,5 +1,5 @@
 {
-  "checksum": "c58845dfc9798c7c07562b28140a1635d3969a4e8987c3b83715fbb5a868a219",
+  "checksum": "dca6e48fda6796d9c2f435a6266c5ee1e067352664e51069e451776fb0fb8b4d",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -539,6 +539,12 @@
       "decided_utc": "2026-12-13T01:02:43Z",
       "status": "decided",
       "task": "T-251",
+      "type": "problem"
+    },
+    "E-078": {
+      "created_utc": "2026-12-13T21:13:30Z",
+      "status": "open",
+      "task": "T-221",
       "type": "problem"
     }
   },
@@ -11637,6 +11643,48 @@
       "seq": 1584,
       "task": "T-221",
       "ts": "2026-12-13T02:00:31Z"
+    },
+    {
+      "detail": "lane 1, pid 36608",
+      "event": "claimed",
+      "seq": 1585,
+      "task": "T-221",
+      "ts": "2026-12-13T21:05:37Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1586,
+      "task": "T-221",
+      "ts": "2026-12-13T21:05:38Z"
+    },
+    {
+      "detail": "Pilot: the first 8 Tier A tasks with both arms, up to 20 counted GPU hours; it stops by itself when the pilot ends. Light use of the PC and Sunshine are fine; don't update the system. Start it with cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-measured. Check it with bash scripts/step2-campaign.sh status s2-measured. To pause it after the current block, run bash scripts/step2-campaign.sh stop s2-measured; to resume, run bash scripts/step2-campaign.sh start s2-measured again. When the status line no longer says RUNNING and you haven't paused it, reply go and paste that line.",
+      "event": "gate-wait",
+      "seq": 1587,
+      "task": "T-221",
+      "ts": "2026-12-13T21:05:38Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1588,
+      "task": "T-221",
+      "ts": "2026-12-13T21:05:38Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1589,
+      "task": "T-221",
+      "ts": "2026-12-13T21:13:16Z"
+    },
+    {
+      "detail": "E-078 (problem)",
+      "event": "escalated",
+      "seq": 1590,
+      "task": "T-221",
+      "ts": "2026-12-13T21:13:30Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12777,7 +12825,10 @@
       "title": "Tier B admission, campaign plans, identity baseline and pre-measurement checks"
     },
     "T-221": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-078",
       "card_sha256": "44b80afec77de9953aecd35896497e39c59f98e972e29f8dd8c733b5c8a82e18",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-220"
       ],
@@ -12791,12 +12842,16 @@
         "docs/decisions.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Pilot: the first 8 Tier A tasks with both arms, up to 20 counted GPU hours; it stops by itself when the pilot ends. Light use of the PC and Sunshine are fine; don't update the system. Start it with cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-measured. Check it with bash scripts/step2-campaign.sh status s2-measured. To pause it after the current block, run bash scripts/step2-campaign.sh stop s2-measured; to resume, run bash scripts/step2-campaign.sh start s2-measured again. When the status line no longer says RUNNING and you haven't paused it, reply go and paste that line.",
       "lane": 1,
       "phase": "P4",
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Pilot, quality gate and scope"
     },
     "T-222": {
