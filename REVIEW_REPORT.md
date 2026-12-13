@@ -1,32 +1,58 @@
-# Review T-220 (cycle 1)
+# Review T-252 (cycle 1)
 
 ## Model
 
-deepseek-v4.1-flash-1017
+Running as: deepseek-v4.1-flash-1017. The same model executed the task; this review
+re-derived every claim it could from the code, the aiohttp runtime, the committed records
+and the evidence, and did not read the executor's chat reasoning.
 
 ## Acceptance verdicts
 
-Re-ran `bash scripts/wf.sh accept T-220` myself twice (runs 2 and 3, 01:44:38Z–02:00:21Z, both at
-`git_commit f28927c`): each time 4/4 mechanical items PASS, failures 0. I also re-derived the
-judgement item's factual claims from the data rather than reading the executor's narrative.
+Re-ran `bash scripts/wf.sh accept T-252` myself (run 2, `2026-12-13T22:04:14Z` →
+`22:10:40Z`, commit `4f9d3e2`, **0 failures**). All mechanical items passed.
 
 | item | verdict | note |
 |---|---|---|
-| A1 | PASS | `tierb verify` printed `TIERB SETS OK`; `step2 series status s2-measured` printed `STEP2 s2-measured NOT-STARTED blocks=0/8 ...`. Independently recomputed the set: 15 tasks, `records_file` names `data/bench/admission/tierb-records.jsonl`, and the `sha256` over the canonical task list is `f5c24790…266939`, matching the field. Licences: 11 MIT, 2 Apache-2.0, 2 BSD-3-Clause, as the doc states. |
-| A2 | PASS | Baseline JSON loads and contains `kernel`, `driver`, `llama`, `effortctl`, `model`. I re-ran `collect_identity(REPO_ROOT, full=True)` (includes full SHA-256 of both model files, ~19 s): `identity_diffs(baseline, current, full=True)` returned `[]`; all 13 `SCALAR_IDENTITY` values and both model-file entries (SHA-256, size, mtime, inode, path) are byte-equal. The JSON block printed in `pre-measurement.md` is exactly the committed file. |
-| A3 | PASS | Ran the exact acceptance command with no git identity: exit 0, `1817 passed, 5 deselected in 357.05s` and `45 passed, 1 deselected in 0.74s`. This matches the S6 job `data/logs/jobs/t220-ci-s6-20261213T013023Z` (`status.json`: exit 0, 01:30:23Z–01:36:23Z). |
-| A4 | PASS | `tools/check_doc_numbers.py` passed on both `pre-measurement.md` and `tierb.md`. The archive-byte figures live on a `derived:` line, so I checked them by hand (below). |
-| A5 | PASS (judgement) | Verified the parts that are checkable: (a) every card below T-220 and T-222/T-228 is `accepted` or `done` with `review: none` in `.workflow/state.json`; (b) the live system matches `docs/recon/T-202.md` (kernel 7.3.8-1-cachyos, driver 620.85.02 / CUDA 13.5, nvcc 13.5, Docker 29.10.1); (c) R31 (d) re-derived independently on all 15 admitted statements: 0 reference-fix lines (≥20 chars) and 0 changed-file paths appear in any statement; (d) the admission records are append-only across `8ee8a95→91faca4→4ecf11e→HEAD` (each version is a line-prefix of the next) and `latest_records` is last-wins; (e) plans re-derived: 54/15 blocks in set order, first 8 milestone blocks pilot at a 45-min cap, top-level `runs_per_arm=2`, and every block's `arm_order` equals `random.Random(20261208+p).randrange(2)`-derived R27 order (0 mismatches); (f) every plan image (54/54, 15/15) has an index entry and an archive file whose size equals `archive.bytes`. |
+| A1 | PASS | Exit 0 in 384.9 s; output 2287 bytes, `sha256 fc0e40a1…` (run 1: 2287 bytes, `6709709e…`). The hash differs only because timings differ; the byte length is identical, so the claimed counts (`1828 passed, 2 deselected`; effortctl `47 passed, 1 deselected`; ruff clean) are consistent. `wf.sh accept` stores only the hash, not the text (see "What I did not verify"). |
+| A2 | PASS | Exit 0. I ran it directly: `DERIVED settled=3 excluded=0 not_counted=2 next=nesquena__hermes-webui-1818/B/1`. `series status s2-measured` and `scripts/step2-campaign.sh status s2-measured` both print `excluded=0`. |
+| A3 | PASS | Exit 0. I ran the three `git diff --quiet` clauses directly: policies/configs unchanged since `f74cd4b`; every `step-1-final` test file except `test_admit.py`/`test_endpoint.py` unchanged; those two unchanged since `1723d15`. No `data/` file changed in `9951354..HEAD`. |
+| A4 | PASS | `pgrep -x llama-server` empty; `git status --porcelain -- data/bench/runs data/bench/env` empty; `docs/progress-log.md` names T-252. The series status file is untouched since 20:27:50Z, before the task started (21:55:54Z). |
+| A5 | JUDGEMENT → PASS | Re-derived from the diff and records. The proxy keeps the received upstream status and sets `client_disconnected` on a downstream write failure while leaving the upstream-connection 502 path intact. `record.build_requests` maps the marker, and the exact old 502 text, to `client-closed`; `is_infra_attempt` only counts `infrastructure`. `effective_attempt` is now the first non-infra attempt; `derive_settlement`/`_derive_session_excluded`/`step2 series derive` implement the settlement rule, and `report.build_tasks` lists non-effective attempts. No record was edited (`git diff --quiet 9951354..HEAD -- data/` is silent). |
+
+Cross-checks beyond the mechanical items:
+
+- The four old-log fixtures that matter are verbatim: the final line of each of
+  `B/0/a1`, `B/0/a2`, `E/1/a1`, `E/1/a2` is a 502 with
+  `upstream error: Cannot write to closing transport`, and its `request_id` matches the
+  record's infrastructure request id exactly (`de4a1680…`, `8684e0c7…`, `2ea68e44…`,
+  `17ea86e1…`). `E/0/a1`'s transcript has zero occurrences of that text.
+- `_derive_session_excluded` on the real state prints exactly the two expected lines:
+  `SESSION-SETTLE … unit=…/B/0 from=excluded to=settled decision=E-078` and the same for
+  `…/E/1`, and returns `[]` (so the next session start rewrites `status.json`'s stored list
+  to empty).
+- aiohttp 3.14.5: `ClientConnectionResetError` is an `OSError`/`ClientError`; the client
+  request-body path rewords a write failure to `ClientOSError("Can not write request body…")`,
+  and `write_eof` for a bytes body does not touch the transport. This corroborates the
+  executor's S2 provenance argument for the four recorded POST requests.
+- The effortctl test starts the proxy with `AppRunner(handler_cancellation=False)`, which is
+  what `web.run_app` (used by `scripts/effortctl serve`) does, so the mid-stream abort is a
+  write error rather than a handler cancellation.
+- No `data/` file, protected config or policy changed; the only non-source files in the
+  range are kit state and the required docs.
 
 ## Findings
 
-| id | severity | action | evidence | required action |
+| # | severity | finding | evidence | action |
 |---|---|---|---|---|
-| F-1 | NOTE | FIX-DOC (optional) | `docs/bench/step2/tierb-review.md:135` and `:149` | The two `deepset-ai__haystack-10547` sections are headed `— admitted`, which is the R31 (i) reviewer verdict; both tasks were later rejected at the hub check and are absent from `data/bench/sets/tierb.json`. `tierb.md:63-70` already explains the rejection, so the record is not misleading. Optional clarity edit only; no effect on acceptance. |
+| 1 | MINOR | The `E0_A1` fixture is not the final proxy-log line it is labelled as. Its `request_id` `c599c1a792e448038b809fdba58376b1` appears 0 times in the E/0 transcript (final line: `4c5aa15607e9419eb2269ae97826b601`, `main`, 200) and twice in `data/bench/gpu-ledger-step2.jsonl`; it is the ledger id from E-078 §4. The assertion it feeds (`E/0 a1` is not an infra attempt) still holds, so no outcome changes. | `tests/bench/test_step2_client_disconnect.py:23,28`; `data/bench/transcripts/s2-milestone/nesquena__hermes-webui-1818__E__0__a1.proxy.jsonl.zst`; `data/bench/gpu-ledger-step2.jsonl` | FIX-CODE: use `4c5aa156…` (or the real last line) as the fixture id, or fix the comment to say only four fixtures are verbatim log lines. |
+| 2 | MINOR | The comment and progress-log S2 claim that aiohttp writes the exact text "from the server-side stream writer only" is overbroad. For a **bodyless** request the old proxy calls `ClientRequest.send()` → `writer.set_eof()` → `StreamWriter._write`, which raises the same `ClientConnectionResetError("Cannot write to closing transport")` with no body-path reword. Each pilot attempt has exactly one bodyless `GET /health` (`kind: None`), so an upstream-transport-closing failure there would log the same ambiguous 502 text. It cannot change settlement: `is_infra_attempt` only counts `main`/`compaction` requests, and every such request carries a body and goes through the reworded path. | `src/smallbench/step2/series.py:270-272`; `docs/progress-log.md` T-252 S2 bullet; aiohttp 3.14.5 `client_reqrep.py send()`/`http_writer.py _write`; `data/bench/transcripts/…/B__0__a1.proxy.jsonl.zst` (`{'GET': 1, 'POST': 151}`, one bodyless) | FIX-DOC: narrow the claim to "for requests with a body — which every main/compaction request is". No code change needed for settlement. |
+| 3 | NOTE | "Not-counted attempts" lists every attempt except the effective one (`attempt is not eff`; `derive_settlement` counts `len(attempts) - 1`). If a unit's first attempt were a genuine infrastructure error and a later attempt effective, the earlier infra attempt would be listed both here and under "Infrastructure-error attempts". No unit in the pilot has that shape, so no current output is affected. | `src/smallbench/step2/report.py:63-72,652`; `src/smallbench/step2/series.py:388` | None now. If such a unit appears, exclude pre-effective infra attempts from this table (FIX-CODE) or amend the section's wording. |
+| 4 | NOTE | The new "Not-counted attempts" report section has no unit test; it is exercised only by inspection (and the series is `STOPPED`, so `analyze_campaign` refuses to render a real report). Low risk: the render uses `.get` defaults and the derive count is covered by A2. | `src/smallbench/step2/report.py:652-671` | None required. Add a small render test if this output becomes load-bearing (FIX-CODE). |
 
-No BLOCKER, MAJOR or MINOR findings. Every number I checked against the evidence (block counts, arm
-orders, licences, per-task FAIL_TO_PASS/PASS_TO_PASS counts vs the `TIERB-HUB` lines, archive byte
-totals 21,703,816,986 / 25,291,365,916 / 39,594,494,693, and the plan/set ordering) matches.
+No BLOCKER or MAJOR findings. The substantive acceptance claims hold: a downstream
+disconnect is no longer an infrastructure error, real upstream failures keep R17's path,
+and the recorded pilot settles B/0, E/0 and E/1 by their first non-infrastructure attempts
+with `B/1` next.
 
 ## Task verdict
 
@@ -34,21 +60,19 @@ accepted
 
 ## What I did not verify
 
-- **Subagent freshness and input isolation.** The card requires each statement written by a fresh
-  subagent that saw only test names and edited assertion output, and each review by a second fresh
-  subagent. No transcript exists in the repo, so I cannot prove freshness or the input boundary. I
-  verified the observable consequences instead: R31 (d) holds on all 15 statements, the 17 review
-  verdicts are recorded verbatim, and I spot-read 3 of 17 reviews.
-- **The gate release.** `.workflow/state.json` records `gate-wait` then `gate-release`, detail
-  "Zack said go" five seconds later; I cannot verify who actually released it. The generation job
-  is now `TIERB COMPLETE processed=81 validated=20 rejected=61 reason=target`.
-- **The S5 free-space snapshot** (25,438,064,640 bytes on `/`, 67,379,707,904 on `/mnt/data`).
-  Current values are 25,384,550,400 and 67,375,845,376, still above the 10 GB / 20 GB E-022
-  minimums; the exact historical reading cannot be re-derived.
-- **SHA-256 verification on image load.** The image manager's on-load check was not exercised here;
-  I verified archive file existence and recorded sizes only, plus the archive-byte totals.
-- **The hub evaluations themselves** were not re-executed (CPU containers). I cross-checked the
-  recorded `TIERB-HUB` counts against the per-task `fail_to_pass.json`/`pass_to_pass.json` lengths
-  (all 15 agree, `fix_pass = bug_fail + bug_pass`).
-- **The inner content of all 17 R31 (i) reviews** was not fully audited; I read 3 in full and
-  confirmed structure (17 sections, each with `VERDICT` and `REASON`) for the rest.
+- The executor's chat reasoning (not available, by design).
+- The literal per-test summary lines of my A1 re-run. `wf.sh accept` records only the
+  output hash and byte count; run 2 exited 0 with 2287 bytes, the same size as run 1, but I
+  did not capture the `1828 passed` / `47 passed` text. I separately verified A2–A4 by
+  running their commands.
+- That no GPU was used during the original executor session. I confirmed no `llama-server`
+  is running, the series status is untouched since before the task, and no `data/` file
+  changed; I did not audit the GPU ledger for the 21:55–22:02Z window.
+- The proxy against a real (not test-stub) aiohttp client disconnect under production load;
+  I relied on `effortctl/tests/test_proxy_disconnect.py`, which the A1 suite ran.
+- The rendered "Not-counted attempts" report section on the pilot data: the series is
+  `STOPPED` and `analyze_campaign` requires `COMPLETE`, so I checked the code path only.
+- That the four recorded 502s are the only client-disconnect events in the pilot; I checked
+  all five attempt transcripts and the five record files.
+- My acceptance re-run appended run 2 to `.workflow/acceptance/T-252.json`, and `review-open`
+  will touch kit state; these are left as the kit writes them, not committed by me.

@@ -61,7 +61,7 @@ files; change them through the scripts only.
 | T-249 | Per-task Tier B hubs, checked end to end through the real evaluation path (no GPU) | accepted (judgement) | 1 | post |
 | T-250 | Identity collector reads the driver's CUDA version (no GPU) | accepted (judgement) | 1 | post |
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
-| T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | done (judgement) | 1 | post |
+| T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -83,8 +83,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T22:02:26Z step-done T-252 — S1
-- 2026-12-13T22:02:26Z step-done T-252 — S2
 - 2026-12-13T22:02:27Z step-done T-252 — S3
 - 2026-12-13T22:02:27Z step-done T-252 — S4
 - 2026-12-13T22:02:29Z done T-252 — accept run at 2026-12-13T21:55:54Z
+- 2026-12-13T22:11:13Z review-opened T-252 — cycle 1
+- 2026-12-13T22:11:15Z review-verdict T-252 — accepted (cycle 1, 0 findings)

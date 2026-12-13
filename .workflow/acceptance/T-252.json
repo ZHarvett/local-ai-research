@@ -60,5 +60,67 @@
     },
     "finished_utc": "2026-12-13T22:02:20Z",
     "failures": 0
+  },
+  {
+    "task": "T-252",
+    "started_utc": "2026-12-13T22:04:14Z",
+    "git_commit": "4f9d3e20ba0fca8e1480a9c4c8b4087c2eabc1ce",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "fc0e40a1ffdab759990765d0e211f7499262127b6eaf404042a1dca87da8e31c",
+        "output_bytes": 2287,
+        "elapsed_s": 384.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench step2 series derive s2-measured | grep -qE '^DERIVED settled=3 excluded=0 not_counted=2 next=nesquena__hermes-webui-1818/B/1$'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet f74cd4b -- effortctl/policies configs/bench/step2/arms.toml configs/bench/step2/server configs/bench/step2/model.toml configs/bench/step2/series.toml && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "! pgrep -x llama-server && test -z \"$(git status --porcelain -- data/bench/runs data/bench/env)\" && grep -q 'T-252' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used, no series was started and authorize-change was not run; a client disconnect is never recorded as an upstream failure; the old-log rule matches only the text the proxy writes on a failed downstream write; real upstream failures are still infrastructure errors with R17's re-run; units are settled by their first non-infrastructure attempt and later attempts are listed as not counted; no protected path changed; no record was edited; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/runbook.md": {
+        "exists": true,
+        "sha256": "837ad4f298bf946fe13fdd2baeec1efa97c9b6b3565029886fd4ba3720d6fb57",
+        "bytes": 15590
+      },
+      "tests/bench/test_step2_client_disconnect.py": {
+        "exists": true,
+        "sha256": "f6d80271bb698c93f24732058c9f621ffbc46643c6aee4999245322d061e7eb3",
+        "bytes": 5857
+      }
+    },
+    "finished_utc": "2026-12-13T22:10:40Z",
+    "failures": 0
   }
 ]
