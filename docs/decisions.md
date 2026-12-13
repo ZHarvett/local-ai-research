@@ -2729,3 +2729,17 @@ Rule:
 3. When T-252 is accepted, commit any outstanding bookkeeping, then run `uv run python -m smallbench step2 series authorize-change s2-measured --decision E-078` and record its R24-SEGMENT line in the progress log. If it refuses, stop and report the exact message. Then tell Zack the series is ready to resume.
 4. Zack resumes the pilot himself with `bash scripts/step2-campaign.sh start s2-measured`. T-221 stays blocked until he replies go with the finished status line; it then continues from S1. Its pilot documents state, in one short paragraph each, the defect, the reclassification of the four requests, the two not-counted attempts and segment 1, with no per-arm figures (R34).
 5. If the pilot later pauses because the 20-hour limit leaves too few valid runs, T-221 escalates as its card says; the 1.51 hours lost to this defect are a fact for that decision.
+
+---
+
+## DECISION E-079 (2026-12-13T22:36:10Z)
+
+DECISION E-079
+Chosen option: A, restricted to code hashes: card T-253 adds a decision-gated R23 identity entry tied to the series' segments, which may move only effortctl_sha256, bench_commands_sha256 or configs_step2_sha256, and only for a frozen path a recorded segment changed; system, build and model values can never move. The baseline file stays untouched; then segment 2 and the identity entry are recorded, and Zack resumes
+Reason: T-247's segments let an authorized code change pass R24 but not R23, because R23 hashes effortctl/src and still compares with the one baseline file. That was an oversight in E-070's design. Rewriting the append-only baseline that the first five pilot attempts used (B) would erase R23's record, and dropping the field (D) would hide every future proxy change. A recorded entry per decision keeps the original baseline, keeps every change visible, and cannot be used to excuse a system, driver, build or model change, which R23 exists to catch.
+Scope: card T-253 (no GPU, no gate, post review) from E-079-cards.md; then authorize-change for T-253's own code (segment 2), one identity entry and Zack's resume. No series is started by the session.
+Rule:
+1. Append the card in ~/Downloads/E-079-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-253 --reason "E-079"`. If the kit refuses, report the exact error and stop.
+2. Start T-253 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+3. When T-253 is accepted, commit any outstanding bookkeeping, then run in order: `uv run python -m smallbench step2 series authorize-change s2-measured --decision E-079` (segment 2, T-253's own code), then `uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-079`, which must print fields=effortctl_sha256 only, then the start's own identity check `uv run python -m smallbench step2 series run s2-measured --check identity` (no GPU), which must pass. Record the three outputs in the progress log. If any refuses, or the rebaseline lists another field, stop and report. Then tell Zack the series is ready to resume.
+4. Zack resumes the pilot himself with `bash scripts/step2-campaign.sh start s2-measured`; E-078 rules 4 and 5 then apply unchanged. T-221's pilot documents also name segment 2 and the identity entry in one sentence each.
