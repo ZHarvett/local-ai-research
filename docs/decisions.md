@@ -2714,3 +2714,18 @@ Rule:
 2. If tests/test_wf_unblock.py existed at step-1-final, this edit is an approved exception to rule 2, limited to those identity lines; record that in the progress log, as E-056 did for two other test files.
 3. Re-run the exact command of T-251's acceptance item 1 (BENCH_CI_CMD with no git identity); it must pass with 0 failures. Then finish S3, the acceptance and done.
 4. E-076 rules 3 and 4 then apply to T-220 unchanged.
+
+---
+
+## DECISION E-078 (2026-12-13T21:30:01Z)
+
+DECISION E-078
+Chosen option: A, with the exclusions resolved from the records instead of a re-run: card T-252 fixes the proxy so a client disconnect is never an upstream 502, classifies such requests (including those already logged) as client-closed, and settles each unit by its first non-infrastructure attempt; the session then authorizes segment 1 under T-247, and Zack resumes the series
+Reason: The four "infrastructure errors" were runs that reached the 45-minute cap: dsh was killed mid-request, the proxy's write to the closed client failed, and the proxy recorded that as an upstream 502, which the runner treats as an infrastructure attempt. llama-server was healthy and generating each time. Each first attempt (B/0 a1 and E/1 a1) is a complete, valid run that hit the cap, which R27 calls unresolved, and correct code would never have re-run them. So the fix belongs at the source, and the two units count by their first attempts; the second attempts stay in the records, marked not counted. That avoids about 3 counted GPU hours of re-runs and the excluded-units pause, and it keeps every record as written. The fix touches only frozen paths that T-247 allows as a segment (effortctl's proxy and src/smallbench/step2), never the policy, arms, model, server or series configuration.
+Scope: card T-252 (no GPU, no gate, post review) from E-078-cards.md; then one authorize-change and Zack's resume. The 1.51 counted hours of the two second attempts stay in the ledger and count toward the 20-hour pilot limit.
+Rule:
+1. Append the card in ~/Downloads/E-078-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-252 --reason "E-078"`. If the kit refuses, report the exact error and stop.
+2. Start T-252 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS.
+3. When T-252 is accepted, commit any outstanding bookkeeping, then run `uv run python -m smallbench step2 series authorize-change s2-measured --decision E-078` and record its R24-SEGMENT line in the progress log. If it refuses, stop and report the exact message. Then tell Zack the series is ready to resume.
+4. Zack resumes the pilot himself with `bash scripts/step2-campaign.sh start s2-measured`. T-221 stays blocked until he replies go with the finished status line; it then continues from S1. Its pilot documents state, in one short paragraph each, the defect, the reclassification of the four requests, the two not-counted attempts and segment 1, with no per-arm figures (R34).
+5. If the pilot later pauses because the 20-hour limit leaves too few valid runs, T-221 escalates as its card says; the 1.51 hours lost to this defect are a fact for that decision.
