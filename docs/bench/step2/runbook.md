@@ -123,7 +123,9 @@ STEP2 s2-devsmoke NOT-STARTED blocks=0/10 runs=0 excluded=0 counted_hours=0.00 u
 - `blocks=<done>/<scope>`: complete blocks over the in-scope blocks. Before a scope decision,
   `s2-measured` shows the pilot's 8 blocks.
 - `runs=<n>`: attempt record files written for the series' campaigns (a re-run adds one).
-- `excluded=<n>`: in-scope units with no effective result, counted under R17.
+- `excluded=<n>`: in-scope units with no effective result, counted under R17. It is derived
+  from the records under the current request classification, not from `status.json`'s stored
+  list; a unit excluded only because of E-078's old 502 text is settled instead.
 - `counted_hours` and `uncounted_hours`: the whole Step 2 GPU ledger. Counted kinds are pilot,
   milestone and tierb (hard cap 80 hours); uncounted kinds have their own D26 caps.
 - `reason=none` while NOT-STARTED or RUNNING; otherwise the last stop's cause.
@@ -151,6 +153,25 @@ Reason words: `complete`, `interim`, `budget`, `stop-request`, `interrupted`,
 attempts), `incomplete-blocks`, `escalate-<cause>` (for example `escalate-link`,
 `escalate-identity`, `escalate-frozen`, `escalate-config`, `escalate-uncounted-cap`) and
 `watchdog-<trigger>` (for example `watchdog-no-progress`).
+
+## Deriving which unit counts (E-078)
+
+A unit is settled by its first attempt that is not an infrastructure error; later attempts stay
+in the records and are listed by the report as not counted. A client disconnect — dsh killed at
+the time cap — is `client-closed`, never `infrastructure`: the proxy keeps the upstream status
+it received (normally 200) and logs `client_disconnected: true` instead of a 502. Records
+written before the fix are reclassified from their proxy log when only the old proxy's exact
+502 text `upstream error: Cannot write to closing transport` is present; a genuine upstream
+502 and a failed connection to llama-server stay infrastructure errors with R17's re-run.
+
+At every session start the runner derives settled and excluded units from the records and
+writes one `SESSION-SETTLE series=<s> unit=<task/arm/index> from=<old> to=<new> decision=E-078`
+line for each unit whose status changes. The read-only check on the committed records:
+
+```
+uv run python -m smallbench step2 series derive s2-measured
+DERIVED settled=<n> excluded=<n> not_counted=<n> next=<task>/<arm>/<index>
+```
 
 ## The health check
 
@@ -208,7 +229,9 @@ adds timing noise; the run records it, and no run is excluded for it.
 - R17: an attempt that ends in an infrastructure error gets one automatic re-run of the same
   unit when R25's re-run check allows. A unit is excluded after its second infrastructure
   attempt (or when the re-run does not fit); three consecutive infrastructure attempts across
-  units stop the session. `infra-errors` is written only by those two R17 stops.
+  units stop the session. `infra-errors` is written only by those two R17 stops. A
+  `client-closed` request is not an infrastructure attempt: the unit counts by its first
+  non-infrastructure attempt and the later attempts are not counted (E-078).
 - Every session stop writes one
   `SESSION-STOP series=<s> status=<s> reason=<r> branch=<b> unit=<task/arm/index|-> attempt=<n|->`
   line to the session log. A block loop that ends with work left is the distinct stop
