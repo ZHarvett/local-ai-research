@@ -44,6 +44,7 @@ def build_tasks(records: list[dict], cap_minutes: float):
     units = series_mod.units_map(records)
     tasks: dict = {}
     excluded = []
+    not_counted = []
     valid = []
     for (task, arm, index), attempts in sorted(units.items()):
         eff = series_mod.effective_attempt(attempts)
@@ -58,6 +59,18 @@ def build_tasks(records: list[dict], cap_minutes: float):
                 }
             )
             continue
+        for attempt in attempts:
+            if attempt is not eff:
+                not_counted.append(
+                    {
+                        "task": task,
+                        "arm": arm,
+                        "index": index,
+                        "attempt": attempt.get("attempt"),
+                        "outcome": attempt.get("outcome"),
+                        "limit_hit": attempt.get("limit_hit"),
+                    }
+                )
         if cap_minutes > float(eff["cap_minutes"]):
             raise ValueError(
                 f"decided cap {cap_minutes} exceeds run cap {eff['cap_minutes']} for "
@@ -67,7 +80,7 @@ def build_tasks(records: list[dict], cap_minutes: float):
         run["censored"] = eff.get("limit_hit") == "time-cap"
         tasks.setdefault(task, {}).setdefault(arm, []).append(run)
         valid.append(eff)
-    return tasks, excluded, valid
+    return tasks, excluded, not_counted, valid
 
 
 def _label(campaign: str) -> str:
@@ -302,7 +315,7 @@ def analyze_campaign(
     if reduced:
         in_scope = set((reduced.get("blocks") or {}).get(campaign) or [])
         records = [r for r in records if r.get("task") in in_scope]
-    tasks, excluded, valid = build_tasks(records, cap)
+    tasks, excluded, not_counted, valid = build_tasks(records, cap)
 
     borrowed = None
     if campaign == "s2-tierb" and tierb_runs == 1:
@@ -341,6 +354,7 @@ def analyze_campaign(
         "censoring": r21,
         "at_cap": at_cap,
         "excluded_units": excluded,
+        "not_counted_attempts": not_counted,
         "infra_attempts": _infra_attempts(records),
         "segments": _segments_summary(data_root, campaign, records),
         "exploratory": {
@@ -633,6 +647,24 @@ def render_report(a: dict) -> str:
             )
     else:
         lines.append(f"| none | | | | | {d}")
+    lines += ["", f"{label}. {d}", ""]
+
+    nc = a.get("not_counted_attempts") or []
+    lines += [
+        "## Not-counted attempts (a settled unit's later attempts; E-078)",
+        "",
+        "| task | arm | index | attempt | outcome | limit |",
+        "|---|---|---|---|---|---|",
+    ]
+    if nc:
+        for u in nc:
+            limit = u.get("limit_hit") or "—"
+            lines.append(
+                f"| {u['task']} | {u['arm']} | {u['index']} | {u['attempt']} | "
+                f"{u['outcome']} | {limit} | {d}"
+            )
+    else:
+        lines.append(f"| none | | | | | | {d}")
     lines += ["", f"{label}. {d}", ""]
 
     ia = a["infra_attempts"]

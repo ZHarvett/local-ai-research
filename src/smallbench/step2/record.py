@@ -12,6 +12,8 @@ from pathlib import Path
 from effortctl.policy import Policy
 from effortctl.turns import request_kind, turn_class
 
+from .series import is_client_closed
+
 SCHEMA = 2
 ARMS = ("B", "E")
 OUTCOMES = ("resolved", "unresolved", "infrastructure-error")
@@ -38,7 +40,14 @@ TIMESTAMPS = (
     "agent_end",
     "evaluation_end",
 )
-STATUS_CLASSES = ("ok", "context_overflow", "configuration_error", "infrastructure", "other_error")
+STATUS_CLASSES = (
+    "ok",
+    "client-closed",
+    "context_overflow",
+    "configuration_error",
+    "infrastructure",
+    "other_error",
+)
 REQUIRED = {
     "schema": int,
     "campaign": str,
@@ -273,7 +282,11 @@ def build_requests(entries: list[dict], policy: Policy | None = None) -> list[di
                 "t_first_non_reasoning_delta": e.get("t_first_non_reasoning_delta"),
                 "t_last_delta": e.get("t_last_delta"),
                 "status": status,
-                "status_class": classify_upstream(status, e.get("response_body"), kind),
+                "status_class": (
+                    "client-closed"
+                    if is_client_closed(e)
+                    else classify_upstream(status, e.get("response_body"), kind)
+                ),
                 "reasoning_tokens": None,
             }
         )

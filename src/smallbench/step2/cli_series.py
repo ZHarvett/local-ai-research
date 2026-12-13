@@ -28,6 +28,10 @@ def register_step2(subparsers) -> None:
     q.add_argument("series")
     q.set_defaults(func=_status)
 
+    q = sub.add_parser("derive", help="derive settled/excluded units from the records (E-078)")
+    q.add_argument("series")
+    q.set_defaults(func=_derive)
+
     q = sub.add_parser("set-scope", help="write scope.json or reduce the scope to done")
     q.add_argument("series")
     q.add_argument("--cap-minutes", type=float)
@@ -170,6 +174,16 @@ def _status(args) -> int:
     code_root, data_root = _roots()
     try:
         print(series.status_line(args.series, code_root=code_root, data_root=data_root))
+    except KeyError:
+        print(f"unknown series {args.series!r}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _derive(args) -> int:
+    code_root, data_root = _roots()
+    try:
+        print(series.derive_line(args.series, code_root=code_root, data_root=data_root))
     except KeyError:
         print(f"unknown series {args.series!r}", file=sys.stderr)
         return 1

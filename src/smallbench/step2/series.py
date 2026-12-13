@@ -260,10 +260,93 @@ def load_records(data_root: Path, campaigns: list[str]) -> list[dict]:
     for campaign in campaigns:
         for path in attempt_files(data_root, campaign):
             try:
-                out.append(json.loads(path.read_text(encoding="utf-8")))
+                rec = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 continue
+            _reclassify_client_closed(rec, data_root)
+            out.append(rec)
     return out
+
+
+# E-078: the old proxy logged a failed downstream write as this 502; T-252's proxy sets
+# client_disconnected instead. Aiohttp writes this exact text from the server-side stream
+# writer only (an upstream request-body failure is re-worded "Can not write request body").
+CLIENT_CLOSED_TEXT = "upstream error: Cannot write to closing transport"
+_CLIENT_CLOSED_LOGS: dict[tuple[str, int], set[str]] = {}
+
+
+def is_client_closed(entry: dict) -> bool:
+    """A proxy-log entry for a request whose downstream client closed (E-078)."""
+    if entry.get("client_disconnected") is True:
+        return True
+    body = entry.get("response_body")
+    return (
+        entry.get("upstream_status") == 502
+        and isinstance(body, str)
+        and body.startswith(CLIENT_CLOSED_TEXT)
+    )
+
+
+def _client_closed_ids(data_root: Path, rec: dict) -> set[str]:
+    """The request ids of an attempt whose proxy log records a client disconnect."""
+    campaign = rec.get("campaign")
+    if not campaign:
+        return set()
+    name = f"{rec.get('task')}__{rec.get('arm')}__{rec.get('index')}__a{rec.get('attempt')}"
+    paths = (
+        Path(data_root) / "data/bench/transcripts" / campaign / f"{name}.proxy.jsonl.zst",
+        Path(data_root) / "data/bench/cache/runs" / campaign / name / "proxy.jsonl",
+    )
+    path = next((p for p in paths if p.exists()), None)
+    if path is None:
+        return set()
+    try:
+        key = (str(path), path.stat().st_mtime_ns)
+    except OSError:
+        return set()
+    if key in _CLIENT_CLOSED_LOGS:
+        return _CLIENT_CLOSED_LOGS[key]
+    ids: set[str] = set()
+    try:
+        if path.suffix == ".zst":
+            proc = subprocess.Popen(["zstd", "-dc", str(path)], stdout=subprocess.PIPE, text=True)
+            assert proc.stdout is not None
+            try:
+                for line in proc.stdout:
+                    _collect_client_closed(line, ids)
+                proc.wait()
+            finally:
+                proc.stdout.close()
+                if proc.poll() is None:
+                    proc.kill()
+        else:
+            with path.open(encoding="utf-8") as handle:
+                for line in handle:
+                    _collect_client_closed(line, ids)
+    except (OSError, ValueError):
+        return set()
+    _CLIENT_CLOSED_LOGS[key] = ids
+    return ids
+
+
+def _collect_client_closed(line: str, ids: set[str]) -> None:
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        return
+    if isinstance(entry, dict) and entry.get("request_id") and is_client_closed(entry):
+        ids.add(entry["request_id"])
+
+
+def _reclassify_client_closed(rec: dict, data_root: Path) -> None:
+    """Apply E-078 to a record built before the fix, from the attempt's own proxy log."""
+    requests = rec.get("requests") or []
+    if not any(q.get("status_class") == "infrastructure" for q in requests):
+        return
+    ids = _client_closed_ids(data_root, rec)
+    for request in requests:
+        if request.get("request_id") in ids:
+            request["status_class"] = "client-closed"
 
 
 def is_infra_attempt(rec: dict) -> bool:
@@ -280,8 +363,52 @@ def is_infra_attempt(rec: dict) -> bool:
 
 
 def effective_attempt(attempts: list[dict]) -> dict | None:
-    valid = [a for a in attempts if not is_infra_attempt(a)]
-    return valid[-1] if valid else None
+    """E-078: the run that counts is the unit's first attempt that is not an infra error."""
+    for attempt in attempts:
+        if not is_infra_attempt(attempt):
+            return attempt
+    return None
+
+
+def derive_settlement(
+    blocks: list[dict], units: dict, tierb_r: int | None
+) -> tuple[set, set, int, tuple | None]:
+    """E-078: settled/excluded units and not-counted attempts from the records alone."""
+    settled: set[tuple] = set()
+    excluded: set[tuple] = set()
+    not_counted = 0
+    next_unit: tuple | None = None
+    for block in blocks:
+        for arm, index in units_of(block, tierb_r):
+            unit = (block["task"], arm, index)
+            attempts = units.get(unit, [])
+            if effective_attempt(attempts) is not None:
+                settled.add(unit)
+                not_counted += len(attempts) - 1
+            elif len(attempts) >= 2:
+                excluded.add(unit)
+            elif next_unit is None:
+                next_unit = unit
+    return settled, excluded, not_counted, next_unit
+
+
+def derive_line(
+    series: str, *, code_root: Path | None = None, data_root: Path | None = None
+) -> str:
+    """The read-only ``step2 series derive`` line (E-078)."""
+    code_root = Path(code_root or checkout_root())
+    data_root = Path(data_root or main_checkout(code_root))
+    cfg = load_series(code_root)[series]
+    plan = read_plan(series, cfg, code_root=code_root, data_root=data_root)
+    blocks = _session_blocks(series, cfg, plan, data_root)
+    tierb_r = scope_tierb_runs(data_root, cfg) if "campaigns" in cfg else None
+    units = units_map(load_records(data_root, campaigns_of(cfg, series)))
+    settled, excluded, not_counted, next_unit = derive_settlement(blocks, units, tierb_r)
+    next_text = "/".join(str(part) for part in next_unit) if next_unit else "-"
+    return (
+        f"DERIVED settled={len(settled)} excluded={len(excluded)} "
+        f"not_counted={not_counted} next={next_text}"
+    )
 
 
 def has_configuration_error(rec: dict) -> bool:
@@ -1190,8 +1317,8 @@ def _sort_blocks(blocks: list[dict]) -> list[dict]:
     return sorted(blocks, key=lambda b: (b.get("campaign"), b["position"]))
 
 
-def _session_blocks(series: str, cfg: dict, plan: dict, deps: Deps) -> list[dict]:
-    blocks = in_scope_blocks(series, cfg, plan, deps.data_root)
+def _session_blocks(series: str, cfg: dict, plan: dict, data_root: Path) -> list[dict]:
+    blocks = in_scope_blocks(series, cfg, plan, data_root)
     if "campaigns" in cfg:
         campaign_order = {name: i for i, name in enumerate(cfg["campaigns"])}
         blocks = sorted(blocks, key=lambda b: (campaign_order.get(b["campaign"], 9), b["position"]))
@@ -1247,13 +1374,41 @@ def run_session(series: str, deps: Deps | None = None, *, uv: str | None = None)
         return 2
 
 
+def _settle_line(series: str, unit: tuple, old: str, new: str) -> str:
+    return (
+        f"SESSION-SETTLE series={series} unit={'/'.join(str(part) for part in unit)} "
+        f"from={old} to={new} decision=E-078"
+    )
+
+
+def _derive_session_excluded(
+    series: str, cfg: dict, plan: dict, deps: Deps, previous: list
+) -> list[list]:
+    """E-078: settled and excluded units from the records; one session-log line per change."""
+    blocks = _session_blocks(series, cfg, plan, deps.data_root)
+    tierb_r = scope_tierb_runs(deps.data_root, cfg) if "campaigns" in cfg else None
+    units = units_map(load_records(deps.data_root, campaigns_of(cfg, series)))
+    settled, derived, _not_counted, _next = derive_settlement(blocks, units, tierb_r)
+    for unit in previous:
+        if tuple(unit) in settled:
+            print(_settle_line(series, tuple(unit), "excluded", "settled"), flush=True)
+    # A stored exclusion survives only while the records still show no effective attempt
+    # (a budget exclusion); a record-derived exclusion is added even if it was not stored.
+    keep = {tuple(u) for u in previous if effective_attempt(units.get(tuple(u), [])) is None}
+    keep |= derived
+    for unit in sorted(keep):
+        if list(unit) not in previous:
+            print(_settle_line(series, unit, "open", "excluded"), flush=True)
+    return [list(unit) for unit in sorted(keep)]
+
+
 def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, stamp: str) -> int:
-    first_commit = sessions.read_status(deps.data_root, series).get("first_commit")
+    stored = sessions.read_status(deps.data_root, series)
+    first_commit = stored.get("first_commit")
     if not first_commit:
         first_commit = _git(deps.data_root, ["rev-parse", "HEAD"])
-    excluded = [
-        list(u) for u in sessions.read_status(deps.data_root, series).get("excluded_units", [])
-    ]
+    previous_excluded = [list(u) for u in stored.get("excluded_units", [])]
+    excluded = _derive_session_excluded(series, cfg, plan, deps, previous_excluded)
     _write_status(
         deps,
         series,
@@ -1374,7 +1529,7 @@ def _write_summary(series, deps, stamp, status, reason, counted):
 
 
 def _session_loop(series, cfg, plan, deps, first_commit, excluded, sampler):
-    blocks = _session_blocks(series, cfg, plan, deps)
+    blocks = _session_blocks(series, cfg, plan, deps.data_root)
     scope = read_json(scope_path(deps.data_root)) if "campaigns" in cfg else {}
     tierb_r = scope_tierb_runs(deps.data_root, cfg) if "campaigns" in cfg else None
     execute = _executor_for(deps, cfg)
