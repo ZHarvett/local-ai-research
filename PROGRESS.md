@@ -29,7 +29,7 @@ files; change them through the scripts only.
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
-| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | in-progress | 1 | post |
+| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | blocked-decision | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
@@ -67,7 +67,7 @@ _(none)_
 
 ## Escalation queue
 
-_(none)_
+- **E-076** (problem, task T-220) — open
 
 ## Review queue
 
@@ -81,8 +81,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-13T00:13:11Z claimed T-250 — lane 1, pid 3476012
-- 2026-12-13T00:13:12Z started T-250 — lane 1
-- 2026-12-13T00:28:03Z done T-250 — accept run at 2026-12-13T00:21:19Z
-- 2026-12-13T00:38:14Z review-opened T-250 — cycle 1
-- 2026-12-13T00:38:16Z review-verdict T-250 — accepted (cycle 1, 0 findings)
+- 2026-12-13T00:38:54Z resumed T-220 — from S3
+- 2026-12-13T00:39:15Z step-done T-220 — S3
+- 2026-12-13T00:39:15Z step-done T-220 — S4
+- 2026-12-13T00:40:07Z step-done T-220 — S5
+- 2026-12-13T00:42:18Z escalated T-220 — E-076 (problem)

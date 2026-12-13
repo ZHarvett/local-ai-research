@@ -1,5 +1,5 @@
 {
-  "checksum": "79368f66e5ef3c120124d49bb56e2ee3e24dc5425ab26492f3b3dd34f13497c5",
+  "checksum": "24c7e0807788d726e834df1dafcde37fb1574e38becb755e3e75e85357b5860a",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -524,6 +524,12 @@
       "created_utc": "2026-12-13T00:05:19Z",
       "decided_utc": "2026-12-13T00:12:55Z",
       "status": "decided",
+      "task": "T-220",
+      "type": "problem"
+    },
+    "E-076": {
+      "created_utc": "2026-12-13T00:42:17Z",
+      "status": "open",
       "task": "T-220",
       "type": "problem"
     }
@@ -11434,6 +11440,41 @@
       "seq": 1557,
       "task": "T-250",
       "ts": "2026-12-13T00:38:16Z"
+    },
+    {
+      "detail": "from S3",
+      "event": "resumed",
+      "seq": 1558,
+      "task": "T-220",
+      "ts": "2026-12-13T00:38:54Z"
+    },
+    {
+      "detail": "S3",
+      "event": "step-done",
+      "seq": 1559,
+      "task": "T-220",
+      "ts": "2026-12-13T00:39:15Z"
+    },
+    {
+      "detail": "S4",
+      "event": "step-done",
+      "seq": 1560,
+      "task": "T-220",
+      "ts": "2026-12-13T00:39:15Z"
+    },
+    {
+      "detail": "S5",
+      "event": "step-done",
+      "seq": 1561,
+      "task": "T-220",
+      "ts": "2026-12-13T00:40:07Z"
+    },
+    {
+      "detail": "E-076 (problem)",
+      "event": "escalated",
+      "seq": 1562,
+      "task": "T-220",
+      "ts": "2026-12-13T00:42:18Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12531,8 +12572,8 @@
       "title": "Policy check on dev tasks, and freeze"
     },
     "T-220": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-076",
       "card_sha256": "2889efa6527aa5d359471fcec9e5058205a3846e5538d11b657a2aee21d01f4c",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -12560,10 +12601,13 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
-        "S2"
+        "S2",
+        "S3",
+        "S4",
+        "S5"
       ],
       "title": "Tier B admission, campaign plans, identity baseline and pre-measurement checks"
     },
