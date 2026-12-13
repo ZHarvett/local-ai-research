@@ -29,7 +29,7 @@ files; change them through the scripts only.
 | T-217 | Speed gate | done | 1 | none |
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
-| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | blocked-decision | 1 | post |
+| T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | in-progress | 1 | post |
 | T-221 | Pilot, quality gate and scope | todo | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | todo | 1 | post |
@@ -66,7 +66,7 @@ _(none)_
 
 ## Escalation queue
 
-- **E-075** (problem, task T-220) — open
+_(none)_
 
 ## Review queue
 
@@ -80,8 +80,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-12T23:13:24Z escalated T-220 — E-074 (decision)
-- 2026-12-12T23:41:59Z unblocked T-220 — restored to in-progress
 - 2026-12-12T23:41:59Z note T-220 — decision E-074 recorded
 - 2026-12-12T23:42:12Z resumed T-220 — from S3
 - 2026-12-13T00:05:19Z escalated T-220 — E-075 (problem)
+- 2026-12-13T00:12:55Z unblocked T-220 — restored to in-progress
+- 2026-12-13T00:12:55Z note T-220 — decision E-075 recorded

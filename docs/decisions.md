@@ -2673,3 +2673,16 @@ Rule:
 2. For psd-tools__psd-tools-593-001, append one final record with "stage": "checked" and its check line, so that every admitted task's newest record has the same form.
 3. Continue in seed order until 15 are admitted or the candidates run out; fewer than 10 admitted escalates, as S3 says.
 4. Before S4: every task in data/bench/sets/tierb.json has a newest record that is final and checked with verdict OK; `tierb verify` passes; docs/bench/step2/tierb.md lists every candidate's check line and states that the records are two-phase under E-074.
+
+---
+
+## DECISION E-075 (2026-12-13T00:12:55Z)
+
+DECISION E-075
+Chosen option: A: a small reviewed card, T-250, fixes collect_identity's reading of the driver's CUDA version before the freeze; T-220 then regenerates the uncommitted baseline with the fixed collector and continues S6
+Reason: R23 requires the baseline to record the driver and its CUDA version, and the same collector runs at every measured session start, so the parser must be right before the first session. Recording 13.5 now with the broken parser (C) would make every start refuse, and keeping null (B) leaves R23's field empty for good, because the baseline is written once. The null baseline was never committed, so regenerating it after the fix rewrites no recorded data. The rest of T-220's work stands: 15 Tier B tasks admitted and 2 rejected by the hub check, tierb verify OK, and 54 milestone and 15 Tier B blocks planned, with every image archived and free space above the minimums.
+Scope: card T-250 (no GPU, no gate, post review) from E-075-cards.md; T-220 S5 and S6 afterwards. No change to what R23 records or compares.
+Rule:
+1. Append the card in ~/Downloads/E-075-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-250 --reason "E-075"`. If the kit refuses, report the exact error and stop.
+2. Start T-250 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. Commit T-220's completed S3 and S4 work first if it is not committed yet; leave the uncommitted baseline file as it is.
+3. When T-250 is accepted, T-220 confirms that and records it in the progress log (its S1 readiness now also requires T-250), then regenerates data/bench/env/step2-baseline.json with the fixed collector, replacing the uncommitted file, checks that every R23 scalar is non-null and driver_cuda_version is "13.5", commits it, and continues with S6.
