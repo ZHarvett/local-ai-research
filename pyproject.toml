@@ -12,6 +12,7 @@ dependencies = [
     "gguf>=0.10",
     "matplotlib>=3.8",
     "harbor==0.26.0",
+    "effortctl",
 ]
 
 [dependency-groups]
@@ -29,6 +30,9 @@ packages = ["src/smallpc", "src/smallbench"]
 
 [tool.uv.workspace]
 members = ["effortctl"]
+
+[tool.uv.sources]
+effortctl = { workspace = true }
 
 [tool.uv]
 # Use the interpreter already installed on the system; never download Python.
