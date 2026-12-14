@@ -1,5 +1,5 @@
 {
-  "checksum": "ff90e36e186c0b005e4f686f0732ff101ba5928379451f88e3142728afba0cf5",
+  "checksum": "6189180731b2a048e20ebc80af2931da056d32c73ebdd3733cf2524ac1851ba7",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -554,6 +554,12 @@
       "status": "decided",
       "task": "T-221",
       "type": "problem"
+    },
+    "E-080": {
+      "created_utc": "2026-12-14T13:22:38Z",
+      "status": "open",
+      "task": "T-221",
+      "type": "decision"
     }
   },
   "events": [
@@ -11938,6 +11944,27 @@
       "seq": 1625,
       "task": "T-221",
       "ts": "2026-12-14T13:13:23Z"
+    },
+    {
+      "detail": "from S2",
+      "event": "resumed",
+      "seq": 1626,
+      "task": "T-221",
+      "ts": "2026-12-14T13:13:51Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1627,
+      "task": "T-221",
+      "ts": "2026-12-14T13:22:36Z"
+    },
+    {
+      "detail": "E-080 (decision)",
+      "event": "escalated",
+      "seq": 1628,
+      "task": "T-221",
+      "ts": "2026-12-14T13:22:38Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13110,8 +13137,8 @@
       "title": "Tier B admission, campaign plans, identity baseline and pre-measurement checks"
     },
     "T-221": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-080",
       "card_sha256": "44b80afec77de9953aecd35896497e39c59f98e972e29f8dd8c733b5c8a82e18",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -13133,9 +13160,10 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
-        "S1"
+        "S1",
+        "S2"
       ],
       "title": "Pilot, quality gate and scope"
     },
