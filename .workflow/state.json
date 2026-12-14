@@ -1,5 +1,5 @@
 {
-  "checksum": "e681bfea0947837a20d4be6fbcee225c20b8d838a5ee4bab2860bdfb68e4c77a",
+  "checksum": "8b0e4304c859e86087feb054cef34ec63873299e7e4f419a0ce55eeea25dbd9d",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -567,6 +567,12 @@
       "decided_utc": "2026-12-14T16:13:47Z",
       "status": "decided",
       "task": "T-221",
+      "type": "problem"
+    },
+    "E-082": {
+      "created_utc": "2026-12-14T16:22:52Z",
+      "status": "open",
+      "task": "T-223",
       "type": "problem"
     }
   },
@@ -12064,6 +12070,13 @@
       "seq": 1641,
       "task": "T-223",
       "ts": "2026-12-14T16:21:39Z"
+    },
+    {
+      "detail": "E-082 (problem)",
+      "event": "escalated",
+      "seq": 1642,
+      "task": "T-223",
+      "ts": "2026-12-14T16:22:53Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13287,6 +13300,8 @@
       "title": "Ornith archive script"
     },
     "T-223": {
+      "blocked_from": "ready",
+      "blocked_reason": "escalation E-082",
       "card_sha256": "a6b8ae78ac11be7e8c1163e5c202f4d03c3623d31a9ba886338cb8306405fa8d",
       "depends_on": [
         "T-221"
@@ -13310,7 +13325,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "blocked-decision",
       "title": "Measured campaign, report and criteria"
     },
     "T-224": {
