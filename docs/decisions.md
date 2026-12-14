@@ -2757,3 +2757,17 @@ Rule:
 2. Change only the counted hard cap in configs/bench/step2/budget.toml, from 80 to 105, and commit it on its own, naming E-080. Then run in order `uv run python -m smallbench step2 series authorize-change s2-measured --decision E-080`, `uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-080` (it must list configs_step2_sha256 only) and `uv run python -m smallbench step2 series run s2-measured --check identity` (no GPU), which must pass. Record the three outputs in the progress log. If any refuses, or the rebaseline lists another field, stop and report.
 3. T-221 then finishes its acceptance and done. T-223's gate is presented to Zack as its card says; no series is started by the session.
 4. Every Step 2 report and the write-up state, in one sentence each, that the counted budget was raised from 80 to 105 hours after the pilot under E-080, and why. B14 is judged against 105.
+
+---
+
+## DECISION E-081 (2026-12-14T16:13:47Z)
+
+DECISION E-081
+Chosen option: A (planning chat, 14 December 2026): identity entry 2 (E-080; fields effortctl_sha256 and configs_step2_sha256) is accepted as recorded. E-080 rule 2's "must list configs_step2_sha256 only" is replaced by the check in rule 1 below.
+Reason: The "only" in E-080 was the planning chat's error: it missed that rebaselineable_fields() collects every R23 field touched by any recorded segment, so effortctl_sha256 (touched by segment 1, E-078 / T-252) is listed again on every later rebaseline. The check existed to confirm that the rebaseline changed nothing except the config hash after the budget-only commit. That holds: effortctl_sha256 in entry 2 (d1b306a0...) equals entry 1 (E-079), and configs_step2_sha256 is the new hash after 963f679. No measured identity changed. A code fix (B) would change frozen src/ after the first measured session and add a segment for a cosmetic difference.
+Scope: the expected output of E-080 rule 2's rebaseline only. Identity entry 2 stands as recorded. No change to code, configs, series state or segments. authorize-change and rebaseline-identity are not re-run.
+Rule:
+1. E-080 rule 2's condition now reads: the rebaseline must include configs_step2_sha256, and every other field it lists must have the same value as in the previous identity entry. Read entries 1 and 2 from data/bench/cache/step2-series/s2-measured/status.json, record both effortctl_sha256 values in full in the progress log, and state that they are equal. If they differ, stop and report.
+2. Then run `uv run python -m smallbench step2 series run s2-measured --check identity` (no GPU), which must pass, and record its output in the progress log. If it refuses, stop and report.
+3. Continue T-221 from S4 as E-080 rules 3 and 4 say. The session starts no series.
+4. Do not change rebaselineable_fields() or rebaseline_identity() in this step (R24 freezes src/). Re-listing an unchanged field goes on the planning chat's post-release queue.
