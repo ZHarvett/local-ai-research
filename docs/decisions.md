@@ -2771,3 +2771,6 @@ Rule:
 2. Then run `uv run python -m smallbench step2 series run s2-measured --check identity` (no GPU), which must pass, and record its output in the progress log. If it refuses, stop and report.
 3. Continue T-221 from S4 as E-080 rules 3 and 4 say. The session starts no series.
 4. Do not change rebaselineable_fields() or rebaseline_identity() in this step (R24 freezes src/). Re-listing an unchanged field goes on the planning chat's post-release queue.
+
+- Step 2 scope: cap 45 minutes, Tier B 1 runs per arm (E-080)
+- Step 2 quality gate: passed (pooled pilot pass rate at least 25%)
