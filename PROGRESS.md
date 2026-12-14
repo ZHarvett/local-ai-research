@@ -30,9 +30,9 @@ files; change them through the scripts only.
 | T-218 | Dev smoke runs, the decision point and policy v1 | superseded (judgement) | 1 | post |
 | T-219 | Policy check on dev tasks, and freeze | superseded | 1 | post |
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | accepted (judgement) | 1 | post |
-| T-221 | Pilot, quality gate and scope | done (judgement) | 1 | post |
+| T-221 | Pilot, quality gate and scope | accepted (judgement) | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
-| T-223 | Measured campaign, report and criteria | todo | 1 | post |
+| T-223 | Measured campaign, report and criteria | ready | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
@@ -66,7 +66,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-223** Measured campaign, report and criteria
 
 ## Escalation queue
 
@@ -84,8 +84,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-14T16:13:47Z unblocked T-221 — restored to in-progress
-- 2026-12-14T16:13:47Z note T-221 — decision E-081 recorded
-- 2026-12-14T16:13:58Z resumed T-221 — from S4
 - 2026-12-14T16:15:53Z step-done T-221 — S4
 - 2026-12-14T16:16:04Z done T-221 — accept run at 2026-12-14T16:15:54Z
+- 2026-12-14T16:21:37Z review-opened T-221 — cycle 1
+- 2026-12-14T16:21:39Z review-verdict T-221 — accepted (cycle 1, 1 findings)
+- 2026-12-14T16:21:39Z ready T-223 — dependencies satisfied
