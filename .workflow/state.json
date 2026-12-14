@@ -1,5 +1,5 @@
 {
-  "checksum": "6008b6305ccb344fc61e249ff0deef63261ca9165072450df3d23a68a2225ea4",
+  "checksum": "a9225f776e04bb991646e2954718deb39e3b2dd88229fe80fc4c24aca87cec87",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -12105,6 +12105,27 @@
       "seq": 1646,
       "task": "T-224",
       "ts": "2026-12-14T16:28:39Z"
+    },
+    {
+      "detail": "lane 1, pid 624124",
+      "event": "claimed",
+      "seq": 1647,
+      "task": "T-254",
+      "ts": "2026-12-14T16:28:58Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1648,
+      "task": "T-254",
+      "ts": "2026-12-14T16:28:59Z"
+    },
+    {
+      "detail": "Measured campaign. First move Ornith to the HDD (about 5 minutes) with `cd /mnt/data/local-ai-research && bash scripts/step2-archive-ornith.sh`. Then start the remaining Tier A tasks and the Tier B tasks with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-measured` (docs/bench/step2/pilot-decision.md gives the time estimate; the counted hard cap is 105 GPU hours under E-080). Check it with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-measured`. To pause after the current block use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop s2-measured`; to pause after the current run use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop-soon s2-measured`; to resume use the start command again. Light use and Sunshine are fine; don't update the system. When the status line no longer says RUNNING and you haven't paused it reply go and paste that line and the archive script's last line.",
+      "event": "gate-wait",
+      "seq": 1649,
+      "task": "T-254",
+      "ts": "2026-12-14T16:29:33Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14201,6 +14222,7 @@
     "T-254": {
       "added_reason": "E-082",
       "card_sha256": "b907dea0ed0e0b011b80c663e0a96e337b94971fb3a2c5085c78dc200e4fc535",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-221"
       ],
@@ -14218,12 +14240,14 @@
         "docs/decisions.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Measured campaign. First move Ornith to the HDD (about 5 minutes) with `cd /mnt/data/local-ai-research && bash scripts/step2-archive-ornith.sh`. Then start the remaining Tier A tasks and the Tier B tasks with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-measured` (docs/bench/step2/pilot-decision.md gives the time estimate; the counted hard cap is 105 GPU hours under E-080). Check it with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-measured`. To pause after the current block use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop s2-measured`; to pause after the current run use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop-soon s2-measured`; to resume use the start command again. Light use and Sunshine are fine; don't update the system. When the status line no longer says RUNNING and you haven't paused it reply go and paste that line and the archive script's last line.",
       "lane": 1,
       "phase": "P4",
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "awaiting-gate",
+      "steps_done": [],
       "title": "Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082)"
     }
   },
