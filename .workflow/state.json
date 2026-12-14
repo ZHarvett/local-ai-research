@@ -1,5 +1,5 @@
 {
-  "checksum": "f42071181ff7f1532bab04b4607c4758d1344bde60d3e48de0e70a825aada32e",
+  "checksum": "2cf866cc087ecbbf56c3430bb16b4d7c4e265a928f3bae6ea389a66bc3b6cf76",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -561,6 +561,12 @@
       "status": "decided",
       "task": "T-221",
       "type": "decision"
+    },
+    "E-081": {
+      "created_utc": "2026-12-14T13:47:20Z",
+      "status": "open",
+      "task": "T-221",
+      "type": "problem"
     }
   },
   "events": [
@@ -11994,6 +12000,13 @@
       "seq": 1632,
       "task": "T-221",
       "ts": "2026-12-14T13:45:45Z"
+    },
+    {
+      "detail": "E-081 (problem)",
+      "event": "escalated",
+      "seq": 1633,
+      "task": "T-221",
+      "ts": "2026-12-14T13:47:20Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13166,8 +13179,8 @@
       "title": "Tier B admission, campaign plans, identity baseline and pre-measurement checks"
     },
     "T-221": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-081",
       "card_sha256": "44b80afec77de9953aecd35896497e39c59f98e972e29f8dd8c733b5c8a82e18",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -13189,7 +13202,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2",
