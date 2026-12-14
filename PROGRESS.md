@@ -84,8 +84,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-14T13:44:23Z resumed T-221 — from S3
 - 2026-12-14T13:45:45Z step-done T-221 — S3
 - 2026-12-14T13:47:20Z escalated T-221 — E-081 (problem)
 - 2026-12-14T16:13:47Z unblocked T-221 — restored to in-progress
 - 2026-12-14T16:13:47Z note T-221 — decision E-081 recorded
+- 2026-12-14T16:13:58Z resumed T-221 — from S4
