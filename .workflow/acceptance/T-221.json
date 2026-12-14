@@ -1,0 +1,69 @@
+[
+  {
+    "task": "T-221",
+    "started_utc": "2026-12-14T16:15:54Z",
+    "git_commit": "63ee97abb382c6a0587e06e1ae7ec3fc6275b1b4",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench step2 series status s2-measured | grep -qE '^STEP2 s2-measured STOPPED '",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.9,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qE '^- Step 2 scope: cap (20|30|45) minutes, Tier B (1|2) runs per arm \\((rule R26|E-[0-9]+)\\)$' docs/decisions.md && python3 -c \"import json; s=json.load(open('data/bench/runs/s2-measured/scope.json')); assert float(s['cap_minutes']) in (20.0,30.0,45.0) and s['tierb_runs_per_arm'] in (1,2)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python tools/check_doc_numbers.py docs/bench/step2/pilot-decision.md && uv run python tools/check_doc_numbers.py docs/bench/step2/pilot-conditions.md",
+        "exit_code": 0,
+        "output_sha256": "473300c3398f0703658622d64ab4e404fa78cb2d5a5a2592979d6d56879ef143",
+        "output_bytes": 172,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test -z \"$(git status --porcelain -- data/bench/runs data/bench/env docs/bench)\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "The pilot documents follow R26 and R34 exactly and contain no per-arm figure; the scope is exactly the rule's (or the decision's, after a pause); no code changed after the first session (R24); the pooled diagnostic table is present."
+      }
+    ],
+    "evidence_files": {
+      "docs/bench/step2/pilot-decision.md": {
+        "exists": true,
+        "sha256": "f16bc259fd6525e3de96fda483f1fcd7436c519f8be5e7e5736929a2a79a43f3",
+        "bytes": 3460
+      },
+      "docs/bench/step2/pilot-conditions.md": {
+        "exists": true,
+        "sha256": "62acad846bafe583f521be259ba1cf90def38f2b8778aeaee67481b9f4f22bd8",
+        "bytes": 7429
+      },
+      "data/bench/analysis/s2-pilot.json": {
+        "exists": true,
+        "sha256": "e2b71bfe5962bfcf3465b6fca10d4907e367fd1522a8b43ab1e5a4ee6b731a40",
+        "bytes": 1340
+      }
+    },
+    "finished_utc": "2026-12-14T16:15:55Z",
+    "failures": 0
+  }
+]
