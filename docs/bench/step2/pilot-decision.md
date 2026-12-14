@@ -48,3 +48,7 @@ R25's margin is 4 x (cap + O) - the projected block hours = 1.73 hours, so the p
 |---|---|---|---|
 | compaction events | 0.00 | 5.50 | 19.00 | <!-- derived: data/bench/analysis/s2-pilot.json -->
 | replies at the response limit | 0.00 | 0.00 | 1.00 | <!-- derived: data/bench/analysis/s2-pilot.json -->
+
+## Decision E-080
+
+E-080 chose the rule's cap of 45 minutes with Tier B at 1 run per arm: all 54 Tier A blocks and all 15 Tier B tasks, with the counted hard cap raised to 105 GPU hours. <!-- derived: docs/decisions.md -->
