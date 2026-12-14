@@ -1853,3 +1853,17 @@ HEALTH STOPPED no-series
 - `uv run python -m smallbench step2 series run s2-measured --check identity` printed `CHECK identity OK`, exit 0.
 - T-221 stays blocked-decision until Zack resumes the pilot and replies go with the finished status line (E-078 rule 4, E-079 rule 4).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-14 — T-221: Pilot, quality gate and scope (lane 1) — E-081 identity check passed; scope set to 45 minutes and Tier B 1 run per arm under E-080; acceptance and done follow this commit
+
+<!-- sources: docs/decisions.md, data/bench/cache/step2-series/s2-measured/status.json, data/bench/runs/s2-measured/scope.json, data/bench/analysis/s2-pilot.json, docs/bench/step2/pilot-decision.md, docs/bench/step2/pilot-conditions.md -->
+
+- **Status:** S1–S4 complete under E-080 and E-081; acceptance and done follow this commit. No GPU was used and no series was started; `scope.json` was written once by `set-scope`.
+- **E-081 rule 1 — identity entries 1 and 2:** entry 1 (E-079, 2026-12-13T23:38:05+00:00) `effortctl_sha256` = `d1b306a058b2d2ad13a459313ff76dd565f3e95dc60f2c0cdaeacad50c4cce22e28cd5c3bdb36bfd01b9e8e2fe9045f3227364cc5b17aa420d02f447a9b3596c`; entry 2 (E-080, 2026-12-14T13:46:34+00:00) `effortctl_sha256` = `d1b306a058b2d2ad13a459313ff76dd565f3e95dc60f2c0cdaeacad50c4cce22e28cd5c3bdb36bfd01b9e8e2fe9045f3227364cc5b17aa420d02f447a9b3596c`. The two values are equal. Entry 2's `configs_step2_sha256` is `341f47652b12da45be7e8b90ae216389b22813c62e189005f88870e0bb7bb272`.
+- **E-081 rule 2 — identity check:** `uv run python -m smallbench step2 series run s2-measured --check identity` printed `CHECK identity OK` and exited 0.
+- **S4 — scope:** `uv run python -m smallbench step2 series set-scope s2-measured --cap-minutes 45 --tierb-runs-per-arm 1 --decision E-080` printed `SCOPE s2-measured written` (exit 0). `data/bench/runs/s2-measured/scope.json` holds `cap_minutes` 45.0, `tierb_runs_per_arm` 1, `rule` null, `decision` "E-080", `set_utc` "2026-12-14T16:14:52+00:00".
+- **docs/decisions.md** gains `- Step 2 scope: cap 45 minutes, Tier B 1 runs per arm (E-080)` and `- Step 2 quality gate: passed (pooled pilot pass rate at least 25%)`.
+- **Series status after set-scope:** `STEP2 s2-measured STOPPED blocks=8/69 runs=34 excluded=0 counted_hours=14.30 uncounted_hours=24.91 reason=interim ... segments=4`.
+- **Pilot results (S1–S3, unchanged):** 8/8 pilot blocks and 34 runs; the pilot rule paused on the projection, and E-080 raised the counted hard cap from 80 to 105 and recorded the choice in `docs/bench/step2/pilot-decision.md` under "Decision E-080".
+- **E-081 rules 3 and 4:** no code, config or policy file changed in this step; `authorize-change` and `rebaseline-identity` were not re-run, and `rebaselineable_fields()` and `rebaseline_identity()` are untouched (R24).
+- executor model: deepseek-v4.1-flash-1017
