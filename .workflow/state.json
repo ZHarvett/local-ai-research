@@ -1,5 +1,5 @@
 {
-  "checksum": "8b0e4304c859e86087feb054cef34ec63873299e7e4f419a0ce55eeea25dbd9d",
+  "checksum": "6008b6305ccb344fc61e249ff0deef63261ca9165072450df3d23a68a2225ea4",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -12077,6 +12077,34 @@
       "seq": 1642,
       "task": "T-223",
       "ts": "2026-12-14T16:22:53Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-082",
+      "event": "task-added",
+      "seq": 1643,
+      "task": "T-254",
+      "ts": "2026-12-14T16:28:39Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1644,
+      "task": "T-254",
+      "ts": "2026-12-14T16:28:39Z"
+    },
+    {
+      "detail": "by T-254",
+      "event": "superseded",
+      "seq": 1645,
+      "task": "T-223",
+      "ts": "2026-12-14T16:28:39Z"
+    },
+    {
+      "detail": "T-223 -> T-254",
+      "event": "dependency-repointed",
+      "seq": 1646,
+      "task": "T-224",
+      "ts": "2026-12-14T16:28:39Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13325,13 +13353,14 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "blocked-decision",
+      "status": "superseded",
+      "superseded_by": "T-254",
       "title": "Measured campaign, report and criteria"
     },
     "T-224": {
       "card_sha256": "10da86ec994dc2806a23deb13d944d77cf54391221e4d6807f39a4cc0f794778",
       "depends_on": [
-        "T-223",
+        "T-254",
         "T-204"
       ],
       "files_write": [
@@ -14168,6 +14197,34 @@
         "S3"
       ],
       "title": "R23 identity follows an authorized segment, for code hashes only (no GPU)"
+    },
+    "T-254": {
+      "added_reason": "E-082",
+      "card_sha256": "b907dea0ed0e0b011b80c663e0a96e337b94971fb3a2c5085c78dc200e4fc535",
+      "depends_on": [
+        "T-221"
+      ],
+      "files_write": [
+        "data/bench/runs/s2-milestone/",
+        "data/bench/runs/s2-tierb/",
+        "data/bench/runs/s2-measured/",
+        "data/bench/env/step2-sessions/",
+        "data/bench/analysis/s2-milestone.json",
+        "data/bench/analysis/s2-tierb.json",
+        "reports/step2/s2-milestone.md",
+        "reports/step2/s2-tierb.md",
+        "docs/recon/step2/ornith-archive.txt",
+        "docs/bench/step2/measured-conditions.md",
+        "docs/decisions.md",
+        "docs/progress-log.md"
+      ],
+      "lane": 1,
+      "phase": "P4",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",

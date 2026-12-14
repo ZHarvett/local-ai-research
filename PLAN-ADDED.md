@@ -851,3 +851,40 @@ estimate: 75m
 decision_rights:
   - may: where identity entries are stored in the series state; the report layout for them
   - must_escalate: any GPU use; running authorize-change or a real rebaseline; starting a series; letting any field other than the three code hashes be rebaselined; any write to data/bench/env/step2-baseline.json
+
+### T-254 — Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082)
+id: T-254
+title: Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082)
+phase: P4
+depends_on: T-221
+lane: 1
+resources: light
+files_read: docs/bench/step2/runbook.md, docs/bench/step2/statistics.md, docs/bench/step2/pilot-decision.md, data/bench/runs/s2-milestone/, data/bench/runs/s2-tierb/, data/bench/gpu-ledger-step2.jsonl, configs/bench/step2/, configs/model.toml, escalations/E-080.md, escalations/E-082.md
+files_write: data/bench/runs/s2-milestone/, data/bench/runs/s2-tierb/, data/bench/runs/s2-measured/, data/bench/env/step2-sessions/, data/bench/analysis/s2-milestone.json, data/bench/analysis/s2-tierb.json, reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/recon/step2/ornith-archive.txt, docs/bench/step2/measured-conditions.md, docs/decisions.md, docs/progress-log.md
+gates: Measured campaign. First move Ornith to the HDD (about 5 minutes) with `cd /mnt/data/local-ai-research && bash scripts/step2-archive-ornith.sh`. Then start the remaining Tier A tasks and the Tier B tasks with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-measured` (docs/bench/step2/pilot-decision.md gives the time estimate; the counted hard cap is 105 GPU hours under E-080). Check it with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-measured`. To pause after the current block use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop s2-measured`; to pause after the current run use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop-soon s2-measured`; to resume use the start command again. Light use and Sunshine are fine; don't update the system. When the status line no longer says RUNNING and you haven't paused it reply go and paste that line and the archive script's last line.
+review: post
+preconditions:
+  - cmd: test -f data/bench/runs/s2-measured/scope.json && test -f scripts/step2-archive-ornith.sh && grep -q 'E-080' data/bench/runs/s2-measured/scope.json && grep -qE '^hard_cap_hours = 105\.0( |$)' configs/bench/step2/budget.toml
+    expect: exit_code 0
+steps:
+  - S1: Commit any uncommitted data under data/bench/runs/s2-milestone/, data/bench/runs/s2-tierb/, data/bench/runs/s2-measured/ and data/bench/env/step2-sessions/, and docs/recon/step2/ornith-archive.txt, first. Then run `uv run python -m smallbench step2 series status s2-measured`. If it says RUNNING, or STOPPED with reason stop-request, interrupted or interim, the go came too early: re-open the gate (rule 7), adding that the start command resumes the series, and end the session. If it says ESCALATE, or STOPPED with any other reason, escalate with the status line, the log excerpt and its R12, R23, R24 or R27 evidence, and stop. If it says BUDGET, escalate with the counted total, the blocks done and remaining, the projection, and two options: (a) stop at the blocks done and analyse them, carried out after the DECISION by running exactly `uv run python -m smallbench step2 series set-scope s2-measured --reduce-to-done --decision E-NNN` with its id, and then this step again; (b) continue within the 105-hour counted hard cap of E-080, which Zack does by starting the series again; then stop. Otherwise run `step2 series verify s2-measured`. Record whether docs/recon/step2/ornith-archive.txt ends with ARCHIVE OK; if not, note it in the conditions log (Ornith stays on the SSD; nothing else changes). (redo-safe)
+  - S2: Run `step2 report render s2-milestone` and `step2 report render s2-tierb`, and leave both reports exactly as rendered. Write docs/bench/step2/measured-conditions.md with a sources line: each session's dates, hours, commit, kernel, driver, executor model, blocks done, infrastructure errors and re-runs, watchdog events, link summary, CPU use outside the runs, Sunshine, minimum free VRAM and major page faults, the counted and uncounted ledger totals by kind, the Ornith archive's result, and anything unusual. Include one sentence, with sources the number checker accepts (configs/bench/step2/budget.toml and docs/bench/step2/pilot-decision.md), stating that the counted budget was raised from 80 to 105 GPU hours after the pilot under decision E-080 because Qwen4's runs are longer than Step 1's (the pilot projected 99.87 counted hours at the 45-minute cap). (redo-safe)
+  - S3: Run `step2 criteria check` for B8 to B14 on s2-measured and append their seven output lines, verbatim, to docs/decisions.md under a heading `## Step 2 criteria, measured series`. Directly below them add one line starting `- Note:` that says B14 is judged against the counted hard cap in configs/bench/step2/budget.toml (105.0 GPU hours, raised from 80.0 after the pilot under decision E-080). If B8, B9, B10, B11 or B14 fails, escalate with the report tables; do not re-run anything. A failed B12 is reported, not escalated. (redo-safe)
+  - S4: Commit the records, snapshots, analysis, reports and conditions log, and append the progress-log entry naming E-082. (redo-safe)
+acceptance:
+  - cmd: uv run python -m smallbench step2 series verify s2-measured
+    expect: exit_code 0
+  - cmd: for b in B8 B9 B10 B11 B12 B13 B14; do grep -qE "^$b (PASS|FAIL)" docs/decisions.md || exit 1; done
+    expect: exit_code 0
+  - cmd: uv run python tools/check_doc_numbers.py reports/step2/s2-milestone.md && uv run python tools/check_doc_numbers.py reports/step2/s2-tierb.md && uv run python tools/check_doc_numbers.py docs/bench/step2/measured-conditions.md
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench ledger total --ledger data/bench/gpu-ledger-step2.jsonl --counted | python3 -c "import sys; assert float(sys.stdin.read().split()[1]) <= 105.0"
+    expect: exit_code 0
+  - cmd: grep -q 'E-080' docs/bench/step2/measured-conditions.md && grep -q '105' docs/bench/step2/measured-conditions.md && grep -qE '^- Note:.*E-080' docs/decisions.md
+    expect: exit_code 0
+  - expect: manual "Every number in the two reports traces to the analysis files; only the time ratio (primary) and Δ (guard) are called results; the censoring check and its flag are shown; the decided cap is applied to every run including the pilot's; the D24 labels stand beside every table; excluded units are listed with reasons; nothing was re-run beyond R17; the conditions log and the B14 note state the E-080 budget raise and B14 was judged against 105."
+evidence: reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/bench/step2/measured-conditions.md, data/bench/analysis/s2-milestone.json
+estimate: 90m
+decision_rights:
+  - may: report layout beyond what T-211 fixed; the layout of the conditions log
+  - must_escalate: an ESCALATE or BUDGET status; a failed B8, B9, B10, B11 or B14; any wish to re-run, exclude or relabel a unit beyond R17; any change to the cap, the scope or the sets

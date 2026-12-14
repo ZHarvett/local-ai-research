@@ -1867,3 +1867,13 @@ HEALTH STOPPED no-series
 - **Pilot results (S1–S3, unchanged):** 8/8 pilot blocks and 34 runs; the pilot rule paused on the projection, and E-080 raised the counted hard cap from 80 to 105 and recorded the choice in `docs/bench/step2/pilot-decision.md` under "Decision E-080".
 - **E-081 rules 3 and 4:** no code, config or policy file changed in this step; `authorize-change` and `rebaseline-identity` were not re-run, and `rebaselineable_fields()` and `rebaseline_identity()` are untouched (R24).
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-14 — E-082 rule 1: the counted hard cap's live readers (read-only)
+
+- All three live paths read `hard_cap_hours` from `configs/bench/step2/budget.toml` (now 105.0), not a fixed 80:
+  (a) series runner block-start and re-run reservations: `src/smallbench/step2/series.py:1327` (`_rerun_fits`), `:1333` (`_block_fits`) — `float(deps.budget["hard_cap_hours"])`;
+  (b) pause threshold: `src/smallbench/step2/series.py:1393` (`_projection`) — `float(deps.budget["hard_cap_hours"]) - (4.0 * (cap + overhead) / 60.0 - block_hours)`; the pilot analysis is called with `hard_cap=float(budget["hard_cap_hours"])` at `src/smallbench/step2/pilot.py:431` (the `HARD_CAP = 80.0` default at `pilot.py:33`/`:107` is overridden on the live path; `pilot.py:8` is stale prose);
+  (c) B14: `src/smallbench/step2/criteria.py:240` loads `budget.toml` and compares at `:240-243`, reporting at `:258` — `float(budget["hard_cap_hours"])`.
+- Other `80` hits are not the counted path: `scripts/step2-health.py:409,557` use 80.0 only as a fallback when the budget key is absent (health display); Step 1's `src/smallbench/campaign/run.py:229` also reads `budget["hard_cap_hours"]`.
+- Conclusion: no live path uses a fixed 80; continue under E-082.
+- executor model: deepseek-v4.1-flash-1017

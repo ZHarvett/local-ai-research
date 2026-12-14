@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)  
-**Phase:** P4
+**Phase:** P5
 
 ## Tasks
 
@@ -32,7 +32,7 @@ files; change them through the scripts only.
 | T-220 | Tier B admission, campaign plans, identity baseline and pre-measurement checks | accepted (judgement) | 1 | post |
 | T-221 | Pilot, quality gate and scope | accepted (judgement) | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
-| T-223 | Measured campaign, report and criteria | blocked-decision | 1 | post |
+| T-223 | Measured campaign, report and criteria | superseded | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
@@ -63,10 +63,11 @@ files; change them through the scripts only.
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 | T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | accepted (judgement) | 1 | post |
+| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | ready | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-254** Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082)
 
 ## Escalation queue
 
@@ -84,8 +85,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-14T16:16:04Z done T-221 — accept run at 2026-12-14T16:15:54Z
-- 2026-12-14T16:21:37Z review-opened T-221 — cycle 1
-- 2026-12-14T16:21:39Z review-verdict T-221 — accepted (cycle 1, 1 findings)
-- 2026-12-14T16:21:39Z ready T-223 — dependencies satisfied
 - 2026-12-14T16:22:53Z escalated T-223 — E-082 (problem)
+- 2026-12-14T16:28:39Z task-added T-254 — from PLAN-ADDED.md: E-082
+- 2026-12-14T16:28:39Z ready T-254 — dependencies satisfied
+- 2026-12-14T16:28:39Z superseded T-223 — by T-254
+- 2026-12-14T16:28:39Z dependency-repointed T-224 — T-223 -> T-254
