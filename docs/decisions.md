@@ -2797,3 +2797,17 @@ Rule:
    - Its conditions log states the following in one short paragraph, with no per-arm figures (R34): the crash; the orphaned attempt (ledger lines 854 and 855, 2,717 counted seconds, no record, its logs kept under data/bench/cache/superseded/E-083/); its re-run; the decoding fix and its segment.
    - For the Ornith archive, S1 records exactly what docs/recon/step2/ornith-archive.txt shows: the archive's sha256 matches the source and configs/model.toml, and the last line is the script's "note: …" line, not "ARCHIVE OK". S1 also records whether the original file is still on the SSD (a `test -e` on its path), and writes "Ornith stays on the SSD" only if it is.
 6. Queued for after the release, not done now: the pre-flight's leftover-directory refusal is reported as reason escalate-config, which misnames it.
+
+---
+
+## DECISION E-084 (2026-12-18T10:38:39Z)
+
+DECISION E-084
+Chosen option: A. T-255's files_write is widened to src/smallbench/step2/server.py, src/smallbench/step2/watchdog.py, src/smallbench/step2/sessions.py, src/smallbench/step2/preflight.py and src/smallbench/run/unit.py, for the decode change only, and every strict read the audit found on the series run path is fixed.
+Reason: E-083's aim is that no decoding failure can end a series session. These five files are on the path every attempt runs: server launch and stop, the watchdog, the link sampler and Sunshine check, the pre-flight, and the memory, commit and link probes. Leaving them strict would leave the same failure mode in place, now ending as ESCALATE unexpected-error. Each change only makes an existing text-mode subprocess call decode as UTF-8 with errors="replace". For valid UTF-8 the result is identical, so no measured behaviour changes. The card's must_escalate rule worked as intended: the planning chat's file list was incomplete because it named only the files in E-083's traceback instead of having the audit come first.
+Scope: T-255 S1 and these five files, for the decoding arguments only. The rest of the card is unchanged. The reads the audit found off the run path (step2/classify.py, step2/probe/base.py, tierb/job.py, tierb/checks.py, tierb/scan_blocks.py, run/env.py, and unit.py's Server class) stay as they are and are only listed.
+Rule:
+1. In the five files, change only these subprocess calls, using the same decoding form as in the files the card already names: server.py:107 and :145; watchdog.py:118 and :229; sessions.py:229, :351 and :380; preflight.py:49; unit.py:148, :154 and :310. No other line in these files changes.
+2. List every changed call in docs/recon/step2/E-083-decode-audit.md with its file:line, marked "fixed under E-084".
+3. Add one static check to tests/bench/test_step2_decode.py. It reads (by AST) every run-path file named in the audit, and fails if any subprocess call there uses text mode (text=True, universal_newlines=True or encoding=) without errors="replace". Record once in the progress log that the check reports the strict calls when run against these files as they were at commit 4b9685e (for example via `git show 4b9685e:<file>` into a temporary directory), and that it passes on the fixed files.
+4. Then continue T-255 at S1 as written. Its acceptance is unchanged.

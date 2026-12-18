@@ -64,7 +64,7 @@ files; change them through the scripts only.
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 | T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | accepted (judgement) | 1 | post |
 | T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | awaiting-gate | 1 | post |
-| T-255 | Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU) | blocked-decision | 1 | post |
+| T-255 | Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU) | in-progress | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -73,7 +73,6 @@ _(none)_
 ## Escalation queue
 
 - **E-082** (problem, task T-223) — open
-- **E-084** (assumption-mismatch, task T-255) — open
 
 ## Review queue
 
@@ -87,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-18T10:30:20Z task-added T-255 — from PLAN-ADDED.md: E-083
-- 2026-12-18T10:30:20Z ready T-255 — dependencies satisfied
 - 2026-12-18T10:30:37Z claimed T-255 — lane 1, pid 791621
 - 2026-12-18T10:30:37Z started T-255 — lane 1
 - 2026-12-18T10:34:02Z escalated T-255 — E-084 (assumption-mismatch)
+- 2026-12-18T10:38:39Z unblocked T-255 — restored to in-progress
+- 2026-12-18T10:38:39Z note T-255 — decision E-084 recorded
