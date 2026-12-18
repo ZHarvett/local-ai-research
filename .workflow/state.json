@@ -1,5 +1,5 @@
 {
-  "checksum": "509d72985920f2406adcd5a2d101b226a7ea9d5db4573f05e4b6551beaa196e4",
+  "checksum": "fa45dc93d4a6b188aee005f84695fd0679bfa8754c9d585c31a1aba3692e30f9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -581,6 +581,12 @@
       "status": "decided",
       "task": "T-254",
       "type": "problem"
+    },
+    "E-084": {
+      "created_utc": "2026-12-18T10:34:02Z",
+      "status": "open",
+      "task": "T-255",
+      "type": "assumption-mismatch"
     }
   },
   "events": [
@@ -12168,6 +12174,27 @@
       "seq": 1654,
       "task": "T-255",
       "ts": "2026-12-18T10:30:20Z"
+    },
+    {
+      "detail": "lane 1, pid 791621",
+      "event": "claimed",
+      "seq": 1655,
+      "task": "T-255",
+      "ts": "2026-12-18T10:30:37Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1656,
+      "task": "T-255",
+      "ts": "2026-12-18T10:30:37Z"
+    },
+    {
+      "detail": "E-084 (assumption-mismatch)",
+      "event": "escalated",
+      "seq": 1657,
+      "task": "T-255",
+      "ts": "2026-12-18T10:34:02Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14296,7 +14323,10 @@
     },
     "T-255": {
       "added_reason": "E-083",
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-084",
       "card_sha256": "3657136cf87b5752b8299373b90547bd9c497523941118df0010beb66974b386",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-221"
       ],
@@ -14322,7 +14352,8 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "ready",
+      "status": "blocked-decision",
+      "steps_done": [],
       "title": "Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU)"
     }
   },
