@@ -63,14 +63,17 @@ class ContainerRunner:
         for src, dst in mounts:
             args += ["-v", f"{src}:{dst}:ro"]
         args += [image, "sleep", "infinity"]
-        p = subprocess.run(args, capture_output=True, text=True)
+        p = subprocess.run(args, capture_output=True, text=True, errors="replace")
         if p.returncode != 0:
             raise DockerError(f"container start failed: {p.stderr.strip()}")
         return p.stdout.strip()
 
     def exec(self, cid: str, cmd: str) -> tuple[int, str]:
         p = subprocess.run(
-            ["docker", "exec", cid, "bash", "-c", cmd], capture_output=True, text=True
+            ["docker", "exec", cid, "bash", "-c", cmd],
+            capture_output=True,
+            text=True,
+            errors="replace",
         )
         return p.returncode, p.stdout + p.stderr
 

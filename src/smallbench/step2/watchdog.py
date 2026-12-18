@@ -115,7 +115,9 @@ class AttemptProbe:
 
     def _proxy_pids(self) -> list[int]:
         pattern = f"effortctl serve --listen 127.0.0.1:{self.proxy_port}"
-        out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
+        out = subprocess.run(
+            ["pgrep", "-f", pattern], capture_output=True, text=True, errors="replace"
+        )
         return [int(p) for p in out.stdout.split() if p.isdigit()]
 
     def _server_alive(self) -> bool:
@@ -226,7 +228,7 @@ def _free_gb(path: Path) -> float:
 def abort_proxy(*, proxy_port: int, server_run_dir: Path) -> None:
     """Trigger action: kill the attempt's proxy so run-unit records an infrastructure error."""
     pattern = f"effortctl serve --listen 127.0.0.1:{proxy_port}"
-    out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
+    out = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True, errors="replace")
     for raw in out.stdout.split():
         if raw.isdigit():
             with contextlib.suppress(OSError):

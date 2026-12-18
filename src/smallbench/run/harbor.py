@@ -33,7 +33,7 @@ def _now() -> str:
 
 
 def _docker(args: list[str], **kw) -> subprocess.CompletedProcess:
-    p = subprocess.run(["docker", *args], capture_output=True, text=True, **kw)
+    p = subprocess.run(["docker", *args], capture_output=True, text=True, errors="replace", **kw)
     if p.returncode != 0:
         raise DockerError(f"docker {' '.join(args[:3])}: {p.stderr.strip()[-500:]}")
     return p
@@ -175,6 +175,7 @@ class HarborTrial:
                 ["docker", "ps", "-q", "--filter", f"name={needle}"],
                 capture_output=True,
                 text=True,
+                errors="replace",
             )
             ids = p.stdout.split()
             if ids:
@@ -191,6 +192,7 @@ class HarborTrial:
             ["docker", "exec", self.cid, "bash", "-c", "command -v python3"],
             capture_output=True,
             text=True,
+            errors="replace",
         )
         python = rc.stdout.strip() if rc.returncode == 0 else "/opt/conda/bin/python"
         p = subprocess.run(
@@ -210,6 +212,7 @@ class HarborTrial:
             ],
             capture_output=True,
             text=True,
+            errors="replace",
         )
         if p.returncode != 0:
             raise DockerError(f"in-container bridge listener failed: {p.stderr.strip()}")
@@ -224,6 +227,7 @@ class HarborTrial:
                 ["docker", "exec", self.cid, python, "-c", health],
                 capture_output=True,
                 text=True,
+                errors="replace",
             )
             if rc.returncode == 0 and '"ok"' in rc.stdout:
                 return
@@ -254,6 +258,7 @@ class HarborTrial:
             ["docker", "exec", "-w", dsh.WORKDIR, cid, "bash", "-c", dsh.dsh_command(cap_s)],
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=cap_s + 90,
         )
         agent_end = _now()
@@ -279,6 +284,7 @@ class HarborTrial:
             ["docker", "cp", f"{cid}:{dsh.SESSION_DIR}", str(dest)],
             capture_output=True,
             text=True,
+            errors="replace",
         )
         if p.returncode != 0 or not dest.exists():
             return {}
@@ -289,7 +295,9 @@ class HarborTrial:
         }
 
     def _read_out(self, cid: str, remote: str) -> str:
-        p = subprocess.run(["docker", "exec", cid, "cat", remote], capture_output=True, text=True)
+        p = subprocess.run(
+            ["docker", "exec", cid, "cat", remote], capture_output=True, text=True, errors="replace"
+        )
         return p.stdout if p.returncode == 0 else ""
 
     def stop_agent(self, cid: str) -> None:
@@ -314,6 +322,7 @@ class HarborTrial:
                 ["docker", "exec", self.cid, "bash", "-c", "command -v python3"],
                 capture_output=True,
                 text=True,
+                errors="replace",
             )
             python = rc.stdout.strip() if rc.returncode == 0 else "/opt/conda/bin/python"
             subprocess.run(

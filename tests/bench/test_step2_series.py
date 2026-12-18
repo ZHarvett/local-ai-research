@@ -49,6 +49,23 @@ DEV = [f"dev-{i}" for i in range(10)]
 MILESTONE = [f"task-{i}" for i in range(12)]
 TIERB = ["tb-0", "tb-1"]
 
+FIXED_BUDGET = """\
+hard_cap_hours = 80.0
+soft_target_hours = 65.0
+pilot_max_hours = 20.0
+counted = ["pilot", "milestone", "tierb"]
+
+[uncounted]
+recon = 4.0
+scouting = 4.0
+gate = 1.0
+probe = 6.0
+devsmoke = 9.0
+policy = 9.0
+setup = 0.5
+quant = 30.0
+"""
+
 
 @pytest.fixture()
 def repo(tmp_path: Path) -> Path:
@@ -62,6 +79,7 @@ def repo(tmp_path: Path) -> Path:
         "configs/harness.toml",
     ):
         copy_file(tmp_path, rel)
+    (tmp_path / "configs/bench/step2/budget.toml").write_text(FIXED_BUDGET, encoding="utf-8")
     (tmp_path / "docs/recon").mkdir(parents=True, exist_ok=True)
     (tmp_path / "docs/recon/executor-model.txt").write_text("test-model\n", encoding="utf-8")
     write_set(tmp_path, "dev", DEV)

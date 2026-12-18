@@ -105,6 +105,7 @@ class Step2Server:
                 ],
                 capture_output=True,
                 text=True,
+                errors="replace",
                 cwd=self.root,
                 env={
                     **os.environ,
@@ -143,6 +144,7 @@ class Step2Server:
             ["bash", str(self.root / "scripts/stop-server.sh"), "--timeout", "60", str(run_dir)],
             capture_output=True,
             text=True,
+            errors="replace",
         )
         if p.returncode != 0:
             raise ServerError(f"stop-server: {p.stderr.strip()[-500:]}")

@@ -226,7 +226,7 @@ def link_query() -> str:
     """R12's link sample; the same argv as the per-run sampler (src/smallbench/run/unit.py)."""
     import subprocess
 
-    p = subprocess.run(LINK_QUERY, capture_output=True, text=True, timeout=30)
+    p = subprocess.run(LINK_QUERY, capture_output=True, text=True, errors="replace", timeout=30)
     if p.returncode != 0:
         raise RuntimeError(p.stderr.strip() or f"nvidia-smi exited with {p.returncode}")
     return p.stdout.strip()
@@ -348,7 +348,9 @@ def sunshine_facts(*, pgrep=None, udp_ports=None, pmon=None) -> dict:
 def _sunshine_running() -> bool:
     import subprocess
 
-    p = subprocess.run(["pgrep", "-f", "sunshine"], capture_output=True, text=True)
+    p = subprocess.run(
+        ["pgrep", "-f", "sunshine"], capture_output=True, text=True, errors="replace"
+    )
     return bool(p.stdout.strip())
 
 
@@ -377,7 +379,11 @@ def _sunshine_on_gpu() -> bool:
 
     try:
         out = subprocess.run(
-            ["nvidia-smi", "pmon", "-c", "1"], capture_output=True, text=True, timeout=30
+            ["nvidia-smi", "pmon", "-c", "1"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=30,
         ).stdout
     except (OSError, subprocess.SubprocessError):
         return False

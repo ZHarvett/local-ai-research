@@ -267,7 +267,10 @@ adds timing noise; the run records it, and no run is excluded for it.
 - Every session stop writes one
   `SESSION-STOP series=<s> status=<s> reason=<r> branch=<b> unit=<task/arm/index|-> attempt=<n|->`
   line to the session log. A block loop that ends with work left is the distinct stop
-  `incomplete-blocks`, never `infra-errors`.
+  `incomplete-blocks`, never `infra-errors`. An unexpected exception that escapes a unit
+  attempt and is not otherwise handled ends the session with `ESCALATE` and reason
+  `unexpected-error`, naming the exception type and message in the session log and summary
+  and logging the traceback, with the attempt directory left in place and no record written.
 - A stop request is read before a block (`stop`) and after each run (`stop-soon`). A
   `stop-soon` leaves `block_interrupted` in `status.json`; the next start resumes the block's
   remaining units in their planned order.

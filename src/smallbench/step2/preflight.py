@@ -47,6 +47,7 @@ def tierb_container_running() -> bool:
         ["docker", "ps", "-q", "--filter", f"label={TIERB_LABEL}"],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     return bool(p.stdout.strip())
 

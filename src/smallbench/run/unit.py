@@ -146,12 +146,15 @@ def gpu_mem_total_mib() -> float:
         ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     return float(p.stdout.strip())
 
 
 def git_commit(root: Path = REPO_ROOT) -> str:
-    p = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=root)
+    p = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, errors="replace", cwd=root
+    )
     return p.stdout.strip()
 
 
@@ -308,6 +311,7 @@ def _nvidia_link_query() -> str:
         ],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     return p.stdout.strip()
 

@@ -17,6 +17,23 @@ REPO = Path(__file__).resolve().parents[2]
 MILESTONE = [f"t{i}" for i in range(6)]
 TIERB = ["b0", "b1"]
 
+FIXED_BUDGET = """\
+hard_cap_hours = 80.0
+soft_target_hours = 65.0
+pilot_max_hours = 20.0
+counted = ["pilot", "milestone", "tierb"]
+
+[uncounted]
+recon = 4.0
+scouting = 4.0
+gate = 1.0
+probe = 6.0
+devsmoke = 9.0
+policy = 9.0
+setup = 0.5
+quant = 30.0
+"""
+
 POLICY = """\
 effort_field = "reasoning_effort"
 budget_field = "reasoning_budget"
@@ -76,6 +93,7 @@ def test_arm_e_policy_rewrite_fails_loudly():
 def _root(tmp_path: Path, *, status: str = "COMPLETE", cap: int = 20) -> Path:
     root = tmp_path / "repo"
     shutil.copytree(REPO / "configs/bench/step2", root / "configs/bench/step2")
+    (root / "configs/bench/step2/budget.toml").write_text(FIXED_BUDGET, encoding="utf-8")
     (root / "effortctl/policies").mkdir(parents=True)
     (root / "effortctl/policies/test.toml").write_text(POLICY, encoding="utf-8")
     arms = (root / "configs/bench/step2/arms.toml").read_text(encoding="utf-8")

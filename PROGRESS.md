@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-18T10:46:30Z step-done T-255 — S2
-- 2026-12-18T10:46:30Z step-done T-255 — S3
 - 2026-12-18T10:54:30Z escalated T-255 — E-085 (problem)
 - 2026-12-18T13:12:14Z unblocked T-255 — restored to in-progress
 - 2026-12-18T13:12:14Z note T-255 — decision E-085 recorded
+- 2026-12-18T13:12:33Z resumed T-255 — from S4
+- 2026-12-18T13:23:27Z step-done T-255 — S4

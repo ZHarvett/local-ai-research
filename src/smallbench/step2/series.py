@@ -23,6 +23,7 @@ import subprocess
 import threading
 import time
 import tomllib
+import traceback
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -82,6 +83,7 @@ def main_checkout(root: Path = REPO_ROOT) -> Path:
             cwd=root,
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=30,
         )
         if p.returncode == 0 and p.stdout.strip():
@@ -318,7 +320,9 @@ def _client_closed_ids(data_root: Path, rec: dict) -> set[str]:
     ids: set[str] = set()
     try:
         if path.suffix == ".zst":
-            proc = subprocess.Popen(["zstd", "-dc", str(path)], stdout=subprocess.PIPE, text=True)
+            proc = subprocess.Popen(
+                ["zstd", "-dc", str(path)], stdout=subprocess.PIPE, text=True, errors="replace"
+            )
             assert proc.stdout is not None
             try:
                 for line in proc.stdout:
@@ -585,7 +589,9 @@ def status_line(
 
 
 def _git(root: Path, args: list[str]) -> str:
-    p = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=60)
+    p = subprocess.run(
+        ["git", *args], cwd=root, capture_output=True, text=True, errors="replace", timeout=60
+    )
     return p.stdout.strip() if p.returncode == 0 else ""
 
 
@@ -802,7 +808,7 @@ def _sha256_tree(root: Path) -> str:
 
 def _run_text(argv: list[str]) -> str | None:
     try:
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=120)
+        p = subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError):
         return None
     return (p.stdout or p.stderr).strip() if p.returncode == 0 or p.stdout else None
@@ -1162,7 +1168,10 @@ def _real_process_problems() -> list[str]:
         ("effortctl serve", "an effortctl proxy", False),
     ):
         p = subprocess.run(
-            ["pgrep", "-x" if exact else "-f", pattern], capture_output=True, text=True
+            ["pgrep", "-x" if exact else "-f", pattern],
+            capture_output=True,
+            text=True,
+            errors="replace",
         )
         pids = {int(raw) for raw in p.stdout.split() if raw.isdigit()} - own
         if pids:
@@ -1563,6 +1572,7 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
     thread.start()
     final_status, final_reason = "STOPPED", "none"
     stop_branch, stop_unit, stop_attempt = "none", None, None
+    error_text = None
     link_unverified = False
     short_session = False
     try:
@@ -1600,6 +1610,19 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
         _write_status(
             deps, series, status=final_status, reason=final_reason, excluded_units=excluded
         )
+    except Exception as exc:
+        final_status, final_reason = "ESCALATE", "unexpected-error"
+        stop_branch = "unexpected-error"
+        current = sessions.read_status(deps.data_root, series).get("current") or {}
+        if current:
+            stop_unit = (current.get("task"), current.get("arm"), current.get("index"))
+            stop_attempt = current.get("attempt")
+        error_text = f"{type(exc).__name__}: {exc}"
+        print(f"UNEXPECTED-ERROR series={series} error={error_text}", flush=True)
+        traceback.print_exc()
+        _write_status(
+            deps, series, status=final_status, reason=final_reason, excluded_units=excluded
+        )
     finally:
         heartbeat_stop.set()
         thread.join(timeout=5)
@@ -1633,7 +1656,7 @@ def _session(series: str, cfg: dict, plan: dict, deps: Deps, start: datetime, st
             short_session=short_session,
             ended_utc=deps.clock().isoformat(timespec="seconds"),
         )
-        _write_summary(series, deps, stamp, final_status, final_reason, counted)
+        _write_summary(series, deps, stamp, final_status, final_reason, counted, error=error_text)
     return 3 if final_status == "ESCALATE" else 0
 
 
@@ -1644,7 +1667,7 @@ def _executor_model(deps: Deps) -> str:
         return ""
 
 
-def _write_summary(series, deps, stamp, status, reason, counted):
+def _write_summary(series, deps, stamp, status, reason, counted, *, error=None):
     try:
         line = status_line(series, code_root=deps.code_root, data_root=deps.data_root)
     except (KeyError, OSError, ValueError):
@@ -1654,7 +1677,8 @@ def _write_summary(series, deps, stamp, status, reason, counted):
         f"session: {stamp}\n"
         f"ended: {deps.clock().isoformat(timespec='seconds')}\n"
         f"reason: {reason}\n"
-        f"counted_link_samples: {counted}\n"
+        + (f"error: {error}\n" if error else "")
+        + f"counted_link_samples: {counted}\n"
     )
     sessions.write_summary(deps.data_root, series, stamp, text)
 
@@ -2003,7 +2027,7 @@ def _running_processes() -> list[str]:
         ("effortctl serve", "an effortctl proxy"),
     ):
         args = ["pgrep", "-x" if pattern == "llama-server" else "-f", pattern]
-        p = subprocess.run(args, capture_output=True, text=True)
+        p = subprocess.run(args, capture_output=True, text=True, errors="replace")
         if p.stdout.strip():
             out.append(label)
     try:
@@ -2011,6 +2035,7 @@ def _running_processes() -> list[str]:
             ["docker", "ps", "-q", "--filter", "label=smallbench.tierb-job"],
             capture_output=True,
             text=True,
+            errors="replace",
         )
         if p.stdout.strip():
             out.append("a smallbench container")

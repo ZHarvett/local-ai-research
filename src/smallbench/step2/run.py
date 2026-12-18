@@ -130,6 +130,7 @@ def compress_log(raw: Path, dest: Path) -> None:
         ["zstd", "--long=27", "-q", "-f", "-o", str(dest), str(raw)],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if p.returncode != 0:
         raise RuntimeError(f"zstd: {p.stderr.strip()[-500:]}")

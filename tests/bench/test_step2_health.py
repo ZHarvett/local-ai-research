@@ -17,6 +17,23 @@ REPO = Path(__file__).resolve().parents[2]
 HEALTH = REPO / "scripts/step2-health.py"
 NOW = time.time()
 
+FIXED_BUDGET = """\
+hard_cap_hours = 80.0
+soft_target_hours = 65.0
+pilot_max_hours = 20.0
+counted = ["pilot", "milestone", "tierb"]
+
+[uncounted]
+recon = 4.0
+scouting = 4.0
+gate = 1.0
+probe = 6.0
+devsmoke = 9.0
+policy = 9.0
+setup = 0.5
+quant = 30.0
+"""
+
 
 def load_module():
     spec = importlib.util.spec_from_file_location("step2_health", HEALTH)
@@ -29,7 +46,7 @@ def make_root(tmp_path: Path, series: str = "s2-devsmoke") -> Path:
     root = tmp_path
     config = root / "configs/bench/step2/budget.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
-    config.write_text((REPO / "configs/bench/step2/budget.toml").read_text())
+    config.write_text(FIXED_BUDGET)
     server = root / "configs/bench/step2/server/qwen4-64k.toml"
     server.parent.mkdir(parents=True, exist_ok=True)
     server.write_text((REPO / "configs/bench/step2/server/qwen4-64k.toml").read_text())
