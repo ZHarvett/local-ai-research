@@ -64,7 +64,7 @@ files; change them through the scripts only.
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 | T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | accepted (judgement) | 1 | post |
 | T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | awaiting-gate | 1 | post |
-| T-255 | Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU) | done (judgement) | 1 | post |
+| T-255 | Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-18T13:12:14Z unblocked T-255 — restored to in-progress
-- 2026-12-18T13:12:14Z note T-255 — decision E-085 recorded
 - 2026-12-18T13:12:33Z resumed T-255 — from S4
 - 2026-12-18T13:23:27Z step-done T-255 — S4
 - 2026-12-18T13:30:10Z done T-255 — accept run at 2026-12-18T13:23:37Z
+- 2026-12-18T13:41:16Z review-opened T-255 — cycle 1
+- 2026-12-18T13:41:19Z review-verdict T-255 — accepted (cycle 1, 1 findings)

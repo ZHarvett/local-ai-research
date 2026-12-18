@@ -65,5 +65,72 @@
     },
     "finished_utc": "2026-12-18T13:30:04Z",
     "failures": 0
+  },
+  {
+    "task": "T-255",
+    "started_utc": "2026-12-18T13:33:21Z",
+    "git_commit": "69436f5e511c4562bb54acb83f7e48986a231459",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run pytest -q -m \"not gpu\" && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check && uv run ruff format --check",
+        "exit_code": 0,
+        "output_sha256": "6877f1003ac9674c35ed4ca022f314ecd280d0421a797099556508c0a88299c9",
+        "output_bytes": 2287,
+        "elapsed_s": 380.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "uv run python -m smallbench step2 series derive s2-measured | grep -qE '^DERIVED settled=[0-9]+ excluded=0 not_counted=[0-9]+ next=astropy__astropy-19438/E/1$'",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 1.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "git diff --quiet 4b9685e -- effortctl configs/bench/step2 docs/recon/bench-commands.env && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "test ! -e data/bench/cache/runs/s2-milestone/astropy__astropy-19438__E__1__a1 && test ! -e data/logs/step2-s2-milestone__astropy__astropy-19438__E__1__a1 && test -d data/bench/cache/superseded/E-083 && test -s docs/recon/step2/E-083-orphan.md && test -s docs/recon/step2/E-083-decode-audit.md && ! pgrep -x llama-server && test -z \"$(git status --porcelain -- data/bench/runs data/bench/env data/bench/gpu-ledger-step2.jsonl)\" && grep -q 'T-255' docs/progress-log.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "No GPU was used; no series was started and authorize-change was not run; decoding is tolerant only on reads of container or subprocess output and is proved identical for valid UTF-8; every run-path read found by the audit is fixed and the others are listed; an unexpected exception ends the session with ESCALATE unexpected-error and leaves its attempt directory; attempt classification is unchanged; only the orphaned attempt's own paths were moved and none was deleted; no record, ledger line or series state was edited; every acceptance item has a test or a recorded check."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/step2/E-083-orphan.md": {
+        "exists": true,
+        "sha256": "9f6d7e81a6e6f7607249eae22411c7b3aa4c2a7b465ec88a53a11567af8b9016",
+        "bytes": 3318
+      },
+      "docs/recon/step2/E-083-decode-audit.md": {
+        "exists": true,
+        "sha256": "2a59f5f4bdcb66114afb7513856375d2f59e260ca7f8a5ae471b2d57e9317cb4",
+        "bytes": 9073
+      },
+      "tests/bench/test_step2_decode.py": {
+        "exists": true,
+        "sha256": "ddd4ed0a06b5d3efb539ea3e181a1f4c2ecbb10f5792a78aed665e88d9e9483f",
+        "bytes": 8549
+      }
+    },
+    "finished_utc": "2026-12-18T13:39:42Z",
+    "failures": 0
   }
 ]
