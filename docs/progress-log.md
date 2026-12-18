@@ -1877,3 +1877,7 @@ HEALTH STOPPED no-series
 - Other `80` hits are not the counted path: `scripts/step2-health.py:409,557` use 80.0 only as a fallback when the budget key is absent (health display); Step 1's `src/smallbench/campaign/run.py:229` also reads `budget["hard_cap_hours"]`.
 - Conclusion: no live path uses a fixed 80; continue under E-082.
 - executor model: deepseek-v4.1-flash-1017
+
+## 2026-12-18 — E-082 closure record
+
+E-082 was decided on 14 December, carried out through T-254, and is closed by this record. (The kit refused to record the decision because T-223 is superseded; it remains open in kit state as leftover bookkeeping.)
