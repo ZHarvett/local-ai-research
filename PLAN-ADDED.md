@@ -888,3 +888,38 @@ estimate: 90m
 decision_rights:
   - may: report layout beyond what T-211 fixed; the layout of the conditions log
   - must_escalate: an ESCALATE or BUDGET status; a failed B8, B9, B10, B11 or B14; any wish to re-run, exclude or relabel a unit beyond R17; any change to the cap, the scope or the sets
+
+### T-255 — Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU)
+id: T-255
+title: Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU)
+phase: P4
+depends_on: T-221
+lane: 1
+resources: light
+files_read: src/smallbench/admit/checks.py, src/smallbench/run/, src/smallbench/step2/, src/smallbench/tierb/, tests/bench/, data/bench/cache/runs/s2-milestone/, data/logs/, data/bench/gpu-ledger-step2.jsonl, data/bench/cache/step2-series/s2-measured/, docs/bench/step2/runbook.md, escalations/E-083.md
+files_write: src/smallbench/admit/checks.py, src/smallbench/run/harbor.py, src/smallbench/run/eval.py, src/smallbench/step2/run.py, src/smallbench/step2/series.py, src/smallbench/step2/cli_series.py, tests/bench/test_step2_decode.py, tests/bench/test_step2_unexpected_error.py, docs/recon/step2/E-083-decode-audit.md, docs/recon/step2/E-083-orphan.md, docs/bench/step2/runbook.md, docs/progress-log.md, data/bench/cache/runs/s2-milestone/, data/logs/, data/bench/cache/superseded/
+gates: none
+review: post
+preconditions:
+  - cmd: ! pgrep -x llama-server && uv run python -m smallbench step2 series status s2-measured | grep -qE '^STEP2 s2-measured ESCALATE blocks=39/69 runs=161 excluded=0 .* reason=escalate-config' && test -z "$(git status --porcelain -- data/bench/runs data/bench/env data/bench/gpu-ledger-step2.jsonl)"
+    expect: exit_code 0
+steps:
+  - S1: Under E-083, make every read of container or subprocess output on the series run path decode as UTF-8 with errors="replace" instead of strict decoding. That covers at least ContainerRunner.exec (src/smallbench/admit/checks.py:71-75) and HarborTrial._docker, run_dsh and _read_out (src/smallbench/run/harbor.py:36, 254-262, 291-292). First audit every subprocess call with text=True or universal_newlines and every .decode( in src/smallbench/admit, src/smallbench/run, src/smallbench/step2 and src/smallbench/tierb, and list each in docs/recon/step2/E-083-decode-audit.md with file:line and whether the series run path reaches it. Fix every one the run path reaches; list the others without changing them. Tests in tests/bench/test_step2_decode.py: (a) output containing byte 0xe0, and a truncated multi-byte sequence, no longer raises, and the return code and any JSON report read from the same output are unchanged; (b) for valid UTF-8 output (ASCII and multi-byte text), the decoded text is identical to strict decoding. (redo-safe)
+  - S2: An exception that escapes a unit attempt and that the runner does not already handle now ends the session with status ESCALATE and reason unexpected-error. The session log and the session summary name the exception type and message, the session log also gets the traceback, and the attempt directory is left in place. No run record is written and how attempts are classified does not change (R17 unchanged). Test in tests/bench/test_step2_unexpected_error.py with an injected evaluation function that raises ValueError: the status line ends reason=unexpected-error, the message is logged and no record is written. Add one sentence about the new reason to docs/bench/step2/runbook.md. (redo-safe)
+  - S3: Move aside, never delete, every per-attempt path of the orphaned attempt astropy__astropy-19438__E__1__a1: at least data/bench/cache/runs/s2-milestone/astropy__astropy-19438__E__1__a1/ and data/logs/step2-s2-milestone__astropy__astropy-19438__E__1__a1/, plus any transcript or scratch directory named for this attempt. Move each into data/bench/cache/superseded/E-083/, keeping its path relative to the repo, and skip paths already moved. Write docs/recon/step2/E-083-orphan.md: each moved path with its size, the sha256 of proxy.jsonl and of the session log file, the ledger lines 854 and 855 with their ids, and the last lines of the two session logs named in E-083. Then run `uv run python -m smallbench step2 series derive s2-measured` and record its line. No record, ledger line or series state is edited. (redo-safe)
+  - S4: Run `uv run pytest -q -m "not gpu"`, `uv run --package effortctl pytest -q effortctl/tests`, `uv run ruff check` and `uv run ruff format --check`, commit, and append the progress-log entry naming E-083. Start no series and do not run authorize-change. (redo-safe)
+acceptance:
+  - cmd: uv run pytest -q -m "not gpu" && uv run --package effortctl pytest -q effortctl/tests && uv run ruff check && uv run ruff format --check
+    expect: exit_code 0
+  - cmd: uv run python -m smallbench step2 series derive s2-measured | grep -qE '^DERIVED settled=[0-9]+ excluded=0 not_counted=[0-9]+ next=astropy__astropy-19438/E/1$'
+    expect: exit_code 0
+  - cmd: git diff --quiet 4b9685e -- effortctl configs/bench/step2 docs/recon/bench-commands.env && git diff --quiet step-1-final -- $(git ls-tree -r --name-only step-1-final tests/bench | grep -vE '^tests/bench/test_(admit|endpoint)\.py$') && git diff --quiet 1723d15 -- tests/bench/test_admit.py tests/bench/test_endpoint.py
+    expect: exit_code 0
+  - cmd: test ! -e data/bench/cache/runs/s2-milestone/astropy__astropy-19438__E__1__a1 && test ! -e data/logs/step2-s2-milestone__astropy__astropy-19438__E__1__a1 && test -d data/bench/cache/superseded/E-083 && test -s docs/recon/step2/E-083-orphan.md && test -s docs/recon/step2/E-083-decode-audit.md && ! pgrep -x llama-server && test -z "$(git status --porcelain -- data/bench/runs data/bench/env data/bench/gpu-ledger-step2.jsonl)" && grep -q 'T-255' docs/progress-log.md
+    expect: exit_code 0
+  - expect: manual "No GPU was used; no series was started and authorize-change was not run; decoding is tolerant only on reads of container or subprocess output and is proved identical for valid UTF-8; every run-path read found by the audit is fixed and the others are listed; an unexpected exception ends the session with ESCALATE unexpected-error and leaves its attempt directory; attempt classification is unchanged; only the orphaned attempt's own paths were moved and none was deleted; no record, ledger line or series state was edited; every acceptance item has a test or a recorded check."
+evidence: docs/recon/step2/E-083-orphan.md, docs/recon/step2/E-083-decode-audit.md, tests/bench/test_step2_decode.py
+estimate: 90m
+decision_rights:
+  - may: the exact form of the tolerant decode; the layout of the audit and orphan documents; the wording of the runbook sentence
+  - must_escalate: any GPU use; starting, resetting or authorizing a series; moving, editing or deleting any path other than the orphaned attempt's own paths in S3; editing any record, ledger line or series state; a run-path read in a file outside files_write; any change under effortctl/, configs/bench/step2/ or docs/recon/bench-commands.env; any change to how attempts are classified

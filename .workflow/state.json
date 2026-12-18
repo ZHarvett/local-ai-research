@@ -1,5 +1,5 @@
 {
-  "checksum": "e469f61f4e07c35aacb8482a4e0cfc4053e073ebb444a726ad1d10292abfcad5",
+  "checksum": "509d72985920f2406adcd5a2d101b226a7ea9d5db4573f05e4b6551beaa196e4",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -12154,6 +12154,20 @@
       "seq": 1652,
       "task": "T-254",
       "ts": "2026-12-18T10:30:05Z"
+    },
+    {
+      "detail": "from PLAN-ADDED.md: E-083",
+      "event": "task-added",
+      "seq": 1653,
+      "task": "T-255",
+      "ts": "2026-12-18T10:30:20Z"
+    },
+    {
+      "detail": "dependencies satisfied",
+      "event": "ready",
+      "seq": 1654,
+      "task": "T-255",
+      "ts": "2026-12-18T10:30:20Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14279,6 +14293,37 @@
       "status": "awaiting-gate",
       "steps_done": [],
       "title": "Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082)"
+    },
+    "T-255": {
+      "added_reason": "E-083",
+      "card_sha256": "3657136cf87b5752b8299373b90547bd9c497523941118df0010beb66974b386",
+      "depends_on": [
+        "T-221"
+      ],
+      "files_write": [
+        "src/smallbench/admit/checks.py",
+        "src/smallbench/run/harbor.py",
+        "src/smallbench/run/eval.py",
+        "src/smallbench/step2/run.py",
+        "src/smallbench/step2/series.py",
+        "src/smallbench/step2/cli_series.py",
+        "tests/bench/test_step2_decode.py",
+        "tests/bench/test_step2_unexpected_error.py",
+        "docs/recon/step2/E-083-decode-audit.md",
+        "docs/recon/step2/E-083-orphan.md",
+        "docs/bench/step2/runbook.md",
+        "docs/progress-log.md",
+        "data/bench/cache/runs/s2-milestone/",
+        "data/logs/",
+        "data/bench/cache/superseded/"
+      ],
+      "lane": 1,
+      "phase": "P4",
+      "resources": "light",
+      "review": "post",
+      "source": "added",
+      "status": "ready",
+      "title": "Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU)"
     }
   },
   "title": "Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)",
