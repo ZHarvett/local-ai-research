@@ -2774,3 +2774,26 @@ Rule:
 
 - Step 2 scope: cap 45 minutes, Tier B 1 runs per arm (E-080)
 - Step 2 quality gate: passed (pooled pilot pass rate at least 25%)
+
+---
+
+## DECISION E-083 (2026-12-18T10:30:05Z)
+
+DECISION E-083
+Chosen option: A, re-running the orphaned attempt rather than rebuilding its record. First the session commits the campaign's data so far. Card T-255 (no GPU, post review, E-083-cards.md) then makes container-output decoding tolerant of invalid UTF-8, makes an unhandled attempt exception end the session as ESCALATE unexpected-error, and moves the orphaned astropy__astropy-19438__E__1__a1 attempt's directories aside. After that the session authorizes the segment and checks identity, and Zack restarts the series, which resumes at that unit.
+Reason: A strict UTF-8 read of container output (admit/checks.py:71-75, used by eval_patch) raised on byte 0xe0 in the evaluation output. The error escaped run_unit, so the session stopped with no record and left the attempt directory behind, and the next start's pre-flight refuses that directory. Without a fix, the same task's evaluation output would almost certainly crash the re-run the same way (option B). Tolerant decoding changes nothing for valid UTF-8, and T-255 proves that with a test, so none of the 161 runs already done would have behaved differently. This code never sends container output to the model: the agent's tools run inside the container. The orphaned attempt is re-run instead of rebuilt, because a one-off rebuilding tool would make a record built differently from every other record. The re-run costs about 0.75 counted hours. The first attempt's 2,717 counted seconds stay in the ledger (lines 854 and 855) and are reported. At the campaign's own cost per run so far, the series should end at roughly 93 counted hours, under the 105 cap (derived: 59.72 h over 161 runs is about 0.371 h per run; about 89 runs remain, including the re-run). Stopping at 39 blocks (option C) would give up the pre-declared N while the budget still fits.
+Scope: committing the campaign's data so far; card T-255; moving aside the orphaned attempt's own paths, never deleting them; one authorize-change; an identity check, and a rebaseline only under E-081's rule; Zack's restart. No change to the policy, arms, model, server, series configuration, how attempts are classified, any record or ledger line, or the cap.
+Rule:
+1. Now, in this session: commit every uncommitted file under data/bench/ and docs/recon/step2/ornith-archive.txt, and nothing else, with the message "T-254: s2-measured data so far (E-083)". Then run `git status --porcelain`. If anything is left except kit bookkeeping, list it and stop.
+2. Append the card in ~/Downloads/E-083-cards.md verbatim to PLAN-ADDED.md and add it with `bash scripts/wf.sh add-task T-255 --reason "E-083"`. Start T-255 directly in an executor session launched with wf-loop's own command and its WF_LOOP_CLAUDE_ARGS. If the kit refuses either step (for example because T-254 holds lane 1), report the exact error and stop.
+3. When T-255 is accepted, do these in order:
+   a. Commit any outstanding bookkeeping.
+   b. Run `uv run python -m smallbench step2 series authorize-change s2-measured --decision E-083` and record its R24-SEGMENT line in the progress log.
+   c. Run `uv run python -m smallbench step2 series run s2-measured --check identity` (no GPU).
+   d. If the identity check passes, run no rebaseline. If it refuses only on the R23 code-hash fields, run `uv run python -m smallbench step2 series rebaseline-identity s2-measured --decision E-083` and accept it only if every field it lists has the same value as in the previous identity entry (E-081's rule). Otherwise, and on any other refusal, stop and report the exact message.
+   e. Record the outputs in the progress log, then tell Zack the series is ready.
+4. Zack restarts the series himself with `bash scripts/step2-campaign.sh start s2-measured`. It should resume at astropy__astropy-19438/E/1. T-254 continues from S1 only when he replies go with the finished status line. If the kit needs a gate to wait on, re-open T-254's gate with its own text plus this one line: "Start the series only after T-255 is accepted and E-083's segment is recorded."
+5. When T-254 reaches S1 and S2:
+   - Its conditions log states the following in one short paragraph, with no per-arm figures (R34): the crash; the orphaned attempt (ledger lines 854 and 855, 2,717 counted seconds, no record, its logs kept under data/bench/cache/superseded/E-083/); its re-run; the decoding fix and its segment.
+   - For the Ornith archive, S1 records exactly what docs/recon/step2/ornith-archive.txt shows: the archive's sha256 matches the source and configs/model.toml, and the last line is the script's "note: …" line, not "ARCHIVE OK". S1 also records whether the original file is still on the SSD (a `test -e` on its path), and writes "Ornith stays on the SSD" only if it is.
+6. Queued for after the release, not done now: the pre-flight's leftover-directory refusal is reported as reason escalate-config, which misnames it.

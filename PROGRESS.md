@@ -63,7 +63,7 @@ files; change them through the scripts only.
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 | T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | accepted (judgement) | 1 | post |
-| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | blocked-decision | 1 | post |
+| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | awaiting-gate | 1 | post |
 
 ## READY (grouped by lane)
 
@@ -72,7 +72,6 @@ _(none)_
 ## Escalation queue
 
 - **E-082** (problem, task T-223) — open
-- **E-083** (problem, task T-254) — open
 
 ## Review queue
 
@@ -82,12 +81,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 624124 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-14T16:28:39Z dependency-repointed T-224 — T-223 -> T-254
-- 2026-12-14T16:28:58Z claimed T-254 — lane 1, pid 624124
 - 2026-12-14T16:28:59Z started T-254 — lane 1
 - 2026-12-14T16:29:33Z gate-wait T-254 — Measured campaign. First move Ornith to the HDD (about 5 minutes) with `cd /mnt/data/local-ai-research && bash scripts/step2-archive-ornith.sh`. Then start the remaining Tier A tasks and the Tier B tasks with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh start s2-measured` (docs/bench/step2/pilot-decision.md gives the time estimate; the counted hard cap is 105 GPU hours under E-080). Check it with `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh status s2-measured`. To pause after the current block use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop s2-measured`; to pause after the current run use `cd /mnt/data/local-ai-research && bash scripts/step2-campaign.sh stop-soon s2-measured`; to resume use the start command again. Light use and Sunshine are fine; don't update the system. When the status line no longer says RUNNING and you haven't paused it reply go and paste that line and the archive script's last line.
 - 2026-12-18T09:08:35Z escalated T-254 — E-083 (problem)
+- 2026-12-18T10:30:05Z unblocked T-254 — restored to awaiting-gate
+- 2026-12-18T10:30:05Z note T-254 — decision E-083 recorded
