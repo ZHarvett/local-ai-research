@@ -2826,3 +2826,37 @@ Rule:
 3. Run the five tests, then all of S4: `uv run pytest -q -m "not gpu"`, `uv run --package effortctl pytest -q effortctl/tests`, `uv run ruff check` and `uv run ruff format --check`. Every command must pass. If any other test fails, change nothing more and escalate with the output.
 4. List in docs/recon/step2/E-083-decode-audit.md, under a heading "Tests reading the live budget (E-085)", every other test that reads configs/bench/step2/budget.toml directly. List them only; this is queued for after the release.
 5. Then finish S4 (commit and progress-log entry, naming E-083, E-084 and E-085) and continue to acceptance as the card says. E-083's rule 3 follows once T-255 is accepted.
+
+## Step 2 criteria, measured series
+
+B8 PASS
+B9 PASS
+B10 PASS
+B11 FAIL 9340 request(s) not at the prescribed effort/budget: agronholm__anyio-1134/B: effort None != high; agronholm__anyio-1134/B: effort None != high; agronholm__anyio-1134/B: effort None != high; agronholm__anyio-1134/B: effort None != high; agronholm__anyio-1134/B: effort None != high
+B12 PASS
+B13 PASS
+B14 PASS
+- Note: B14 is judged against the counted hard cap in configs/bench/step2/budget.toml (105.0 GPU hours, raised from 80.0 after the pilot under decision E-080).
+
+---
+
+## DECISION E-086 (2026-12-19T20:55:41Z)
+
+DECISION E-086
+Chosen option: D (new). Records, ledger and reports stay untouched, and the criteria tool's B11 FAIL line stays as printed. B11 is judged for arm B from what actually reached llama-server: the request bodies in the kept proxy logs, which passthrough forwards unchanged. A read-only check written for this purpose does the judging, inside T-254. If that check passes, a note under the criteria lines records B11 as passed on that evidence. If it fails, B11 is a genuine failure and the session escalates.
+Reason: B11's text concerns what reached llama-server: "every main and compaction request reached llama-server with a template-valid reasoning effort (in B, the D23 level on every request ...) and no main or compaction request met a configuration error". check_b11 reads an effort field from the run records. In passthrough mode the proxy never fills that field (the passthrough policy sets effort_field "none", and src/smallbench/step2/proxy.py:64-68 passes --effort-field only when enforce_effort is true), so every arm B record shows null. The kept proxy logs show reasoning_effort "high" in all 9,342 arm B main and compaction request bodies, and passthrough forwards bytes unchanged (effortctl proxy.py:250-256). Option A would edit 124 existing run records, which shared rule 3 forbids, because data/bench/runs/ is append-only. Option B would publish a failed criterion that the direct evidence contradicts. Option C costs about 83 GPU hours to change nothing. The criterion's wording does not change; only the evidence used for arm B does, and the tool's original line stays on record with the reason (lesson 32, E-069).
+Scope: T-254 S3 and S4. T-254's files_write is widened to tools/step2_b11_proxy_check.py, tests/bench/test_step2_b11_proxy_check.py, data/bench/analysis/s2-b11-proxy.json and docs/bench/step2/b11-proxy-check.md, for this check only. No change to src/, effortctl/, scripts/, configs/, any run record, either ledger, or the rendered reports.
+Rule:
+1. Write tools/step2_b11_proxy_check.py. It is read-only and needs no GPU. For every attempt that has a run record in s2-milestone and s2-tierb (both arms, not-counted attempts included), it reads the kept proxy log and does the following:
+   - It classifies each request with the same classifier the run records use. Import it; don't re-implement it.
+   - Arm B: every main and compaction request body as sent must have reasoning_effort "high" and no reasoning-budget field.
+   - Both arms: count configuration errors (R27), using the definition check_b11 uses. Import it if it is a function; otherwise quote its lines and apply them.
+   - Per attempt, compare the proxy log's main and compaction count with the record's. A difference is allowed only for entries marked client_disconnected, and each one is listed.
+   - Record the sha256 of each proxy log.
+
+   The tool writes data/bench/analysis/s2-b11-proxy.json and docs/bench/step2/b11-proxy-check.md (with a sources line). Add tests in tests/bench/test_step2_b11_proxy_check.py with small fixture logs: a passing case, a missing effort, a budget field in arm B, a configuration error, and an unexplained count difference.
+2. Run the check, its tests, `uv run ruff check` and `uv run ruff format --check` on the new files, and `uv run python tools/check_doc_numbers.py docs/bench/step2/b11-proxy-check.md`. Record the outputs.
+3. The check fails if any of these is found: an arm B main or compaction request without "high", or with a budget field; any configuration error in either arm; or a count difference not explained by client_disconnected. In that case B11 is a genuine failure: change nothing more and escalate with the outputs.
+4. If it passes, add a line in docs/decisions.md under "## Step 2 criteria, measured series", after the B14 note, filling in the numbers from the check: "- Note (E-086): B11 for arm B is judged from the request bodies in the kept proxy logs, because passthrough run records do not record the effort field (a recording gap; no record was edited). Result: PASS: N main and compaction requests in arm B, all with reasoning_effort high and no budget field; M configuration errors in either arm (docs/bench/step2/b11-proxy-check.md). The tool's B11 line above is kept as printed." Add one sentence saying the same to docs/bench/step2/measured-conditions.md.
+5. Then finish S4: commit, and a progress-log entry naming E-086. Continue to acceptance and post review as the card says. Acceptance item 2 still finds the tool's B11 line.
+6. Queued for after the release, and needed before any later step measures with a passthrough arm: make the passthrough run records carry the effort field as sent.
