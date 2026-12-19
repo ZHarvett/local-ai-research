@@ -1,0 +1,852 @@
+{
+ "schema": 2,
+ "campaign": "s2-tierb",
+ "task": "databricks__dbt-databricks-1428-002",
+ "arm": "E",
+ "index": 0,
+ "attempt": 1,
+ "block_position": 9,
+ "cap_minutes": 45.0,
+ "overhead_minutes": 5.0,
+ "timestamps": {
+  "server_start": "2026-12-19T13:14:32+00:00",
+  "server_ready": "2026-12-19T13:14:34+00:00",
+  "container_ready": "2026-12-19T13:14:35.515497685Z",
+  "agent_start": "2026-12-19T13:14:36+00:00",
+  "agent_end": "2026-12-19T13:16:52+00:00",
+  "evaluation_end": "2026-12-19T13:16:57+00:00"
+ },
+ "agent_seconds": 136.0,
+ "outcome": "resolved",
+ "infra_kind": null,
+ "infra_detail": null,
+ "escalate": false,
+ "limit_hit": null,
+ "proxy_mode": "policy",
+ "policy": "effortctl/policies/v2.toml",
+ "policy_sha256": "8eb2cc81cdd3827cbe96ead1ba7c8bfbf7d44ce1cc6b5b4d16b9ba8c4bd45b73",
+ "arms": {
+  "effort_level": "high",
+  "reattach_reasoning": false,
+  "enforce_effort": false,
+  "strip_sampling": false,
+  "effort_field": "reasoning_effort",
+  "budget_field": "reasoning_budget_tokens"
+ },
+ "mtp": "none depth None",
+ "model_sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033",
+ "server_sha256": "7cae865639971930f7e8e70de4a383deefa3be4788c5bfeac1edf58bafbb2bd6",
+ "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+ "server_health_seconds": 2.0,
+ "requests": [
+  {
+   "request_id": "802be78c631742bdbeac6fb85d876d5c",
+   "path": "/health",
+   "kind": null,
+   "turn_class": null,
+   "prompt_n": null,
+   "cache_n": null,
+   "predicted_n": null,
+   "prompt_ms": null,
+   "predicted_ms": null,
+   "usage": {},
+   "effort_field": "reasoning_effort",
+   "effort": null,
+   "budget_field": "reasoning_budget_tokens",
+   "budget": null,
+   "t_first_reasoning_delta": null,
+   "t_first_non_reasoning_delta": null,
+   "t_last_delta": null,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": null
+  },
+  {
+   "request_id": "f6a114217fa74dcc889547ae2c05d17b",
+   "path": "/v1/chat/completions",
+   "kind": "other",
+   "turn_class": "first",
+   "prompt_n": 745,
+   "cache_n": 0,
+   "predicted_n": 36,
+   "prompt_ms": 1637.388,
+   "predicted_ms": 611.436,
+   "usage": {
+    "completion_tokens": 36,
+    "prompt_tokens": 745,
+    "total_tokens": 781,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "low",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 1024,
+   "t_first_reasoning_delta": 1.639157,
+   "t_first_non_reasoning_delta": 2.100184,
+   "t_last_delta": 2.23728,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 23
+  },
+  {
+   "request_id": "74f093d109d54941b065ef70768331dd",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "first",
+   "prompt_n": 10567,
+   "cache_n": 0,
+   "predicted_n": 124,
+   "prompt_ms": 6929.84,
+   "predicted_ms": 1637.801,
+   "usage": {
+    "completion_tokens": 124,
+    "prompt_tokens": 10567,
+    "total_tokens": 10691,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 1024,
+   "t_first_reasoning_delta": 9.191875,
+   "t_first_non_reasoning_delta": 9.553131,
+   "t_last_delta": 10.805575,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 18
+  },
+  {
+   "request_id": "5b0ed85d82b849eb81c724d11cf2e8c1",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 611,
+   "cache_n": 10690,
+   "predicted_n": 71,
+   "prompt_ms": 600.173,
+   "predicted_ms": 849.677,
+   "usage": {
+    "completion_tokens": 71,
+    "prompt_tokens": 11301,
+    "total_tokens": 11372,
+    "prompt_tokens_details": {
+     "cached_tokens": 10690
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.607678,
+   "t_first_non_reasoning_delta": 0.810037,
+   "t_last_delta": 1.434618,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 11
+  },
+  {
+   "request_id": "9fa51cc295944e01a74d8e0514f5e7a6",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 2076,
+   "cache_n": 11371,
+   "predicted_n": 985,
+   "prompt_ms": 1122.596,
+   "predicted_ms": 11218.53,
+   "usage": {
+    "completion_tokens": 985,
+    "prompt_tokens": 13447,
+    "total_tokens": 14432,
+    "prompt_tokens_details": {
+     "cached_tokens": 11371
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 1.132343,
+   "t_first_non_reasoning_delta": 10.945756,
+   "t_last_delta": 12.328138,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 860
+  },
+  {
+   "request_id": "58fc9c3329854a218cc6ce80dccd2e0a",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 552,
+   "cache_n": 14431,
+   "predicted_n": 142,
+   "prompt_ms": 407.675,
+   "predicted_ms": 1600.918,
+   "usage": {
+    "completion_tokens": 142,
+    "prompt_tokens": 14983,
+    "total_tokens": 15125,
+    "prompt_tokens_details": {
+     "cached_tokens": 14431
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.416388,
+   "t_first_non_reasoning_delta": 0.961108,
+   "t_last_delta": 1.99485,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 42
+  },
+  {
+   "request_id": "7894afc7cfff4fdaaae772eb1296dbfc",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 2245,
+   "cache_n": 15124,
+   "predicted_n": 1853,
+   "prompt_ms": 1035.677,
+   "predicted_ms": 20968.033,
+   "usage": {
+    "completion_tokens": 1853,
+    "prompt_tokens": 17369,
+    "total_tokens": 19222,
+    "prompt_tokens_details": {
+     "cached_tokens": 15124
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 1.04531,
+   "t_first_non_reasoning_delta": 18.579584,
+   "t_last_delta": 21.990568,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 1549
+  },
+  {
+   "request_id": "498b1709d4ae4e78b1a0dfc48219699b",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 683,
+   "cache_n": 19221,
+   "predicted_n": 156,
+   "prompt_ms": 468.973,
+   "predicted_ms": 1772.448,
+   "usage": {
+    "completion_tokens": 156,
+    "prompt_tokens": 19904,
+    "total_tokens": 20060,
+    "prompt_tokens_details": {
+     "cached_tokens": 19221
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.479656,
+   "t_first_non_reasoning_delta": 0.643367,
+   "t_last_delta": 2.229408,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 13
+  },
+  {
+   "request_id": "a97171277ca3491f8fbac8c9a307d922",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 683,
+   "cache_n": 20059,
+   "predicted_n": 460,
+   "prompt_ms": 457.795,
+   "predicted_ms": 5210.523,
+   "usage": {
+    "completion_tokens": 460,
+    "prompt_tokens": 20742,
+    "total_tokens": 21202,
+    "prompt_tokens_details": {
+     "cached_tokens": 20059
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.468965,
+   "t_first_non_reasoning_delta": 2.736166,
+   "t_last_delta": 5.656869,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 199
+  },
+  {
+   "request_id": "4f6bcedada5d46edabd9769e703a03f6",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 32,
+   "cache_n": 21201,
+   "predicted_n": 230,
+   "prompt_ms": 108.398,
+   "predicted_ms": 2607.985,
+   "usage": {
+    "completion_tokens": 230,
+    "prompt_tokens": 21233,
+    "total_tokens": 21463,
+    "prompt_tokens_details": {
+     "cached_tokens": 21201
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.119789,
+   "t_first_non_reasoning_delta": 0.652634,
+   "t_last_delta": 2.705164,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 45
+  },
+  {
+   "request_id": "f6571c7f5e99429b81a33a929d25e9ca",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 126,
+   "cache_n": 21462,
+   "predicted_n": 264,
+   "prompt_ms": 247.877,
+   "predicted_ms": 2997.725,
+   "usage": {
+    "completion_tokens": 264,
+    "prompt_tokens": 21588,
+    "total_tokens": 21852,
+    "prompt_tokens_details": {
+     "cached_tokens": 21462
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.259569,
+   "t_first_non_reasoning_delta": 1.679622,
+   "t_last_delta": 3.234558,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 123
+  },
+  {
+   "request_id": "8dac14bd2a564c18be2194ba6d781231",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 652,
+   "cache_n": 21851,
+   "predicted_n": 199,
+   "prompt_ms": 450.567,
+   "predicted_ms": 2257.383,
+   "usage": {
+    "completion_tokens": 199,
+    "prompt_tokens": 22503,
+    "total_tokens": 22702,
+    "prompt_tokens_details": {
+     "cached_tokens": 21851
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.462772,
+   "t_first_non_reasoning_delta": 1.327339,
+   "t_last_delta": 2.697592,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 74
+  },
+  {
+   "request_id": "b0bc1312aac741538ad84d63b5ef6adf",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 225,
+   "cache_n": 22701,
+   "predicted_n": 620,
+   "prompt_ms": 287.129,
+   "predicted_ms": 7038.681,
+   "usage": {
+    "completion_tokens": 620,
+    "prompt_tokens": 22926,
+    "total_tokens": 23546,
+    "prompt_tokens_details": {
+     "cached_tokens": 22701
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.299714,
+   "t_first_non_reasoning_delta": 4.691105,
+   "t_last_delta": 7.315739,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 384
+  },
+  {
+   "request_id": "3ad0a5fc0ffb44a497fae1386692702e",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "error",
+   "prompt_n": 95,
+   "cache_n": 23545,
+   "predicted_n": 227,
+   "prompt_ms": 174.76,
+   "predicted_ms": 2575.547,
+   "usage": {
+    "completion_tokens": 227,
+    "prompt_tokens": 23640,
+    "total_tokens": 23867,
+    "prompt_tokens_details": {
+     "cached_tokens": 23545
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.187301,
+   "t_first_non_reasoning_delta": 1.192888,
+   "t_last_delta": 2.740223,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 87
+  },
+  {
+   "request_id": "5344cac3f896412ba14db803edb66dca",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 751,
+   "cache_n": 23866,
+   "predicted_n": 454,
+   "prompt_ms": 466.924,
+   "predicted_ms": 5162.093,
+   "usage": {
+    "completion_tokens": 454,
+    "prompt_tokens": 24617,
+    "total_tokens": 25071,
+    "prompt_tokens_details": {
+     "cached_tokens": 23866
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.480664,
+   "t_first_non_reasoning_delta": 3.668107,
+   "t_last_delta": 5.619928,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 278
+  },
+  {
+   "request_id": "c364902639024937931ca0821e471161",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 71,
+   "cache_n": 25070,
+   "predicted_n": 614,
+   "prompt_ms": 171.87,
+   "predicted_ms": 7038.187,
+   "usage": {
+    "completion_tokens": 614,
+    "prompt_tokens": 25141,
+    "total_tokens": 25755,
+    "prompt_tokens_details": {
+     "cached_tokens": 25070
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.185319,
+   "t_first_non_reasoning_delta": 4.628112,
+   "t_last_delta": 7.200719,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 385
+  },
+  {
+   "request_id": "8c35a46ea13142939ad9140616398136",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 78,
+   "cache_n": 25754,
+   "predicted_n": 926,
+   "prompt_ms": 161.484,
+   "predicted_ms": 10587.483,
+   "usage": {
+    "completion_tokens": 926,
+    "prompt_tokens": 25832,
+    "total_tokens": 26758,
+    "prompt_tokens_details": {
+     "cached_tokens": 25754
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.175048,
+   "t_first_non_reasoning_delta": 8.3396,
+   "t_last_delta": 10.739548,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 712
+  },
+  {
+   "request_id": "3498238c698241e7a5352b5ea0ee4176",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 544,
+   "cache_n": 26757,
+   "predicted_n": 453,
+   "prompt_ms": 404.117,
+   "predicted_ms": 5187.718,
+   "usage": {
+    "completion_tokens": 453,
+    "prompt_tokens": 27301,
+    "total_tokens": 27754,
+    "prompt_tokens_details": {
+     "cached_tokens": 26757
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.418374,
+   "t_first_non_reasoning_delta": 3.698071,
+   "t_last_delta": 5.583115,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 285
+  },
+  {
+   "request_id": "04db4ae37a4d42618cfdadcccf7f8f72",
+   "path": "/v1/chat/completions",
+   "kind": "main",
+   "turn_class": "success",
+   "prompt_n": 14,
+   "cache_n": 27753,
+   "predicted_n": 957,
+   "prompt_ms": 62.011,
+   "predicted_ms": 10951.754,
+   "usage": {
+    "completion_tokens": 957,
+    "prompt_tokens": 27767,
+    "total_tokens": 28724,
+    "prompt_tokens_details": {
+     "cached_tokens": 27753
+    }
+   },
+   "effort_field": "reasoning_effort",
+   "effort": "high",
+   "budget_field": "reasoning_budget_tokens",
+   "budget": 2048,
+   "t_first_reasoning_delta": 0.076518,
+   "t_first_non_reasoning_delta": 4.81392,
+   "t_last_delta": 11.016599,
+   "status": 200,
+   "status_class": "ok",
+   "reasoning_tokens": 412
+  }
+ ],
+ "dsh_usages": [
+  {
+   "inputTokens": 10567,
+   "outputTokens": 124,
+   "totalTokens": 10691
+  },
+  {
+   "inputTokens": 611,
+   "outputTokens": 71,
+   "totalTokens": 11372,
+   "cacheReadTokens": 10690
+  },
+  {
+   "inputTokens": 2076,
+   "outputTokens": 985,
+   "totalTokens": 14432,
+   "cacheReadTokens": 11371
+  },
+  {
+   "inputTokens": 552,
+   "outputTokens": 142,
+   "totalTokens": 15125,
+   "cacheReadTokens": 14431
+  },
+  {
+   "inputTokens": 2245,
+   "outputTokens": 1853,
+   "totalTokens": 19222,
+   "cacheReadTokens": 15124
+  },
+  {
+   "inputTokens": 683,
+   "outputTokens": 156,
+   "totalTokens": 20060,
+   "cacheReadTokens": 19221
+  },
+  {
+   "inputTokens": 683,
+   "outputTokens": 460,
+   "totalTokens": 21202,
+   "cacheReadTokens": 20059
+  },
+  {
+   "inputTokens": 32,
+   "outputTokens": 230,
+   "totalTokens": 21463,
+   "cacheReadTokens": 21201
+  },
+  {
+   "inputTokens": 126,
+   "outputTokens": 264,
+   "totalTokens": 21852,
+   "cacheReadTokens": 21462
+  },
+  {
+   "inputTokens": 652,
+   "outputTokens": 199,
+   "totalTokens": 22702,
+   "cacheReadTokens": 21851
+  },
+  {
+   "inputTokens": 225,
+   "outputTokens": 620,
+   "totalTokens": 23546,
+   "cacheReadTokens": 22701
+  },
+  {
+   "inputTokens": 95,
+   "outputTokens": 227,
+   "totalTokens": 23867,
+   "cacheReadTokens": 23545
+  },
+  {
+   "inputTokens": 751,
+   "outputTokens": 454,
+   "totalTokens": 25071,
+   "cacheReadTokens": 23866
+  },
+  {
+   "inputTokens": 71,
+   "outputTokens": 614,
+   "totalTokens": 25755,
+   "cacheReadTokens": 25070
+  },
+  {
+   "inputTokens": 78,
+   "outputTokens": 926,
+   "totalTokens": 26758,
+   "cacheReadTokens": 25754
+  },
+  {
+   "inputTokens": 544,
+   "outputTokens": 453,
+   "totalTokens": 27754,
+   "cacheReadTokens": 26757
+  },
+  {
+   "inputTokens": 14,
+   "outputTokens": 957,
+   "totalTokens": 28724,
+   "cacheReadTokens": 27753
+  }
+ ],
+ "request_totals": {
+  "n": 19,
+  "by_kind": {
+   "None": 1,
+   "other": 1,
+   "main": 17
+  },
+  "by_status_class": {
+   "ok": 19
+  },
+  "prompt_n": 20750,
+  "cache_n": 330856,
+  "predicted_n": 8771
+ },
+ "max_context_tokens": 28724,
+ "turn_end_reason": {
+  "kind": "completed"
+ },
+ "compaction_events": 0,
+ "compaction_completed": 0,
+ "props": {
+  "n_ctx_slot": 65536,
+  "n_ctx_total": null,
+  "total_slots": 1,
+  "model_id": "/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+  "model_path": "/mnt/data/local-ai-research/models/qwen4/quant-study/C2/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+ },
+ "telemetry": {
+  "samples": 277,
+  "peak_vram_mib": 15722.0,
+  "min_free_vram_mib": 589.0,
+  "majflt_growth": 0,
+  "vmswap_growth_kib": 0,
+  "pswpin_growth": 110
+ },
+ "cpu_outside_run": {
+  "mean": 0.011234274438335919,
+  "p95": 0.026624760717052134,
+  "samples": 4
+ },
+ "link_samples": [
+  {
+   "time": "2026-12-19T13:15:05+00:00",
+   "raw": "4, 8, 130.93 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 130.93,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-19T13:15:35+00:00",
+   "raw": "4, 8, 122.54 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 122.54,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-19T13:16:05+00:00",
+   "raw": "4, 8, 58.31 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 58.31,
+   "pstate": "P1",
+   "counted": true
+  },
+  {
+   "time": "2026-12-19T13:16:35+00:00",
+   "raw": "4, 8, 77.61 W, P1",
+   "gen": 4,
+   "width": 8,
+   "power_w": 77.61,
+   "pstate": "P1",
+   "counted": true
+  }
+ ],
+ "commit": "0de59ba6f8278ae730c49df575d8e52baf32ba56",
+ "executor_model": "deepseek-v4.1-flash-1017",
+ "patch_sha256": "1da2c946c449a9989aede49ee7de3feec4951750073c50e554dcc667e08dc75f",
+ "patch_bytes": 526,
+ "proxy_log_sha256": "aedfe08300a7ff8bfb855cb8f1236dbbe8af10e48c9af0f5dbf8f3992a309bf9",
+ "ledger_id": "3b81efeebf734164b0a596608d8522a9",
+ "ledger_kind": "tierb",
+ "server_seconds": 141.0,
+ "image_id": "sha256:9bf4350cfeccd7bd7d95006bc6e1e9de39d5517a5344063a9d092838f4d6f419",
+ "dsh_exit_code": 0,
+ "eval": {
+  "fail_to_pass": {
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_describe_table_extended_2048_char_limit": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_describe_table_extended_should_not_limit": "PASSED"
+  },
+  "pass_to_pass": {
+   "tests/unit/test_adapter.py::TestCheckNotFound::test_error_condition": "PASSED",
+   "tests/unit/test_adapter.py::TestCheckNotFound::test_no_prefix_or_suffix": "PASSED",
+   "tests/unit/test_adapter.py::TestCheckNotFound::test_prefix": "PASSED",
+   "tests/unit/test_adapter.py::TestCheckNotFound::test_quotes": "PASSED",
+   "tests/unit/test_adapter.py::TestCheckNotFound::test_suffix": "PASSED",
+   "tests/unit/test_adapter.py::TestCheckNotFound::test_unexpected_error": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_custom_user_agent": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_database_and_catalog_settings": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_databricks_sql_connector_catalog_connection": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_databricks_sql_connector_connection": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_databricks_sql_connector_http_header_connection": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_describe_table_extended_may_limit": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_describe_table_extended_should_limit": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_environment_http_headers_string": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_environment_multiple_http_headers": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_environment_single_http_header": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_environment_users_http_headers_intersection_error": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_environment_users_http_headers_union_success": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_generate_unique_temporary_table_suffix_adds_unique_identifier": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_generate_unique_temporary_table_suffix_generates_no_new_illegal_characters": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_get_schema_for_catalog__no_columns": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_get_schema_for_catalog__some_columns": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_invalid_custom_user_agent": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_invalid_http_headers": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_list_relations_without_caching__hive_relation": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_list_relations_without_caching__no_relations": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_list_relations_without_caching__some_relations": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_parse_columns_from_information_with_table_type_and_delta_provider": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_parse_columns_from_information_with_table_type_and_parquet_provider": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_parse_columns_from_information_with_view_type": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_parse_relation": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_parse_relation_with_integer_owner": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_parse_relation_with_statistics": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_relation_with_database": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_reserved_connection_parameters": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_simple_catalog_relation": "PASSED",
+   "tests/unit/test_adapter.py::TestDatabricksAdapter::test_two_catalog_settings": "PASSED",
+   "tests/unit/test_adapter.py::TestGetColumnsByDbrVersion::test_get_columns_fallback_on_known_error": "PASSED",
+   "tests/unit/test_adapter.py::TestGetColumnsByDbrVersion::test_get_columns_legacy_logic": "PASSED",
+   "tests/unit/test_adapter.py::TestGetColumnsByDbrVersion::test_get_columns_materialized_view": "PASSED",
+   "tests/unit/test_adapter.py::TestGetColumnsByDbrVersion::test_get_columns_new_logic": "PASSED",
+   "tests/unit/test_adapter.py::TestGetColumnsByDbrVersion::test_get_columns_reraises_other_database_errors": "PASSED",
+   "tests/unit/test_adapter.py::TestGetColumnsByDbrVersion::test_get_columns_streaming_table_legacy_logic[-1]": "PASSED",
+   "tests/unit/test_adapter.py::TestGetColumnsByDbrVersion::test_get_columns_streaming_table_legacy_logic[1]": "PASSED",
+   "tests/unit/test_adapter.py::TestGetPersistDocColumns::test_get_persist_doc_columns_case_mismatch": "PASSED",
+   "tests/unit/test_adapter.py::TestGetPersistDocColumns::test_get_persist_doc_columns_case_mismatch_no_update_needed": "PASSED",
+   "tests/unit/test_adapter.py::TestGetPersistDocColumns::test_get_persist_doc_columns_empty": "PASSED",
+   "tests/unit/test_adapter.py::TestGetPersistDocColumns::test_get_persist_doc_columns_full_match": "PASSED",
+   "tests/unit/test_adapter.py::TestGetPersistDocColumns::test_get_persist_doc_columns_mixed": "PASSED",
+   "tests/unit/test_adapter.py::TestGetPersistDocColumns::test_get_persist_doc_columns_no_match": "PASSED",
+   "tests/unit/test_adapter.py::TestGetPersistDocColumns::test_get_persist_doc_columns_partial_match": "PASSED",
+   "tests/unit/test_adapter.py::TestManagedIcebergBehaviorFlag::test_is_uniform_with_invalid_materialization_error": "PASSED",
+   "tests/unit/test_adapter.py::TestManagedIcebergBehaviorFlag::test_is_uniform_with_managed_iceberg_hive_metastore_error": "PASSED",
+   "tests/unit/test_adapter.py::TestManagedIcebergBehaviorFlag::test_is_uniform_with_managed_iceberg_returns_false": "PASSED",
+   "tests/unit/test_adapter.py::TestManagedIcebergBehaviorFlag::test_is_uniform_with_non_iceberg_returns_false": "PASSED",
+   "tests/unit/test_adapter.py::TestManagedIcebergBehaviorFlag::test_is_uniform_with_old_dbr_version_error": "PASSED",
+   "tests/unit/test_adapter.py::TestManagedIcebergBehaviorFlag::test_is_uniform_with_uniform_iceberg_returns_true": "PASSED"
+  },
+  "fail_to_pass_ok": true,
+  "pass_to_pass_ok": true,
+  "resolved": true,
+  "eval_exit": 0
+ },
+ "run_dir": "/mnt/data/local-ai-research/data/logs/step2-s2-tierb__databricks__dbt-databricks-1428-002__E__0__a1",
+ "recorded_utc": "2026-12-19T13:16:57+00:00",
+ "transcript": "/mnt/data/local-ai-research/data/bench/transcripts/s2-tierb/databricks__dbt-databricks-1428-002__E__0__a1.events.jsonl",
+ "session_logs": "/mnt/data/local-ai-research/data/bench/transcripts/s2-tierb/databricks__dbt-databricks-1428-002__E__0__a1.sessions",
+ "segment": 4
+}
