@@ -63,7 +63,7 @@ files; change them through the scripts only.
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 | T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | accepted (judgement) | 1 | post |
-| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | awaiting-gate | 1 | post |
+| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | blocked-decision | 1 | post |
 | T-255 | Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
@@ -73,6 +73,7 @@ _(none)_
 ## Escalation queue
 
 - **E-082** (problem, task T-223) — open
+- **E-086** (problem, task T-254) — open
 
 ## Review queue
 
@@ -82,12 +83,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 791621 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-18T13:12:33Z resumed T-255 — from S4
-- 2026-12-18T13:23:27Z step-done T-255 — S4
-- 2026-12-18T13:30:10Z done T-255 — accept run at 2026-12-18T13:23:37Z
-- 2026-12-18T13:41:16Z review-opened T-255 — cycle 1
-- 2026-12-18T13:41:19Z review-verdict T-255 — accepted (cycle 1, 1 findings)
+- 2026-12-19T20:32:48Z gate-release T-254 — Zack said go
+- 2026-12-19T20:33:02Z resumed T-254 — from S1
+- 2026-12-19T20:33:50Z step-done T-254 — S1
+- 2026-12-19T20:36:39Z step-done T-254 — S2
+- 2026-12-19T20:39:42Z escalated T-254 — E-086 (problem)

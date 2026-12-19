@@ -1,5 +1,5 @@
 {
-  "checksum": "69d17e30546c34afeaf0a6d6abc8f0c51681752f607a3675f70f370f632fa821",
+  "checksum": "1c84176b54050f680c6b3b15879136a56b24e02f822f11d26a70b48a0236d1d5",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -594,6 +594,12 @@
       "decided_utc": "2026-12-18T13:12:14Z",
       "status": "decided",
       "task": "T-255",
+      "type": "problem"
+    },
+    "E-086": {
+      "created_utc": "2026-12-19T20:39:42Z",
+      "status": "open",
+      "task": "T-254",
       "type": "problem"
     }
   },
@@ -12301,6 +12307,41 @@
       "seq": 1671,
       "task": "T-255",
       "ts": "2026-12-18T13:41:19Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1672,
+      "task": "T-254",
+      "ts": "2026-12-19T20:32:48Z"
+    },
+    {
+      "detail": "from S1",
+      "event": "resumed",
+      "seq": 1673,
+      "task": "T-254",
+      "ts": "2026-12-19T20:33:02Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1674,
+      "task": "T-254",
+      "ts": "2026-12-19T20:33:50Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1675,
+      "task": "T-254",
+      "ts": "2026-12-19T20:36:39Z"
+    },
+    {
+      "detail": "E-086 (problem)",
+      "event": "escalated",
+      "seq": 1676,
+      "task": "T-254",
+      "ts": "2026-12-19T20:39:42Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14397,8 +14438,8 @@
     },
     "T-254": {
       "added_reason": "E-082",
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-086",
       "card_sha256": "b907dea0ed0e0b011b80c663e0a96e337b94971fb3a2c5085c78dc200e4fc535",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -14424,8 +14465,11 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "awaiting-gate",
-      "steps_done": [],
+      "status": "blocked-decision",
+      "steps_done": [
+        "S1",
+        "S2"
+      ],
       "title": "Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082)"
     },
     "T-255": {
