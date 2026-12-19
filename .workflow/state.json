@@ -1,5 +1,5 @@
 {
-  "checksum": "36a00a7babb9ad97ab2f345bfa3185dffc2e53ea096dc72c11558628ea412979",
+  "checksum": "b59b9324f478f7b7f7fdc1a7f601c09708104b4c07a86a9fd858889163eb28b3",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -602,6 +602,12 @@
       "status": "decided",
       "task": "T-254",
       "type": "problem"
+    },
+    "E-087": {
+      "created_utc": "2026-12-19T21:14:16Z",
+      "status": "open",
+      "task": "T-254",
+      "type": "decision"
     }
   },
   "events": [
@@ -12399,6 +12405,48 @@
       "seq": 1684,
       "task": "T-254",
       "ts": "2026-12-19T21:10:05Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1685,
+      "task": "T-254",
+      "ts": "2026-12-19T21:12:44Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 1686,
+      "task": "T-254",
+      "ts": "2026-12-19T21:12:45Z"
+    },
+    {
+      "detail": "disposition F-3: escalate",
+      "event": "note",
+      "seq": 1687,
+      "task": "T-254",
+      "ts": "2026-12-19T21:12:45Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 1688,
+      "task": "T-254",
+      "ts": "2026-12-19T21:12:45Z"
+    },
+    {
+      "detail": "cycle 2",
+      "event": "review-opened",
+      "seq": 1689,
+      "task": "T-254",
+      "ts": "2026-12-19T21:13:57Z"
+    },
+    {
+      "detail": "E-087 (decision)",
+      "event": "escalated",
+      "seq": 1690,
+      "task": "T-254",
+      "ts": "2026-12-19T21:14:16Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -12467,7 +12515,7 @@
     "T-251": 1,
     "T-252": 1,
     "T-253": 2,
-    "T-254": 1,
+    "T-254": 2,
     "T-255": 1
   },
   "review_dispositions": {
@@ -12998,6 +13046,36 @@
         "cycle": 1,
         "finding": "F-4",
         "reason": "test_report_renders_headline_guard_labels_and_exploratory_tables now writes an identity entry into the series status before analysis and asserts the rendered report row.",
+        "severity": "NOTE"
+      }
+    ],
+    "T-254": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "MAJOR FIX-DOC, re-derived from the 248 run records and link.csv: 9,720 link samples in the run records (8,741 counted, all 4,8; 979 uncounted: 865 '1, 8', 79 '4, 8', 35 '2, 8') and 10,128 rows in link.csv (8,969 counted, all 4,8; 1,159 uncounted: 1,026 '1, 8', 92 '4, 8', 41 '2, 8'). Rewriting the sentence in docs/bench/step2/measured-conditions.md to state both totals, that every counted sample is '4, 8', and no violation or idle-to-load ramp exception was needed; then re-running check_doc_numbers.py and acceptance.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "MINOR FIX-DOC, verified: docs/progress-log.md:1932 carries executor model deepseek-v4.1-flash-1017, which is the campaign run model; the T-254 task session ran deepseek-v4.1-flash-1214 (as recorded at line 1917 for the same session's preceding entry). Correcting line 1932 to deepseek-v4.1-flash-1214.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "escalate",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "NOTE DECIDE: E-080 rule 4 asks for one sentence in every Step 2 report and the write-up that the counted budget was raised from 80 to 105 hours after the pilot; the rendered reports omit it because T-254's card S2 put the sentence in measured-conditions.md and requires the reports left exactly as rendered (renderer report.py frozen). Escalating whether the rendered reports must be changed later (report.py change/authorized segment) or whether the measured-conditions.md sentence plus T-224's write-up satisfies E-080 rule 4, with the answer carried into T-224.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "NOTE FIX-CODE: tools/step2_b11_proxy_check.py:179-186 records and prints sha256_mismatches but never appends them to failures, so passed/exit code stay True on a proxy-log hash mismatch. Current run has 0 mismatches so the T-254 result is unchanged. Appending each mismatch to failures with check proxy_log_sha256 and adding a test for it.",
         "severity": "NOTE"
       }
     ]
@@ -14496,8 +14574,8 @@
     },
     "T-254": {
       "added_reason": "E-082",
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-review",
+      "blocked_reason": "escalation E-087",
       "card_sha256": "b907dea0ed0e0b011b80c663e0a96e337b94971fb3a2c5085c78dc200e4fc535",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -14523,7 +14601,7 @@
       "resources": "light",
       "review": "post",
       "source": "added",
-      "status": "changes-requested",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2",
