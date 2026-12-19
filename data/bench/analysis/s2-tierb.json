@@ -1,0 +1,419 @@
+{
+ "schema": 1,
+ "campaign": "s2-tierb",
+ "generated_utc": "2026-12-19T20:33:57+00:00",
+ "cap_minutes": 45.0,
+ "tierb_runs_per_arm": 1,
+ "status": "COMPLETE",
+ "label": "synthetic tasks created after both models' release",
+ "d24_label": "synthetic tasks created after both models' release",
+ "secondary": true,
+ "comparison": {
+  "n_tasks_total": 15,
+  "n_included": 15,
+  "excluded_tasks": [],
+  "arms": {
+   "B": {
+    "n_runs": 15,
+    "rate": 1.0,
+    "pass_at_2": {
+     "value": null,
+     "n_tasks": 0
+    }
+   },
+   "E": {
+    "n_runs": 15,
+    "rate": 1.0,
+    "pass_at_2": {
+     "value": null,
+     "n_tasks": 0
+    }
+   }
+  },
+  "delta": {
+   "pp": 0.0,
+   "ci_pp": [
+    0.0,
+    0.0
+   ]
+  },
+  "ratio": {
+   "value": 1.0,
+   "ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "time_ratio": {
+   "value": 0.9798984672334273,
+   "ci": [
+    0.6739460641439705,
+    1.3627761780590961
+   ]
+  },
+  "variance": {
+   "outcome": {
+    "estimable": true,
+    "reason": null,
+    "v_obs": 0.0,
+    "w_S": 0.1388888888888889,
+    "w_T": 0.1388888888888889,
+    "v_task": 0.0,
+    "se_ach": 0.1360827634879543,
+    "se_proj": 0.09622504486493763,
+    "borrowed": "within-task variances borrowed from Tier A",
+    "sdd_ach": 38.1031737766272,
+    "sdd_proj": 26.943012562182535,
+    "sdd_units": "percentage points"
+   },
+   "ln_t": {
+    "estimable": true,
+    "reason": null,
+    "v_obs": 0.5226023824755296,
+    "w_S": 0.10159780904173603,
+    "w_T": 0.1054424727187863,
+    "v_task": 0.31556210071500734,
+    "se_ach": 0.1866551869938309,
+    "se_proj": 0.16714908347445773,
+    "borrowed": "within-task variances borrowed from Tier A",
+    "sdd_ach": 1.6864648335751624,
+    "sdd_proj": 1.5968252410620738,
+    "sdd_units": "ratio"
+   },
+   "borrowed": "within-task variances borrowed from Tier A"
+  },
+  "bootstrap": {
+   "resamples": 10000,
+   "seed": 20261116,
+   "rs_positive_fraction": 1.0
+  }
+ },
+ "headline": "effortctl changed agent time by 2.0% (95% CI -36.3% to 32.6%)",
+ "verdict": "NOT DETECTABLE",
+ "guard": "no detectable change in solved rate; the design could detect a drop of 38.1 pp",
+ "time_change": {
+  "x": 2.010153276657267,
+  "ci": [
+   -36.277617805909614,
+   32.60539358560295
+  ]
+ },
+ "censoring": {
+  "share_at_cap": {
+   "share": {
+    "B": {
+     "at_cap": 0,
+     "n_runs": 15,
+     "share": 0.0
+    },
+    "E": {
+     "at_cap": 0,
+     "n_runs": 15,
+     "share": 0.0
+    }
+   },
+   "difference": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "resamples": 10000,
+   "seed": 20261116
+  },
+  "aft": {
+   "ratio": 0.9798984672334273,
+   "ci": [
+    0.6848232883542772,
+    1.3566616492007595
+   ],
+   "resamples": 2000,
+   "nonconverged": 0,
+   "not_converged_share": 0.0,
+   "not_estimable": false,
+   "reason": null,
+   "dropped_all_censored": 0,
+   "converged": true,
+   "label": "right-censored at the cap"
+  },
+  "point": {
+   "ratio": 0.9798984672334273,
+   "arm_effect": -0.02030631754872377,
+   "sigma": 0.3491998795975693,
+   "iterations": 2,
+   "converged": true,
+   "reason": null,
+   "n_tasks": 15,
+   "n_runs": 30,
+   "dropped_all_censored": 0
+  },
+  "flag": null
+ },
+ "at_cap": {
+  "at_cap": 0,
+  "n_runs": 30,
+  "share": 0.0
+ },
+ "excluded_units": [],
+ "not_counted_attempts": [],
+ "infra_attempts": {
+  "count": 0,
+  "server_seconds": 0,
+  "by_kind": {}
+ },
+ "segments": [
+  {
+   "index": 0,
+   "from_commit": "f74cd4b670512ab4cee19d5131e763d9fb94fc34",
+   "to_commit": "f74cd4b670512ab4cee19d5131e763d9fb94fc34",
+   "decision": null,
+   "paths": [],
+   "at_utc": null,
+   "runs": {
+    "B": 0,
+    "E": 0
+   },
+   "blocks": {
+    "B": 0,
+    "E": 0
+   }
+  },
+  {
+   "index": 1,
+   "from_commit": "f74cd4b670512ab4cee19d5131e763d9fb94fc34",
+   "to_commit": "39f9d24f69fbbe29759923b27be4be71a0903630",
+   "decision": "E-078",
+   "paths": [
+    "effortctl/src/effortctl/proxy.py",
+    "effortctl/tests/test_proxy_disconnect.py",
+    "src/smallbench/step2/cli_series.py",
+    "src/smallbench/step2/record.py",
+    "src/smallbench/step2/report.py",
+    "src/smallbench/step2/series.py"
+   ],
+   "at_utc": "2026-12-13T22:19:09+00:00",
+   "runs": {
+    "B": 0,
+    "E": 0
+   },
+   "blocks": {
+    "B": 0,
+    "E": 0
+   }
+  },
+  {
+   "index": 2,
+   "from_commit": "39f9d24f69fbbe29759923b27be4be71a0903630",
+   "to_commit": "bc8d1fc58610d7ad8259547af952a6f9871aaae8",
+   "decision": "E-079",
+   "paths": [
+    "src/smallbench/step2/cli_series.py",
+    "src/smallbench/step2/report.py",
+    "src/smallbench/step2/series.py"
+   ],
+   "at_utc": "2026-12-13T23:37:46+00:00",
+   "runs": {
+    "B": 0,
+    "E": 0
+   },
+   "blocks": {
+    "B": 0,
+    "E": 0
+   }
+  },
+  {
+   "index": 3,
+   "from_commit": "bc8d1fc58610d7ad8259547af952a6f9871aaae8",
+   "to_commit": "4b9685ea83c7a148560a3477bb26526ec24b3fb8",
+   "decision": "E-080",
+   "paths": [
+    "configs/bench/step2/budget.toml"
+   ],
+   "at_utc": "2026-12-14T13:46:06+00:00",
+   "runs": {
+    "B": 0,
+    "E": 0
+   },
+   "blocks": {
+    "B": 0,
+    "E": 0
+   }
+  },
+  {
+   "index": 4,
+   "from_commit": "4b9685ea83c7a148560a3477bb26526ec24b3fb8",
+   "to_commit": "be418b8e1d908cb2ae68f46ebb7739bba421beea",
+   "decision": "E-083",
+   "paths": [
+    "src/smallbench/admit/checks.py",
+    "src/smallbench/run/harbor.py",
+    "src/smallbench/run/unit.py",
+    "src/smallbench/step2/preflight.py",
+    "src/smallbench/step2/run.py",
+    "src/smallbench/step2/series.py",
+    "src/smallbench/step2/server.py",
+    "src/smallbench/step2/sessions.py",
+    "src/smallbench/step2/watchdog.py"
+   ],
+   "at_utc": "2026-12-18T13:42:32+00:00",
+   "runs": {
+    "B": 15,
+    "E": 15
+   },
+   "blocks": {
+    "B": 15,
+    "E": 15
+   }
+  }
+ ],
+ "identity_entries": [
+  {
+   "index": 1,
+   "decision": "E-079",
+   "fields": [
+    "effortctl_sha256"
+   ],
+   "values": {
+    "effortctl_sha256": "d1b306a058b2d2ad13a459313ff76dd565f3e95dc60f2c0cdaeacad50c4cce22e28cd5c3bdb36bfd01b9e8e2fe9045f3227364cc5b17aa420d02f447a9b3596c"
+   },
+   "at_utc": "2026-12-13T23:38:05+00:00"
+  },
+  {
+   "index": 2,
+   "decision": "E-080",
+   "fields": [
+    "effortctl_sha256",
+    "configs_step2_sha256"
+   ],
+   "values": {
+    "effortctl_sha256": "d1b306a058b2d2ad13a459313ff76dd565f3e95dc60f2c0cdaeacad50c4cce22e28cd5c3bdb36bfd01b9e8e2fe9045f3227364cc5b17aa420d02f447a9b3596c",
+    "configs_step2_sha256": "341f47652b12da45be7e8b90ae216389b22813c62e189005f88870e0bb7bb272"
+   },
+   "at_utc": "2026-12-14T13:46:34+00:00"
+  }
+ ],
+ "exploratory": {
+  "per_arm": {
+   "B": {
+    "n_runs": 15,
+    "reasoning_tokens_per_run": 5824.866666666667,
+    "cache_reuse": 0.9323106389969124,
+    "generation_tok_s": 87.26092436282579,
+    "limit_replies": 0,
+    "compaction_median": 0.0,
+    "compaction_max": 1,
+    "cpu_mean": 0.01465522418521434,
+    "cpu_p95": 0.0279997704888919,
+    "turns": 282,
+    "new_tokens_per_turn": 1372.2198581560283,
+    "generated_tokens_per_turn": 467.3829787234043,
+    "prefill_ms": 252472.606,
+    "generation_ms": 1605678.613,
+    "max_context_tokens": 41733,
+    "near_context_share": 0.0,
+    "peak_vram_mib": 15724.0,
+    "majflt_growth": 875,
+    "vmswap_growth_kib": 24572,
+    "pswpin_growth": 30307,
+    "time_cap_hits": 0,
+    "request_cap_hits": 0
+   },
+   "E": {
+    "n_runs": 15,
+    "reasoning_tokens_per_run": 5159.666666666667,
+    "cache_reuse": 0.923681614139442,
+    "generation_tok_s": 87.11780282523051,
+    "limit_replies": 0,
+    "compaction_median": 0.0,
+    "compaction_max": 1,
+    "cpu_mean": 0.01779837094915582,
+    "cpu_p95": 0.030081606777636875,
+    "turns": 284,
+    "new_tokens_per_turn": 1489.6795774647887,
+    "generated_tokens_per_turn": 437.64084507042253,
+    "prefill_ms": 284551.158,
+    "generation_ms": 1522053.997,
+    "max_context_tokens": 41428,
+    "near_context_share": 0.0,
+    "peak_vram_mib": 15722.0,
+    "majflt_growth": 3315,
+    "vmswap_growth_kib": 65532,
+    "pswpin_growth": 8694,
+    "time_cap_hits": 0,
+    "request_cap_hits": 0
+   }
+  },
+  "shares": {
+   "B": {
+    "schema": 1,
+    "runs": 15,
+    "pooled_agent_seconds": 2653.0,
+    "seconds": {
+     "reasoning": 1009.463274,
+     "output": 497.60357600000026,
+     "cache_miss_prefill": 27.225043999999997,
+     "other_prefill": 201.68966000000017,
+     "compaction": 122.169665,
+     "non_server": 794.8487809999999
+    },
+    "shares_percent": {
+     "reasoning": 38.04987840180927,
+     "output": 18.756259932152293,
+     "cache_miss_prefill": 1.0261984168865435,
+     "other_prefill": 7.602324161326806,
+     "compaction": 4.604962872220128,
+     "non_server": 29.960376215604974
+    },
+    "verdict": "KEEP"
+   },
+   "E": {
+    "schema": 1,
+    "runs": 15,
+    "pooled_agent_seconds": 2657.0,
+    "seconds": {
+     "reasoning": 897.9157820000012,
+     "output": 526.104827,
+     "cache_miss_prefill": 38.576899,
+     "other_prefill": 210.10448099999996,
+     "compaction": 133.90316600000003,
+     "non_server": 850.394845
+    },
+    "shares_percent": {
+     "reasoning": 33.794346330447915,
+     "output": 19.80070858110651,
+     "cache_miss_prefill": 1.4518968385397064,
+     "other_prefill": 7.907583025969137,
+     "compaction": 5.039637410613475,
+     "non_server": 32.00582781332329
+    },
+    "verdict": "KEEP"
+   }
+  },
+  "effort_distribution_E": [
+   {
+    "effort": "high",
+    "budget": 1024,
+    "count": 15
+   },
+   {
+    "effort": "high",
+    "budget": 2048,
+    "count": 271
+   }
+  ],
+  "proxy_overhead": {
+   "path": "data/bench/probe/step2/overhead-20261211T025846Z/overhead.json",
+   "n": 20,
+   "median_ms": 0.6436754920287058,
+   "p95_ms": 18.22242300841026
+  },
+  "months": []
+ },
+ "levels": {
+  "B_level": "high",
+  "model_recommendation": "none given",
+  "template_default": "high"
+ },
+ "scope_reduced": false,
+ "scope_reduced_decision": null,
+ "method_note": "Treatment-blinded adaptive cap selection from pooled data that also enter the results: the intervals do not account for choosing the cap from the same data, and the results are not an independent fixed-cap validation."
+}

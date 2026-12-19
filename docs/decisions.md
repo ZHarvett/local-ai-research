@@ -2837,6 +2837,7 @@ B12 PASS
 B13 PASS
 B14 PASS
 - Note: B14 is judged against the counted hard cap in configs/bench/step2/budget.toml (105.0 GPU hours, raised from 80.0 after the pilot under decision E-080).
+- Note (E-086): B11 for arm B is judged from the request bodies in the kept proxy logs, because passthrough run records do not record the effort field (a recording gap; no record was edited). Result: PASS: 9342 main and compaction requests in arm B, all with reasoning_effort high and no budget field; 0 configuration errors in either arm (docs/bench/step2/b11-proxy-check.md). The tool B11 line above is kept as printed.
 
 ---
 

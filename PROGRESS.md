@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-19T20:33:50Z step-done T-254 — S1
-- 2026-12-19T20:36:39Z step-done T-254 — S2
-- 2026-12-19T20:39:42Z escalated T-254 — E-086 (problem)
 - 2026-12-19T20:55:41Z unblocked T-254 — restored to in-progress
 - 2026-12-19T20:55:41Z note T-254 — decision E-086 recorded
+- 2026-12-19T20:55:59Z resumed T-254 — from S3
+- 2026-12-19T21:01:40Z step-done T-254 — S3
+- 2026-12-19T21:02:04Z step-done T-254 — S4
