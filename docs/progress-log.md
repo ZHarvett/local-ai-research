@@ -1929,4 +1929,4 @@ E-082 was decided on 14 December, carried out through T-254, and is closed by th
 - **E-086 rules 3–4:** the check passed, so no escalation was needed. `docs/decisions.md` gains the `- Note (E-086):` line after the B14 note (Result: PASS: 9342 main and compaction requests in arm B, all with reasoning_effort high and no budget field; 0 configuration errors in either arm), and `docs/bench/step2/measured-conditions.md` gains one sentence saying the same. The tool's B11 FAIL line stays as printed, and acceptance item 2 still finds it.
 - **E-086 rule 6 (queued):** after the release, before any later step measures with a passthrough arm, make the passthrough run records carry the effort field as sent.
 - **S4:** committed the analysis files, rendered reports, conditions log, B11 proxy check outputs, tool, tests, the E-086 note in docs/decisions.md and this entry at `cf86d61`. `bash scripts/wf.sh accept T-254` gave A1–A5 PASS and A6 judgement (evidence hashes recorded); `bash scripts/wf.sh done T-254` recorded `done (judgement)`; review: post.
-- executor model: deepseek-v4.1-flash-1017
+- executor model: deepseek-v4.1-flash-1214

@@ -177,13 +177,13 @@ def check(root: Path, data_root: Path | None = None) -> dict:
             attempt_result["proxy_log_sha256"] = digest
             attempt_result["sha256_matches"] = digest == record.get("proxy_log_sha256")
             if not attempt_result["sha256_matches"]:
-                sha_mismatches.append(
-                    {
-                        "attempt": name,
-                        "proxy_log_sha256": digest,
-                        "record_proxy_log_sha256": record.get("proxy_log_sha256"),
-                    }
-                )
+                mismatch = {
+                    "attempt": name,
+                    "proxy_log_sha256": digest,
+                    "record_proxy_log_sha256": record.get("proxy_log_sha256"),
+                }
+                sha_mismatches.append(mismatch)
+                failures.append({"check": "proxy_log_sha256", **mismatch})
 
             policy = policies.get(arm)
             maincomp: list[tuple[dict, str]] = []

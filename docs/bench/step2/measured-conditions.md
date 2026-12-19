@@ -78,10 +78,12 @@ sessions. <!-- derived: reports/step2/s2-milestone.md, reports/step2/s2-tierb.md
 
 Each session summary ends with counted link samples (cumulative) 180, 412, 1,699, 3,248, 6,436,
 6,436 and 8,969, so every session had more than 20 counted samples and none was link unverified
-(status `link_unverified: false`, `short_session: false`). Across the 248 run records the counted
-link samples total 9,720 and every one is "4, 8": no violation and no idle-to-load ramp exception
-was needed. The series link log has no error lines; its other values are idle samples "1, 8" or
-"2, 8", which are not counted. <!-- derived: session summaries; link_samples lists in the 248 run records; data/bench/cache/step2-series/s2-measured/link.csv -->
+(status `link_unverified: false`, `short_session: false`). Across the 248 run records there are
+9,720 link samples: 8,741 counted, every one "4, 8", and 979 uncounted (865 "1, 8", 79 "4, 8",
+35 "2, 8"). The series link log has 10,128 samples: 8,969 counted, every one "4, 8" (matching
+the final session summary), and 1,159 uncounted (1,026 "1, 8", 92 "4, 8", 41 "2, 8"); it has no
+error lines. Every counted sample is "4, 8", so no violation and no idle-to-load ramp exception
+was needed. <!-- derived: session summaries; link_samples lists in the 248 run records; data/bench/cache/step2-series/s2-measured/link.csv -->
 
 ## Watchdog events
 

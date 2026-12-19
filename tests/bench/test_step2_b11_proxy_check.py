@@ -177,6 +177,23 @@ def test_configuration_error_in_either_arm_fails(tmp_path: Path) -> None:
     assert result["summary"]["configuration_errors_by_arm"]["E"] == 1
 
 
+def test_proxy_log_sha256_mismatch_fails(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    name = add_attempt(
+        root,
+        entries=[entry("r1", main_body())],
+        record_requests=[{"request_id": "r1", "kind": "main", "status_class": "ok"}],
+    )
+    record_path = root / "data/bench/runs" / CAMPAIGN / f"{name}.json"
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    record["proxy_log_sha256"] = "0" * 64
+    record_path.write_text(json.dumps(record), encoding="utf-8")
+    result = tool.check(root)
+    assert result["passed"] is False
+    assert [f["check"] for f in result["failures"]] == ["proxy_log_sha256"]
+    assert result["summary"]["sha256_mismatches"] == 1
+
+
 def test_unexplained_count_difference_fails(tmp_path: Path) -> None:
     root = make_root(tmp_path)
     entries = [entry("r1", main_body()), entry("r2", main_body())]
