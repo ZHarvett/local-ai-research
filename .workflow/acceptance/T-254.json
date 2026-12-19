@@ -1,0 +1,83 @@
+[
+  {
+    "task": "T-254",
+    "started_utc": "2026-12-19T21:02:10Z",
+    "git_commit": "cf86d61f6650bc2447a4aa7d9b2e1a613075040b",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "uv run python -m smallbench step2 series verify s2-measured",
+        "exit_code": 0,
+        "output_sha256": "e736f39e0600b19f9cdd686045fe2b6ff92628117b1a3f2d854765e6bb7db454",
+        "output_bytes": 30,
+        "elapsed_s": 1.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "for b in B8 B9 B10 B11 B12 B13 B14; do grep -qE \"^$b (PASS|FAIL)\" docs/decisions.md || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "uv run python tools/check_doc_numbers.py reports/step2/s2-milestone.md && uv run python tools/check_doc_numbers.py reports/step2/s2-tierb.md && uv run python tools/check_doc_numbers.py docs/bench/step2/measured-conditions.md",
+        "exit_code": 0,
+        "output_sha256": "c61f9eef0b7cac98132837545e2b796b0413f5beab3621c5b96e2a2741f50520",
+        "output_bytes": 243,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "uv run python -m smallbench ledger total --ledger data/bench/gpu-ledger-step2.jsonl --counted | python3 -c \"import sys; assert float(sys.stdin.read().split()[1]) <= 105.0\"",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.2,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "cmd": "grep -q 'E-080' docs/bench/step2/measured-conditions.md && grep -q '105' docs/bench/step2/measured-conditions.md && grep -qE '^- Note:.*E-080' docs/decisions.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A6",
+        "verdict": "judgement",
+        "description": "Every number in the two reports traces to the analysis files; only the time ratio (primary) and \u0394 (guard) are called results; the censoring check and its flag are shown; the decided cap is applied to every run including the pilot's; the D24 labels stand beside every table; excluded units are listed with reasons; nothing was re-run beyond R17; the conditions log and the B14 note state the E-080 budget raise and B14 was judged against 105."
+      }
+    ],
+    "evidence_files": {
+      "reports/step2/s2-milestone.md": {
+        "exists": true,
+        "sha256": "dc80445ec448d373fdf586e1072a3944c1cd39480f5f2f53f87d3ff8b827c1d8",
+        "bytes": 11292
+      },
+      "reports/step2/s2-tierb.md": {
+        "exists": true,
+        "sha256": "9c83773d6cff9824183f46ec6995af9d7546531543b63b3b5647ef61a6b7f1b1",
+        "bytes": 10210
+      },
+      "docs/bench/step2/measured-conditions.md": {
+        "exists": true,
+        "sha256": "54c371a20b36f95042d611150d268cb4c53dfa8013a4e4dead8d7662b4bf4902",
+        "bytes": 13637
+      },
+      "data/bench/analysis/s2-milestone.json": {
+        "exists": true,
+        "sha256": "c3266918c59c10ae8d2b49374c8a98fd0600a1bd26d335cc491f06a27d5fd595",
+        "bytes": 11085
+      }
+    },
+    "finished_utc": "2026-12-19T21:02:12Z",
+    "failures": 0
+  }
+]
