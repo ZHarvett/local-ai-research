@@ -1942,3 +1942,13 @@ E-082 was decided on 14 December, carried out through T-254, and is closed by th
 - **S4 — checks:** `uv run python tools/check_doc_numbers.py` on each of `README.md` (169 numbers verified, 101 sources), `reports/step2-report.md` (257, 113), `reports/step2-writeup.md` (44, 30), `docs/bench/step2/methodology.md` (10, 23), `effortctl/README.md` (7, 11) and `reports/bench-addendum-months.md` (2, 4) exited 0. The card's acceptance snippets passed (`Step 2: effortctl` heading, `v0.3.0` in CHANGELOG, addendum link in README, write-up ≤ 1800 words; adaptive, truncated at the cap and no history in the report and adaptive in the methodology).
 - **S4 — commit:** work committed at `f05f37d` (`T-224: Step 2 report, write-up, methodology, effortctl docs, addendum and changelog`), including the state changes for S1–S4; this entry follows in its own commit.
 - executor model: deepseek-v4.1-flash-1214
+
+## 2026-12-20 — T-224: effortctl version 0.1.0 under E-088 (decision E-089 option A), review cycle 2
+
+<!-- sources: docs/decisions.md, effortctl/pyproject.toml, uv.lock, effortctl/CHANGELOG.md, effortctl/README.md -->
+
+- **Decisions:** carried out E-088 rules 2 to 5 as directed by E-089 option A. E-088 rule 1 only hit was src/smallpc/__init__.py:3, the umbrella package smallpc own version, which is left at 0.1.0.dev0 (E-089).
+- **Rule 2:** set `version = "0.1.0"` in `effortctl/pyproject.toml` and ran `uv lock` ("Resolved 137 packages in 976ms; Updated effortctl v0.1.0.dev0 -> v0.1.0"). `git diff uv.lock` changed only effortctl's version (`0.1.0.dev0` -> `0.1.0`); the `smallpc` entry stayed at `0.1.0.dev0`. No restore was needed.
+- **Rule 3:** added "Step 2 measured this code as version 0.1.0.dev0; E-088 set the version number to 0.1.0 after the measurement and changed nothing else." under the v0.1.0 heading in `effortctl/CHANGELOG.md`; `effortctl/README.md` keeps "Version 0.1.0 is its first release."
+- **Rule 4 — checks:** `source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"` exited 0 (1856 passed, 5 deselected in 346.41s; effortctl package 47 passed, 1 deselected in 0.97s); `uv run ruff check effortctl` exited 0 ("All checks passed!"); `uv run ruff format --check effortctl` exited 0 ("22 files already formatted"); `uv run python tools/check_doc_numbers.py effortctl/README.md` exited 0 ("7 numbers verified, 11 sources"). Committed at `3dff648` (`T-224: set effortctl version to 0.1.0 (E-088)`), then `uv run python -m smallbench step2 series verify s2-measured` exited 0: "VERIFY s2-measured problems=0".
+- **No GPU**, no series started, no changes to `src/smallpc/`, the root `pyproject.toml` or the `smallpc` uv.lock entry; nothing outside T-224's widened files_write changed.
