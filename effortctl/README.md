@@ -73,19 +73,21 @@ budget = 1024
 
 The loader refuses unknown turn classes, missing classes, levels outside `levels`, budgets
 outside `{none, 1024, 2048, 4096, 8192, 12288}`, an unknown `switching` value and bad
-regexes. Turn classes (D31), evaluated in order: `first` (no assistant message yet);
-`compaction` (the body's `purpose` equals `compaction_purpose`, or the last message begins
-with the compaction content marker recorded in the policy); `error` (the last message is a
+regexes. Turn classes (D31), evaluated in order: `compaction` (the body's `purpose` equals
+`compaction_purpose`, or the last message begins with the `COMPACTION_PROMPT` constant in
+`turns.py`); `first` (no assistant message yet); `error` (the last message is a
 tool result matching an error pattern); `repeat` (the last two assistant tool calls have
 the same name and arguments); `success` (the last message is any other tool result); `other`.
 
 Application rules: the effort field is set to the class's level only when
 `switching = "cache-safe"`; otherwise only the budget is controlled. The budget field is set
 when it is a real field and the class's budget is not `none`. No other field is changed. The
-shipped policies are `policies/passthrough.toml` (every class at `high`, no budget, both
-fields `none`) and `policies/v2.toml` (the frozen Step 2 policy: level `high` everywhere,
-budgets first 1024, success/error/other/compaction 2048, repeat none). `policies/example.toml`
-is for tests only. The rule behind v2 is in `docs/policy.md`.
+shipped policies are `policies/passthrough.toml` (every class at `high`, every budget
+`none`, `effort_field = "none"` and `budget_field = "reasoning_budget_tokens"`),
+`policies/v1.toml` (the earlier policy from the dev smoke probes) and `policies/v2.toml`
+(the frozen Step 2 policy: level `high` everywhere, budgets first 1024,
+success/error/other/compaction 2048, repeat none). `policies/example.toml` is for tests
+only. The rule behind v2 is in `docs/policy.md`.
 
 ## Logs
 

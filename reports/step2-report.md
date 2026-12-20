@@ -59,7 +59,8 @@ are at the cap; the censoring check is reported beside the primary ratio below.
 - **Head rule outcome (D21).** Both MTP heads were checked against the official BF16
   safetensors by range reads with a positive control: `HEAD builtin OFFICIAL` and
   `HEAD q8 OFFICIAL` (`docs/recon/step2/head-check.md`). The C2 as pinned carries the
-  official built-in head (`blk.40.*`, Q4_K); the separate Q8_0 head was removed under E-050.
+  official built-in head (`blk.40.*`, Q4_K); the separate Q8_0 head is out: T-236 deleted it
+  under E-047, which E-050 confirmed.
   R33's output check on the pinned build failed at depths 1, 2 and 3, and T-240 classified
   the depth-1 divergence as a bug, so the measured configuration has MTP off
   (`spec_type = "none"`).
@@ -381,7 +382,7 @@ sensitivity section above; B14 is the ledger total and uncounted caps above.
   also enter the results; the intervals do not account for that selection.
 - The design is one model (Qwen4-35B-A3B in its C2 quantization), one machine (RTX 5060 Ti,
   16 GB), one llama.cpp build (b13085) and one harness (plain dsh). It cannot separate the
-  effect of the budget policy from model variance, and it says nothing about other hardware,
+  effect of the budget policy from run-to-run sampling variance, and it says nothing about other hardware,
   quantizations, policies or agents.
 
 ## Deviations and escalation decisions that touched data
@@ -410,7 +411,8 @@ sensitivity section above; B14 is the ledger total and uncounted caps above.
   classed as infrastructure errors after the proxy wrote an upstream 502 when dsh closed at
   the cap. E-078 fixed the proxy to classify them as `client-closed`, reclassified the two
   recorded first attempts as valid runs that hit the cap, and left the two second attempts
-  in the records and ledger as not counted (1.51 counted GPU hours). No record was edited;
+  in the records (marked not counted for unit outcomes) and in the ledger, where their 1.51
+  hours count toward the budget. No record was edited;
   0 units are excluded. This was segment 1.
 - **E-079 (identity entries):** T-253 added decision-gated R23 identity entries tied to
   segments, which may move only code-hash fields; segment 2 moved `effortctl_sha256`.

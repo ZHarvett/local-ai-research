@@ -73,7 +73,7 @@ logged (no request headers are logged at all).
 | `received_utc`, `end_utc` | UTC timestamps when the handler started and ended |
 | `mode` | `passthrough` or `policy` |
 | `method`, `path` | Request method and raw path (query included) |
-| `kind` | For chat completions: `main` (no `purpose`), `compaction` (purpose equals the policy's `compaction_purpose`) or `other` (any other `purpose`, e.g. `session-title`); `null` for other paths |
+| `kind` | For chat completions, `request_kind`: `main`, `compaction` (purpose equals the policy's `compaction_purpose` or the compaction content marker) or `other` (a title prompt or any other `purpose`); `null` for other paths |
 | `turn_class` | D31 class for chat completions, `null` otherwise |
 | `t_upstream_send` | Seconds since receipt, just before the upstream request is issued |
 | `t_upstream_first_byte` | Seconds since receipt at the first upstream body chunk (non-stream: when the body has been read) |
@@ -102,8 +102,9 @@ text body and are logged with `upstream_status: 502`.
 
 `turns.turn_class` evaluates, in order:
 
-1. `first` — no message has role `assistant`.
-2. `compaction` — the body's `purpose` equals the policy's `compaction_purpose`.
+1. `compaction` — the body's `purpose` equals the policy's `compaction_purpose`, or the
+   last message begins with the hard-coded `COMPACTION_PROMPT` in `turns.py`.
+2. `first` — no message has role `assistant`.
 3. `error` — the last message is a `tool` result whose content matches any policy
    `error_patterns` regex.
 4. `repeat` — the last two assistant tool calls, flattened in order, have the same
@@ -111,19 +112,21 @@ text body and are logged with `upstream_status: 502`.
 5. `success` — the last message is any other `tool` result.
 6. `other` — anything else.
 
-`request_kind` uses `purpose`: the compaction purpose is `compaction`, any other purpose
-is `other` (for example `session-title`), and no purpose is `main`.
+`request_kind` maps `request_class` to `compaction` (the purpose or the hard-coded
+compaction content marker), `title` (the first developer message begins with the
+hard-coded `TITLE_PROMPT`) and `other` (any other purpose) to `other`, and no purpose and
+no marker to `main`.
 
 ## Policy format (D31, D23, R29)
 
 A policy is a TOML file:
 
 ```toml
-effort_field = "reasoning_effort"   # or "none"
-budget_field = "reasoning_budget"   # or "none" (when T-215's check failed)
-switching = "cache-safe"            # unknown | cache-safe | cache-unsafe (T-215)
+effort_field = "reasoning_effort"        # or "none"
+budget_field = "reasoning_budget_tokens" # or "none"
+switching = "cache-unsafe"               # unknown | cache-safe | cache-unsafe (T-215)
 compaction_purpose = "compaction"
-levels = ["high", "medium", "low"]  # the template-valid set (T-215)
+levels = ["low", "high", "xhigh"]        # the template-valid set (T-215)
 error_patterns = ["(?im)^error", "(?i)traceback"]
 
 [classes.first]
@@ -142,9 +145,10 @@ bad regexes. Application rules:
 - No other field is changed. Applying a policy to a body where nothing changes leaves the
   original bytes untouched.
 
-`policies/passthrough.toml` maps every class to the D23 level with no budget and sets
-both fields to `none`; it is what the passthrough arm passes for classification.
-`policies/example.toml` is for tests only.
+`policies/passthrough.toml` maps every class to the D23 level with no budget, with
+`effort_field = "none"` and `budget_field = "reasoning_budget_tokens"`; it is what the
+passthrough arm passes for classification. `policies/v1.toml` is the earlier policy from
+the dev smoke probes; `policies/example.toml` is for tests only.
 
 ## Flags
 

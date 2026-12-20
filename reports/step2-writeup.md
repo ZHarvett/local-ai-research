@@ -37,9 +37,9 @@ The main task set (Tier A) is 54 public Python tasks from SWE-rebench, labelled 
 tasks, contamination not excluded". A second set (Tier B) is 15 synthetic tasks built by
 injecting one bug into permissive-licence repositories at their admitted base commits,
 labelled "synthetic tasks created after both models' release"; their images carry no
-repository history. Tier B is reported separately and never pooled with Tier A. Every task
-ran in blocks of four runs (two per arm) at a 45-minute agent-time cap and a 200-request
-cap; a run that hit either limit counted as unresolved. Each task enters the comparison as
+repository history. Tier B is reported separately and never pooled with Tier A. Each Tier A
+task ran in a block of four runs (two per arm); each Tier B task ran two runs (one per arm),
+as decided under E-080, at a 45-minute agent-time cap and a 200-request cap; a run that hit either limit counted as unresolved. Each task enters the comparison as
 a paired difference, with a two-level bootstrap for 95% intervals. Only the agent-time ratio
 and the solved-rate difference are results; everything else is exploratory.
 
