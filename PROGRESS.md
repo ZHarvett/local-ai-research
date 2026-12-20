@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T17:35:15Z gate-release T-227 — Zack said go
-- 2026-12-20T17:37:37Z escalated T-227 — E-096 (problem)
 - 2026-12-20T17:39:13Z unblocked T-227 — restored to in-progress
 - 2026-12-20T17:39:13Z note T-227 — decision E-096 recorded
 - 2026-12-20T17:39:30Z resumed T-227 — from S1
+- 2026-12-20T17:46:25Z step-done T-227 — S1
+- 2026-12-20T17:48:42Z step-done T-227 — S2
