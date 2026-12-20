@@ -1,5 +1,5 @@
 {
-  "checksum": "48a3ea46a74325e052cba8e8ce01f2f9c00e1adaff09290135a67a1c3243d2f2",
+  "checksum": "77694e7a86c1bbe71dcf764afa6273bbbab933cf85f6b02f9b2ed72f59b9948b",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -13015,6 +13015,34 @@
       "seq": 1763,
       "task": "T-227",
       "ts": "2026-12-20T17:08:09Z"
+    },
+    {
+      "detail": "lane 1, pid 3816",
+      "event": "claimed",
+      "seq": 1764,
+      "task": "T-227",
+      "ts": "2026-12-20T17:35:14Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1765,
+      "task": "T-227",
+      "ts": "2026-12-20T17:35:14Z"
+    },
+    {
+      "detail": "Release v0.3.0 and publish the tool's own repository. Choose the tool's final name (lowercase letters, digits and hyphens; it can stay effortctl). Run `gh auth status`; if it is not logged in, run `gh auth login` (GitHub.com, HTTPS, log in with a browser). Then reply go followed by the name, for example: go \u2014 name effortctl. Your go confirms that Claude Code may push main to the PUBLIC repo ZHarvett/local-ai-research, push the tag v0.3.0 and create its GitHub release with the transcript archive attached, and create the PUBLIC repo ZHarvett/<the name you gave>, push the tool's history to it, tag it v0.1.0 and create its release.",
+      "event": "gate-wait",
+      "seq": 1766,
+      "task": "T-227",
+      "ts": "2026-12-20T17:35:14Z"
+    },
+    {
+      "detail": "Zack said go",
+      "event": "gate-release",
+      "seq": 1767,
+      "task": "T-227",
+      "ts": "2026-12-20T17:35:15Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14443,6 +14471,7 @@
     },
     "T-227": {
       "card_sha256": "dd83167a2960dd0f4d2162eb0685ed1b7c657cc9dac62c52d1a2522562e6534b",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-226"
       ],
@@ -14453,12 +14482,14 @@
         "docs/step-2-completion-report.md",
         "docs/progress-log.md"
       ],
+      "gate_message": "Release v0.3.0 and publish the tool's own repository. Choose the tool's final name (lowercase letters, digits and hyphens; it can stay effortctl). Run `gh auth status`; if it is not logged in, run `gh auth login` (GitHub.com, HTTPS, log in with a browser). Then reply go followed by the name, for example: go \u2014 name effortctl. Your go confirms that Claude Code may push main to the PUBLIC repo ZHarvett/local-ai-research, push the tag v0.3.0 and create its GitHub release with the transcript archive attached, and create the PUBLIC repo ZHarvett/<the name you gave>, push the tool's history to it, tag it v0.1.0 and create its release.",
       "lane": 1,
       "phase": "P5",
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [],
       "title": "Release v0.3.0 and the tool's own repository"
     },
     "T-228": {

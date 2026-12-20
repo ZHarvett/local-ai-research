@@ -36,7 +36,7 @@ files; change them through the scripts only.
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | accepted (judgement) | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | accepted (judgement) | 1 | post |
 | T-226 | Completion report and planning-chat review | done | 1 | none |
-| T-227 | Release v0.3.0 and the tool's own repository | ready | 1 | none |
+| T-227 | Release v0.3.0 and the tool's own repository | in-progress | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
@@ -68,7 +68,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-227** Release v0.3.0 and the tool's own repository
+_(none)_
 
 ## Escalation queue
 
@@ -82,12 +82,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 3816 | - | - |
 
 ## Last events
 
-- 2026-12-20T16:54:36Z note T-226 — decision E-095 recorded
-- 2026-12-20T16:54:52Z resumed T-226 — from S4
-- 2026-12-20T17:02:11Z step-done T-226 — S4
-- 2026-12-20T17:08:09Z done T-226 — accept run at 2026-12-20T17:02:11Z
 - 2026-12-20T17:08:09Z ready T-227 — dependencies satisfied
+- 2026-12-20T17:35:14Z claimed T-227 — lane 1, pid 3816
+- 2026-12-20T17:35:14Z started T-227 — lane 1
+- 2026-12-20T17:35:14Z gate-wait T-227 — Release v0.3.0 and publish the tool's own repository. Choose the tool's final name (lowercase letters, digits and hyphens; it can stay effortctl). Run `gh auth status`; if it is not logged in, run `gh auth login` (GitHub.com, HTTPS, log in with a browser). Then reply go followed by the name, for example: go — name effortctl. Your go confirms that Claude Code may push main to the PUBLIC repo ZHarvett/local-ai-research, push the tag v0.3.0 and create its GitHub release with the transcript archive attached, and create the PUBLIC repo ZHarvett/<the name you gave>, push the tool's history to it, tag it v0.1.0 and create its release.
+- 2026-12-20T17:35:15Z gate-release T-227 — Zack said go
