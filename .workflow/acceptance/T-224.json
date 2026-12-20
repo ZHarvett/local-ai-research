@@ -1,0 +1,65 @@
+[
+  {
+    "task": "T-224",
+    "started_utc": "2026-12-20T08:03:47Z",
+    "git_commit": "23c4a7e8002aef112569ee08a26f89cc78dbf264",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "for f in README.md reports/step2-report.md reports/step2-writeup.md docs/bench/step2/methodology.md effortctl/README.md reports/bench-addendum-months.md; do uv run python tools/check_doc_numbers.py \"$f\" || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "ad1987cce65cf9bca3685baa7f6c6382d0778f178db55594c0e6ab4053468590",
+        "output_bytes": 457,
+        "elapsed_s": 0.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qiE '^#+ .*Step 2: effortctl' README.md && grep -q 'v0.3.0' CHANGELOG.md && grep -q 'bench-addendum-months.md' README.md && test \"$(wc -w < reports/step2-writeup.md)\" -le 1800",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -qi 'adaptive' reports/step2-report.md && grep -qi 'truncated at the cap' reports/step2-report.md && grep -qi 'no history' reports/step2-report.md && grep -qi 'adaptive' docs/bench/step2/methodology.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "Every number traces to a named file; only the time ratio and \u0394 are presented as results, with R20's wording; Tier B is never pooled with Tier A; the adaptive-cap caveat, the truncation and the censoring check are stated; the B level is shown beside the card's recommendation and the template's default; the absence of an Ornith comparison is stated; nothing is claimed beyond the data; nothing upstream was filed."
+      }
+    ],
+    "evidence_files": {
+      "reports/step2-report.md": {
+        "exists": true,
+        "sha256": "891c5378415b8a7666bb002463f1bce11be29223b4ecb0310e92c18512853603",
+        "bytes": 33784
+      },
+      "reports/step2-writeup.md": {
+        "exists": true,
+        "sha256": "efc930ee7456b32f7e90bb51dab91374fc901e99b06b27d7a349603906a58895",
+        "bytes": 8362
+      },
+      "docs/bench/step2/methodology.md": {
+        "exists": true,
+        "sha256": "75cd5058eaffe3dbf364e485d17c87e5e186d10c25ab7b9eb927ad2bf5af4553",
+        "bytes": 16259
+      },
+      "effortctl/README.md": {
+        "exists": true,
+        "sha256": "94c04b305beeaaa2f9285407dfd7eb4278178cbf4663baaa39cd7f656c9e349a",
+        "bytes": 7096
+      }
+    },
+    "finished_utc": "2026-12-20T08:03:48Z",
+    "failures": 0
+  }
+]
