@@ -33,7 +33,7 @@ files; change them through the scripts only.
 | T-221 | Pilot, quality gate and scope | accepted (judgement) | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | superseded | 1 | post |
-| T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | changes-requested (judgement) | 1 | post |
+| T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | in-review (judgement) | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
@@ -76,7 +76,7 @@ _(none)_
 
 ## Review queue
 
-- **T-224** README, Step 2 report, write-up, effortctl docs, addendum, changelog — changes-requested (cycle 1, max 2)
+- **T-224** README, Step 2 report, write-up, effortctl docs, addendum, changelog — in-review (cycle 2, max 2)
 
 ## Lanes
 
@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T08:20:49Z unblocked T-224 — restored to changes-requested
 - 2026-12-20T08:20:49Z note T-224 — decision E-088 recorded
 - 2026-12-20T08:21:43Z escalated T-224 — E-089 (problem)
 - 2026-12-20T10:05:35Z unblocked T-224 — restored to changes-requested
 - 2026-12-20T10:05:36Z note T-224 — decision E-089 recorded
+- 2026-12-20T10:13:05Z review-opened T-224 — cycle 2
