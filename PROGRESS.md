@@ -33,7 +33,7 @@ files; change them through the scripts only.
 | T-221 | Pilot, quality gate and scope | accepted (judgement) | 1 | post |
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | superseded | 1 | post |
-| T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | todo | 1 | post |
+| T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | ready | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | todo | 1 | post |
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
@@ -63,12 +63,12 @@ files; change them through the scripts only.
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 | T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | accepted (judgement) | 1 | post |
-| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | in-review (judgement) | 1 | post |
+| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | accepted (judgement) | 1 | post |
 | T-255 | Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
 
-_(none)_
+- lane 1: **T-224** README, Step 2 report, write-up, effortctl docs, addendum, changelog
 
 ## Escalation queue
 
@@ -76,7 +76,7 @@ _(none)_
 
 ## Review queue
 
-- **T-254** Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) — in-review (cycle 2, max 2)
+_(none)_
 
 ## Lanes
 
@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-19T21:12:45Z note T-254 — disposition F-4: accept
-- 2026-12-19T21:13:57Z review-opened T-254 — cycle 2
 - 2026-12-19T21:14:16Z escalated T-254 — E-087 (decision)
 - 2026-12-20T07:52:01Z unblocked T-254 — restored to in-review
 - 2026-12-20T07:52:01Z note T-254 — decision E-087 recorded
+- 2026-12-20T07:54:11Z review-verdict T-254 — accepted (cycle 2, 0 findings)
+- 2026-12-20T07:54:11Z ready T-224 — dependencies satisfied
