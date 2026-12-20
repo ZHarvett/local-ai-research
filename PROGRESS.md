@@ -4,7 +4,7 @@ Rendered by `wf-progress.sh render` from `.workflow/state.json` and the lane
 files; change them through the scripts only.
 
 **Plan:** Step 2: reasoning control for Qwen4 (effortctl, Tier B tasks, release v0.3.0)  
-**Phase:** P5
+**Phase:** -
 
 ## Tasks
 
@@ -36,7 +36,7 @@ files; change them through the scripts only.
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | accepted (judgement) | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | accepted (judgement) | 1 | post |
 | T-226 | Completion report and planning-chat review | done | 1 | none |
-| T-227 | Release v0.3.0 and the tool's own repository | in-progress | 1 | none |
+| T-227 | Release v0.3.0 and the tool's own repository | done | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T18:02:59Z escalated T-227 — E-097 (problem)
-- 2026-12-20T18:06:54Z unblocked T-227 — restored to in-progress
 - 2026-12-20T18:06:54Z note T-227 — decision E-097 recorded
 - 2026-12-20T18:07:13Z resumed T-227 — from S3
 - 2026-12-20T18:27:23Z step-done T-227 — S3
+- 2026-12-20T18:28:21Z step-done T-227 — S4
+- 2026-12-20T18:34:04Z done T-227 — accept run at 2026-12-20T18:33:58Z
