@@ -2978,3 +2978,31 @@ Rule:
 2. l. Rebuild the v0.3.0 archive the way S1 built it, with one added step: in the archive's members, replace every occurrence of text 2 (the text whose SHA-256 is 39e31dee992b69ff1f5f8776b5b4b778c6a56d55da1e6ea15e18c3d9db48c568) with `<redacted:SK_TOKEN:E-091>`, and replace nothing else. There must be exactly 23 replacements in the 2 members the brief lists. Every changed line must still parse as JSON, and no R19 pattern may match the marker. If any of these fails, escalate. Write the new SHA-256 to data/bench/release/transcripts-v0.3.0.sha256. Record in the scrub report the redaction step's command, the 2 member paths, the 23 replacements and the reason. Text 2 is not added to the allowlist.
 3. b. Commit HEAD's escalations/E-045.md replacement on its own, in a commit that changes only that file's line 22. Then, in a second commit, add (that commit's full hash, "escalations/E-045.md") to check b's allowlist in the existing style, with a comment naming E-090 rule 1, E-091 and E-014.
 4. Run `bash scripts/release-check.sh` and `shellcheck scripts/release-check.sh`. If any check still fails, escalate with the counts. Otherwise commit, and continue with S3 and S4 as the card says.
+
+---
+
+## DECISION E-092 (2026-12-20T12:49:13Z)
+
+DECISION E-092
+Chosen option: A, with two additions. The regression test covers new names that contain the old name. The rehearsal records how the measured versions were pinned, as exact steps that T-227 repeats.
+Reason:
+- The rename: The bug breaks the release whenever Zack picks a name that contains effortctl, so the card's rehearsal name has found a real defect; option B would hide it. rename.sh is a release helper, not part of the proxy that was measured, so fixing it changes no measurement. The measured series is complete, so R24 no longer gates any session, and this decision is the approval R24 asks for when effortctl/ changes after the series' first session, as E-088 was.
+- The versions: uv 0.13.13 has no `uv lock --constraint`. The method that worked, the 17 pins as `[tool.uv] constraint-dependencies`, edits the split repository's pyproject.toml. T-227 S2 must split "exactly as rehearsed", so the rehearsal has to record that method as steps. The card does not say whether the lock is committed. Without it, the tool repository's CI would resolve the newest versions instead of the measured ones, so the pins and uv.lock are committed.
+Scope: T-225 S3 and S4. T-225's files_write is widened to effortctl/scripts/rename.sh, a new test file effortctl/tests/test_rename_contains_old_name.py, and effortctl/CHANGELOG.md (one line). Nothing else changes: not effortctl/src/, the other effortctl tests, the umbrella's pyproject.toml or uv.lock, data/, or T-227's card text. In T-227 S2, "`uv lock` with the constraints file of the measured versions" means the steps recorded under rule 5.
+Rule:
+1. Fix effortctl/scripts/rename.sh so that no substitution can match text that an earlier substitution inserted. For example, first replace each context with a placeholder that cannot occur in the tree, then replace the placeholders with the final names. Keep the name check (^[a-z][a-z0-9-]{1,38}$), and keep its behaviour for names that don't contain the old name.
+2. Add effortctl/tests/test_rename_contains_old_name.py. For each of the names effortctl-rehearsal and re-effortctl, it runs rename.sh on a temporary copy of effortctl/ and checks three things:
+   - every .py file parses;
+   - pyproject's project name and console-script name equal the new name; the script's target module and the package directory equal the new name with hyphens replaced by underscores; and that directory exists where `packages` points;
+   - after every occurrence of the new name and of its underscore form is removed, no "effortctl" remains.
+
+   The existing effortctl/tests/test_rename.py stays as it is.
+3. Add this line under the v0.1.0 heading in effortctl/CHANGELOG.md: "After the measurement, E-092 fixed scripts/rename.sh, a release helper that is not part of the proxy, for new names that contain the old name."
+4. Run `source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"`, `uv run ruff check effortctl` and `uv run ruff format --check effortctl`, then commit. Then run `uv run python -m smallbench step2 series verify s2-measured`. If it reports any problem, escalate with its output.
+5. Rerun S3 from a fresh clone at the new HEAD, with the name effortctl-rehearsal. Record the version pinning in docs/recon/step2/split-rehearsal.md as exact steps:
+   - add the 17 measured versions to the split repository's pyproject.toml as `[tool.uv] constraint-dependencies`;
+   - run `uv lock`;
+   - compare every version with the umbrella's uv.lock;
+   - commit pyproject.toml and uv.lock together, using the one-off identity from S3.
+
+   State in the record that T-227 S2 repeats these steps after the split and its rename commit, if there is one. Then run the tests, `ruff check` and `ruff format --check` in the split repository, as the card says. Keep the first run's record as its own section, and end the file with the new result line. If anything fails, record FAIL and escalate with the details. Otherwise end with `Result: split rehearsal PASS`, delete the clone, and continue with S4.
