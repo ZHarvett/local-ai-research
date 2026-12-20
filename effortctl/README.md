@@ -1,6 +1,6 @@
 # effortctl
 
-<!-- sources: LICENSE, effortctl/pyproject.toml, effortctl/CHANGELOG.md, effortctl/docs/design.md, effortctl/docs/policy.md, effortctl/docs/dependencies.md, effortctl/policies/v2.toml, configs/bench/step2/arms.toml, docs/recon/step2/recon.md, docs/bench/step2/b11-proxy-check.md, reports/step2-report.md -->
+<!-- sources: LICENSE, effortctl/pyproject.toml, effortctl/CHANGELOG.md, effortctl/docs/design.md, effortctl/docs/policy.md, effortctl/docs/dependencies.md, effortctl/policies/v2.toml, configs/bench/step2/arms.toml, docs/recon/step2/recon.md, docs/bench/step2/b11-proxy-check.md, reports/step2-report.md, CHANGELOG.md -->
 
 effortctl is a localhost HTTP proxy for llama-server. It forwards every method and path to
 the server (streaming and non-streaming) and logs every request and response in full. In
@@ -13,16 +13,16 @@ member and is split into its own public repository at release (see `docs/design.
 
 ## Install
 
-From the umbrella repository (Python 3.12 or later; dependencies are pinned in `uv.lock`):
+Install needs uv and Python 3.12 or later; versions are pinned in `uv.lock`.
 
 ```bash
 uv sync --frozen
+uv run effortctl serve ...
 ```
 
-Run it from the workspace with `uv run --package effortctl effortctl serve ...`, or use the
-`effortctl` console script installed by the package. Its only runtime dependency is
-`aiohttp` (3.14.5); the locked dependency closure and licences are in
-`docs/dependencies.md`.
+The same commands work in the umbrella repository, where effortctl is a workspace member.
+Its only runtime dependency is `aiohttp` (3.14.5); the locked dependency closure and licences
+are in `docs/dependencies.md`.
 
 ## Configure and run
 
@@ -121,10 +121,9 @@ licence rules (D17/D29). They are compressed with `zstd --long=27` by the runner
 
 effortctl was measured in Step 2 of the umbrella project on Qwen4-35B-A3B with llama.cpp
 b13085 and plain dsh `0.2.1-rc.5`: arm B ran the proxy in pass-through mode and arm E in
-policy mode with policy v2, on 54 Tier A and 15 Tier B tasks. The full report is
-`reports/step2-report.md` (with rendered tables under `reports/step2/`); the summary
-write-up is `reports/step2-writeup.md`. Both arms' per-request effort and budget as sent
-upstream were checked in the kept proxy logs (`docs/bench/step2/b11-proxy-check.md`).
+policy mode with policy v2, on 54 Tier A and 15 Tier B tasks. Result: no detectable change. At the point estimate arm E used 9.3% less agent time (time ratio 0.907, 95% CI [0.770, 1.063]) and had a resolved rate 11.11 percentage points higher (95% CI [-1.85, 23.15]). The full report is
+[`reports/step2-report.md`](https://github.com/ZHarvett/local-ai-research/blob/v0.3.0/reports/step2-report.md) (with rendered tables under [`reports/step2/`](https://github.com/ZHarvett/local-ai-research/tree/v0.3.0/reports/step2)); the summary
+write-up is [`reports/step2-writeup.md`](https://github.com/ZHarvett/local-ai-research/blob/v0.3.0/reports/step2-writeup.md). Request integrity (B11) was judged for arm B from the kept proxy logs and for arm E from its run records ([`docs/bench/step2/b11-proxy-check.md`](https://github.com/ZHarvett/local-ai-research/blob/v0.3.0/docs/bench/step2/b11-proxy-check.md)).
 
 ## Layout
 

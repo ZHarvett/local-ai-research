@@ -1,15 +1,14 @@
-# Can a one-page proxy make a local coding agent finish sooner?
+# Can a reasoning-budget proxy make a local coding agent finish sooner?
 
 <!-- sources: reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, reports/step2-report.md, data/bench/analysis/s2-milestone.json, data/bench/analysis/s2-tierb.json, data/bench/analysis/s2-pilot.json, data/bench/analysis/s2-devsmoke-shares.json, docs/bench/step2/measured-conditions.md, docs/bench/step2/pilot-decision.md, docs/bench/step2/decision-point.md, docs/bench/step2/tierb.md, docs/bench/step2/tierb-method.md, docs/bench/step2/policy-check.md, docs/decisions.md, configs/bench/step2/model.toml, configs/bench/step2/arms.toml, configs/bench/step2/server/qwen4-64k.toml, configs/bench/step2/budget.toml, effortctl/policies/v2.toml, effortctl/docs/policy.md, docs/recon/step2/model.md, docs/recon/step2/head-check.md, docs/recon/step2/pin.md, docs/recon/step2/first-light.md, docs/recon/step2/speed-gate.md, docs/recon/step2/probe.md, docs/recon/step2/recon.md, docs/recon/step2/mtp-diagnosis.md, docs/bench/ATTRIBUTION.md, docs/plans/project-plan.md -->
 
-Recorded 2026-12-20. Executor: see `docs/recon/executor-model.txt` (D27). Full evidence:
+Recorded 2026-12-20. Executor: see `docs/recon/executor-model.txt` and H3 in `docs/decisions.md` (D27). Full evidence:
 `reports/step2-report.md`; rendered tables: `reports/step2/s2-milestone.md` and
 `reports/step2/s2-tierb.md`; method: `docs/bench/step2/methodology.md`.
 
 ## The problem
 
-On a small local server, a coding agent spends much of its wall time thinking: in Step 2's
-dev smoke runs, reasoning was 53.9% of pooled agent time. If a serving layer can cap how
+On a small local server, a coding agent spends much of its wall time thinking: in Step 2's measured baseline runs (Tier A, arm B), reasoning took 46.5% of pooled agent time. If a serving layer can cap how
 long each reply reasons without hurting task success, the same hardware should finish more
 work in the same time. Step 2 tests that idea with **effortctl**, a localhost HTTP proxy
 that sits between the coding agent `dsh` and `llama-server` and, in policy mode, can limit
@@ -28,8 +27,8 @@ logs. Arm E (effortctl) runs the same proxy in policy mode with the frozen polic
 proxy's mode is the only difference between the arms. Policy v2 keeps the effort level
 `high` on every turn class and sets only a per-request reasoning-budget field:
 `reasoning_budget_tokens`, with 1,024 tokens for the first turn and 2,048 for success,
-error, other and compaction turns. Effort switching per request was not used because the
-pinned build's template renders the effort level into the prompt, so switching inside a
+error, other and compaction turns. Effort switching per request was not used because the chat
+template renders the effort level into the prompt, so switching inside a
 conversation broke the prompt cache (turn-2 cache ratio 0.00); the budget field changed
 neither the prompt nor the cache.
 
@@ -55,7 +54,7 @@ pilot under E-080, because Qwen4's runs are longer than Step 1's and the pilot p
 ## The result
 
 On Tier A, **effortctl did not produce a detectable change**: the R20 headline is "effortctl
-changed agent time by 9.3% (95% CI -6.3% to 23.0%)", verdict **NOT DETECTABLE**. The
+changed agent time by 9.3% (95% CI -6.3% to 23.0%)", verdict **NOT DETECTABLE**. At the point estimates arm E used 9.3% less agent time and had a resolved rate 11.11 percentage points higher, but neither interval excludes no effect, so neither gain is claimed. The
 agent-time ratio E/B was 0.907 (95% CI [0.770, 1.063]). The resolved rate was 45.4% for arm
 B and 56.5% for arm E, a difference of 11.11 percentage points (95% CI [-1.85, 23.15]) and
 a ratio of 1.245 (95% CI [0.967, 1.625]); the guard is "no detectable change in solved
@@ -68,9 +67,9 @@ On Tier B the same picture: "effortctl changed agent time by 2.0% (95% CI -36.3%
 resolved 100.0% of Tier B runs, so the outcome difference was 0.00 pp (95% CI [0.00, 0.00])
 and the design could detect only a drop of 38.1 pp.
 
-Why so little movement? In the measured runs, the policy did reduce reasoning tokens per
+Why no clearer effect? In the measured runs, the policy did reduce reasoning tokens per
 run in both sets (Tier A: 49,379 in E against 53,681 in B), but arm E also took more turns
-(9,906 against 8,343), and tool, container and evaluation time sit outside the server. The
+(9,906 against 8,343), and time spent running tools sits outside the server. The
 binary pass/fail outcome and the 45-minute cap add noise. At 54 Tier A tasks the smallest
 detectable difference was 15.11 pp and a time ratio of 1.2448; the observed effects were
 smaller. This is a design that can rule out a large gain, not a test that can prove a small
@@ -92,8 +91,8 @@ one.
   content-based classifier was added and the budgets were tightened to policy v2 from dev
   smoke data only.
 - **Run-length assumptions.** Step 1's budget estimate did not carry over to Qwen4: the
-  pilot projected above the pause threshold, and the planning chat raised the counted cap
-  from 80 to 105 GPU hours after the pilot.
+  pilot projected above the pause threshold, and the counted cap was raised from 80 to 105
+  GPU hours after the pilot (E-080).
 
 ## Limitations
 

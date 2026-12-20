@@ -1,8 +1,8 @@
 # Step 2 report: reasoning control with effortctl on Qwen4-35B-A3B
 
-<!-- sources: data/bench/analysis/s2-milestone.json, data/bench/analysis/s2-tierb.json, data/bench/analysis/s2-pilot.json, data/bench/analysis/s2-devsmoke-shares.json, data/bench/analysis/s2-b11-proxy.json, data/bench/runs/s2-measured/scope.json, reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/bench/step2/measured-conditions.md, docs/bench/step2/pilot-decision.md, docs/bench/step2/decision-point.md, docs/bench/step2/b11-proxy-check.md, docs/bench/step2/tierb.md, docs/bench/step2/pre-measurement.md, docs/bench/step2/tierb-method.md, docs/bench/step2/policy-check.md, docs/bench/step2/run-protocol.md, docs/bench/step2/statistics.md, docs/bench/step2/runbook.md, docs/decisions.md, configs/bench/step2/budget.toml, configs/bench/step2/arms.toml, configs/bench/step2/model.toml, configs/bench/step2/server/qwen4-64k.toml, configs/bench/step2/limits.toml, configs/bench/step2/series.toml, configs/bench/step2/harness/dsh.cordis.patch.yml.tmpl, effortctl/policies/v2.toml, effortctl/policies/passthrough.toml, effortctl/docs/design.md, effortctl/docs/policy.md, docs/recon/step2/model.md, docs/recon/step2/head-check.md, docs/recon/step2/pin.md, docs/recon/step2/first-light.md, docs/recon/step2/speed-gate.md, docs/recon/step2/probe.md, docs/recon/step2/recon.md, docs/recon/step2/scouting.md, docs/recon/step2/mtp-diagnosis.md, docs/recon/step2/build.md, docs/recon/step2/swe-smith.md, docs/recon/step2/ornith-archive.txt, data/bench/gpu-ledger-step2.jsonl, docs/bench/ATTRIBUTION.md, docs/plans/project-plan.md, docs/recon/executor-model.txt -->
+<!-- sources: data/bench/analysis/s2-milestone.json, data/bench/analysis/s2-tierb.json, data/bench/analysis/s2-pilot.json, data/bench/analysis/s2-devsmoke-shares.json, data/bench/analysis/s2-b11-proxy.json, data/bench/runs/s2-measured/scope.json, reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/bench/step2/measured-conditions.md, docs/bench/step2/pilot-decision.md, docs/bench/step2/decision-point.md, docs/bench/step2/b11-proxy-check.md, docs/bench/step2/tierb.md, docs/bench/step2/pre-measurement.md, docs/bench/step2/tierb-method.md, docs/bench/step2/policy-check.md, docs/bench/step2/run-protocol.md, docs/bench/step2/statistics.md, docs/bench/step2/runbook.md, docs/decisions.md, configs/bench/step2/budget.toml, configs/bench/step2/arms.toml, configs/bench/step2/model.toml, configs/bench/step2/server/qwen4-64k.toml, configs/bench/step2/limits.toml, configs/bench/step2/series.toml, configs/bench/step2/harness/dsh.cordis.patch.yml.tmpl, effortctl/policies/v2.toml, effortctl/policies/passthrough.toml, effortctl/docs/design.md, effortctl/docs/policy.md, docs/recon/step2/model.md, docs/recon/step2/head-check.md, docs/recon/step2/pin.md, docs/recon/step2/first-light.md, docs/recon/step2/speed-gate.md, docs/recon/step2/probe.md, docs/recon/step2/recon.md, docs/recon/step2/scouting.md, docs/recon/step2/mtp-diagnosis.md, docs/recon/step2/build.md, docs/recon/step2/swe-smith.md, docs/recon/step2/ornith-archive.txt, data/bench/gpu-ledger-step2.jsonl, docs/bench/ATTRIBUTION.md, docs/plans/project-plan.md, docs/recon/executor-model.txt, data/bench/probe/step2/quant/h2h/stage1.json -->
 
-Recorded 2026-12-20. Executor: see `docs/recon/executor-model.txt` (D27).
+Recorded 2026-12-20. Executor: see `docs/recon/executor-model.txt` and H3 in `docs/decisions.md` (D27).
 Rendered tables: `reports/step2/s2-milestone.md` (Tier A) and `reports/step2/s2-tierb.md` (Tier B).
 Method: `docs/bench/step2/methodology.md`. Conditions and sessions: `docs/bench/step2/measured-conditions.md`.
 
@@ -19,12 +19,12 @@ Qwen4-35B-A3B (C2, IQ3_XXS + IQ4_NL table) on the pinned llama.cpp b13085 and pl
 ratio and Δ are results (R20); every other table is exploratory.
 
 - **Primary result (Tier A, R20).** **effortctl changed agent time by 9.3% (95% CI -6.3% to
-  23.0%).** Verdict: **NOT DETECTABLE**. Guard: no detectable change in solved rate; the design
+  23.0%).** At the point estimate arm E used 9.3% less agent time than arm B; the interval runs from 6.3% more to 23.0% less. Verdict: **NOT DETECTABLE**. Guard: no detectable change in solved rate; the design
   could detect a drop of 15.1 pp. Time ratio E/B = 0.907, 95% CI [0.770, 1.063]. Δ = 11.11 pp,
   95% CI [-1.85, 23.15]; ratio R_E / R_B = 1.245, 95% CI [0.967, 1.625]. Arm B resolved 0.454
   of its runs and arm E 0.565 (108 valid runs each).
 - **Secondary result (Tier B, R20).** **effortctl changed agent time by 2.0% (95% CI -36.3% to
-  32.6%).** Verdict: **NOT DETECTABLE**. Guard: no detectable change in solved rate; the design
+  32.6%).** At the point estimate arm E used 2.0% less agent time than arm B; the interval runs from 36.3% more to 32.6% less. Verdict: **NOT DETECTABLE**. Guard: no detectable change in solved rate; the design
   could detect a drop of 38.1 pp. Time ratio E/B = 0.980, 95% CI [0.674, 1.363]. Δ = 0.00 pp,
   95% CI [0.00, 0.00]; ratio R_E / R_B = 1.000, 95% CI [1.000, 1.000]. Both arms resolved
   100.0% (15 valid runs each); B12 flags arm E's rate as outside the 20-80% window.
@@ -44,7 +44,7 @@ are at the cap; the censoring check is reported beside the primary ratio below.
 
 ## Setup and provenance
 
-<!-- sources: configs/bench/step2/model.toml, configs/bench/step2/server/qwen4-64k.toml, configs/bench/step2/arms.toml, configs/bench/step2/limits.toml, configs/bench/step2/harness/dsh.cordis.patch.yml.tmpl, docs/recon/step2/model.md, docs/recon/step2/head-check.md, docs/recon/step2/pin.md, docs/recon/step2/first-light.md, docs/recon/step2/speed-gate.md, docs/recon/step2/probe.md, docs/recon/step2/recon.md, docs/recon/step2/build.md, docs/recon/step2/mtp-diagnosis.md, docs/bench/step2/decision-point.md, effortctl/policies/v2.toml, effortctl/docs/policy.md, effortctl/docs/design.md, docs/decisions.md -->
+<!-- sources: configs/bench/step2/model.toml, configs/bench/step2/server/qwen4-64k.toml, configs/bench/step2/arms.toml, configs/bench/step2/limits.toml, configs/bench/step2/harness/dsh.cordis.patch.yml.tmpl, docs/recon/step2/model.md, docs/recon/step2/head-check.md, docs/recon/step2/pin.md, docs/recon/step2/first-light.md, docs/recon/step2/speed-gate.md, docs/recon/step2/probe.md, docs/recon/step2/recon.md, docs/recon/step2/build.md, docs/recon/step2/mtp-diagnosis.md, docs/bench/step2/decision-point.md, effortctl/policies/v2.toml, effortctl/docs/policy.md, effortctl/docs/design.md, docs/decisions.md, data/bench/probe/step2/quant/h2h/stage1.json -->
 
 - **Model under test (D21, E-050).** Qwen4-35B-A3B, C2: `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`
   revision `5ad37d0645bfce69cab202c1077fad1243e25bed`, file
@@ -55,7 +55,7 @@ are at the cap; the censoring check is reported beside the primary ratio below.
   `UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` (SHA-256
   `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4`). Both are pinned in
   `configs/bench/step2/model.toml`. The D21 model was UD-Q4_K_XL; Zack chose C2 on
-  11 December 2026 (E-050) after the quant study, which is never evidence (D22).
+  11 December 2026 (E-050) after the quant study, which is never evidence (D22). T-237's head-to-head on BigCodeBench-Hard (143 tasks) solved 39 tasks with C2 and 43 with C6, a difference of -0.02797 (95% CI [-0.0979, +0.04196], C2 minus C6); C2 decoded at 110.045 tokens/s against C6's 98.055 tokens/s. It is not evidence for the effortctl comparison.
 - **Head rule outcome (D21).** Both MTP heads were checked against the official BF16
   safetensors by range reads with a positive control: `HEAD builtin OFFICIAL` and
   `HEAD q8 OFFICIAL` (`docs/recon/step2/head-check.md`). The C2 as pinned carries the
@@ -271,9 +271,9 @@ Tier A, per arm (pre-release tasks, contamination not excluded; not results):
   3.5%, other prefill 3.2%, compaction 25.3%, non-server 10.7%; E reasoning 44.6%, output
   13.4%, cache-miss prefill 3.7%, other prefill 3.7%, compaction 22.4%, non-server 12.2%.
 - Run-level counters: B 108 runs, 53,681 reasoning tokens/run, cache reuse 0.912, generation
-  86.6 tok/s, 13 replies at limit, compaction median 4.5 / max 19, CPU mean 0.0% / p95 0.0%;
+  86.6 tok/s, 13 replies at limit, compaction median 4.5 / max 19, CPU mean 0.7048% / p95 1.9446%; <!-- derived: CPU mean and p95 are exploratory.per_arm.B.cpu_mean / cpu_p95 in data/bench/analysis/s2-milestone.json (fraction of 1, shown as percentage) -->
   E 108 runs, 49,379 reasoning tokens/run, cache reuse 0.923, generation 86.7 tok/s, 0
-  replies at limit, compaction median 4.0 / max 15, CPU mean 0.0% / p95 0.0%.
+  replies at limit, compaction median 4.0 / max 15, CPU mean 0.7001% / p95 2.1521%. <!-- derived: CPU mean and p95 are exploratory.per_arm.E.cpu_mean / cpu_p95 in data/bench/analysis/s2-milestone.json (fraction of 1, shown as percentage) -->
 - Effort and budget as sent upstream, arm E: high with budget 1024 on 108 requests; high
   with budget 2048 on 10,365 requests. Max context B 65,533 (near-65,536 share 0.065), E
   56,859 (share 0.000); peak VRAM B 15,740 MiB, E 15,738 MiB; time-cap B 12, E 10;
@@ -290,9 +290,9 @@ Tier B, per arm (synthetic tasks created after both models' release; not results
   other prefill 7.6%, compaction 4.6%, non-server 30.0%; E reasoning 33.8%, output 19.8%,
   cache-miss prefill 1.5%, other prefill 7.9%, compaction 5.0%, non-server 32.0%.
 - Run-level counters: B 15 runs, 5,825 reasoning tokens/run, cache reuse 0.932, generation
-  87.3 tok/s, 0 replies at limit, compaction median 0.0 / max 1, CPU mean 0.0% / p95 0.0%;
+  87.3 tok/s, 0 replies at limit, compaction median 0.0 / max 1, CPU mean 1.4655% / p95 2.8000%; <!-- derived: CPU mean and p95 are exploratory.per_arm.B.cpu_mean / cpu_p95 in data/bench/analysis/s2-tierb.json (fraction of 1, shown as percentage) -->
   E 15 runs, 5,160 reasoning tokens/run, cache reuse 0.924, generation 87.1 tok/s, 0 replies
-  at limit, compaction median 0.0 / max 1, CPU mean 0.0% / p95 0.0%.
+  at limit, compaction median 0.0 / max 1, CPU mean 1.7798% / p95 3.0082%. <!-- derived: CPU mean and p95 are exploratory.per_arm.E.cpu_mean / cpu_p95 in data/bench/analysis/s2-tierb.json (fraction of 1, shown as percentage) -->
 - Effort and budget as sent upstream, arm E: high with budget 1024 on 15 requests; high
   with budget 2048 on 271 requests. Max context B 41,733, E 41,428; peak VRAM B 15,724 MiB,
   E 15,722 MiB; time-cap 0 and request-cap 0 in both arms.
@@ -306,7 +306,7 @@ The counted budget was raised from 80 to 105 GPU hours after the pilot under E-0
 Qwen4's runs are longer than Step 1's and the pilot projected 99.87 counted hours at the
 45-minute cap.
 
-Ledger totals by kind (rounded individually, from `data/bench/step2/measured-conditions.md`):
+Ledger totals by kind (rounded individually, from `docs/bench/step2/measured-conditions.md`):
 
 | kind | counted | hours | cap (h) |
 |---|---|---|---|
@@ -381,9 +381,9 @@ sensitivity section above; B14 is the ledger total and uncounted caps above.
 - The cap was chosen by treatment-blinded adaptive selection from pooled pilot data that
   also enter the results; the intervals do not account for that selection.
 - The design is one model (Qwen4-35B-A3B in its C2 quantization), one machine (RTX 5060 Ti,
-  16 GB), one llama.cpp build (b13085) and one harness (plain dsh). It cannot separate the
-  effect of the budget policy from run-to-run sampling variance, and it says nothing about other hardware,
-  quantizations, policies or agents.
+  16 GB), one llama.cpp build (b13085) and one harness (plain dsh). It cannot detect effects
+  smaller than the SDDs above, and it says nothing about other hardware, quantizations, policies
+  or agents.
 
 ## Deviations and escalation decisions that touched data
 
@@ -403,7 +403,13 @@ sensitivity section above; B14 is the ledger total and uncounted caps above.
   compaction 2048, repeat none; level high everywhere), designed only from dev smoke data.
 - **E-068 / E-069 (policy check):** the stopped s2-devpolicy series was replaced by a fresh
   series `s2-devpolicy2`; the checker's scope was narrowed to main and compaction requests
-  and re-run on the recorded dev series without GPU, and policy v2 was frozen on PASS.
+  and re-run on the recorded dev series without GPU, and policy v2 was frozen on PASS. The
+  checker's rule was changed after its first run returned FAIL: the first run reported
+  `policy_mismatches=20` (the 10 `/health` probes and 10 title requests at level `low`) and
+  `classes_reduced=2/4`; the revised check counts mismatches only on main and compaction
+  requests and judges a limited class only where its budget binds at least 10 baseline
+  replies, and the original FAIL verdict stays on record in
+  `docs/bench/step2/policy-check.md` (E-069).
 - **E-043 / E-074 (Tier B generation and admission):** the candidate limit was raised (160
   candidates; baseline-failing tests recorded), and admission used two-phase append-only
   records (provisional, then final after the end-to-end hub check).
@@ -440,6 +446,15 @@ sensitivity section above; B14 is the ledger total and uncounted caps above.
   renderer produced them; the budget-raise sentence lives in
   `docs/bench/step2/measured-conditions.md`, this report and the write-up. No renderer change
   was made.
+- **E-088 / E-092 (version and rename helper, after the measurement):** effortctl's version
+  number was set from 0.1.0.dev0 to 0.1.0 (E-088), and its release helper `scripts/rename.sh`
+  was fixed for new names that contain the old name (E-092); the proxy code that was measured
+  is unchanged (`git diff be418b8e HEAD -- effortctl/src` is empty).
+- **E-090 / E-091 (release checks and the transcript archive):** the release scans cover what
+  is published (tracked files and the archive's members). In the published archive, one
+  key-shaped string that the model wrote into a test during one arm B attempt (23 occurrences
+  in 2 files) is replaced by `<redacted:SK_TOKEN:E-091>`; the kept local logs and every
+  record are unchanged.
 - **Other pre-measurement fixes, none changing measured behaviour:** T-228's first-light
   launcher deviation was formalised into the Step 2 renderer (the Step 0 renderer had no
   fields for `-ot`, `--lazy-mode`, `--jinja` or sampling); the run-log directory name gained

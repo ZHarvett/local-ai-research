@@ -7,11 +7,11 @@ coding model, Q4_K_M GGUF) with **mainline llama.cpp** on a **16 GB RTX 5060 Ti*
 stock vs tuned `llama-server` configurations at 32K, 64K and 128K context, plus pinned
 OpenCode and dsh harness setups.
 
-**Status: v0.1.0 released.** Stages 1–4 are measured: Stage 3 is the final stock-vs-tuned
+**Status: v0.3.0.** Stages 1–4 are measured: Stage 3 is the final stock-vs-tuned
 comparison, and Stage 4's next-day reproducibility check (S2) passes 6 of 6 rows on run 2
 (run 1 is superseded — see [Reproducibility](#reproducibility-stage-4)). Step 1, the
 agent-task benchmark, is complete — 43 public Python tasks, stock vs tuned at 64K with plain
-dsh, 47.81 GPU hours; see [Benchmark](#benchmark).
+dsh, 47.81 GPU hours; see [Benchmark](#benchmark). Step 2, reasoning control with effortctl on Qwen4-35B-A3B, is complete; see [Step 2: effortctl](#step-2-effortctl).
 
 ## What this is
 
@@ -368,9 +368,9 @@ both models' release", reported separately and never pooled with Tier A).
 
 | result (R20) | value | verdict |
 |---|---|---|
-| Tier A: agent time E/B | changed by 9.3% (95% CI -6.3% to 23.0%); time ratio 0.907 [0.770, 1.063] | NOT DETECTABLE |
+| Tier A: agent time E/B | 9.3% less at the point estimate (95% CI: 6.3% more to 23.0% less); time ratio 0.907 [0.770, 1.063] | NOT DETECTABLE |
 | Tier A: solved rate Δ | 11.11 pp (95% CI [-1.85, 23.15]); the design could detect a drop of 15.1 pp | no detectable change |
-| Tier B (secondary): agent time E/B | changed by 2.0% (95% CI -36.3% to 32.6%); time ratio 0.980 [0.674, 1.363] | NOT DETECTABLE |
+| Tier B (secondary): agent time E/B | 2.0% less at the point estimate (95% CI: 36.3% more to 32.6% less); time ratio 0.980 [0.674, 1.363] | NOT DETECTABLE |
 
 Only the agent-time ratio and Δ are results; every other table is exploratory. The cap was
 chosen by treatment-blinded adaptive selection from pooled pilot data that also enter the

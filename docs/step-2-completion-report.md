@@ -8,7 +8,7 @@
 > pending T-227. In `PROGRESS.md` at the time of writing, every Step 2 task before T-227 is
 > done or accepted except T-218, T-219, T-223 and T-233 (superseded); T-226 is
 > in-progress, T-227 is todo, and the escalation queue lists E-082 (leftover kit
-> bookkeeping). Date: 2026-12-20. Executor: see `docs/recon/executor-model.txt` (D27).
+> bookkeeping). Date: 2026-12-20. Executor: see `docs/recon/executor-model.txt` and H3 in `docs/decisions.md` (D27).
 > Every decimal number here is copied from a named repo file (the `sources:` line) or
 > marked `derived:`; `tools/check_doc_numbers.py` verifies this. Full tables:
 > `reports/step2-report.md`, `reports/step2/s2-milestone.md` and
@@ -38,8 +38,7 @@
   runs the proxy in pass-through mode; arm E runs policy v2 (level `high` everywhere;
   budget 1,024 on first turns, 2,048 on success, error, other and compaction turns; repeat
   none). Tier A is the 54 admitted milestone tasks (pre-release tasks, contamination not
-  excluded); Tier B is 15 synthetic tasks in 8 repositories created after both models'
-  release, never pooled with Tier A.
+  excluded); Tier B is 15 synthetic tasks, created after both models' release, in 8 repositories, never pooled with Tier A.
 - **Deliverables**: `reports/step2-report.md`, rendered reports
   `reports/step2/s2-milestone.md` and `reports/step2/s2-tierb.md`, `docs/bench/step2/`,
   `reports/step2-writeup.md`, the Step 2 section of `README.md`, `effortctl/README.md` and
@@ -130,7 +129,8 @@ infrastructure error occurred after the two early pilot sessions.
   45-minute cap 56.2%, inside the 25–80% window; 1 of 32 pilot runs ended at the response
   limit (3.1%) <!-- derived: 1 / 32 -->; no configuration error; 0 excluded units. The
   pilot verdict was PAUSE only because the projection exceeded R25's pause threshold
-  (78.27 h against 99.87 h with Tier B at 1 run per arm); E-080 chose the rule's 45-minute
+  (the projected counted total was 99.87 h with Tier B at 1 run per arm against R25's pause
+  threshold of 78.27 counted hours); E-080 chose the rule's 45-minute
   cap, Tier B at 1 run per arm, all 54 Tier A and 15 Tier B tasks, and raised the counted
   hard cap to 105 GPU hours.
 - **Decision point (D32).** The 10 dev tasks ran once each in arm B as `s2-devsmoke` (not
@@ -176,6 +176,7 @@ infrastructure error occurred after the two early pilot sessions.
 - **E-090 / E-091 / E-092 — release checks and rename.** Scans scoped to published files,
   archive rebuilt with one key-shaped text redacted, `rename.sh` fixed for new names
   containing the old name (regression test; fresh split rehearsal).
+- **Executor switch (H3, human-directed).** On 16 December 2026 Zack switched the executor (Claude Code) on both machines from deepseek-v4.1-flash-1017 (E-025) to deepseek-v4.1-flash-1214, amending D27; it was recorded on 20 December 2026 under E-094 (H3 in docs/decisions.md). The progress log's session entries first name deepseek-v4.1-flash-1214 on 18 December 2026. The executor takes no part in benchmark runs: dsh with Qwen4-35B-A3B does every task.
 
 ## 7. Open issues
 
@@ -186,7 +187,7 @@ infrastructure error occurred after the two early pilot sessions.
    effort field as sent; queued after release, needed before any later passthrough arm.
 3. **MTP is off.** Output check failed at depths 1–3 (depth 1 classified as a bug); draft
    `docs/upstream/llamacpp-mtp-qwen4-output.md` is unfiled; MTP measured 108.1 tok/s
-   against 87.0 without it. Revisit after an upstream fix.
+   against 87.0 without it. Revisit after an upstream fix. The cause is llama.cpp #34210; the fix PR #34213 is open and unmerged; MTP is retried at the next re-pin once it is merged.
 4. **Effort switching is cache-unsafe.** Changing `reasoning_effort` inside a conversation
    dropped the turn-2 cache ratio to 0.00, so policy v2 uses only the budget
    (`docs/upstream/llamacpp-reasoning-effort-cache.md`, unfiled).
@@ -243,7 +244,7 @@ infrastructure error occurred after the two early pilot sessions.
 | Well documented: problem, how it works, install, configure, use, limitations | done | `effortctl/README.md`; `effortctl/docs/design.md`, `policy.md`, `dependencies.md`; `README.md` §Step 2: effortctl; `docs/bench/step2/methodology.md`; `docs/bench/step2/runbook.md`; limitations in `reports/step2-report.md` and `reports/step2-writeup.md` |
 | Backed by evidence: results with CIs, exact hardware, configuration, commands and raw data | done | `reports/step2-report.md`; `reports/step2/s2-milestone.md`; `reports/step2/s2-tierb.md`; `data/bench/analysis/s2-milestone.json`; `data/bench/analysis/s2-tierb.json`; `configs/bench/step2/`; `docs/recon/bench-commands.env`; 248 attempt records; `data/bench/gpu-ledger-step2.jsonl`; `docs/bench/step2/measured-conditions.md` |
 | Tested: automated tests and CI before release | in part; CI on the tag pending T-227 | `BENCH_CI_CMD` ran with no git identity: exit 0, 1856 passed, 5 deselected; effortctl 49 passed, 1 deselected (`docs/progress-log.md`); ruff check, ruff format check and shellcheck pass; `.github/workflows/ci.yml` runs the same suite; GitHub CI green on the tagged commit pending T-227 |
-| Written up: public write-up | done | `reports/step2-writeup.md` (1,296 words) <!-- derived: wc -w reports/step2-writeup.md --> |
+| Written up: public write-up | done | `reports/step2-writeup.md` (1,332 words) <!-- derived: wc -w reports/step2-writeup.md --> |
 | Good upstream citizenship: guidelines, issue/discussion, evidence | prepared, nothing filed | `docs/upstream/llamacpp-reasoning-effort-cache.md`; `docs/upstream/dsh-reasoning-settings-purpose.md`; `docs/upstream/llamacpp-mtp-qwen4-output.md` (T-240); each with evidence and the contribution guidelines read; filing is Zack's decision |
 
 ## 11. Upstream re-check (read-only, 2026-12-20)
@@ -287,3 +288,7 @@ page, all read unauthenticated on 2026-12-20. No pin was changed.
   were created on or after 2026-08-20 (after Ornith's release) and **0** after Qwen4's
   release (early December 2026), so no window contains tasks created after both models'
   release.
+- **llama.cpp #34210 and PR #34213.** Issue **#34210** is open (created
+  2026-12-09T16:23:56Z); PR **#34213** is open and unmerged (created 2026-12-09T16:48:59Z;
+  `closed_at` null, `merged_at` null), both on the GitHub REST API read-only check on
+  2026-12-20.
