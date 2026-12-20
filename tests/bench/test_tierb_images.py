@@ -101,6 +101,10 @@ class FakeDocker:
 def mgr_for(tmp_path: Path, docker=None) -> TierbImageManager:
     archive = tmp_path / "archive"
     archive.mkdir(exist_ok=True)
+
+    def storage_gate(*, stat=None, disk_free=None) -> list[str]:
+        return []
+
     return TierbImageManager(
         tmp_path / "job/index.json",
         docker=docker or FakeDocker(),
@@ -109,6 +113,7 @@ def mgr_for(tmp_path: Path, docker=None) -> TierbImageManager:
         limits=LIMITS,
         mounted=lambda: True,
         disk_free=lambda: 10**12,
+        storage_gate=storage_gate,
     )
 
 
