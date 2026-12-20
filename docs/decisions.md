@@ -3006,3 +3006,70 @@ Rule:
    - commit pyproject.toml and uv.lock together, using the one-off identity from S3.
 
    State in the record that T-227 S2 repeats these steps after the split and its rename commit, if there is one. Then run the tests, `ruff check` and `ruff format --check` in the split repository, as the card says. Keep the first run's record as its own section, and end the file with the new result line. If anything fails, record FAIL and escalate with the details. Otherwise end with `Result: split rehearsal PASS`, delete the clone, and continue with S4.
+
+---
+
+## DECISION E-093 (2026-12-20T16:25:05Z)
+
+DECISION E-093
+Chosen option: B. The completion report, report and write-up are approved with the edits listed below. T-226 S4 applies exactly these edits, and nothing else. The brief's open points are settled as follows:
+- Length: accepted as it is.
+- B11: the wording is the intended one. The tool's line and E-086's note are shown together, and the criterion is recorded as PASS (E-086 note).
+- B16: stays PENDING T-227.
+- SWE-rebench window: stating the facts is right. What the 2026-12-15 window means for a later locked set is decided in a later step, not here.
+
+Reason: The review found four kinds of problem.
+- The headline's direction is never said in plain words. "Changed agent time by 9.3% (95% CI -6.3% to 23.0%)" can be read as an increase.
+- A few statements are inaccurate or loose: a wrong path, "one-page proxy", evaluation time counted as part of agent time, "both arms" checked in the proxy logs, a sentence saying the design cannot separate the policy from sampling variance, and CPU shown as 0.0% while the completion report gives 0.03% to 6.46%.
+- Some disclosures are missing: the C2 against C6 head-to-head result; that the policy check's rule changed after its first FAIL; the archive redaction; the two post-measurement changes to effortctl; the executor switch; and the state of llama.cpp #34210 and PR #34213, which decides when MTP is retried.
+- Two public pages would mislead after the release. README.md's status line still says v0.1.0. effortctl/README.md gives no result, and its relative links break once the tool has its own repository.
+
+No measured number changes. Every new number comes from a named file.
+Scope: T-226 S4, within T-226's files_write. "Add a derived marker" means a `<!-- derived: ... -->` comment on the same line, naming the file and the field. Every new source file goes on the nearest sources line. Where a rule says to escalate, stop without committing that file's edits and escalate with the details.
+Rule:
+docs/step-2-completion-report.md
+1. §6: add a last bullet on the executor switch. Copy its facts from docs/recon/executor-model.txt and the "Human-directed" line in docs/decisions.md: the date (16 December 2026), the model, that it amends D27, and that the executor takes no part in benchmark runs.
+2. §11: add an item giving the state of llama.cpp issue #34210 and PR #34213 on the day S4 runs (open, closed or merged, with dates), read-only, by the method §11 states. In §7 item 3, after "Revisit after an upstream fix.", add: "The cause is llama.cpp #34210; the fix PR #34213 is <its state from §11>; MTP is retried at the next re-pin once it is merged."
+3. §1: change "Tier B is 15 synthetic tasks in 8 repositories created after both models' release" to "Tier B is 15 synthetic tasks, created after both models' release, in 8 repositories".
+4. §5, quality gate: rewrite "(78.27 h against 99.87 h with Tier B at 1 run per arm)" so that it names the projection and the threshold, as docs/bench/step2/pilot-decision.md names them.
+5. §10: after rules 13 to 18, update the write-up's word count and its derived marker.
+
+reports/step2-report.md
+6. Summary, Tier A bullet: after the bold headline sentence, add: "At the point estimate arm E used 9.3% less agent time than arm B; the interval runs from 6.3% more to 23.0% less."
+7. Summary, Tier B bullet: after the bold headline sentence, add: "At the point estimate arm E used 2.0% less agent time than arm B; the interval runs from 36.3% more to 32.6% less."
+8. Setup, model bullet: after "which is never evidence (D22).", add one sentence with T-237's head-to-head result, copied from its committed record: the number of tasks, each quant's solved count, the difference with its 95% interval, and that C2 decoded faster. Say it is not evidence for the effortctl comparison, and add the record to the sources lines.
+9. GPU hours: change `data/bench/step2/measured-conditions.md` to `docs/bench/step2/measured-conditions.md`.
+10. Exploratory tables: replace each of the four "CPU mean 0.0% / p95 0.0%" with the arm's mean and p95 from data/bench/analysis/s2-milestone.json or s2-tierb.json. Write them as percentages, with enough decimals that a non-zero value does not show as 0.0, and add a derived marker naming the field and its unit. If the values do not agree with the completion report's §8 (per-run means 0.03% to 6.46%, p95 at most 7.07%), escalate.
+11. "What the design can and cannot detect", last bullet: replace "It cannot separate the effect of the budget policy from run-to-run sampling variance, and it says" with "It cannot detect effects smaller than the SDDs above, and it says".
+12. Deviations, the E-068 / E-069 bullet: add that the checker's rule was changed after its first run had returned FAIL, and that the original FAIL verdict stays on record. Copy the wording of the facts from docs/bench/step2/policy-check.md and E-069.
+13. Deviations: after the E-087 bullet, add two bullets.
+    - E-088 / E-092, after the measurement: effortctl's version number was set from 0.1.0.dev0 to 0.1.0, and its release helper scripts/rename.sh was fixed for new names that contain the old name; the proxy code that was measured is unchanged. Before writing "unchanged", confirm that `git diff be418b8e HEAD -- effortctl/src` is empty. If it is not empty, escalate.
+    - E-090 / E-091, release checks and the transcript archive: the release scans cover what is published (tracked files and the archive's members). In the published archive, one key-shaped string that the model wrote into a test during one arm B attempt (23 occurrences in 2 files) is replaced by `<redacted:SK_TOKEN:E-091>`; the kept local logs and every record are unchanged.
+
+reports/step2-writeup.md
+14. Change the title to "# Can a reasoning-budget proxy make a local coding agent finish sooner?".
+15. The problem: replace "in Step 2's dev smoke runs, reasoning was 53.9% of pooled agent time" with "in Step 2's measured baseline runs (Tier A, arm B), reasoning took 46.5% of pooled agent time".
+16. The approach: replace "because the pinned build's template renders" with "because the chat template renders".
+17. The result, first paragraph: after "verdict **NOT DETECTABLE**.", add: "At the point estimates arm E used 9.3% less agent time and had a resolved rate 11.11 percentage points higher, but neither interval excludes no effect, so neither gain is claimed."
+18. Replace "Why so little movement?" with "Why no clearer effect?", and replace "and tool, container and evaluation time sit outside the server" with "and time spent running tools sits outside the server".
+19. What didn't work, Policy v1: compare effortctl/policies/v1.toml with v2.toml. If no v2 budget is larger than v1's for the same class, keep "tightened"; otherwise replace it with "changed".
+20. What didn't work, run-length assumptions: replace "and the planning chat raised the counted cap from 80 to 105 GPU hours after the pilot" with "and the counted cap was raised from 80 to 105 GPU hours after the pilot (E-080)".
+
+README.md
+21. Replace "**Status: v0.1.0 released.**" with "**Status: v0.3.0.**". At the end of that paragraph, add: "Step 2, reasoning control with effortctl on Qwen4-35B-A3B, is complete; see [Step 2: effortctl](#step-2-effortctl)."
+22. Step 2 table, value cells:
+    - Tier A time row: "9.3% less at the point estimate (95% CI: 6.3% more to 23.0% less); time ratio 0.907 [0.770, 1.063]".
+    - Tier B time row: "2.0% less at the point estimate (95% CI: 36.3% more to 32.6% less); time ratio 0.980 [0.674, 1.363]".
+
+effortctl/README.md
+23. Install: replace the paragraph from "From the umbrella repository" through "`effortctl` console script installed by the package." with a sentence saying uv and Python 3.12 or later are needed and versions are pinned in `uv.lock`, followed by a bash block:
+    `uv sync --frozen`
+    `uv run effortctl serve ...`
+    Then add the sentence "The same commands work in the umbrella repository, where effortctl is a workspace member." Keep the aiohttp sentence. First confirm that `uv run effortctl --help` exits 0 in the umbrella; if it does not, escalate.
+24. How it was measured:
+    - After the first sentence, add: "Result: no detectable change. At the point estimate arm E used 9.3% less agent time (time ratio 0.907, 95% CI [0.770, 1.063]) and had a resolved rate 11.11 percentage points higher (95% CI [-1.85, 23.15])."
+    - Make the links to umbrella files absolute: https://github.com/ZHarvett/local-ai-research/blob/v0.3.0/<path>.
+    - Replace "Both arms' per-request effort and budget as sent upstream were checked in the kept proxy logs" with "Request integrity (B11) was judged for arm B from the kept proxy logs and for arm E from its run records".
+
+Then
+25. Run `uv run python tools/check_doc_numbers.py` on each of the five files, then `bash scripts/release-check.sh`. If either fails, escalate with the output. Otherwise append the progress-log entry naming E-093, and commit.
