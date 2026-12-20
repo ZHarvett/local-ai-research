@@ -87,8 +87,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T12:02:48Z unblocked T-225 — restored to in-progress
 - 2026-12-20T12:02:48Z note T-225 — decision E-091 recorded
 - 2026-12-20T12:03:29Z resumed T-225 — from S2
 - 2026-12-20T12:15:04Z step-done T-225 — S2
 - 2026-12-20T12:19:18Z escalated T-225 — E-092 (problem)
+- 2026-12-20T12:20:56Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
