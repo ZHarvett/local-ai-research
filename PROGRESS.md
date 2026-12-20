@@ -83,12 +83,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | pid 42510 | - | - |
+| 1 | - | - | - |
 
 ## Last events
 
-- 2026-12-20T10:16:39Z ready T-225 — dependencies satisfied
 - 2026-12-20T10:17:56Z claimed T-225 — lane 1, pid 42510
 - 2026-12-20T10:17:58Z started T-225 — lane 1
 - 2026-12-20T10:24:48Z step-done T-225 — S1
 - 2026-12-20T11:18:19Z escalated T-225 — E-090 (decision)
+- 2026-12-20T11:19:30Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
