@@ -63,7 +63,7 @@ files; change them through the scripts only.
 | T-251 | Declare effortctl as a dependency of the root project, so a clean sync keeps it (no GPU) | accepted (judgement) | 1 | post |
 | T-252 | A client disconnect at the cap is not an infrastructure error: proxy, classification and unit settlement (no GPU) | accepted (judgement) | 1 | post |
 | T-253 | R23 identity follows an authorized segment, for code hashes only (no GPU) | accepted (judgement) | 1 | post |
-| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | blocked-decision (judgement) | 1 | post |
+| T-254 | Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) | in-review (judgement) | 1 | post |
 | T-255 | Container output with invalid UTF-8 no longer kills a session; the orphaned astropy E/1 attempt moved aside (no GPU) | accepted (judgement) | 1 | post |
 
 ## READY (grouped by lane)
@@ -73,11 +73,10 @@ _(none)_
 ## Escalation queue
 
 - **E-082** (problem, task T-223) — open
-- **E-087** (decision, task T-254) — open
 
 ## Review queue
 
-_(none)_
+- **T-254** Measured campaign, report and criteria under E-080's 105-hour counted cap (replaces T-223, E-082) — in-review (cycle 2, max 2)
 
 ## Lanes
 
@@ -87,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-19T21:12:45Z note T-254 — disposition F-2: accept
-- 2026-12-19T21:12:45Z note T-254 — disposition F-3: escalate
 - 2026-12-19T21:12:45Z note T-254 — disposition F-4: accept
 - 2026-12-19T21:13:57Z review-opened T-254 — cycle 2
 - 2026-12-19T21:14:16Z escalated T-254 — E-087 (decision)
+- 2026-12-20T07:52:01Z unblocked T-254 — restored to in-review
+- 2026-12-20T07:52:01Z note T-254 — decision E-087 recorded
