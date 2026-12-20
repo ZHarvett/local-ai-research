@@ -3073,3 +3073,34 @@ effortctl/README.md
 
 Then
 25. Run `uv run python tools/check_doc_numbers.py` on each of the five files, then `bash scripts/release-check.sh`. If either fails, escalate with the output. Otherwise append the progress-log entry naming E-093, and commit.
+
+---
+
+## DECISION E-094 (2026-12-20T16:42:17Z)
+
+DECISION E-094
+Chosen option: A. T-226's files_write is widened so that the executor switch is recorded where E-093 assumed it already was. Rules 1 and 24 of E-093 are replaced by the exact wording below. Every other E-093 rule applies unchanged.
+Reason:
+- Blocker 1: Zack switched the executor on both machines on 16 December 2026. The planning chat gave him commands that day to record the switch (update docs/recon/executor-model.txt and add a human-directed line to docs/decisions.md). Those commands were never run, and E-093 cited the record without checking that it existed. That was the planning chat's error. Writing deepseek-v4.1-flash-1017 would be false for the later sessions. Writing deepseek-v4.1-flash-1214 with no record behind it would cite nothing. So the record is made now, openly dated as recorded late, and the reports point to it.
+- Blocker 2: effortctl/README.md names umbrella files as plain paths, not links, so E-093 rule 24 had nothing to act on. In the tool's own repository those paths lead nowhere. The four references in "How it was measured" become absolute links to the umbrella at v0.3.0, using a tree URL for the directory. `data/bench/transcripts/` is gitignored and not on GitHub, so it stays plain text.
+Scope: T-226 S4. T-226's files_write gains docs/decisions.md (rule 1's appended section only) and docs/recon/executor-model.txt (rule 2 only). Nothing else changes outside E-093's list.
+Rule:
+1. Append at the end of docs/decisions.md, in the style of H1 and H2, this section:
+   "## Human-directed decision H3 (recorded 20 December 2026 under E-094)"
+   followed by one line:
+   "- H3 (2026-12-16): Zack switched the executor (Claude Code) on both machines from deepseek-v4.1-flash-1017 to deepseek-v4.1-flash-1214. This amends D27 and E-025's executor record. It was not recorded on the day; the planning chat records it here under E-094. The executor takes no part in benchmark runs."
+2. Set docs/recon/executor-model.txt to the single line `deepseek-v4.1-flash-1214`.
+3. Replaces E-093 rule 1. Add as the last bullet of §6 of docs/step-2-completion-report.md:
+   "- **Executor switch (H3, human-directed).** On 16 December 2026 Zack switched the executor (Claude Code) on both machines from deepseek-v4.1-flash-1017 (E-025) to deepseek-v4.1-flash-1214, amending D27; it was recorded on 20 December 2026 under E-094 (H3 in docs/decisions.md). The progress log's session entries first name deepseek-v4.1-flash-1214 on 18 December 2026. The executor takes no part in benchmark runs: dsh with Qwen4-35B-A3B does every task."
+   Add docs/recon/executor-model.txt and docs/progress-log.md to the report's sources line if they are not already on it.
+4. In docs/step-2-completion-report.md, reports/step2-report.md and reports/step2-writeup.md, replace "Executor: see `docs/recon/executor-model.txt` (D27)" with "Executor: see `docs/recon/executor-model.txt` and H3 in `docs/decisions.md` (D27)". Where a file writes the line differently, change only the part after "see".
+5. Replaces E-093 rule 24.
+   - In the "How it was measured" section of effortctl/README.md, add after the first sentence: "Result: no detectable change. At the point estimate arm E used 9.3% less agent time (time ratio 0.907, 95% CI [0.770, 1.063]) and had a resolved rate 11.11 percentage points higher (95% CI [-1.85, 23.15])."
+   - In the same section, turn the four umbrella references into Markdown links, keeping the backticked path as the link text:
+     - `reports/step2-report.md`: https://github.com/ZHarvett/local-ai-research/blob/v0.3.0/reports/step2-report.md
+     - `reports/step2/`: https://github.com/ZHarvett/local-ai-research/tree/v0.3.0/reports/step2
+     - `reports/step2-writeup.md`: https://github.com/ZHarvett/local-ai-research/blob/v0.3.0/reports/step2-writeup.md
+     - `docs/bench/step2/b11-proxy-check.md`: https://github.com/ZHarvett/local-ai-research/blob/v0.3.0/docs/bench/step2/b11-proxy-check.md
+   - Replace "Both arms' per-request effort and budget as sent upstream were checked in the kept proxy logs" with "Request integrity (B11) was judged for arm B from the kept proxy logs and for arm E from its run records".
+   - Leave `data/bench/transcripts/` and the sources comment as they are.
+6. Apply E-093 rules 2 to 23 as written, using the values the brief has already checked. Then run E-093 rule 25, with docs/decisions.md added to the files the number check runs on. Name both E-093 and E-094 in the progress-log entry.
