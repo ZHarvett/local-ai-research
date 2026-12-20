@@ -3123,3 +3123,16 @@ Rule:
 1. In effortctl/README.md, add the repo-root file CHANGELOG.md to the sources line (it contains the "## v0.3.0" entry, so the four v0.3.0 URL tokens verify). Change nothing else.
 2. Re-run uv run python tools/check_doc_numbers.py on docs/step-2-completion-report.md, reports/step2-report.md, reports/step2-writeup.md, effortctl/README.md, README.md and docs/decisions.md, and bash scripts/release-check.sh.
 3. If all pass, append the progress-log entry naming E-093 and E-094 (and E-095) and commit; then continue S4, acceptance and done per the T-226 card. If anything fails, escalate with the output and do not work around it.
+
+---
+
+## DECISION E-096 (2026-12-20T17:39:13Z)
+
+DECISION E-096
+Chosen option: A (the driver runs bash scripts/wf.sh lane-release 1 to clear lane 1's claim and lock, then the executor re-runs bash scripts/wf.sh resume T-227 and continues from S1)
+Reason: Decided by driver under rule 9. The brief names option A as recommended with high confidence; clearing the lane-1 claim and lock is reversible kit bookkeeping that changes no file, card, gate, measurement or release step, and no option is described as irreversible or costly to undo.
+Scope: T-227 resume; kit lane claim/lock bookkeeping only. No hand-edit of state, no kit code change, no change to T-227's release steps or its already-recorded gate release.
+Rule:
+1. The driver runs bash scripts/wf.sh lane-release 1 (lane 1 has no mirror file, so T-227 stays in-progress in main state).
+2. The executor re-runs bash scripts/wf.sh resume T-227 (the claim is recorded as the executor, resumed from S1) and continues T-227 S1 to S4, acceptance and done per the card, with Zack's go (name effortctl) as already recorded.
+3. If resume still refuses or anything differs from option A's description, stop and escalate with the exact output.
