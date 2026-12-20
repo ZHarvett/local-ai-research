@@ -3104,3 +3104,22 @@ Rule:
    - Replace "Both arms' per-request effort and budget as sent upstream were checked in the kept proxy logs" with "Request integrity (B11) was judged for arm B from the kept proxy logs and for arm E from its run records".
    - Leave `data/bench/transcripts/` and the sources comment as they are.
 6. Apply E-093 rules 2 to 23 as written, using the values the brief has already checked. Then run E-093 rule 25, with docs/decisions.md added to the files the number check runs on. Name both E-093 and E-094 in the progress-log entry.
+
+---
+
+## Human-directed decision H3 (recorded 20 December 2026 under E-094)
+
+- H3 (2026-12-16): Zack switched the executor (Claude Code) on both machines from deepseek-v4.1-flash-1017 to deepseek-v4.1-flash-1214. This amends D27 and E-025's executor record. It was not recorded on the day; the planning chat records it here under E-094. The executor takes no part in benchmark runs.
+
+---
+
+## DECISION E-095 (2026-12-20T16:54:36Z)
+
+DECISION E-095
+Chosen option: A (add the repo-root file CHANGELOG.md to effortctl/README.md's sources line, then re-run the six number checks and release-check.sh, append the progress-log entry naming E-093 and E-094, and commit)
+Reason: Decided by driver under rule 9. The brief names option A as recommended with high confidence; adding one named file that contains "## v0.3.0" to a sources HTML comment is a reversible docs fix that changes no number or claim, and touches no measurement data, re-measure, cap, N, sets, ledger, budget, arms, policy, D21-D35, rules R20-R34, criteria B8-B16, card, dependency, gate, scrub/release/publish step, anything outside the repo, git history, secrets, code freeze or frozen file; no option is described as irreversible or costly to undo.
+Scope: T-226 S4; effortctl/README.md's sources line only, then E-093 rule 25, acceptance and done.
+Rule:
+1. In effortctl/README.md, add the repo-root file CHANGELOG.md to the sources line (it contains the "## v0.3.0" entry, so the four v0.3.0 URL tokens verify). Change nothing else.
+2. Re-run uv run python tools/check_doc_numbers.py on docs/step-2-completion-report.md, reports/step2-report.md, reports/step2-writeup.md, effortctl/README.md, README.md and docs/decisions.md, and bash scripts/release-check.sh.
+3. If all pass, append the progress-log entry naming E-093 and E-094 (and E-095) and commit; then continue S4, acceptance and done per the T-226 card. If anything fails, escalate with the output and do not work around it.
