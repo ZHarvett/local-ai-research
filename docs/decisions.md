@@ -2890,3 +2890,16 @@ Rule:
 3. Add this line under the v0.1.0 heading in effortctl/CHANGELOG.md: "Step 2 measured this code as version 0.1.0.dev0; E-088 set the version number to 0.1.0 after the measurement and changed nothing else." Keep "Version 0.1.0 is its first release." in effortctl/README.md.
 4. Run `source docs/recon/bench-commands.env && eval "$BENCH_CI_CMD"`, `uv run ruff check effortctl`, `uv run ruff format --check effortctl` and `uv run python tools/check_doc_numbers.py effortctl/README.md`, then commit. Then run `uv run python -m smallbench step2 series verify s2-measured`. If it reports any problem, escalate with its output and don't revert anything yourself.
 5. Record the outputs and E-088 in the progress-log entry, then return T-224 to review as its card says.
+
+---
+
+## DECISION E-089 (2026-12-20T10:05:35Z)
+
+DECISION E-089
+Chosen option: A. T-224 proceeds with E-088 rules 2 to 5 as written. src/smallpc/__init__.py and the root pyproject.toml stay at 0.1.0.dev0.
+Reason: E-088 rule 1 was meant to catch code or tests that depend on effortctl's version string, because rule 2 would then have broken them. The planning chat worded it too broadly: the umbrella package smallpc happens to carry the same string as its own version. The one hit, src/smallpc/__init__.py:3, is smallpc's own version declaration. It is not effortctl's version and it does not refer to it, so changing effortctl's version cannot break it. Option B would change the umbrella package's version, which is outside E-088's question and T-224's widened files. The umbrella is not published as a package; its releases are the repository tags. Option C would publish effortctl v0.1.0 with 0.1.0.dev0 metadata, which is the problem E-088 fixes. Rule 2's uv.lock diff check still stops the work if anything other than effortctl's entry changes, including smallpc's entry.
+Scope: T-224's E-088 work only. No change to src/smallpc/, the root pyproject.toml or smallpc's uv.lock entry. E-088's files_write widening (effortctl/pyproject.toml and uv.lock) is unchanged.
+Rule:
+1. E-088 rule 1 is amended to read: "search the code and test files for any use of effortctl's version string; the umbrella package smallpc's own version declarations (src/smallpc/__init__.py, the root pyproject.toml and smallpc's uv.lock entry) are not uses of it." With that amendment, the search in this brief satisfies rule 1.
+2. Carry out E-088 rules 2 to 5. In rule 2's uv.lock check, smallpc's entry must stay at 0.1.0.dev0.
+3. In the progress-log entry, add one sentence: "E-088 rule 1's only hit was src/smallpc/__init__.py:3, the umbrella package smallpc's own version, which is left at 0.1.0.dev0 (E-089)."
