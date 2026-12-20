@@ -3136,3 +3136,18 @@ Rule:
 1. The driver runs bash scripts/wf.sh lane-release 1 (lane 1 has no mirror file, so T-227 stays in-progress in main state).
 2. The executor re-runs bash scripts/wf.sh resume T-227 (the claim is recorded as the executor, resumed from S1) and continues T-227 S1 to S4, acceptance and done per the card, with Zack's go (name effortctl) as already recorded.
 3. If resume still refuses or anything differs from option A's description, stop and escalate with the exact output.
+
+---
+
+## DECISION E-097 (2026-12-20T18:06:54Z)
+
+DECISION E-097
+Chosen option: A, done inside T-227. T-227's files_write is widened to tests/bench/test_tierb_images.py, for this fix only. T-227 makes one test-only commit and pushes it to main normally. Only once umbrella CI is green on that commit does it continue S3 (the annotated v0.3.0 tag on that commit, the tag push and the release) and then S4.
+Reason: The two failures come from the test setup, not from the code under test. mgr_for builds TierbImageManager without a storage_gate, so the tests reach the production gate, which checks the real /mnt/data mount. That mount exists on the PC and not on GitHub's runner. Injecting a no-op gate makes the tests independent of the host, and leaves the production gate and every assertion unchanged. B would make CI imitate one machine's disks instead of fixing the test's isolation. C gives up B16 over a two-line setup fix. The file is a Step 2 test, not a Step 1 test frozen by rule 2, and tests/ is outside R24's frozen paths. effortctl's repository and its v0.1.0 release are complete and green, and nothing here touches them.
+Scope: T-227 S3, and S4 after it. One commit, changing only mgr_for in tests/bench/test_tierb_images.py. No change to src/, the production storage gate, any other test, .github/workflows/ci.yml, data/, the reports or the effortctl repository. No force push and no history rewrite.
+Rule:
+1. In tests/bench/test_tierb_images.py, make mgr_for pass a storage_gate stub to TierbImageManager. The stub has the same signature as the production gate (check ImageManager.__init__ in src/smallbench/images/manager.py) and does nothing. Change nothing else in the file.
+2. Before committing, prove that the two tests no longer reach the real gate. Run them once with the production storage gate made to raise StorageError, using a throwaway monkeypatch or plugin kept in /tmp and never committed. Both must pass. Then run the whole file normally.
+3. Run BENCH_CI_CMD with no git identity, the way S3 ran it, then `uv run ruff check` and `uv run ruff format --check`. Commit with the message "T-227: Tier B image tests no longer depend on /mnt/data (E-097)", then push main with a plain `git push origin main`.
+4. Wait for umbrella CI on that commit. If it is green, carry on with S3 exactly as the card says, with the annotated v0.3.0 tag on this commit, then S4. Record the green run's URL in the progress log and wherever S4 records the CI evidence for B16. If it is red, push nothing more, and escalate with the failing tests and the run URL.
+5. In S4's progress-log entry, name E-097 and say that main was pushed once with red CI at 596bbfe before this fix.
