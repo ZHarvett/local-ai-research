@@ -187,5 +187,68 @@
     },
     "finished_utc": "2026-12-20T08:15:23Z",
     "failures": 0
+  },
+  {
+    "task": "T-224",
+    "started_utc": "2026-12-20T10:14:40Z",
+    "git_commit": "8f1d7b4dcafd32b6deef453b7d6831275b348256",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "for f in README.md reports/step2-report.md reports/step2-writeup.md docs/bench/step2/methodology.md effortctl/README.md reports/bench-addendum-months.md; do uv run python tools/check_doc_numbers.py \"$f\" || exit 1; done",
+        "exit_code": 0,
+        "output_sha256": "ad1987cce65cf9bca3685baa7f6c6382d0778f178db55594c0e6ab4053468590",
+        "output_bytes": 457,
+        "elapsed_s": 0.4,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "grep -qiE '^#+ .*Step 2: effortctl' README.md && grep -q 'v0.3.0' CHANGELOG.md && grep -q 'bench-addendum-months.md' README.md && test \"$(wc -w < reports/step2-writeup.md)\" -le 1800",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "grep -qi 'adaptive' reports/step2-report.md && grep -qi 'truncated at the cap' reports/step2-report.md && grep -qi 'no history' reports/step2-report.md && grep -qi 'adaptive' docs/bench/step2/methodology.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "verdict": "judgement",
+        "description": "Every number traces to a named file; only the time ratio and \u0394 are presented as results, with R20's wording; Tier B is never pooled with Tier A; the adaptive-cap caveat, the truncation and the censoring check are stated; the B level is shown beside the card's recommendation and the template's default; the absence of an Ornith comparison is stated; nothing is claimed beyond the data; nothing upstream was filed."
+      }
+    ],
+    "evidence_files": {
+      "reports/step2-report.md": {
+        "exists": true,
+        "sha256": "e992ee0b37820e3a9eab315ad02f726649b96f0f76e6ed2cdf6424a6699e9f1e",
+        "bytes": 33892
+      },
+      "reports/step2-writeup.md": {
+        "exists": true,
+        "sha256": "53cd8fc44ad8820ae131938bfd52ef9fbefca87ee9e5c51d06ca019195247136",
+        "bytes": 8439
+      },
+      "docs/bench/step2/methodology.md": {
+        "exists": true,
+        "sha256": "75cd5058eaffe3dbf364e485d17c87e5e186d10c25ab7b9eb927ad2bf5af4553",
+        "bytes": 16259
+      },
+      "effortctl/README.md": {
+        "exists": true,
+        "sha256": "648bd596ef72df42a08a97cbfbccbfb07ecd6ead80844614dd4b648a4ec2fbca",
+        "bytes": 7219
+      }
+    },
+    "finished_utc": "2026-12-20T10:14:41Z",
+    "failures": 0
   }
 ]
