@@ -1,5 +1,5 @@
 {
-  "checksum": "77694e7a86c1bbe71dcf764afa6273bbbab933cf85f6b02f9b2ed72f59b9948b",
+  "checksum": "3dbb90147ed868ec9b0e6294bc242a71a931cafa3ded08904e004044b210dafd",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -665,6 +665,12 @@
       "status": "decided",
       "task": "T-226",
       "type": "assumption-mismatch"
+    },
+    "E-096": {
+      "created_utc": "2026-12-20T17:37:37Z",
+      "status": "open",
+      "task": "T-227",
+      "type": "problem"
     }
   },
   "events": [
@@ -13043,6 +13049,13 @@
       "seq": 1767,
       "task": "T-227",
       "ts": "2026-12-20T17:35:15Z"
+    },
+    {
+      "detail": "E-096 (problem)",
+      "event": "escalated",
+      "seq": 1768,
+      "task": "T-227",
+      "ts": "2026-12-20T17:37:37Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14470,6 +14483,8 @@
       "title": "Completion report and planning-chat review"
     },
     "T-227": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-096",
       "card_sha256": "dd83167a2960dd0f4d2162eb0685ed1b7c657cc9dac62c52d1a2522562e6534b",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -14488,7 +14503,7 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [],
       "title": "Release v0.3.0 and the tool's own repository"
     },
