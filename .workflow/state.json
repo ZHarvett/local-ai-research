@@ -1,5 +1,5 @@
 {
-  "checksum": "6b441a42be44d85be4ea62421f69c24493ce76115529252d9dcbad769b8e029c",
+  "checksum": "8049d3283feecf541b0e93ad00f7a29798dd4cbfc26ca9d9aae315a0e9c08ca9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -616,6 +616,12 @@
       "status": "decided",
       "task": "T-224",
       "type": "decision"
+    },
+    "E-089": {
+      "created_utc": "2026-12-20T08:21:43Z",
+      "status": "open",
+      "task": "T-224",
+      "type": "problem"
     }
   },
   "events": [
@@ -12609,6 +12615,13 @@
       "seq": 1712,
       "task": "T-224",
       "ts": "2026-12-20T08:20:49Z"
+    },
+    {
+      "detail": "E-089 (problem)",
+      "event": "escalated",
+      "seq": 1713,
+      "task": "T-224",
+      "ts": "2026-12-20T08:21:43Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13939,8 +13952,8 @@
       "title": "Measured campaign, report and criteria"
     },
     "T-224": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "changes-requested",
+      "blocked_reason": "escalation E-089",
       "card_sha256": "10da86ec994dc2806a23deb13d944d77cf54391221e4d6807f39a4cc0f794778",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -13965,7 +13978,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "changes-requested",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2",
