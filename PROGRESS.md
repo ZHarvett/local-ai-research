@@ -35,7 +35,7 @@ files; change them through the scripts only.
 | T-223 | Measured campaign, report and criteria | superseded | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | accepted (judgement) | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | accepted (judgement) | 1 | post |
-| T-226 | Completion report and planning-chat review | in-progress | 1 | none |
+| T-226 | Completion report and planning-chat review | blocked-decision | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
@@ -73,6 +73,7 @@ _(none)_
 ## Escalation queue
 
 - **E-082** (problem, task T-223) — open
+- **E-093** (decision, task T-226) — open
 
 ## Review queue
 
@@ -86,8 +87,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T13:56:11Z ready T-226 — dependencies satisfied
 - 2026-12-20T13:57:41Z claimed T-226 — lane 1, pid 286920
 - 2026-12-20T13:57:41Z started T-226 — lane 1
 - 2026-12-20T14:03:15Z step-done T-226 — S1
 - 2026-12-20T14:10:51Z step-done T-226 — S2
+- 2026-12-20T14:11:32Z escalated T-226 — E-093 (decision)

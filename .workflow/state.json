@@ -1,5 +1,5 @@
 {
-  "checksum": "a0804d461de582908b65c0b42218b5fd6bb6567446f8b4a89ccd0225faa81edd",
+  "checksum": "7b482355f1d8444e8cfcf0bb68f3524e70462a5b78c65f3f8586dec20b2f184f",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -644,6 +644,12 @@
       "status": "decided",
       "task": "T-225",
       "type": "problem"
+    },
+    "E-093": {
+      "created_utc": "2026-12-20T14:11:32Z",
+      "status": "open",
+      "task": "T-226",
+      "type": "decision"
     }
   },
   "events": [
@@ -12882,6 +12888,13 @@
       "seq": 1747,
       "task": "T-226",
       "ts": "2026-12-20T14:10:51Z"
+    },
+    {
+      "detail": "E-093 (decision)",
+      "event": "escalated",
+      "seq": 1748,
+      "task": "T-226",
+      "ts": "2026-12-20T14:11:32Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14279,6 +14292,8 @@
       "title": "Scrub, release checks and a rehearsal of the tool's split"
     },
     "T-226": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-093",
       "card_sha256": "50c8bebaa417c169a3ed34fcca83145a750bdfe49b53502f54840cd9c0b35bfc",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -14297,7 +14312,7 @@
       "resources": "light",
       "review": "none",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2"
