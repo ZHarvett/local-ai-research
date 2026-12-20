@@ -1,6 +1,6 @@
 # Attribution and licences (D17)
 
-<!-- sources: configs/bench/sources.toml, data/bench/admission/records.jsonl, data/bench/sets/dev.json, data/bench/sets/milestone.json, data/bench/images/index.json, LICENSE, LICENSE-DATA.md -->
+<!-- sources: configs/bench/sources.toml, data/bench/admission/records.jsonl, data/bench/sets/dev.json, data/bench/sets/milestone.json, data/bench/sets/tierb.json, data/bench/admission/tierb-records.jsonl, data/bench/images/index.json, docs/bench/step2/tierb.md, LICENSE, LICENSE-DATA.md -->
 
 Recorded 2026-11-30. Executor: see docs/recon/executor-model.txt (D18).
 
@@ -97,3 +97,35 @@ working directory; it is recorded per task in `data/bench/admission/records.json
 transcript is published only for a task whose repository licence is in the permissive list and
 whose dataset licence permits redistribution with attribution (D17); otherwise it stays
 local. The database text of the dataset is never committed.
+
+## Tier B tasks
+
+The 15 synthetic Tier B tasks created for Step 2 (D25, R31; label "synthetic tasks created
+after both models' release"). Each was built by injecting one bug into a repository from the
+dev or milestone set at that task's admitted base commit, and lives in its own image whose
+repository has no history (a single orphan root commit holding the bugged tree, with every
+other ref, the original base commit object, reflogs and unreachable objects removed). Every
+repository licence is in D17's permissive list; the source task's admission record carries
+it, and the Tier B admission records in `data/bench/admission/tierb-records.jsonl` repeat
+it per task. The 15 tasks cover 8 repositories (11 MIT, 2 Apache-2.0, 2 BSD-3-Clause):
+
+| task | repository | licence |
+|---|---|---|
+| `psd-tools__psd-tools-593-001` | `psd-tools/psd-tools` | MIT |
+| `psd-tools__psd-tools-593-003` | `psd-tools/psd-tools` | MIT |
+| `conan-io__conan-19735_interface-000` | `conan-io/conan` | MIT |
+| `conan-io__conan-19735_interface-001` | `conan-io/conan` | MIT |
+| `vprusso__toqito-1538-000` | `vprusso/toqito` | MIT |
+| `vprusso__toqito-1538-001` | `vprusso/toqito` | MIT |
+| `joke2k__django-environ-592-000` | `joke2k/django-environ` | MIT |
+| `joke2k__django-environ-592-001` | `joke2k/django-environ` | MIT |
+| `databricks__dbt-databricks-1428-000` | `databricks/dbt-databricks` | Apache-2.0 |
+| `databricks__dbt-databricks-1428-002` | `databricks/dbt-databricks` | Apache-2.0 |
+| `itsdnns__docsight-437-000` | `itsdnns/docsight` | MIT |
+| `itsdnns__docsight-437-001` | `itsdnns/docsight` | MIT |
+| `pandas-dev__pandas-64104-000` | `pandas-dev/pandas` | BSD-3-Clause |
+| `pandas-dev__pandas-64104-001` | `pandas-dev/pandas` | BSD-3-Clause |
+| `oemof__tespy-921-000` | `oemof/tespy` | MIT |
+
+Each admitted task's statement, bug patch and reference fix are published under
+`data/bench/tierb/<id>/`; the dataset and report licence is CC BY 4.0 (`LICENSE-DATA.md`).

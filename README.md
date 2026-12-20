@@ -1,6 +1,6 @@
 # Local AI on a Small PC
 
-<!-- sources: docs/plans/step-0-baseline.md, docs/environment.md, data/env/build-info.json, configs/model.toml, configs/machine.toml, configs/harness.toml, configs/server/stock-32k.toml, configs/server/stock-64k.toml, configs/server/stock-128k.toml, configs/server/tuned-32k.toml, configs/server/tuned-64k.toml, configs/server/tuned-128k.toml, scripts/build-llama.sh, scripts/launch-server.sh, scripts/stop-server.sh, scripts/run-detached.sh, scripts/run-sweep.sh, docs/runbook-stage3.md, docs/runbook-stage2.md, data/analysis/stage3/headline.md, docs/stage2-summary.md, docs/decisions.md, docs/progress-log.md, docs/recon/commands.env, pyproject.toml, LICENSE, LICENSE-DATA.md, data/analysis/stage4/s2-summary.md, data/analysis/stage4/repro-output.txt, reports/stage4-run2/caveats.md, docs/stage4-run2-conditions.md, docs/recon/pcie-link.md -->
+<!-- sources: docs/plans/step-0-baseline.md, docs/environment.md, data/env/build-info.json, configs/model.toml, configs/machine.toml, configs/harness.toml, configs/server/stock-32k.toml, configs/server/stock-64k.toml, configs/server/stock-128k.toml, configs/server/tuned-32k.toml, configs/server/tuned-64k.toml, configs/server/tuned-128k.toml, scripts/build-llama.sh, scripts/launch-server.sh, scripts/stop-server.sh, scripts/run-detached.sh, scripts/run-sweep.sh, docs/runbook-stage3.md, docs/runbook-stage2.md, data/analysis/stage3/headline.md, docs/stage2-summary.md, docs/decisions.md, docs/progress-log.md, docs/recon/commands.env, pyproject.toml, LICENSE, LICENSE-DATA.md, data/analysis/stage4/s2-summary.md, data/analysis/stage4/repro-output.txt, reports/stage4-run2/caveats.md, docs/stage4-run2-conditions.md, docs/recon/pcie-link.md, reports/step2-report.md, reports/step2-writeup.md, reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/bench/step2/methodology.md, docs/bench/step2/measured-conditions.md, configs/bench/step2/model.toml, configs/bench/step2/budget.toml, configs/bench/step2/server/qwen4-64k.toml, docs/bench/step2/pilot-decision.md, reports/bench-addendum-months.md, effortctl/README.md, effortctl/LICENSE, docs/bench/ATTRIBUTION.md -->
 
 Measured, reproducible baselines for running **Ornith-1.5-35B-A3B** (a 35B mixture-of-experts
 coding model, Q4_K_M GGUF) with **mainline llama.cpp** on a **16 GB RTX 5060 Ti** desktop:
@@ -349,6 +349,48 @@ effective runs are recorded at the cap after re-scoring. The full limitations ar
 report. Licence: MIT for code (`LICENSE`), CC BY 4.0 for data and reports
 (`LICENSE-DATA.md`); each admitted task's repository licence is in
 [docs/bench/ATTRIBUTION.md](docs/bench/ATTRIBUTION.md).
+
+Step 1's pass-rate-by-creation-month table is published with v0.3.0 as
+[Addendum (v0.3.0): pass rate by creation month](reports/bench-addendum-months.md).
+
+## Step 2: effortctl
+
+<!-- sources: reports/step2-report.md, reports/step2-writeup.md, reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/bench/step2/methodology.md, docs/bench/step2/measured-conditions.md, configs/bench/step2/model.toml, configs/bench/step2/budget.toml, configs/bench/step2/server/qwen4-64k.toml, docs/bench/step2/pilot-decision.md, effortctl/README.md, effortctl/LICENSE, LICENSE-DATA.md, docs/bench/ATTRIBUTION.md, docs/decisions.md -->
+
+Step 2 asks whether a reasoning-control layer in front of `llama-server` can make a coding
+agent finish sooner on the same hardware. **effortctl** is a localhost HTTP proxy (working
+name) that forwards every request and response unchanged in pass-through mode and, in policy
+mode, sets only a per-request reasoning level and budget from a frozen policy. It was
+measured on Qwen4-35B-A3B (C2 quantization) with mainline llama.cpp b13085, plain dsh
+`0.2.1-rc.5` and a 45-minute agent-time cap, on 54 Tier A tasks ("pre-release tasks,
+contamination not excluded") and 15 synthetic Tier B tasks ("synthetic tasks created after
+both models' release", reported separately and never pooled with Tier A).
+
+| result (R20) | value | verdict |
+|---|---|---|
+| Tier A: agent time E/B | changed by 9.3% (95% CI -6.3% to 23.0%); time ratio 0.907 [0.770, 1.063] | NOT DETECTABLE |
+| Tier A: solved rate Δ | 11.11 pp (95% CI [-1.85, 23.15]); the design could detect a drop of 15.1 pp | no detectable change |
+| Tier B (secondary): agent time E/B | changed by 2.0% (95% CI -36.3% to 32.6%); time ratio 0.980 [0.674, 1.363] | NOT DETECTABLE |
+
+Only the agent-time ratio and Δ are results; every other table is exploratory. The cap was
+chosen by treatment-blinded adaptive selection from pooled pilot data that also enter the
+results, so the intervals do not account for that choice and the results are not an
+independent fixed-cap validation. Agent time is truncated at the cap (22 of 216 Tier A runs
+at the cap, 10.2%); a declared censoring check is reported beside the ratio. The counted
+budget rose from 80 to 105 GPU hours after the pilot under E-080; the campaign used 82.92
+counted GPU hours and 24.91 uncounted hours. No comparison with Ornith was run (none is
+public), and nothing is claimed beyond these data.
+
+- Full report: [reports/step2-report.md](reports/step2-report.md); rendered tables:
+  [reports/step2/s2-milestone.md](reports/step2/s2-milestone.md) and
+  [reports/step2/s2-tierb.md](reports/step2/s2-tierb.md); summary write-up:
+  [reports/step2-writeup.md](reports/step2-writeup.md); method:
+  [docs/bench/step2/methodology.md](docs/bench/step2/methodology.md).
+- The tool: [effortctl/README.md](effortctl/README.md); its design, policy format, logs and
+  limits are in `effortctl/docs/`.
+- Licence: MIT for code (`LICENSE` and `effortctl/LICENSE`), CC BY 4.0 for data and reports
+  (`LICENSE-DATA.md`); Tier B repositories and licences are in
+  [docs/bench/ATTRIBUTION.md](docs/bench/ATTRIBUTION.md).
 
 ## Limitations
 

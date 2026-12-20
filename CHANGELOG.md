@@ -2,7 +2,48 @@
 
 All notable changes to this project are documented here.
 
-<!-- sources: data/analysis/stage3/headline.md, data/analysis/stage4/s2-summary.md, data/env/build-info.json, configs/model.toml, configs/harness.toml, docs/progress-log.md -->
+<!-- sources: data/analysis/stage3/headline.md, data/analysis/stage4/s2-summary.md, data/env/build-info.json, configs/model.toml, configs/harness.toml, docs/progress-log.md, reports/step2-report.md, reports/step2-writeup.md, reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/bench/step2/measured-conditions.md, docs/bench/step2/methodology.md, docs/bench/step2/pilot-decision.md, docs/bench/step2/b11-proxy-check.md, docs/bench/step2/decision-point.md, reports/bench-addendum-months.md, configs/bench/step2/model.toml, configs/bench/step2/budget.toml, docs/decisions.md -->
+
+## v0.3.0 — Step 2 reasoning control with effortctl
+
+<!-- sources: reports/step2-report.md, reports/step2-writeup.md, reports/step2/s2-milestone.md, reports/step2/s2-tierb.md, docs/bench/step2/measured-conditions.md, docs/bench/step2/methodology.md, docs/bench/step2/pilot-decision.md, docs/bench/step2/b11-proxy-check.md, docs/bench/step2/decision-point.md, reports/bench-addendum-months.md, configs/bench/step2/model.toml, configs/bench/step2/budget.toml, docs/decisions.md, docs/bench/ATTRIBUTION.md -->
+
+Step 2 adds **effortctl**, a localhost reasoning-control proxy for `llama-server`, and a
+measured comparison on Qwen4-35B-A3B. Two arms — B (proxy in pass-through mode) and E
+(proxy in policy mode with the frozen policy v2) — ran 54 Tier A public tasks ("pre-release
+tasks, contamination not excluded") and 15 synthetic Tier B tasks ("synthetic tasks created
+after both models' release"), both with plain dsh `0.2.1-rc.5`, on the pinned llama.cpp
+b13085 and the C2 quant, under a 45-minute agent-time cap. Tier B is reported separately
+and never pooled with Tier A.
+
+Headline (R20): on Tier A, "effortctl changed agent time by 9.3% (95% CI -6.3% to 23.0%)",
+verdict NOT DETECTABLE; the solved-rate difference Δ = 11.11 pp (95% CI [-1.85, 23.15]),
+guard "no detectable change in solved rate; the design could detect a drop of 15.1 pp".
+On Tier B, "effortctl changed agent time by 2.0% (95% CI -36.3% to 32.6%)", also NOT
+DETECTABLE. The cap was chosen by treatment-blinded adaptive selection from pooled pilot
+data that also enter the results, so the intervals do not account for that choice; the
+counted budget was raised from 80 to 105 GPU hours after the pilot under E-080, and the
+campaign used 82.92 counted GPU hours and 24.91 uncounted hours.
+
+Contents:
+
+- **`effortctl/`** (`src/effortctl/`): the workspace-member proxy with pass-through and
+  policy modes, full JSONL request/response logging, the D31 turn classifier, the frozen
+  policy v2 (`policies/v2.toml`), its design and policy docs, and a rename script for the
+  release split.
+- **Tooling**: the `smallbench step2` command group (run unit, series runner with continuity,
+  health and watchdog, probes for speed/MTP/switching/leak/overhead/tuning, Tier B generation
+  and hub checks, pilot/criteria/report rendering, the B11 proxy-log check), added under
+  `src/smallbench/step2/`, `src/smallbench/tierb/` and `tools/`.
+- **Data and reports**: the append-only Step 2 GPU ledger and 248 attempt records
+  (`data/bench/`), the rendered reports `reports/step2/s2-milestone.md` and
+  `reports/step2/s2-tierb.md`, the umbrella report `reports/step2-report.md`, the write-up
+  `reports/step2-writeup.md`, and `docs/bench/step2/` (methodology, measured conditions,
+  pilot decision, decision point, run protocol, statistics, probe tools, Tier B).
+- **Addendum**: `reports/bench-addendum-months.md` — Step 1's pass-rate-by-creation-month
+  table, published with v0.3.0.
+- **Licences and attribution**: effortctl is MIT; data and write-ups are CC BY 4.0; Tier B
+  repositories and licences are listed in `docs/bench/ATTRIBUTION.md`.
 
 ## v0.2.0 — Step 1 agent-task benchmark
 
