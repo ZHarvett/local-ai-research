@@ -2,6 +2,8 @@
 
 ## v0.1.0
 
+Step 2 measured this code as version 0.1.0.dev0; E-088 set the version number to 0.1.0 after the measurement and changed nothing else.
+
 First release of effortctl (working name), a localhost HTTP proxy for llama-server.
 
 - Pass-through and policy proxy modes: in pass-through mode request and response bytes are
