@@ -2903,3 +2903,51 @@ Rule:
 1. E-088 rule 1 is amended to read: "search the code and test files for any use of effortctl's version string; the umbrella package smallpc's own version declarations (src/smallpc/__init__.py, the root pyproject.toml and smallpc's uv.lock entry) are not uses of it." With that amendment, the search in this brief satisfies rule 1.
 2. Carry out E-088 rules 2 to 5. In rule 2's uv.lock check, smallpc's entry must stay at 0.1.0.dev0.
 3. In the progress-log entry, add one sentence: "E-088 rule 1's only hit was src/smallpc/__init__.py:3, the umbrella package smallpc's own version, which is left at 0.1.0.dev0 (E-089)."
+
+---
+
+## DECISION E-090 (2026-12-20T11:36:26Z)
+
+DECISION E-090
+Chosen option:
+- b: option A, but only if rule 1's check finds the matched text already public; otherwise escalate.
+- g: option A, after rule 2's cause check.
+- f and l: a narrower form of option A. Both scans cover what is published: tracked files, untracked files that git does not ignore, and the archive's members. The two hermes-webui literal classes are accepted through an exact hash allowlist, after a check that each text is in the task's repository. R19's patterns are unchanged.
+- q: option A, with the exemption pinned to the one path and its SHA-256.
+
+Reason:
+- b: Nothing since v0.2.0 is pushed, so commit fe6832a is not public yet. But removing the line from history would rewrite 438 commits and invalidate every commit hash recorded in data/, docs/decisions.md, the progress log and the series records (R24 and its segments). Allowlisting by commit and path is how the four earlier commits were handled. That adds no new exposure only if the same matched text is already in public history, so rule 1 checks this first. Anything not already public is Zack's call.
+- g: Check g passed at v0.2.0, so something has changed since. The cause decides whether moving a comment is the whole fix. Moving the existing derived marker onto the line that holds the derived number changes no number and no claim, and the rendered report does not change, because the marker is an HTML comment.
+- f and l: The release publishes two things: the tracked tree that T-227 pushes, and the archive it attaches. Gitignored files (data/bench/cache/, data/bench/transcripts/, the archive file itself) are never pushed. The transcripts reach the public only through the archive, which l scans member by member. Skipping ignored files therefore loses no coverage of anything published. All 816 cache findings and all 29 transcript-input findings are in unpublished files. The card's scan roots took in files that are never published, which is a gap in the plan. In the archive, the 691 matches are in two tasks' transcripts, and the brief identifies them as public repository source text. An exact allowlist of the matched texts' hashes, limited to those two tasks and checked against their repositories, accepts exactly those matches and nothing else. Option B would weaken R19 everywhere. Option C would drop two tasks' evidence.
+- q: The file is 46 KB of the fixed overhead-probe prompt. T-215 committed it deliberately as evidence, and it has no scrub finding. Untracking it would not remove it from history, and it would need a .gitignore change, which is reserved to T-201. Pinning the exemption to its path and SHA-256 keeps q failing for any other file, or for this one if it changes.
+
+Scope: T-225 S2. T-225's files_write is widened to reports/bench-report.md (the marker move only) and escalations/E-045.md (rule 1's replacement only). scripts/release-check.sh changes for b, f, l and q as below. T-225's manual acceptance item now reads: "every earlier check is still there and unchanged, except check b's new allowlist entry and check f's skipping of gitignored files under E-090". No change to R19's patterns, src/smallpc/scrub.py, the archive, its SHA-256 file, any data/ file outside data/bench/release/, or git history.
+Rule:
+1. b. Compare the matched text in escalations/E-045.md line 1 at fe6832a with the matched texts of the six lines already allowlisted, in memory only; never print or write any of them. If the same text occurs in an allowlisted line whose commit is an ancestor of tag v0.2.0 (`git merge-base --is-ancestor <commit> v0.2.0`), do two things:
+   - add ("fe6832af1e2895affc33feca29a6bd467a2b1517", "escalations/E-045.md") to check b's allowlist, in the existing style;
+   - if HEAD's escalations/E-045.md still contains the text, replace only that text with `<user>` and change nothing else in the file.
+
+   Otherwise make no change for b, and escalate with the result of the comparison and no value.
+2. g. First find why g passed at v0.2.0 and fails now:
+   - diff reports/bench-report.md, tools/check_doc_numbers.py and every file named on the report's sources lines between v0.2.0 and HEAD;
+   - record the cause in the scrub report.
+
+   If the cause is that a source file no longer holds something it held at v0.2.0, escalate instead. Otherwise move the existing `<!-- derived: ... -->` marker from line 224 onto line 223, as tested, change nothing else, and confirm that `uv run python tools/check_doc_numbers.py reports/bench-report.md` exits 0.
+3. f and l, scope. Both scans list their files with `git ls-files --cached --others --exclude-standard -- <roots>`. Tracked files, and untracked files that git does not ignore, are scanned; ignored files are not. l still scans every member of the v0.3.0 archive. The patterns stay as they are.
+4. l, the archive allowlist. First, for each distinct matched text in the archive (both tasks, both pattern kinds), show that it occurs in the task's repository at the task's base commit, using a local copy: the task's image or a cached checkout. Record which.
+
+   Then accept a match only when both hold:
+   - its archive member belongs to nesquena__hermes-webui-1818 or nesquena__hermes-webui-330_interface;
+   - the SHA-256 of its matched text is listed for that task and pattern kind.
+
+   The list goes in scripts/release-check.sh, or in a tracked file under data/bench/release/, with a comment naming E-090. If any distinct text cannot be shown in its repository, don't list it; escalate with counts and member paths.
+5. q. Exempt exactly data/bench/probe/step2/overhead-20261211T025846Z/proxy.jsonl, and only while its SHA-256 equals that of the committed file, with the hash written into the check. The file stays in f's and l's scans.
+6. In docs/recon/scrub-report-step2.md, record for each of b, f, g, l and q what was found, what E-090 changed and why:
+   - b: the result of the comparison;
+   - g: the cause;
+   - f and l: the number of ignored files skipped and the counts that drop out;
+   - the allowlist: the number of distinct texts, the matches per task and pattern kind, and where each text was found in its repository (file path only);
+   - q: the exempted path.
+
+   No matched value goes anywhere.
+7. Run `bash scripts/release-check.sh` and `shellcheck scripts/release-check.sh`. If any check still fails, escalate with the counts. Otherwise commit, and continue with S3 and S4 as the card says.

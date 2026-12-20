@@ -34,7 +34,7 @@ files; change them through the scripts only.
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | superseded | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | accepted (judgement) | 1 | post |
-| T-225 | Scrub, release checks and a rehearsal of the tool's split | blocked-decision | 1 | post |
+| T-225 | Scrub, release checks and a rehearsal of the tool's split | in-progress | 1 | post |
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
@@ -73,7 +73,6 @@ _(none)_
 ## Escalation queue
 
 - **E-082** (problem, task T-223) — open
-- **E-090** (decision, task T-225) — open
 
 ## Review queue
 
@@ -87,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T10:17:56Z claimed T-225 — lane 1, pid 42510
-- 2026-12-20T10:17:58Z started T-225 — lane 1
 - 2026-12-20T10:24:48Z step-done T-225 — S1
 - 2026-12-20T11:18:19Z escalated T-225 — E-090 (decision)
 - 2026-12-20T11:19:30Z machine-lock-released — /dev/shm/local-ai-research-machine.lock
+- 2026-12-20T11:36:26Z unblocked T-225 — restored to in-progress
+- 2026-12-20T11:36:26Z note T-225 — decision E-090 recorded
