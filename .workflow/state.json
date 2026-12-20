@@ -1,5 +1,5 @@
 {
-  "checksum": "d34f5dc2d338c2970d609b4aff217dafe37a1da9b666ec50ad17332a0a27c42f",
+  "checksum": "5bbb3c9e2443a5466e082adc01819413c9f826d2e361a344e1102ed603cedfa7",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -637,6 +637,12 @@
       "status": "decided",
       "task": "T-225",
       "type": "decision"
+    },
+    "E-092": {
+      "created_utc": "2026-12-20T12:19:17Z",
+      "status": "open",
+      "task": "T-225",
+      "type": "problem"
     }
   },
   "events": [
@@ -12763,6 +12769,20 @@
       "seq": 1731,
       "task": "T-225",
       "ts": "2026-12-20T12:03:29Z"
+    },
+    {
+      "detail": "S2",
+      "event": "step-done",
+      "seq": 1732,
+      "task": "T-225",
+      "ts": "2026-12-20T12:15:04Z"
+    },
+    {
+      "detail": "E-092 (problem)",
+      "event": "escalated",
+      "seq": 1733,
+      "task": "T-225",
+      "ts": "2026-12-20T12:19:18Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14129,8 +14149,8 @@
       "title": "README, Step 2 report, write-up, effortctl docs, addendum, changelog"
     },
     "T-225": {
-      "blocked_from": null,
-      "blocked_reason": null,
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-092",
       "card_sha256": "7b18da5e7e4dad03e945df5748008a5137ac7dae04fd84ca27c26fd6134ac4a7",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -14149,9 +14169,10 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
-        "S1"
+        "S1",
+        "S2"
       ],
       "title": "Scrub, release checks and a rehearsal of the tool's split"
     },
