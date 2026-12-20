@@ -84,6 +84,8 @@ fi
 #   326f866  removal side of the WP0 occurrence, same path (D8; E-014 option A)
 #   88854e0, 40e8669  docs/recon/loop-states.md introduction and fix
 #   (E-006 rule 4 follow-up, recorded in docs/decisions.md)
+#   fe6832a  escalations/E-045.md (E-090 rule 1: same matched text as the
+#   allowlisted lines in commits that are ancestors of tag v0.2.0)
 if hist_out="$(uv run python - <<'PY'
 import re
 import subprocess
@@ -97,6 +99,8 @@ ALLOW = {
     ("326f866c78f5b47ff796fefc96626c6e4931d92f", "docs/decisions.md"),
     ("88854e03aca554759ae66a32a8b5d7493d85c95f", "docs/recon/loop-states.md"),
     ("40e8669d5f3babf2f5386b310966c01f92109fba", "docs/recon/loop-states.md"),
+    # E-090 rule 1: same matched text as the allowlisted earlier lines
+    ("fe6832af1e2895affc33feca29a6bd467a2b1517", "escalations/E-045.md"),
 }
 
 pats = _patterns(Identity.current())
@@ -184,6 +188,7 @@ if secrets_out="$(uv run python - <<'PY'
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import tarfile
 
@@ -206,7 +211,6 @@ KEY_VALUE = re.compile(
 )
 ROOTS = ["data/bench", "reports/bench", "docs/bench", "configs/bench", "src/smallbench"]
 ARCHIVE = "data/bench/release/transcripts-v0.2.0.tar.zst"
-SKIP = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
 ident = Identity.current()
 findings = []
 scanned = 0
@@ -237,18 +241,16 @@ def scan(name: str, data: bytes) -> None:
         findings.append((name, line, kind))
 
 
-for root in ROOTS:
-    p = pathlib.Path(root)
-    files = [p] if p.is_file() else []
-    if p.is_dir():
-        for r, dirs, names in os.walk(p):
-            dirs[:] = [d for d in dirs if d not in SKIP]
-            files.extend(pathlib.Path(r) / n for n in names)
-    for f in files:
-        try:
-            scan(str(f), f.read_bytes())
-        except OSError:
-            pass
+raw = subprocess.run(
+    ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *ROOTS],
+    capture_output=True, check=True,
+).stdout
+files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\0") if p]
+for f in files:
+    try:
+        scan(f, pathlib.Path(f).read_bytes())
+    except OSError:
+        pass
 
 if os.path.exists(ARCHIVE):
     with tarfile.open(ARCHIVE, "r:zst") as tf:
@@ -433,9 +435,11 @@ fi
 # in 100.64.0.0/10 (Tailscale), over the Step 2 publication inputs and the
 # contents of the v0.3.0 transcript archive. Locations only, never values.
 if scrub2_out="$(uv run python - <<'PY'
+import hashlib
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import tarfile
 
@@ -459,7 +463,24 @@ KEY_VALUE = re.compile(
 TAILSCALE = re.compile(r"\b100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.\d{1,3}\.\d{1,3}\b")
 ROOTS = ["data/bench", "reports", "docs/bench", "configs/bench", "src/smallbench", "effortctl"]
 ARCHIVE = "data/bench/release/transcripts-v0.3.0.tar.zst"
-SKIP = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
+# E-090 rule 4: exact matched-text SHA-256 allowlist for the archive, limited to
+# the two hermes-webui tasks and only for text found in that task's repository
+# at its base commit (cached checkout
+# data/bench/cache/tierb-job/repos/nesquena__hermes-webui-1818: 1818 at a8de4e7
+# in api/routes.py and api/streaming.py, 330_interface at 9c44d0cf in
+# api/streaming.py). The SK_TOKEN text is not listed: not found at either base.
+ARCHIVE_ALLOW = {
+    ("nesquena__hermes-webui-1818", "KEY_VALUE"): {
+        "3a3bfc52e175ae673dee3f1ef9c37947117f1f417a05c4ab661c8406487fc9f5",
+    },
+    ("nesquena__hermes-webui-330_interface", "KEY_VALUE"): {
+        "3a3bfc52e175ae673dee3f1ef9c37947117f1f417a05c4ab661c8406487fc9f5",
+    },
+}
+ARCHIVE_TASK = re.compile(
+    r"^archive:transcripts-v0\.3\.0/(?:s2-milestone|s2-tierb)/"
+    r"(?P<task>.+?)__(?:B|E)__\d+__a\d+(?:\.|/)"
+)
 ident = Identity.current()
 needles = set()
 if ident.home and ident.home.rstrip("/") not in ("", "/"):
@@ -487,6 +508,14 @@ def add_hits(name: str, text: str, hits: list) -> None:
         findings.append((name, line, kind))
 
 
+def allowed_match(name: str, pkind: str, value: str) -> bool:
+    m = ARCHIVE_TASK.match(name)
+    if not m:
+        return False
+    digest = hashlib.sha256(value.encode()).hexdigest()
+    return digest in ARCHIVE_ALLOW.get((m.group("task"), pkind), ())
+
+
 def scan(name: str, data: bytes) -> None:
     global scanned
     if b"\0" in data[:4096]:
@@ -496,47 +525,53 @@ def scan(name: str, data: bytes) -> None:
     low = text.lower()
     hits = []
     if "-----begin" in low:
-        hits.extend((m.start(), "private-key") for m in FIXED["private-key"].finditer(text))
+        hits.extend((m.start(), "private-key", "private-key", m.group(0))
+                    for m in FIXED["private-key"].finditer(text))
     if "github_pat_" in low or any(k in low for k in ("ghp_", "gho_", "ghu_", "ghs_", "ghr_")):
-        hits.extend((m.start(), "github-token") for m in FIXED["github-token"].finditer(text))
+        hits.extend((m.start(), "github-token", "github-token", m.group(0))
+                    for m in FIXED["github-token"].finditer(text))
     if "akia" in low:
-        hits.extend((m.start(), "aws-access-key") for m in FIXED["aws-access-key"].finditer(text))
+        hits.extend((m.start(), "aws-access-key", "aws-access-key", m.group(0))
+                    for m in FIXED["aws-access-key"].finditer(text))
     if "xox" in low:
-        hits.extend((m.start(), "slack-token") for m in FIXED["slack-token"].finditer(text))
+        hits.extend((m.start(), "slack-token", "slack-token", m.group(0))
+                    for m in FIXED["slack-token"].finditer(text))
     if "hf_" in low:
-        hits.extend((m.start(), "hf-token") for m in FIXED["hf-token"].finditer(text))
+        hits.extend((m.start(), "hf-token", "hf-token", m.group(0))
+                    for m in FIXED["hf-token"].finditer(text))
     if "authorization" in low:
-        hits.extend((m.start(), "authorization-header") for m in AUTH.finditer(text)
-                    if not placeholder(m.group(1)))
+        hits.extend((m.start(), "authorization-header", "AUTH", m.group(0))
+                    for m in AUTH.finditer(text) if not placeholder(m.group(1)))
     if "bearer" in low:
-        hits.extend((m.start(), "token") for m in BEARER.finditer(text)
-                    if not placeholder(m.group(1)))
+        hits.extend((m.start(), "token", "BEARER", m.group(1))
+                    for m in BEARER.finditer(text) if not placeholder(m.group(1)))
     if "sk-" in low:
-        hits.extend((m.start(), "token") for m in SK_TOKEN.finditer(text)
-                    if not placeholder(m.group(0)))
+        hits.extend((m.start(), "token", "SK_TOKEN", m.group(0))
+                    for m in SK_TOKEN.finditer(text) if not placeholder(m.group(0)))
     if any(k in low for k in ("api", "secret", "token", "passwd", "password")):
-        hits.extend((m.start(), "token") for m in KEY_VALUE.finditer(text)
-                    if not placeholder(m.group(1)))
+        hits.extend((m.start(), "token", "KEY_VALUE", m.group(1))
+                    for m in KEY_VALUE.finditer(text) if not placeholder(m.group(1)))
     if "100." in text:
-        hits.extend((m.start(), "tailscale-address") for m in TAILSCALE.finditer(text))
+        hits.extend((m.start(), "tailscale-address", "TAILSCALE", m.group(0))
+                    for m in TAILSCALE.finditer(text))
     if any(needle in text for needle in needles):
         for line, kind in find_in_text(text, ident):
             findings.append((name, line, kind))
-    add_hits(name, text, hits)
+    kept = [(pos, kind) for pos, kind, pkind, value in hits
+            if not allowed_match(name, pkind, value)]
+    add_hits(name, text, kept)
 
 
-for root in ROOTS:
-    p = pathlib.Path(root)
-    files = [p] if p.is_file() else []
-    if p.is_dir():
-        for r, dirs, names in os.walk(p):
-            dirs[:] = [d for d in dirs if d not in SKIP]
-            files.extend(pathlib.Path(r) / n for n in names)
-    for f in files:
-        try:
-            scan(str(f), f.read_bytes())
-        except OSError:
-            pass
+raw = subprocess.run(
+    ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *ROOTS],
+    capture_output=True, check=True,
+).stdout
+files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\0") if p]
+for f in files:
+    try:
+        scan(f, pathlib.Path(f).read_bytes())
+    except OSError:
+        pass
 
 members = 0
 if os.path.exists(ARCHIVE):
@@ -727,6 +762,7 @@ fi
 
 # --- q) tracked file sizes; no transcript, proxy log or Tier A patch ---------
 if tracked2_out="$(uv run python - <<'PY'
+import hashlib
 import json
 import os
 import re
@@ -735,6 +771,9 @@ import sys
 from pathlib import Path
 
 LIMIT = 95_000_000
+# E-090 rule 5: the one tracked probe proxy log, exempt only while unchanged.
+EXEMPT = "data/bench/probe/step2/overhead-20261211T025846Z/proxy.jsonl"
+EXEMPT_SHA256 = "9ba9aa55febdf4653df171a5f497feecf3336e07c0405096120d2ac9bb6dc0ca"
 milestone = {t["id"] for t in json.loads(Path("data/bench/sets/milestone.json").read_text())["tasks"]}
 paths = [p.decode("utf-8", "surrogateescape") for p in subprocess.run(
     ["git", "ls-files", "-z"], capture_output=True, check=True
@@ -757,8 +796,15 @@ for path in paths:
     if size > LIMIT:
         problems.append(f"over 95,000,000 bytes: {path} ({size})")
     if artifact.search(path):
-        artifacts += 1
-        problems.append(f"transcript or proxy log tracked: {path}")
+        exempt = False
+        if path == EXEMPT:
+            try:
+                exempt = (hashlib.sha256(Path(path).read_bytes()).hexdigest() == EXEMPT_SHA256)
+            except OSError:
+                exempt = False
+        if not exempt:
+            artifacts += 1
+            problems.append(f"transcript or proxy log tracked: {path}")
         continue
     name = path.rsplit("/", 1)[-1]
     m = patch.match(name)
