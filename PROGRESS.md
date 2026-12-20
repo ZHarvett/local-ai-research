@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T17:46:25Z step-done T-227 — S1
-- 2026-12-20T17:48:42Z step-done T-227 — S2
 - 2026-12-20T18:02:59Z escalated T-227 — E-097 (problem)
 - 2026-12-20T18:06:54Z unblocked T-227 — restored to in-progress
 - 2026-12-20T18:06:54Z note T-227 — decision E-097 recorded
+- 2026-12-20T18:07:13Z resumed T-227 — from S3
+- 2026-12-20T18:27:23Z step-done T-227 — S3

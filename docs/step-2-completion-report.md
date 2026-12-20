@@ -4,8 +4,8 @@
 
 > **For the executive (planning) chat.** Step 2 is measured and complete: campaign
 > `s2-measured` is COMPLETE with 69/69 blocks, 248 attempt records, 0 excluded units and
-> 82.92 counted GPU hours; B8–B15 pass (B11 through E-086's proxy-log evidence) and B16 is
-> pending T-227. In `PROGRESS.md` at the time of writing, every Step 2 task before T-227 is
+> 82.92 counted GPU hours; B8–B16 pass (B11 through E-086's proxy-log evidence; B16 through
+> T-227, which tagged and released v0.3.0 on green umbrella CI after E-097's test-only fix). In `PROGRESS.md` at the time of writing, every Step 2 task before T-227 is
 > done or accepted except T-218, T-219, T-223 and T-233 (superseded); T-226 is
 > in-progress, T-227 is todo, and the escalation queue lists E-082 (leftover kit
 > bookkeeping). Date: 2026-12-20. Executor: see `docs/recon/executor-model.txt` and H3 in `docs/decisions.md` (D27).
@@ -87,7 +87,7 @@ tasks created after both models' release".
 | B13 sensitivity | PASS | measured variance components and achieved/projected SDDs for Δ and the time ratio in both reports (Tier A: 15.11 pp and ratio 1.2448) |
 | B14 budget | PASS | counted total 82.92 GPU hours ≤ 105.0-hour hard cap; every uncounted kind within its D26 cap (cap raised under E-080) |
 | B15 proxy neutrality | PASS | `effortctl/tests/test_forwarding.py`, `test_flags.py` and `test_timeout.py` prove pass-through forwards bytes unchanged (echo, streaming, non-streaming); T-215 measured overhead median 0.6 ms, p95 15.8 ms over 20 requests (renderer p95 18.2 ms from the same raw file) |
-| B16 release | PENDING T-227 | release checklist (§10) complete except the v0.3.0 tag/release with green CI and effortctl's own public repository |
+| B16 release | PASS | annotated tag v0.3.0 on umbrella commit `6560f04` (E-097 test-only fix) and release https://github.com/ZHarvett/local-ai-research/releases/tag/v0.3.0 with `transcripts-v0.3.0.tar.zst`; umbrella CI green https://github.com/ZHarvett/local-ai-research/actions/runs/50662240796; effortctl public repository https://github.com/ZHarvett/effortctl with release https://github.com/ZHarvett/effortctl/releases/tag/v0.1.0 and CI green https://github.com/ZHarvett/effortctl/actions/runs/50658876353; release checklist (§10) complete |
 
 The recorded criterion lines are in `docs/decisions.md` under "Step 2 criteria, measured
 series", with the E-086 note beside them. B15's fallbacks and R30 re-attachment are off in
@@ -180,9 +180,11 @@ infrastructure error occurred after the two early pilot sessions.
 
 ## 7. Open issues
 
-1. **B16 / release pending T-227.** v0.3.0 is not yet tagged or released; CI green on the
-   tagged commit and effortctl's own public repository (split with history, renamed to
-   Zack's chosen name, pinned versions as rehearsed) are T-227's work.
+1. **B16 / release — closed by T-227.** v0.3.0 is tagged and released on the green umbrella
+   commit `6560f04` (E-097 test-only fix) at
+   https://github.com/ZHarvett/local-ai-research/releases/tag/v0.3.0, and effortctl's own
+   public repository https://github.com/ZHarvett/effortctl is released at
+   https://github.com/ZHarvett/effortctl/releases/tag/v0.1.0.
 2. **B11 passthrough recording gap (E-086 rule 6).** Passthrough run records omit the
    effort field as sent; queued after release, needed before any later passthrough arm.
 3. **MTP is off.** Output check failed at depths 1–3 (depth 1 classified as a bug); draft
@@ -232,18 +234,21 @@ infrastructure error occurred after the two early pilot sessions.
 5. For Step 2b and later context/debloater/orchestrator steps, carry Qwen4's cache data
    (reuse 0.912/0.923, cache-miss prefill 3.5%/3.7%, compaction 25.3%/22.4%, effort-switch
    effect), §8's tokens, speed, compaction counts, context shares, VRAM/paging and minutes.
-6. Record the release state (v0.3.0 and effortctl's own repository pending T-227; effortctl
-   0.1.0; addendum with v0.3.0; release checks 17 of 17) and the environment (kernel
-   7.3.8-1-cachyos, driver 620.85.02, Docker 29.10.1, nvcc 13.5).
+6. Record the release state (v0.3.0 at
+   https://github.com/ZHarvett/local-ai-research/releases/tag/v0.3.0 and effortctl's own
+   repository https://github.com/ZHarvett/effortctl with release
+   https://github.com/ZHarvett/effortctl/releases/tag/v0.1.0; effortctl 0.1.0; addendum
+   with v0.3.0; release checks 17 of 17) and the environment (kernel 7.3.8-1-cachyos,
+   driver 620.85.02, Docker 29.10.1, nvcc 13.5).
 
 ## 10. Release checklist (project plan section 2) with evidence
 
 | plan §2 item | status | evidence |
 |---|---|---|
-| Standalone and usable: own repository, install path, permissive licence, tagged versioned release with changelog | in part; T-227 pending | `effortctl/README.md` install (`uv sync --frozen`, `effortctl serve`); `LICENSE` and `effortctl/LICENSE` (MIT), `LICENSE-DATA.md` (CC BY 4.0); `CHANGELOG.md` v0.3.0 entry and `effortctl/CHANGELOG.md` v0.1.0; split rehearsal `docs/recon/step2/split-rehearsal.md` PASS; tag, release, green CI and the split repository are T-227's |
+| Standalone and usable: own repository, install path, permissive licence, tagged versioned release with changelog | done | `effortctl/README.md` install (`uv sync --frozen`, `effortctl serve`); `LICENSE` and `effortctl/LICENSE` (MIT), `LICENSE-DATA.md` (CC BY 4.0); `CHANGELOG.md` v0.3.0 entry and `effortctl/CHANGELOG.md` v0.1.0; split rehearsal `docs/recon/step2/split-rehearsal.md` PASS; own public repository https://github.com/ZHarvett/effortctl with release https://github.com/ZHarvett/effortctl/releases/tag/v0.1.0; umbrella release https://github.com/ZHarvett/local-ai-research/releases/tag/v0.3.0 (annotated tag v0.3.0 on `6560f04`, E-097 test-only fix) |
 | Well documented: problem, how it works, install, configure, use, limitations | done | `effortctl/README.md`; `effortctl/docs/design.md`, `policy.md`, `dependencies.md`; `README.md` §Step 2: effortctl; `docs/bench/step2/methodology.md`; `docs/bench/step2/runbook.md`; limitations in `reports/step2-report.md` and `reports/step2-writeup.md` |
 | Backed by evidence: results with CIs, exact hardware, configuration, commands and raw data | done | `reports/step2-report.md`; `reports/step2/s2-milestone.md`; `reports/step2/s2-tierb.md`; `data/bench/analysis/s2-milestone.json`; `data/bench/analysis/s2-tierb.json`; `configs/bench/step2/`; `docs/recon/bench-commands.env`; 248 attempt records; `data/bench/gpu-ledger-step2.jsonl`; `docs/bench/step2/measured-conditions.md` |
-| Tested: automated tests and CI before release | in part; CI on the tag pending T-227 | `BENCH_CI_CMD` ran with no git identity: exit 0, 1856 passed, 5 deselected; effortctl 49 passed, 1 deselected (`docs/progress-log.md`); ruff check, ruff format check and shellcheck pass; `.github/workflows/ci.yml` runs the same suite; GitHub CI green on the tagged commit pending T-227 |
+| Tested: automated tests and CI before release | done | `BENCH_CI_CMD` ran with no git identity: exit 0, 1856 passed, 5 deselected; effortctl 49 passed, 1 deselected (`docs/progress-log.md`); ruff check, ruff format check and shellcheck pass; `.github/workflows/ci.yml` runs the same suite; GitHub CI green on the umbrella tagged commit `6560f04` https://github.com/ZHarvett/local-ai-research/actions/runs/50662240796 and on the effortctl repository https://github.com/ZHarvett/effortctl/actions/runs/50658876353; releases https://github.com/ZHarvett/local-ai-research/releases/tag/v0.3.0 and https://github.com/ZHarvett/effortctl/releases/tag/v0.1.0 |
 | Written up: public write-up | done | `reports/step2-writeup.md` (1,332 words) <!-- derived: wc -w reports/step2-writeup.md --> |
 | Good upstream citizenship: guidelines, issue/discussion, evidence | prepared, nothing filed | `docs/upstream/llamacpp-reasoning-effort-cache.md`; `docs/upstream/dsh-reasoning-settings-purpose.md`; `docs/upstream/llamacpp-mtp-qwen4-output.md` (T-240); each with evidence and the contribution guidelines read; filing is Zack's decision |
 
