@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+EXCLUDED = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache"}
 
 
 def _copy(tmp_path: Path) -> Path:
@@ -45,7 +46,13 @@ def test_rename_with_new_name_containing_old(tmp_path, new):
     for path in dest.rglob("*"):
         if not path.is_file():
             continue
+        parts = path.relative_to(dest).parts
+        if EXCLUDED.intersection(parts):
+            continue
         relative = path.relative_to(dest).as_posix()
         assert "effortctl" not in relative.replace(new, "").replace(new_import, "")
-        text = path.read_text()
+        data = path.read_bytes()
+        if b"\0" in data:
+            continue
+        text = data.decode()
         assert "effortctl" not in text.replace(new, "").replace(new_import, ""), relative
