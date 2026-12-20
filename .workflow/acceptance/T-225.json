@@ -65,5 +65,72 @@
     },
     "finished_utc": "2026-12-20T13:24:07Z",
     "failures": 0
+  },
+  {
+    "task": "T-225",
+    "started_utc": "2026-12-20T13:38:02Z",
+    "git_commit": "5b268c79200382028b4895b05dc72a53ea2d4092",
+    "items": [
+      {
+        "id": "A1",
+        "cmd": "bash scripts/release-check.sh && shellcheck scripts/release-check.sh",
+        "exit_code": 0,
+        "output_sha256": "1918d6a3b778d568eb7eb9f4126c345dea2177d2d059e306cde1ffde0100944a",
+        "output_bytes": 3939,
+        "elapsed_s": 316.7,
+        "verdict": "pass"
+      },
+      {
+        "id": "A2",
+        "cmd": "env -u EMAIL -u GIT_AUTHOR_NAME -u GIT_AUTHOR_EMAIL -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 bash -c 'source docs/recon/bench-commands.env && eval \"$BENCH_CI_CMD\"'",
+        "exit_code": 0,
+        "output_sha256": "4eb9bcf19bbc2d0f7eb79cc2d7c6bc73880d0e41fee6977ed7eb25c71eabb5e5",
+        "output_bytes": 9952,
+        "elapsed_s": 355.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A3",
+        "cmd": "test -s docs/recon/scrub-report-step2.md && test \"$(cut -d' ' -f1 data/bench/release/transcripts-v0.3.0.sha256)\" = \"$(sha256sum data/bench/release/transcripts-v0.3.0.tar.zst | cut -d' ' -f1)\" && test \"$(stat -c %s data/bench/release/transcripts-v0.3.0.tar.zst)\" -lt 2147483648",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.1,
+        "verdict": "pass"
+      },
+      {
+        "id": "A4",
+        "cmd": "grep -qE '^Result: split rehearsal PASS$' docs/recon/step2/split-rehearsal.md",
+        "exit_code": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "output_bytes": 0,
+        "elapsed_s": 0.0,
+        "verdict": "pass"
+      },
+      {
+        "id": "A5",
+        "verdict": "judgement",
+        "description": "Every earlier check in release-check.sh is still there and unchanged; the new checks cover the archive's contents, its size and Tailscale addresses; the attribution pattern matches only attribution lines; the report contains no matched value; the rehearsal touched no remote, pinned the measured versions and its clone is gone."
+      }
+    ],
+    "evidence_files": {
+      "docs/recon/scrub-report-step2.md": {
+        "exists": true,
+        "sha256": "92ef6fcfbc67b1cb360d07a634d65f4125497e401d2b66e3da82938dfce4cb59",
+        "bytes": 15690
+      },
+      "docs/recon/step2/split-rehearsal.md": {
+        "exists": true,
+        "sha256": "067cd1f3105b7f3fc4110f3fa823ef4bbd8e2bec29aaed008d7eeb30856bd669",
+        "bytes": 10310
+      },
+      "scripts/release-check.sh": {
+        "exists": true,
+        "sha256": "60f7cf00d4912241d67f8599dd663ec185591cfcec59039b5b66aefdc5650e1b",
+        "bytes": 32227
+      }
+    },
+    "finished_utc": "2026-12-20T13:49:14Z",
+    "failures": 0
   }
 ]
