@@ -1,5 +1,5 @@
 {
-  "checksum": "c0987ebf6e21d25790f7b9612c076bc377d1c28729ab2e940421dd5050acc1e3",
+  "checksum": "0839145c4d4d79818357adbd5391083772c6cc44885bed7387d5131df713efe7",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -623,6 +623,12 @@
       "status": "decided",
       "task": "T-224",
       "type": "problem"
+    },
+    "E-090": {
+      "created_utc": "2026-12-20T11:18:19Z",
+      "status": "open",
+      "task": "T-225",
+      "type": "decision"
     }
   },
   "events": [
@@ -12679,6 +12685,13 @@
       "seq": 1721,
       "task": "T-225",
       "ts": "2026-12-20T10:24:48Z"
+    },
+    {
+      "detail": "E-090 (decision)",
+      "event": "escalated",
+      "seq": 1722,
+      "task": "T-225",
+      "ts": "2026-12-20T11:18:19Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14045,6 +14058,8 @@
       "title": "README, Step 2 report, write-up, effortctl docs, addendum, changelog"
     },
     "T-225": {
+      "blocked_from": "in-progress",
+      "blocked_reason": "escalation E-090",
       "card_sha256": "7b18da5e7e4dad03e945df5748008a5137ac7dae04fd84ca27c26fd6134ac4a7",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -14063,7 +14078,7 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "in-progress",
+      "status": "blocked-decision",
       "steps_done": [
         "S1"
       ],
