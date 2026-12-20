@@ -2951,3 +2951,30 @@ Rule:
 
    No matched value goes anywhere.
 7. Run `bash scripts/release-check.sh` and `shellcheck scripts/release-check.sh`. If any check still fails, escalate with the counts. Otherwise commit, and continue with S3 and S4 as the card says.
+
+---
+
+## DECISION E-091 (2026-12-20T12:02:48Z)
+
+DECISION E-091
+Chosen option:
+- g: neither A nor B as written. Wherever a sources line in the Step 1 documents that check g covers names PLAN.md, the entry is changed to docs/plans/archive/step-1-PLAN-v2.2.md, which is where the Step 1 plan now lives. The derived marker stays where it is.
+- l, text 2: a new option D. That one text is redacted from the archive, which is rebuilt, and its SHA-256 file is updated. Text 2 is not allowlisted.
+- b: option A, the removal-side pair, done in the order rule 3 gives.
+
+Reason:
+- g: No source lost data. The Step 2 import replaced PLAN.md with the Step 2 plan and archived the Step 1 plan as docs/plans/archive/step-1-PLAN-v2.2.md, which T-201 S1 checked is byte-identical to step-1-final's PLAN.md. The 5.0 on line 223 is taken from the Step 1 plan's R16 paragraph; it is not derived. Moving the derived marker onto line 223 would therefore exempt a sourced number instead of tracing it. Naming the file where the Step 1 plan now lives restores the trace. It also fixes any Step 1 document whose numbers now pass only by coincidence against the Step 2 plan. Sources lines are HTML comments, so no rendered text, number or claim changes.
+- l: Text 2 is not public repository text. The model wrote it into a test during one arm B attempt. A key-shaped string written by a model may be a placeholder, or it may be a real key memorised from training data, and the context can't tell which. No measurement depends on the string, so redacting it from the published archive costs no evidence, while publishing it risks exposing someone's credential. The kept proxy log and transcript stay unchanged locally; they are gitignored and never published.
+- b: The commit that removes the text shows it on the removed line. E-090 rule 1's comparison found that text is already public. E-014 requires removal-side pairs to be named in a decision, and this decision names this one. Because the commit holds only that one-line change, the pair covers nothing else.
+
+Scope: T-225 S1 (the archive rebuild) and S2.
+- E-090's widening of files_write for reports/bench-report.md now allows sources-line changes only. It extends to every Step 1 document that check g checks, for the same change only.
+- scripts/release-check.sh changes only by rule 3's allowlist pair.
+- T-225's manual acceptance item now reads "... except check b's new allowlist entries and check f's skipping of gitignored files under E-090 and E-091".
+- Nothing else changes: not R19's patterns, the derived marker, any rendered text or number, the kept proxy logs or transcripts, any other data/ file, or git history.
+
+Rule:
+1. g. In each file that check g checks, replace the list entry PLAN.md (the whole entry, not part of a longer path) with docs/plans/archive/step-1-PLAN-v2.2.md, on sources lines only, and change nothing else. Record in the scrub report which files changed, and the result of `git show v0.2.0:PLAN.md | cmp - docs/plans/archive/step-1-PLAN-v2.2.md`. Run `uv run python tools/check_doc_numbers.py` on each changed file, and run check g. If either fails, escalate with the counts.
+2. l. Rebuild the v0.3.0 archive the way S1 built it, with one added step: in the archive's members, replace every occurrence of text 2 (the text whose SHA-256 is 39e31dee992b69ff1f5f8776b5b4b778c6a56d55da1e6ea15e18c3d9db48c568) with `<redacted:SK_TOKEN:E-091>`, and replace nothing else. There must be exactly 23 replacements in the 2 members the brief lists. Every changed line must still parse as JSON, and no R19 pattern may match the marker. If any of these fails, escalate. Write the new SHA-256 to data/bench/release/transcripts-v0.3.0.sha256. Record in the scrub report the redaction step's command, the 2 member paths, the 23 replacements and the reason. Text 2 is not added to the allowlist.
+3. b. Commit HEAD's escalations/E-045.md replacement on its own, in a commit that changes only that file's line 22. Then, in a second commit, add (that commit's full hash, "escalations/E-045.md") to check b's allowlist in the existing style, with a comment naming E-090 rule 1, E-091 and E-014.
+4. Run `bash scripts/release-check.sh` and `shellcheck scripts/release-check.sh`. If any check still fails, escalate with the counts. Otherwise commit, and continue with S3 and S4 as the card says.
