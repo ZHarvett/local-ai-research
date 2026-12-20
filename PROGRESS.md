@@ -36,7 +36,7 @@ files; change them through the scripts only.
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | accepted (judgement) | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | accepted (judgement) | 1 | post |
 | T-226 | Completion report and planning-chat review | done | 1 | none |
-| T-227 | Release v0.3.0 and the tool's own repository | in-progress | 1 | none |
+| T-227 | Release v0.3.0 and the tool's own repository | blocked-decision | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
 | T-230 | Quant study, layer 1: speed, memory, closeness to UD-Q4_K_XL and CRUXEval-O (not evidence) | done (judgement) | 1 | none |
@@ -73,6 +73,7 @@ _(none)_
 ## Escalation queue
 
 - **E-082** (problem, task T-223) — open
+- **E-097** (problem, task T-227) — open
 
 ## Review queue
 
@@ -86,8 +87,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T17:39:13Z unblocked T-227 — restored to in-progress
 - 2026-12-20T17:39:13Z note T-227 — decision E-096 recorded
 - 2026-12-20T17:39:30Z resumed T-227 — from S1
 - 2026-12-20T17:46:25Z step-done T-227 — S1
 - 2026-12-20T17:48:42Z step-done T-227 — S2
+- 2026-12-20T18:02:59Z escalated T-227 — E-097 (problem)
