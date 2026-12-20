@@ -35,7 +35,7 @@ files; change them through the scripts only.
 | T-223 | Measured campaign, report and criteria | superseded | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | accepted (judgement) | 1 | post |
 | T-225 | Scrub, release checks and a rehearsal of the tool's split | accepted (judgement) | 1 | post |
-| T-226 | Completion report and planning-chat review | ready | 1 | none |
+| T-226 | Completion report and planning-chat review | in-progress | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
 | T-229 | Tier B: baseline-failing tests, R31 sub-check reasons and a 160-candidate limit | accepted | 3 | post |
@@ -68,7 +68,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-226** Completion report and planning-chat review
+_(none)_
 
 ## Escalation queue
 
@@ -82,12 +82,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 286920 | - | - |
 
 ## Last events
 
-- 2026-12-20T13:12:49Z step-done T-225 — S4
-- 2026-12-20T13:24:31Z done T-225 — accept run at 2026-12-20T13:12:55Z
-- 2026-12-20T13:56:08Z review-opened T-225 — cycle 1
-- 2026-12-20T13:56:11Z review-verdict T-225 — accepted (cycle 1, 3 findings)
 - 2026-12-20T13:56:11Z ready T-226 — dependencies satisfied
+- 2026-12-20T13:57:41Z claimed T-226 — lane 1, pid 286920
+- 2026-12-20T13:57:41Z started T-226 — lane 1
+- 2026-12-20T14:03:15Z step-done T-226 — S1
+- 2026-12-20T14:10:51Z step-done T-226 — S2
