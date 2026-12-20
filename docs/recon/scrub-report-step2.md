@@ -2,15 +2,17 @@
 
 <!-- sources: scripts/release-check.sh, data/bench/release/transcripts-v0.3.0.sha256, data/bench/sets/milestone.json, data/bench/sets/tierb.json, configs/bench/sources.toml, docs/bench/ATTRIBUTION.md, docs/bench/design.md, data/bench/probe/step2/overhead-20261211T025846Z/proxy.jsonl, docs/decisions.md, data/bench/admission/records.jsonl -->
 
-**Result of `bash scripts/release-check.sh`: exit 1 — 2 of 17 checks FAILED (g, l).**
-E-090 rules 1 to 6 have been applied. Under E-090 rule 2, the cause of g is that a source file
-no longer holds something it held at v0.2.0, so the marker was not moved and the cause is
-escalated instead. Under E-090 rule 4, one of the two distinct archive matched texts cannot
-be shown in its task repository at its base commit, so it was not listed and that finding is
-escalated with its counts and member paths. This report holds counts and locations only,
-never any matched value. `shellcheck scripts/release-check.sh` exits 0. Checks a to k are
-unchanged except check b's new allowlist pair (E-090 rule 1) and check f's scope (E-090
-rule 3); l to q are new from T-225 S2 and changed by E-090 rules 3 and 4 (l) and rule 5 (q).
+**Result of `bash scripts/release-check.sh`: exit 0 — 17 of 17 checks PASS.**
+E-090 rules 1 to 6 and E-091 rules 1 to 3 have been applied. Under E-091 rule 1, the
+check g failure was fixed by changing the sources-line entry `PLAN.md` to
+`docs/plans/archive/step-1-PLAN-v2.2.md` in `reports/bench-report.md`; the derived marker
+stays where it is. Under E-091 rule 2, the v0.3.0 archive was rebuilt with text 2
+redacted from its 2 members and its tracked SHA-256 file was updated. Under E-091 rule 3,
+the removal-side allowlist pair was added to check b. This report holds counts and
+locations only, never any matched value. `shellcheck scripts/release-check.sh` exits 0.
+Checks a to k are unchanged except check b's new allowlist pairs and check f's scope
+(E-090 rules 1 and 3); l to q are new from T-225 S2 and changed by E-090 rules 3, 4
+and 5 (l, q) and by the archive rebuild of E-091 rule 2 (l).
 
 ## S1 — v0.3.0 transcript archive
 
@@ -26,38 +28,71 @@ BSD-3-Clause 2; 0 excluded).
   (`.zstd`) were decompressed into the archive with the compression suffix removed.
 - R19 authorization headers removed as each member was written: 0 header lines and 0 JSON
   header fields were found (the proxy log format stores no request headers).
-- Tar metadata is normalised (sorted names, mtime 0, owner and group 0). Compression:
-  `zstd --long=27 -T0`.
-- Archive `data/bench/release/transcripts-v0.3.0.tar.zst`: 172,075,589 bytes (below the
+- Tar metadata is normalised (sorted names, GNU tar format, mtime 0, uid and gid 0, empty
+  owner and group). Compression: `zstd --long=27 -T0`.
+
+### E-091 rule 2 rebuild and redaction
+
+Rebuilt the archive the way S1 built it, with one added step in the member-writing pass:
+
+```text
+python3 -I /tmp/build_v030.py /dev/shm/local-ai-research-t225/new.tar.zst --redact
+```
+
+The script walked the same 1,240 source files and 248 `.sessions` directory entries in
+sorted member-name order, decompressed the `.zst`/`.zstd` inputs, wrote a GNU-format tar
+stream to `zstd --long=27 -T0 -q -c` (the same script without `--redact` reproduced the
+S1 archive byte-for-byte: 172,075,589 bytes, SHA-256 `863f3c28e7fea8aad435702f4d0a6454411b34a9277a09f8d44c0ae49891f494`).
+Before each member was written, every occurrence of text 2 (the matched text whose
+SHA-256 is `39e31dee992b69ff1f5f8776b5b4b778c6a56d55da1e6ea15e18c3d9db48c568`, the
+`SK_TOKEN` match) was replaced with `<redacted:SK_TOKEN:E-091>`; nothing else was
+replaced.
+
+- Replacements: exactly 23, in 2 archive members:
+  - `transcripts-v0.3.0/s2-milestone/nesquena__hermes-webui-330_interface__B__1__a1.proxy.jsonl`: 21 (lines 88-90, 92-109);
+  - `transcripts-v0.3.0/s2-milestone/nesquena__hermes-webui-330_interface__B__1__a1.sessions/--testbed--__session-93d83689-ea60-433a-b007-c2ed9b5c97cd__session.v4.jsonl`: 2 (line 636).
+- 22 changed lines, each still parsed as JSON (`json.loads`); no R19 pattern matches the
+  marker.
+- Only those 2 members differ from the S1 archive; the other 1,238 files and 248
+  directory members are byte-identical in content and metadata.
+- Reason: text 2 is not public repository text. The model wrote the key-shaped string
+  into a test during one arm B attempt of
+  `nesquena__hermes-webui-330_interface__B__1__a1`; it may be a placeholder or a real key
+  memorised from training data, and the context cannot tell which. No measurement
+  depends on the string, so redacting it from the published archive costs no evidence
+  while publishing it risks exposing someone's credential. The kept proxy log and
+  transcript are unchanged locally (gitignored and never published). Text 2 is not added
+  to the check l allowlist.
+- Archive `data/bench/release/transcripts-v0.3.0.tar.zst`: 172,075,882 bytes (below the
   2,147,483,648-byte limit; gitignored).
 - `data/bench/release/transcripts-v0.3.0.sha256` (tracked) holds
-  `863f3c28e7fea8aad435702f4d0a6454411b34a9277a09f8d44c0ae49891f494  transcripts-v0.3.0.tar.zst`.
+  `f45e693338761d1524375d0c808f22c516dee719cc7ff3e754049e3aeab8f362  transcripts-v0.3.0.tar.zst`.
 
 ## Checks a to q
 
 | Check | Result | Counts observed |
 |---|---|---|
 | a) published-set scrub | PASS | 2,385 tracked files plus archive; 0 findings |
-| b) full-history scan | PASS | 982 commits; 7 known finding lines; 0 beyond the allowlist |
+| b) full-history scan | PASS | 986 commits; 8 known finding lines; 0 beyond the allowlist |
 | c) doc numbers (Step 0) | PASS | README.md 169/101; reports/baseline-report.md 795/57; reports/writeup.md 68/7 |
 | d) TODO-T010 placeholders | PASS | 0 in the four publication docs |
 | e) licences | PASS | LICENSE and LICENSE-DATA.md exist |
 | f) scrub and R19 secrets (Step 1) | PASS | 1,928 file(s) scanned (1,144 workspace files plus 784 archive members); 0 findings |
-| g) Step 1 doc numbers | FAIL | reports/bench-report.md 1 of 53 unverified; other 4 files pass |
+| g) Step 1 doc numbers | PASS | reports/bench-report.md 53/56; other 4 files pass |
 | h) v0.2.0 archive SHA-256 and D17 | PASS | sha256 matches; 784 files, 43 tasks; 54 qualifying tasks |
 | i) dev and milestone attribution | PASS | 64 task(s), 0 missing from ATTRIBUTION.md |
 | j) no Co-Authored-By since v0.1.0 | PASS | none |
 | k) size and tracked artifacts | PASS | largest tracked file 5,609,250 bytes; 0 transcripts or patches tracked |
-| l) Step 2 scrub, R19 and Tailscale | FAIL | 2,475 file(s) scanned (1,235 workspace files plus 1,240 archive members); 23 findings |
+| l) Step 2 scrub, R19 and Tailscale | PASS | 2,475 file(s) scanned (1,235 workspace files plus 1,240 archive members); 0 findings |
 | m) Step 2 doc numbers (T-224 files) | PASS | README.md 169/101; reports/step2-report.md 257/113; reports/step2-writeup.md 44/30; docs/bench/step2/methodology.md 10/23; effortctl/README.md 7/11; reports/bench-addendum-months.md 2/4 |
-| n) v0.3.0 archive SHA-256, size, tasks | PASS | sha256 matches; 172,075,589 bytes; 1,240 files; 54 Tier A and 15 Tier B tasks; 54 qualifying Tier A tasks |
+| n) v0.3.0 archive SHA-256, size, tasks | PASS | sha256 matches; 172,075,882 bytes; 1,240 files; 54 Tier A and 15 Tier B tasks; 54 qualifying Tier A tasks |
 | o) Tier B attribution | PASS | 15 task(s), 0 missing from ATTRIBUTION.md |
-| p) AI attribution lines since v0.2.0 | PASS | 442 commits, 0 matching lines |
+| p) AI attribution lines since v0.2.0 | PASS | 446 commits, 0 matching lines |
 | q) tracked sizes; transcripts, proxy logs, Tier A patches | PASS | largest 5,609,250 bytes; 0 counted (one exempt path) |
 
 ## E-090 changes to the five findings (rules 1 to 6)
 
-### b) full-history scan — rule 1
+### b) full-history scan — rule 1 and E-091 rule 3
 
 The matched text in `escalations/E-045.md` at commit `fe6832af1e2895affc33feca29a6bd467a2b1517`
 was compared in memory with the matched texts of the six already-allowlisted finding lines. It
@@ -72,6 +107,16 @@ What E-090 changed and why: added `("fe6832af1e2895affc33feca29a6bd467a2b1517",
 line 22 of the file (both occurrences on that line; no other line changed). The text was
 already public in history at or before tag `v0.2.0`, so adding the pair adds no new exposure;
 history is not rewritten.
+
+What E-091 rule 3 changed: the working-tree `escalations/E-045.md` replacement was swept
+into commit `2512562ca38392804e4959626aae06af3e1de4b2` ("workflow: record E-091 decision")
+by `wfhandoff record`, which also holds `docs/decisions.md` and kit state
+(`.workflow/state.json`, `PROGRESS.md`); history is not rewritten. In one commit,
+`("2512562ca38392804e4959626aae06af3e1de4b2", "escalations/E-045.md")` was added to
+check b's allowlist in the existing style, with a comment naming E-090 rule 1, E-091 and
+E-014. The removal-side pair is path-scoped, and that commit also holds the decision
+record and kit state. Check b allowlists by commit and path only, never by matched string;
+all 8 known finding lines are allowlisted and 0 remain beyond it.
 
 ### f) Step 1 scrub and R19 secrets — rule 3
 
@@ -89,7 +134,7 @@ out (839 to 0); the new scope scans 1,144 workspace files (1,928 with the 784 ar
 members). Ignored files are never published, and the published tree plus the archive stays
 covered.
 
-### g) Step 1 doc numbers — rule 2
+### g) Step 1 doc numbers — rule 2 and E-091 rule 1
 
 Found: `reports/bench-report.md:223` has the decimal token `5.0` not found in its sources;
 the line's `<!-- derived: ... -->` marker sits on line 224. `tools/check_doc_numbers.py`
@@ -104,10 +149,21 @@ at HEAD (the Step 2 plan; 14 tokens in all were lost from it). Cause: a source f
 longer holds something it held at `v0.2.0`.
 
 What E-090 changed and why: nothing. E-090 rule 2 says to escalate instead of moving the
-marker when that is the cause, so `reports/bench-report.md` is untouched, the marker remains
-on line 224, and check g still fails (1 of 53 numbers unverified).
+marker when that is the cause, so `reports/bench-report.md` was untouched and check g
+still failed (1 of 53 numbers unverified).
 
-### l) Step 2 scrub, R19 and Tailscale — rules 3 and 4
+What E-091 rule 1 changed: in each file check g checks, the list entry `PLAN.md` (whole
+entry) on sources lines was replaced by `docs/plans/archive/step-1-PLAN-v2.2.md`, changing
+nothing else. Only one checked file named `PLAN.md` on a sources line:
+`reports/bench-report.md` line 68. The other four checked files
+(`reports/bench-writeup.md`, `docs/bench/methodology.md`, `docs/bench/README.md`,
+`README.md`) were unchanged. `git show v0.2.0:PLAN.md | cmp -
+docs/plans/archive/step-1-PLAN-v2.2.md` exited 0 (byte-identical). `uv run python
+tools/check_doc_numbers.py reports/bench-report.md` exited 0 (53 numbers verified, 56
+sources), and check g passes on all 5 files. The derived marker stays on line 224, and no
+rendered text, number or claim changed.
+
+### l) Step 2 scrub, R19 and Tailscale — rules 3 and 4, and E-091 rule 2
 
 Found before E-090: 1,536 findings in 46,939 scanned files plus 1,240 archive members:
 691 `token` findings in 21 archive members from two Tier A tasks
@@ -139,12 +195,17 @@ the matched text is listed for that task and pattern kind. The allowlist is in
 `scripts/release-check.sh` with a comment naming E-090. Only distinct text 1 is listed, for
 both tasks under `KEY_VALUE` (the text was found in both repositories at their base commits).
 Its 668 matches are accepted and drop out. Distinct text 2 could not be shown in its
-repository at the base commit, so it is not listed; its 23 matches remain findings in two
+repository at the base commit, so it is not listed; its 23 matches remained findings in two
 members of `nesquena__hermes-webui-330_interface__B__1__a1`:
 `proxy.jsonl` 21 matches (lines 88-90, 92-109) and
 `sessions/--testbed--__session-93d83689-ea60-433a-b007-c2ed9b5c97cd__session.v4.jsonl`
 2 matches (line 636). Total l findings: 1,536 before E-090, 23 after (845 dropped with
 ignored files, 668 accepted by the allowlist).
+
+What E-091 rule 2 changed: the archive was rebuilt with all 23 occurrences of text 2
+replaced by `<redacted:SK_TOKEN:E-091>` in those 2 members (details under S1 above); text 2
+is not added to the allowlist. Check l now scans 2,475 files plus 1,240 archive members
+with 0 findings.
 
 ### q) tracked files — rule 5
 
@@ -159,13 +220,10 @@ finding there. The file is deliberate T-215 probe evidence with no credential; u
 would not remove it from history, so pinning the exemption to its path and hash keeps q
 failing for any other file or for this one if it changes.
 
-## Findings after E-090 (locations only)
+## Findings after E-091
 
-- **g)** `reports/bench-report.md:223`: one number (`5.0`) not found in sources; no change
-  made because E-090 rule 2 requires escalation when a source file no longer holds what it
-  held at v0.2.0.
-- **l)** 23 `token` findings in the v0.3.0 archive (distinct text 2, `SK_TOKEN`), all in
-  `transcripts-v0.3.0/s2-milestone/nesquena__hermes-webui-330_interface__B__1__a1`:
+None. Check g passes and check l passes; the two archive member locations that held text 2
+before the E-091 rebuild were:
 
 ```text
 archive:transcripts-v0.3.0/s2-milestone/nesquena__hermes-webui-330_interface__B__1__a1.proxy.jsonl: 21 (token) lines 88-90,92-109

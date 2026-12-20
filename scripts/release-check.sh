@@ -86,6 +86,9 @@ fi
 #   (E-006 rule 4 follow-up, recorded in docs/decisions.md)
 #   fe6832a  escalations/E-045.md (E-090 rule 1: same matched text as the
 #   allowlisted lines in commits that are ancestors of tag v0.2.0)
+#   2512562  removal side of the fe6832a occurrence, same path (E-090 rule 1;
+#   E-091 rule 3; E-014 option A). The pair is path-scoped; that commit also
+#   holds the E-091 decision record and kit state.
 if hist_out="$(uv run python - <<'PY'
 import re
 import subprocess
@@ -101,6 +104,9 @@ ALLOW = {
     ("40e8669d5f3babf2f5386b310966c01f92109fba", "docs/recon/loop-states.md"),
     # E-090 rule 1: same matched text as the allowlisted earlier lines
     ("fe6832af1e2895affc33feca29a6bd467a2b1517", "escalations/E-045.md"),
+    # removal side of the fe6832a occurrence (E-090 rule 1; E-091 rule 3;
+    # E-014 option A); path-scoped, the commit also holds the decision and kit state
+    ("2512562ca38392804e4959626aae06af3e1de4b2", "escalations/E-045.md"),
 }
 
 pats = _patterns(Identity.current())

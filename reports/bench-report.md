@@ -65,7 +65,7 @@ independent fixed-cap validation (see `docs/bench/methodology.md`).
 
 ## The tasks
 
-<!-- sources: configs/bench/sources.toml, docs/decisions.md, data/bench/admission/records.jsonl, docs/bench/admission-result.md, data/bench/sets/dev.json, data/bench/sets/milestone.json, data/bench/sets/reserved.json, data/bench/runs/milestone/scope.json, PLAN.md -->
+<!-- sources: configs/bench/sources.toml, docs/decisions.md, data/bench/admission/records.jsonl, docs/bench/admission-result.md, data/bench/sets/dev.json, data/bench/sets/milestone.json, data/bench/sets/reserved.json, data/bench/runs/milestone/scope.json, docs/plans/archive/step-1-PLAN-v2.2.md -->
 
 - **Source and the D11 label.** D11's fresh-candidate rule found 0 tasks (no source and no
   union of SWE-rebench and SWE-bench-Live reached 150 tasks created on or after 2026-08-20),
