@@ -1,5 +1,5 @@
 {
-  "checksum": "658c640f68bd1beeb02093aa6dd058e35521a870f000cd484520eb2baa293351",
+  "checksum": "fc7fc019bcd9b2cd4edd4c7c4013aee4242d8a6003b1ed0d0c17e649c86b7cd9",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -608,6 +608,12 @@
       "decided_utc": "2026-12-20T07:52:01Z",
       "status": "decided",
       "task": "T-254",
+      "type": "decision"
+    },
+    "E-088": {
+      "created_utc": "2026-12-20T08:15:07Z",
+      "status": "open",
+      "task": "T-224",
       "type": "decision"
     }
   },
@@ -12539,6 +12545,55 @@
       "seq": 1703,
       "task": "T-224",
       "ts": "2026-12-20T08:12:46Z"
+    },
+    {
+      "detail": "disposition F-1: accept",
+      "event": "note",
+      "seq": 1704,
+      "task": "T-224",
+      "ts": "2026-12-20T08:14:51Z"
+    },
+    {
+      "detail": "disposition F-2: accept",
+      "event": "note",
+      "seq": 1705,
+      "task": "T-224",
+      "ts": "2026-12-20T08:14:51Z"
+    },
+    {
+      "detail": "disposition F-3: accept",
+      "event": "note",
+      "seq": 1706,
+      "task": "T-224",
+      "ts": "2026-12-20T08:14:52Z"
+    },
+    {
+      "detail": "disposition F-4: accept",
+      "event": "note",
+      "seq": 1707,
+      "task": "T-224",
+      "ts": "2026-12-20T08:14:52Z"
+    },
+    {
+      "detail": "disposition F-5: accept",
+      "event": "note",
+      "seq": 1708,
+      "task": "T-224",
+      "ts": "2026-12-20T08:14:52Z"
+    },
+    {
+      "detail": "E-088 (decision)",
+      "event": "escalated",
+      "seq": 1709,
+      "task": "T-224",
+      "ts": "2026-12-20T08:15:07Z"
+    },
+    {
+      "detail": "disposition F-6: escalate",
+      "event": "note",
+      "seq": 1710,
+      "task": "T-224",
+      "ts": "2026-12-20T08:15:10Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -13070,6 +13125,50 @@
         "cycle": 1,
         "finding": "F-10",
         "reason": "FIX-DOC done: the doc now gives the recipe for re-checking the expert cache headroom with the chosen MTP setting - a second probe run with a --server-config carrying that MTP and a reduced plan holding only the expert_cache knob.",
+        "severity": "NOTE"
+      }
+    ],
+    "T-224": [
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-1",
+        "reason": "Fixed: writeup now states Tier A blocks of four runs (two per arm) and Tier B two runs (one per arm) under E-080, keeping the 45-minute and 200-request caps for both.",
+        "severity": "MAJOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-2",
+        "reason": "Fixed effortctl README and design.md: compaction checked before first; compaction marker is the hard-coded COMPACTION_PROMPT in turns.py; passthrough field values stated correctly; v1.toml listed; design policy example updated.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-3",
+        "reason": "Fixed report: Q8_0 head attributed to deletion by T-236 under E-047, confirmed by E-050.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-4",
+        "reason": "Fixed report: second attempts stay in records marked not counted for unit outcomes, and in the ledger where their 1.51 hours count toward the budget.",
+        "severity": "MINOR"
+      },
+      {
+        "action_taken": "accept",
+        "cycle": 1,
+        "finding": "F-5",
+        "reason": "Fixed report: replaced model variance with run-to-run sampling variance.",
+        "severity": "NOTE"
+      },
+      {
+        "action_taken": "escalate",
+        "cycle": 1,
+        "finding": "F-6",
+        "reason": "DECIDE finding: escalated to the planning chat as E-088 (v0.1.0 release claim vs pyproject version 0.1.0.dev0; option A defer bump to T-227 or option B follow-up card).",
         "severity": "NOTE"
       }
     ],
@@ -13825,6 +13924,8 @@
       "title": "Measured campaign, report and criteria"
     },
     "T-224": {
+      "blocked_from": "changes-requested",
+      "blocked_reason": "escalation E-088",
       "card_sha256": "10da86ec994dc2806a23deb13d944d77cf54391221e4d6807f39a4cc0f794778",
       "claimed_by_lane": 1,
       "depends_on": [
@@ -13849,7 +13950,7 @@
       "resources": "light",
       "review": "post",
       "source": "plan",
-      "status": "changes-requested",
+      "status": "blocked-decision",
       "steps_done": [
         "S1",
         "S2",
