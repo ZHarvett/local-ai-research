@@ -86,8 +86,8 @@ _(none)_
 
 ## Last events
 
-- 2026-12-20T17:35:14Z gate-wait T-227 — Release v0.3.0 and publish the tool's own repository. Choose the tool's final name (lowercase letters, digits and hyphens; it can stay effortctl). Run `gh auth status`; if it is not logged in, run `gh auth login` (GitHub.com, HTTPS, log in with a browser). Then reply go followed by the name, for example: go — name effortctl. Your go confirms that Claude Code may push main to the PUBLIC repo ZHarvett/local-ai-research, push the tag v0.3.0 and create its GitHub release with the transcript archive attached, and create the PUBLIC repo ZHarvett/<the name you gave>, push the tool's history to it, tag it v0.1.0 and create its release.
 - 2026-12-20T17:35:15Z gate-release T-227 — Zack said go
 - 2026-12-20T17:37:37Z escalated T-227 — E-096 (problem)
 - 2026-12-20T17:39:13Z unblocked T-227 — restored to in-progress
 - 2026-12-20T17:39:13Z note T-227 — decision E-096 recorded
+- 2026-12-20T17:39:30Z resumed T-227 — from S1

@@ -9,7 +9,8 @@ on selected request classes; nothing else in a request or response is changed.
 
 This is a working name. The tool is built inside the umbrella repository as a uv workspace
 member and is split into its own public repository at release (see `docs/design.md` and
-`CHANGELOG.md`). Version 0.1.0 is its first release.
+`CHANGELOG.md`). Version 0.1.0 is its first release. Its home is
+github.com/ZHarvett/effortctl.
 
 ## Install
 

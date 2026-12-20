@@ -386,7 +386,8 @@ public), and nothing is claimed beyond these data.
   [reports/step2/s2-tierb.md](reports/step2/s2-tierb.md); summary write-up:
   [reports/step2-writeup.md](reports/step2-writeup.md); method:
   [docs/bench/step2/methodology.md](docs/bench/step2/methodology.md).
-- The tool: [effortctl/README.md](effortctl/README.md); its design, policy format, logs and
+- The tool: [effortctl/README.md](effortctl/README.md); its home is
+  github.com/ZHarvett/effortctl. Its design, policy format, logs and
   limits are in `effortctl/docs/`.
 - Licence: MIT for code (`LICENSE` and `effortctl/LICENSE`), CC BY 4.0 for data and reports
   (`LICENSE-DATA.md`); Tier B repositories and licences are in
