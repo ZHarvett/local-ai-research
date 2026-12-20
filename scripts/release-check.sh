@@ -428,6 +428,357 @@ else
     fail "k) tracked file size or tracked-artifact check failed (details above)"
 fi
 
+# --- l) Step 2 scrub, R19 secrets and Tailscale addresses --------------------
+# The scrub module's identity patterns plus R19's secret patterns and any address
+# in 100.64.0.0/10 (Tailscale), over the Step 2 publication inputs and the
+# contents of the v0.3.0 transcript archive. Locations only, never values.
+if scrub2_out="$(uv run python - <<'PY'
+import os
+import pathlib
+import re
+import sys
+import tarfile
+
+from smallpc.scrub import Identity, _spellings, find_in_text
+
+PLACEHOLDER = re.compile(r"(?i)(?:dummy|example|placeholder|redacted|changeme|not-real|12345678)")
+CODEY = re.compile(r"[.{}$<>]|^[._]")
+FIXED = {
+    "private-key": re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"),
+    "github-token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})\b"),
+    "aws-access-key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "slack-token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"),
+    "hf-token": re.compile(r"\bhf_[A-Za-z0-9]{30,}\b"),
+}
+AUTH = re.compile(r"(?im)^[ \t]*authorization[ \t]*:[ \t]*(\S.*)$")
+BEARER = re.compile(r"(?i)\bbearer[ \t]+([A-Za-z0-9._~+/=-]{20,})")
+SK_TOKEN = re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")
+KEY_VALUE = re.compile(
+    r"(?i)\b(?:api[_-]?key|secret|token|passwd|password)[ \t]*=[ \t]*[\"']?([A-Za-z0-9._~+/=-]{16,})"
+)
+TAILSCALE = re.compile(r"\b100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.\d{1,3}\.\d{1,3}\b")
+ROOTS = ["data/bench", "reports", "docs/bench", "configs/bench", "src/smallbench", "effortctl"]
+ARCHIVE = "data/bench/release/transcripts-v0.3.0.tar.zst"
+SKIP = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
+ident = Identity.current()
+needles = set()
+if ident.home and ident.home.rstrip("/") not in ("", "/"):
+    needles.update(_spellings(ident.home.rstrip("/")))
+if len(ident.username) >= 2:
+    needles.update(_spellings(ident.username))
+    needles.update(_spellings("/home/" + ident.username))
+for h in {ident.hostname, ident.hostname.split(".")[0]}:
+    if len(h) >= 2:
+        needles.update(_spellings(h))
+findings = []
+scanned = 0
+
+
+def placeholder(value: str) -> bool:
+    return bool(PLACEHOLDER.search(value) or CODEY.search(value))
+
+
+def add_hits(name: str, text: str, hits: list) -> None:
+    hits.sort()
+    line, cursor = 1, 0
+    for pos, kind in hits:
+        line += text.count("\n", cursor, pos)
+        cursor = pos
+        findings.append((name, line, kind))
+
+
+def scan(name: str, data: bytes) -> None:
+    global scanned
+    if b"\0" in data[:4096]:
+        return
+    scanned += 1
+    text = data.decode("utf-8", "replace")
+    low = text.lower()
+    hits = []
+    if "-----begin" in low:
+        hits.extend((m.start(), "private-key") for m in FIXED["private-key"].finditer(text))
+    if "github_pat_" in low or any(k in low for k in ("ghp_", "gho_", "ghu_", "ghs_", "ghr_")):
+        hits.extend((m.start(), "github-token") for m in FIXED["github-token"].finditer(text))
+    if "akia" in low:
+        hits.extend((m.start(), "aws-access-key") for m in FIXED["aws-access-key"].finditer(text))
+    if "xox" in low:
+        hits.extend((m.start(), "slack-token") for m in FIXED["slack-token"].finditer(text))
+    if "hf_" in low:
+        hits.extend((m.start(), "hf-token") for m in FIXED["hf-token"].finditer(text))
+    if "authorization" in low:
+        hits.extend((m.start(), "authorization-header") for m in AUTH.finditer(text)
+                    if not placeholder(m.group(1)))
+    if "bearer" in low:
+        hits.extend((m.start(), "token") for m in BEARER.finditer(text)
+                    if not placeholder(m.group(1)))
+    if "sk-" in low:
+        hits.extend((m.start(), "token") for m in SK_TOKEN.finditer(text)
+                    if not placeholder(m.group(0)))
+    if any(k in low for k in ("api", "secret", "token", "passwd", "password")):
+        hits.extend((m.start(), "token") for m in KEY_VALUE.finditer(text)
+                    if not placeholder(m.group(1)))
+    if "100." in text:
+        hits.extend((m.start(), "tailscale-address") for m in TAILSCALE.finditer(text))
+    if any(needle in text for needle in needles):
+        for line, kind in find_in_text(text, ident):
+            findings.append((name, line, kind))
+    add_hits(name, text, hits)
+
+
+for root in ROOTS:
+    p = pathlib.Path(root)
+    files = [p] if p.is_file() else []
+    if p.is_dir():
+        for r, dirs, names in os.walk(p):
+            dirs[:] = [d for d in dirs if d not in SKIP]
+            files.extend(pathlib.Path(r) / n for n in names)
+    for f in files:
+        try:
+            scan(str(f), f.read_bytes())
+        except OSError:
+            pass
+
+members = 0
+if os.path.exists(ARCHIVE):
+    with tarfile.open(ARCHIVE, "r:zst") as tf:
+        for member in tf:
+            if member.isfile():
+                members += 1
+                scan(f"archive:{member.name}", tf.extractfile(member).read())
+else:
+    findings.append((ARCHIVE, 0, "missing"))
+
+for name, line, kind in findings:
+    print(f"{name}:{line}: {kind}")
+print(f"l) scanned {scanned} file(s) plus {members} archive member(s); "
+      f"{len(findings)} finding(s)")
+sys.exit(1 if findings else 0)
+PY
+)"; then
+    printf '%s\n' "$scrub2_out"
+    pass "l) Step 2 scrub, R19 secrets and Tailscale addresses: nothing found"
+else
+    printf '%s\n' "$scrub2_out"
+    fail "l) Step 2 scrub found findings (locations above)"
+fi
+
+# --- m) Step 2 doc number checks (every file T-224 checked) ------------------
+for doc in README.md reports/step2-report.md reports/step2-writeup.md \
+    docs/bench/step2/methodology.md effortctl/README.md reports/bench-addendum-months.md; do
+    if uv run python tools/check_doc_numbers.py "$doc"; then
+        pass "m) doc numbers: $doc"
+    else
+        fail "m) doc numbers: $doc"
+    fi
+done
+
+# --- n) v0.3.0 transcript archive: SHA-256, size, allowed tasks ---------------
+if archive2_out="$(uv run python - <<'PY'
+import hashlib
+import json
+import re
+import sys
+import tarfile
+from pathlib import Path
+
+PERMISSIVE = {
+    "MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0",
+    "ISC", "Unlicense", "0BSD", "Zlib", "PSF-2.0",
+}
+DATASET_OK = {"cc-by-4.0", "cc-by-3.0", "cc-by-2.5", "cc0-1.0"}
+ARCHIVE = Path("data/bench/release/transcripts-v0.3.0.tar.zst")
+SHA_FILE = Path("data/bench/release/transcripts-v0.3.0.sha256")
+LIMIT = 2147483648
+problems = []
+if not ARCHIVE.exists() or not SHA_FILE.exists():
+    print("n) archive or sha256 file missing")
+    sys.exit(1)
+tracked = SHA_FILE.read_text().split()[0]
+digest = hashlib.sha256()
+with open(ARCHIVE, "rb") as f:
+    for chunk in iter(lambda: f.read(1 << 20), b""):
+        digest.update(chunk)
+actual = digest.hexdigest()
+if tracked != actual:
+    problems.append(f"sha256 mismatch: tracked {tracked[:12]}, actual {actual[:12]}")
+size = ARCHIVE.stat().st_size
+if size >= LIMIT:
+    problems.append(f"archive size {size} is not under {LIMIT} bytes")
+milestone = {
+    t["id"]: t for t in json.loads(Path("data/bench/sets/milestone.json").read_text())["tasks"]
+}
+result = Path("configs/bench/sources.toml").read_text().split("[result]", 1)[1]
+dataset_licence = re.search(r'(?m)^licence\s*=\s*"([^"]+)"', result).group(1).lower()
+qualifying = (
+    {tid for tid, t in milestone.items() if t.get("licence") in PERMISSIVE}
+    if dataset_licence in DATASET_OK
+    else set()
+)
+tierb = {t["id"]: t for t in json.loads(Path("data/bench/sets/tierb.json").read_text())["tasks"]}
+allowed_b = {tid for tid, t in tierb.items() if t.get("licence") in PERMISSIVE}
+task_re = re.compile(
+    r"^transcripts-v0\.3\.0/(?P<campaign>s2-milestone|s2-tierb)/"
+    r"(?P<task>.+?)__(?:B|E)__\d+__a\d+(?:\.|/|$)"
+)
+files = 0
+tasks_a, tasks_b = set(), set()
+with tarfile.open(ARCHIVE, "r:zst") as tf:
+    for member in tf:
+        name = member.name
+        if name in ("transcripts-v0.3.0", "transcripts-v0.3.0/s2-milestone",
+                    "transcripts-v0.3.0/s2-tierb"):
+            continue
+        m = task_re.match(name)
+        if not m:
+            problems.append(f"unexpected member: {name}")
+            continue
+        task = m.group("task")
+        if m.group("campaign") == "s2-milestone":
+            tasks_a.add(task)
+            if task not in qualifying:
+                problems.append(f"Tier A task fails a D17 condition: {task}")
+        else:
+            tasks_b.add(task)
+            if task not in allowed_b:
+                problems.append(f"Tier B task is not allowed: {task}")
+        if member.isfile():
+            files += 1
+print(f"n) sha256 {actual[:12]} matches; {size} bytes (limit {LIMIT}); {files} file(s), "
+      f"{len(tasks_a)} Tier A task(s), {len(tasks_b)} Tier B task(s); dataset licence "
+      f"{dataset_licence}; {len(qualifying)} qualifying Tier A task(s)")
+for p in problems:
+    print(f"n) {p}")
+sys.exit(1 if problems else 0)
+PY
+)"; then
+    printf '%s\n' "$archive2_out"
+    pass "n) v0.3.0 transcript archive: sha256, size and allowed tasks"
+else
+    printf '%s\n' "$archive2_out"
+    fail "n) v0.3.0 transcript archive check failed (details above)"
+fi
+
+# --- o) Tier B attribution coverage ------------------------------------------
+if tierb_attr_out="$(uv run python - <<'PY'
+import json
+import sys
+from pathlib import Path
+
+text = Path("docs/bench/ATTRIBUTION.md").read_text()
+tasks = json.loads(Path("data/bench/sets/tierb.json").read_text())["tasks"]
+missing = [t["id"] for t in tasks if f"`{t['id']}`" not in text]
+print(f"o) {len(tasks)} Tier B task(s); {len(missing)} missing from ATTRIBUTION.md")
+for tid in missing:
+    print(f"o) missing {tid}")
+sys.exit(1 if missing else 0)
+PY
+)"; then
+    printf '%s\n' "$tierb_attr_out"
+    pass "o) every Tier B task is in ATTRIBUTION.md"
+else
+    printf '%s\n' "$tierb_attr_out"
+    fail "o) Tier B attribution coverage failed (tasks above)"
+fi
+
+# --- p) no AI attribution lines in commit messages since v0.2.0 --------------
+if ! git rev-parse -q --verify 'v0.2.0^{commit}' >/dev/null; then
+    fail "p) tag v0.2.0 is missing"
+else
+    attr_out="$(uv run python - <<'PY'
+import re
+import subprocess
+import sys
+
+PATTERNS = [
+    ("co-authored-by", re.compile(r"(?i)^co-authored-by:")),
+    ("claude-session", re.compile(r"(?i)^claude-session:")),
+    ("anthropic-email", re.compile(r"(?i)noreply@anthropic\.com")),
+    ("generated-with-claude-code", re.compile(r"(?i)generated with \[?claude code")),
+]
+out = subprocess.run(
+    ["git", "log", "v0.2.0..HEAD", "--format=%H%n%B%x00"],
+    capture_output=True, text=True, check=True,
+).stdout
+matches = []
+commits = 0
+for chunk in out.split("\0"):
+    chunk = chunk.strip("\n")
+    if not chunk:
+        continue
+    commits += 1
+    header, _, body = chunk.partition("\n")
+    for lineno, line in enumerate(body.splitlines(), 1):
+        for kind, pat in PATTERNS:
+            if pat.search(line):
+                matches.append((header[:7], lineno, kind))
+print(f"p) {commits} commit(s) since tag v0.2.0; {len(matches)} matching line(s)")
+for short, lineno, kind in matches:
+    print(f"p) {short} line {lineno} ({kind})")
+sys.exit(1 if matches else 0)
+PY
+)" && attr_rc=0 || attr_rc=$?
+    printf '%s\n' "$attr_out"
+    if [ "$attr_rc" -eq 0 ]; then
+        pass "p) no AI attribution lines since tag v0.2.0"
+    else
+        fail "p) AI attribution lines found since tag v0.2.0 (locations above)"
+    fi
+fi
+
+# --- q) tracked file sizes; no transcript, proxy log or Tier A patch ---------
+if tracked2_out="$(uv run python - <<'PY'
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+LIMIT = 95_000_000
+milestone = {t["id"] for t in json.loads(Path("data/bench/sets/milestone.json").read_text())["tasks"]}
+paths = [p.decode("utf-8", "surrogateescape") for p in subprocess.run(
+    ["git", "ls-files", "-z"], capture_output=True, check=True
+).stdout.split(b"\0") if p]
+artifact = re.compile(
+    r"(?:^|/)(?:.*\.)?proxy\.jsonl(?:\.zst)?$|\.events\.jsonl$|\.debug\.log$|"
+    r"/\.sessions/|^data/bench/transcripts/"
+)
+patch = re.compile(r"^(?P<task>.+?)__(?:S|T|B|E)__\d+__a\d+\.patch$")
+largest = ("", -1)
+problems = []
+artifacts = 0
+for path in paths:
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        continue
+    if size > largest[1]:
+        largest = (path, size)
+    if size > LIMIT:
+        problems.append(f"over 95,000,000 bytes: {path} ({size})")
+    if artifact.search(path):
+        artifacts += 1
+        problems.append(f"transcript or proxy log tracked: {path}")
+        continue
+    name = path.rsplit("/", 1)[-1]
+    m = patch.match(name)
+    if m and m.group("task") in milestone:
+        artifacts += 1
+        problems.append(f"Tier A patch tracked: {path}")
+print(f"q) largest tracked file {largest[1]} byte(s): {largest[0]}; "
+      f"{artifacts} transcript(s), proxy log(s) or Tier A patch(es) tracked")
+for p in problems:
+    print(f"q) {p}")
+sys.exit(1 if problems else 0)
+PY
+)"; then
+    printf '%s\n' "$tracked2_out"
+    pass "q) tracked file sizes; no transcript, proxy log or Tier A patch tracked"
+else
+    printf '%s\n' "$tracked2_out"
+    fail "q) tracked file size, transcript, proxy log or Tier A patch check failed (details above)"
+fi
+
 if [ "$fails" -eq 0 ]; then
     echo "release-check: all checks PASS"
     exit 0

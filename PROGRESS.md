@@ -34,7 +34,7 @@ files; change them through the scripts only.
 | T-222 | Ornith archive script | done | 2 | none |
 | T-223 | Measured campaign, report and criteria | superseded | 1 | post |
 | T-224 | README, Step 2 report, write-up, effortctl docs, addendum, changelog | accepted (judgement) | 1 | post |
-| T-225 | Scrub, release checks and a rehearsal of the tool's split | ready | 1 | post |
+| T-225 | Scrub, release checks and a rehearsal of the tool's split | in-progress | 1 | post |
 | T-226 | Completion report and planning-chat review | todo | 1 | none |
 | T-227 | Release v0.3.0 and the tool's own repository | todo | 1 | none |
 | T-228 | First light: Qwen4 on the newest build (not evidence) | done | 1 | none |
@@ -68,7 +68,7 @@ files; change them through the scripts only.
 
 ## READY (grouped by lane)
 
-- lane 1: **T-225** Scrub, release checks and a rehearsal of the tool's split
+_(none)_
 
 ## Escalation queue
 
@@ -82,12 +82,12 @@ _(none)_
 
 | lane | lock | worktree | tasks |
 |---|---|---|---|
-| 1 | - | - | - |
+| 1 | pid 42510 | - | - |
 
 ## Last events
 
-- 2026-12-20T10:05:35Z unblocked T-224 — restored to changes-requested
-- 2026-12-20T10:05:36Z note T-224 — decision E-089 recorded
-- 2026-12-20T10:13:05Z review-opened T-224 — cycle 2
 - 2026-12-20T10:16:39Z review-verdict T-224 — accepted (cycle 2, 2 findings)
 - 2026-12-20T10:16:39Z ready T-225 — dependencies satisfied
+- 2026-12-20T10:17:56Z claimed T-225 — lane 1, pid 42510
+- 2026-12-20T10:17:58Z started T-225 — lane 1
+- 2026-12-20T10:24:48Z step-done T-225 — S1

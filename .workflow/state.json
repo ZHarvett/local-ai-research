@@ -1,5 +1,5 @@
 {
-  "checksum": "45f3a286e585a47a1410b5cb8883d1bfc1e58b7ded4b93bdf14b4786e0118bfb",
+  "checksum": "c0987ebf6e21d25790f7b9612c076bc377d1c28729ab2e940421dd5050acc1e3",
   "created_utc": "2026-11-12T22:25:04Z",
   "escalations": {
     "E-001": {
@@ -12658,6 +12658,27 @@
       "seq": 1718,
       "task": "T-225",
       "ts": "2026-12-20T10:16:39Z"
+    },
+    {
+      "detail": "lane 1, pid 42510",
+      "event": "claimed",
+      "seq": 1719,
+      "task": "T-225",
+      "ts": "2026-12-20T10:17:56Z"
+    },
+    {
+      "detail": "lane 1",
+      "event": "started",
+      "seq": 1720,
+      "task": "T-225",
+      "ts": "2026-12-20T10:17:58Z"
+    },
+    {
+      "detail": "S1",
+      "event": "step-done",
+      "seq": 1721,
+      "task": "T-225",
+      "ts": "2026-12-20T10:24:48Z"
     }
   ],
   "kit_version": "0.1.0",
@@ -14025,6 +14046,7 @@
     },
     "T-225": {
       "card_sha256": "7b18da5e7e4dad03e945df5748008a5137ac7dae04fd84ca27c26fd6134ac4a7",
+      "claimed_by_lane": 1,
       "depends_on": [
         "T-224"
       ],
@@ -14041,7 +14063,10 @@
       "resources": "cpu-heavy",
       "review": "post",
       "source": "plan",
-      "status": "ready",
+      "status": "in-progress",
+      "steps_done": [
+        "S1"
+      ],
       "title": "Scrub, release checks and a rehearsal of the tool's split"
     },
     "T-226": {
